@@ -1,0 +1,33 @@
+# OpenSpec Configuration
+# Spec-Driven Development (SDD) workflow
+
+schema: spec-driven
+
+project:
+  name: openspec-workflow
+  description: OpenSpec Spec-Driven Development workflow template
+
+artifacts:
+  proposal:
+    required: true
+    path: proposal.md
+  design:
+    required: true
+    path: design.md
+  tasks:
+    required: true
+    path: tasks.md
+  specs:
+    required: false
+    path: specs/
+
+change_lifecycle:
+  - proposed
+  - designed
+  - approved
+  - in-progress
+  - completed
+  - archived
+
+archive:
+  path: changes/archive/

@@ -1,0 +1,13 @@
+{
+  "name": "openspec-workflow",
+  "version": "1.0.0",
+  "description": "OpenSpec Spec-Driven Development workflow template — skills, agents, and pipeline for structured codebase changes",
+  "keywords": [
+    "opencode",
+    "openspec",
+    "sdd",
+    "spec-driven-development",
+    "workflow"
+  ],
+  "license": "MIT"
+}
