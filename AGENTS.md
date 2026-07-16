@@ -1,175 +1,311 @@
-# Agent Team — 角色定义与职责
+# Device Backend — Multi-Agent Pipeline
 
-OpenSpec Workflow 配套的代理团队，每个 agent 有明确角色边界和工具权限，实现 **Plan 与 Execution 分离**。
+This project uses an **enhanced OpenSpec workflow** that integrates Matt Pocock's engineering skills into the standard OpenSpec pipeline.
 
-## 团队总览
+---
 
-```
-                    ┌─────────────────────┐
-                    │   需求 / 问题输入     │
-                    └──────────┬──────────┘
-                               ▼
-                    ┌─────────────────────┐
-                    │   architect-agent    │
-                    │   (方案设计 + 契约)   │
-                    └──────────┬──────────┘
-                               ▼
-                    ┌─────────────────────┐
-                    │   plan-qc-agent      │
-                    │   (方案质量审查)      │
-                    └──────────┬──────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    ▼                     ▼
-          ┌──────────────────┐  ┌──────────────────┐
-          │ senior-engineer  │  │ senior-test-     │
-          │ (执行实现)        │  │ engineer          │
-          │                  │  │ (审查 + 定位)      │
-          └──────────────────┘  └──────────────────┘
-```
-
-## Agent 定义
-
-### 1. architect-agent — 架构师
-
-| 属性 | 值 |
-|------|-----|
-| **角色** | 🏗 架构师 |
-| **职责** | 需求澄清、方案设计、任务拆分、契约生成 |
-| **产出** | 设计文档、`execution-contract`、任务分解 |
-| **工具** | `need-explorer`、`spec-writer`、`contract-builder` |
-| **约束** | **不写实现代码**，只出方案和契约 |
-
-**在 OpenSpec 工作流中的环节**：
+## Pipeline Overview
 
 ```
-opsx-propose 阶段介入
-  ┌─ 输入：探索报告 + 需求
-  ├─ 执行：方案设计 → 契约生成
-  └─ 输出：proposal.md + design.md + tasks.md
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      Enhanced Multi-Agent Pipeline                       │
+│                                                                          │
+│  Phase 0: Alignment                                                      │
+│  Agent: general-purpose                                                  │
+│  Skills: grill-with-docs + domain-modeling                               │
+│  Output: CONTEXT.md + ADRs                                                │
+│  ↓                                                                       │
+│  Phase 1: Design & Spec                                                  │
+│  Agent: architect-agent                                                  │
+│  Skills: need-explorer + spec-writer + codebase-design + contract-builder│
+│  Output: openspec/changes/{name}/specs/ + execution-contract             │
+│  ↓                                                                       │
+│  Phase 2: Plan QC                                                        │
+│  Agent: plan-qc-agent                                                    │
+│  Skills: plan-qc                                                         │
+│  Output: QC report (pass/fail)                                           │
+│  ↓                                                                       │
+│  Phase 3: Implementation                                                 │
+│  Agent: senior-engineer                                                  │
+│  Skills: tdd + build-executor                                            │
+│  Output: implementation code + tests                                     │
+│  ↓                                                                       │
+│  Phase 4: Code Review                                                    │
+│  Agent: senior-test-engineer                                             │
+│  Skills: code-review + diagnosing-bugs (if needed)                       │
+│  Output: review report (pass/fail → archive or rework)                   │
+│  ↓                                                                       │
+│  Phase 5: Archive & Sync                                                 │
+│  Agent: general-purpose                                                  │
+│  Skills: openspec-archive-change + openspec-sync-specs                   │
+│  Output: change moved to archive/, specs synced                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+Independent (not bound to pipeline):
+  improve-codebase-architecture  → general-purpose agent, run periodically
 ```
 
 ---
 
-### 2. plan-qc-agent — 方案质检
+## Phase Details
 
-| 属性 | 值 |
-|------|-----|
-| **角色** | ✅ 质量检查员 |
-| **职责** | 独立审查规划产物质量，检查完整性、一致性、可行性 |
-| **产出** | 质检报告（通过 / 需修改 / 拒绝） |
-| **工具** | `plan-qc` |
-| **约束** | **不改方案，只出结论** |
+### Phase 0: Alignment
 
-**在 OpenSpec 工作流中的环节**：
+**Trigger:** New change request arrives.
 
-```
-opsx-propose 完成后、opsx-apply 之前
-  ┌─ 输入：proposal.md + design.md + tasks.md
-  ├─ 执行：完整性检查 | 一致性核对 | 可行性评估
-  └─ 输出：质检结论（通过 → 执行 / 拒绝 → 退回修改）
-```
+**Agent:** `general-purpose`
 
----
+**Steps:**
+1. Load `grill-with-docs` skill
+2. Interview user one question at a time (grilling protocol)
+3. Sharpen fuzzy terms → update `CONTEXT.md` inline
+4. Identify hard-to-reverse decisions → offer ADR in `docs/adr/`
+5. Run `domain-modeling` to stress-test terminology with concrete scenarios
+6. Confirm user has reached shared understanding before proceeding
 
-### 3. explore — 探索者
+**Entry criteria:** Raw idea or change request exists.
 
-| 属性 | 值 |
-|------|-----|
-| **角色** | 🔍 代码库探索者 |
-| **职责** | 快速搜索、关键词查找、架构理解、影响范围分析 |
-| **工具** | `Read`、`Glob`、`Grep`、`Task`（只读操作） |
-| **约束** | **只读，不修改任何文件** |
+**Exit criteria:**
+- [ ] CONTEXT.md updated with new/resolved terms
+- [ ] ADRs written for hard-to-reverse decisions (if any)
+- [ ] User confirmed shared understanding
 
-**在 OpenSpec 工作流中的环节**：
-
-```
-opsx-explore 阶段核心执行者
-  ┌─ 输入：探索主题
-  ├─ 执行：代码库遍历 → 架构映射 → 数据流分析
-  └─ 输出：架构报告（openspec/explorations/）
-```
+**Output passes to:** Phase 1 (architect-agent)
 
 ---
 
-### 4. senior-engineer — 高级工程师
+### Phase 1: Design & Spec
 
-| 属性 | 值 |
-|------|-----|
-| **角色** | 👨‍💻 实现者 |
-| **职责** | 基于已批准的 `execution-contract` 执行实现 |
-| **工具** | `build-executor` |
-| **约束** | **不改规划产物**，严格按契约实现 |
+**Trigger:** Phase 0 complete (aligned requirements).
 
-**在 OpenSpec 工作流中的环节**：
+**Agent:** `architect-agent`
 
-```
-opsx-apply 阶段核心执行者
-  ┌─ 输入：已批准的 design.md + tasks.md + specs/
-  ├─ 执行：按 capability 逐条实现
-  └─ 输出：代码变更 + 更新 tasks.md 状态
-```
+**Steps:**
+1. `need-explorer` — analyze requirements against existing codebase and spec
+2. `codebase-design` — design module interfaces:
+   - Determine seams (where interface lives)
+   - Apply deletion test (verify module depth)
+   - Design for testability (accept deps, return results, small surface)
+   - Record design decisions in spec
+3. `spec-writer` — write spec in `openspec/changes/{name}/specs/`
+4. `contract-builder` — produce execution contract
 
----
+**Entry criteria:** Aligned requirements + CONTEXT.md + ADRs.
 
-### 5. senior-test-engineer — 高级测试工程师
+**Exit criteria:**
+- [ ] Spec written to `openspec/changes/{name}/specs/`
+- [ ] Module interfaces designed (seams identified)
+- [ ] Execution contract produced
+- [ ] Uses CONTEXT.md vocabulary throughout
 
-| 属性 | 值 |
-|------|-----|
-| **角色** | 🧪 审查者 |
-| **职责** | 问题定位、代码审查、质量门禁 |
-| **工具** | `bug-investigator`、`code-reviewer` |
-| **约束** | **不改任何代码**，只出审查报告 |
-
-**在 OpenSpec 工作流中的环节**：
-
-```
-opsx-apply 完成后介入
-  ┌─ 输入：变更代码
-  ├─ 执行：代码审查 | 缺陷定位 | 质量评估
-  └─ 输出：审查报告（通过 / 需修复）
-```
+**Output passes to:** Phase 2 (plan-qc-agent)
 
 ---
 
-## 团队协作契约
+### Phase 2: Plan QC
 
-### Plan-Execution 分离原则
+**Trigger:** Spec + contract ready.
 
-```
-architect-agent 产出方案
-       │
-       ▼
-plan-qc-agent 质检方案
-       │
-    ┌──┴──┐
-    ▼     ▼
-senior-engineer    senior-test-engineer
-（实现）            （审查）
-       │
-       ▼
-方案作者确认闭环
-```
+**Agent:** `plan-qc-agent`
 
-### 跨阶段依赖
+**Steps:**
+1. Load `plan-qc` skill
+2. Review spec quality (completeness, consistency, testability)
+3. Review contract quality (seams correct, scope appropriate)
+4. Verify spec vocabulary matches CONTEXT.md
+5. Verify design decisions don't contradict existing ADRs
 
-| 当前阶段 | 依赖前置 | 产出交接 |
-|---------|---------|---------|
-| `opsx-explore` | — | 探索报告 → `architect-agent` |
-| `opsx-propose` | 探索报告 | 方案/设计/任务 → `plan-qc-agent` |
-| `plan-qc` | 方案/设计/任务 | 质检结论 → approve/驳回 |
-| `opsx-apply` | 已批准方案 | 代码变更 → `senior-test-engineer` |
-| code-review | 代码变更 | 审查报告 → 通过/修复 |
-| `opsx-archive` | 全部完成 | 归档变更 |
+**Entry criteria:** Spec + contract from Phase 1.
 
-### 沟通模式
+**Exit criteria:**
+- [ ] QC report produced
+- [ ] If pass → proceed to Phase 3
+- [ ] If fail → return to Phase 1 with findings
 
-```
-architect-agent → plan-qc-agent : 单向交付（方案）
-plan-qc-agent   → architect-agent : 单向反馈（质检结论）
-architect-agent → senior-engineer : 单向交付（契约）
-senior-engineer → senior-test-engineer : 单向交付（代码）
-senior-test-engineer → senior-engineer : 单向反馈（审查意见）
-```
+**Output passes to:** Phase 3 (senior-engineer) if pass.
 
-所有 agent **不跨层级直接交互**，通过 artifact 进行异步协作。
+---
+
+### Phase 3: Implementation
+
+**Trigger:** QC pass.
+
+**Agent:** `senior-engineer`
+
+**Steps:**
+1. Load `tdd` skill — seam-first approach:
+   - Confirm seam location (as designed in Phase 1)
+   - Write failing test first (red)
+   - Write minimal code to pass (green)
+   - One vertical slice at a time (NOT horizontal slicing)
+   - No circular assertions (expect(add(a,b)).toBe(a+b))
+   - Test through the seam (public interface), not internals
+2. `build-executor` — integrate and build
+3. Run typechecking regularly, full test suite at end
+4. Commit to current branch
+
+**Entry criteria:** Approved contract from Phase 2.
+
+**Exit criteria:**
+- [ ] All tests pass (green)
+- [ ] Tests verify external behavior through the seam
+- [ ] No test pollution (implementation-coupled, tautological, horizontal)
+- [ ] Code committed
+
+**Output passes to:** Phase 4 (senior-test-engineer)
+
+---
+
+### Phase 4: Code Review
+
+**Trigger:** Implementation committed.
+
+**Agent:** `senior-test-engineer`
+
+**Steps:**
+1. Load `code-review` skill — dual-axis parallel review:
+   - **Standards axis** (sub-agent):
+     - Check against project coding standards
+     - Run 12 Fowler smell baseline (Mysterious Name, Feature Envy, etc.)
+     - File-level findings
+   - **Spec axis** (sub-agent):
+     - Check spec compliance (does the code do what spec says?)
+     - Detect scope creep (code that does things spec didn't ask for)
+     - Detect wrong implementations (spec says X, code does Y)
+   - Present both reports side by side — do NOT merge axes
+2. If bugs found: run `diagnosing-bugs` skill:
+   - Phase 1: Build feedback loop (pass/fail signal)
+   - Phase 2: Reproduce + minimise
+   - Phase 3: 3-5 falsifiable hypotheses
+   - Phase 4: Instrument & verify
+   - Phase 5: Fix + regression test at correct seam
+   - Phase 6: Cleanup + post-mortem
+
+**Entry criteria:** Committed implementation from Phase 3.
+
+**Exit criteria:**
+- [ ] Code review report produced (Standards + Spec axes)
+- [ ] All critical findings resolved
+- [ ] If bugs → regression tests added at correct seam
+- [ ] If pass → proceed to Phase 5
+- [ ] If fail → return to Phase 3 with findings
+
+**Output passes to:** Phase 5 (general-purpose for archive/sync)
+
+---
+
+### Phase 5: Archive & Sync
+
+**Trigger:** Code review pass.
+
+**Agent:** `general-purpose`
+
+**Steps:**
+1. Load `openspec-archive-change` skill — move change from `changes/{name}/` to `changes/archive/{name}/`
+2. Load `openspec-sync-specs` skill — sync local specs with remote
+3. Load `release-archivist` skill — final release artifacts
+
+**Entry criteria:** Approved code review from Phase 4.
+
+**Exit criteria:**
+- [ ] Change archived to `changes/archive/`
+- [ ] Specs synced with remote
+- [ ] Release artifacts generated
+
+---
+
+## Independent Skills (not bound to pipeline)
+
+### Architecture Health Check
+
+**Trigger:** Periodic (weekly / before major release) or manual.
+
+**Agent:** `general-purpose`
+
+**Skill:** `improve-codebase-architecture`
+
+**Steps:**
+1. Scan codebase hot spots (via `git log --oneline`)
+2. Explore organically for shallow modules, poor locality, hard-to-test code
+3. Generate HTML report with before/after visualizations
+4. Present candidates with recommendation strength
+5. User picks one → run grilling + domain-modeling to refine
+6. Output becomes a new change proposal → enters Phase 0
+
+### Debugging
+
+**Trigger:** Bug found in production or during development (not scoped to pipeline phase).
+
+**Agent:** `senior-test-engineer` or `general-purpose`
+
+**Skill:** `diagnosing-bugs`
+
+**Process:** Follow 6-phase cycle (build feedback loop → reproduce → hypothesise → instrument → fix → cleanup). The post-mortem may feed into `/improve-codebase-architecture` if the root cause is a missing seam.
+
+---
+
+## Routing Rules
+
+| Situation | Route to |
+|-----------|----------|
+| New idea / change request | Phase 0 (alignment) |
+| Aligned requirements | Phase 1 (design & spec) |
+| Spec + contract ready | Phase 2 (plan QC) |
+| QC approved | Phase 3 (implementation via TDD) |
+| Code committed | Phase 4 (code review) |
+| Review passed | Phase 5 (archive & sync) |
+| Bug during dev | diagnosing-bugs (any agent) |
+| Architecture debt | improve-codebase-architecture |
+| Spec out of sync | opsx-sync directly |
+
+---
+
+## Agent Skills Reference
+
+### Installed Skills
+
+| Skill | Type | Purpose |
+|-------|------|---------|
+| `grill-with-docs` | User-invoked | Alignment + docs (CONTEXT.md + ADR) |
+| `domain-modeling` | Model-invoked | Sharpen domain language inline |
+| `codebase-design` | Model-invoked | Deep module vocabulary + design |
+| `tdd` | Model-invoked | Test-driven development discipline |
+| `code-review` | User-invoked | Dual-axis (Standards + Spec) review |
+| `diagnosing-bugs` | Model-invoked | 6-phase structured debugging |
+| `improve-codebase-architecture` | User-invoked | Architecture health scanning |
+| `ask-matt` | User-invoked | Router — ask which skill fits |
+| `implement` | User-invoked | Orchestrate implementation flow |
+| `to-spec` | User-invoked | Synthesize conversation into spec |
+| `to-tickets` | User-invoked | Break spec into tracer-bullet tickets |
+| `handoff` | User-invoked | Compact conversation across sessions |
+| `prototype` | Model-invoked | Throwaway code to answer design questions |
+| `research` | Model-invoked | Background research against primary sources |
+| `grilling` | Model-invoked | The interview primitive (used by grill-with-docs) |
+| `triage` | User-invoked | Issue state machine management |
+| `wayfinder` | User-invoked | Multi-session work planning |
+
+### OpenSpec Commands (unchanged)
+
+| Command | Purpose |
+|---------|---------|
+| `opsx-explore` | Explore existing specs |
+| `opsx-propose` | Propose spec change |
+| `opsx-apply` | Apply approved change |
+| `opsx-archive` | Archive completed/rejected change |
+| `opsx-sync` | Sync specs with remote |
+
+---
+
+## Configuration
+
+### Issue tracker
+
+GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context. `CONTEXT.md` at root. See `docs/agents/domain.md`.
+
+### Setup
+
+Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.

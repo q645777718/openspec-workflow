@@ -1,33 +1,70 @@
-# OpenSpec Configuration
-# Spec-Driven Development (SDD) workflow
+# OpenSpec Configuration (Enhanced Pipeline)
+# Spec-Driven Development (SDD) workflow + Matt Pocock Skills
 
 schema: spec-driven
 
 project:
   name: openspec-workflow
-  description: OpenSpec Spec-Driven Development workflow template
+  description: Enhanced OpenSpec workflow with Matt Pocock Skills pipeline
+
+phases:
+  - alignment       # Phase 0: grill-with-docs + domain-modeling
+  - design          # Phase 1: need-explorer + codebase-design + spec-writer + contract-builder
+  - qc              # Phase 2: plan-qc
+  - implementation  # Phase 3: tdd + build-executor
+  - review          # Phase 4: code-review + diagnosing-bugs
+  - archive         # Phase 5: openspec-archive-change + openspec-sync-specs
 
 artifacts:
-  proposal:
+  context:
     required: true
-    path: proposal.md
-  design:
-    required: true
-    path: design.md
-  tasks:
-    required: true
-    path: tasks.md
-  specs:
+    path: CONTEXT.md
+  adr:
     required: false
+    path: docs/adr/
+  spec:
+    required: true
     path: specs/
+  contract:
+    required: true
+    path: execution-contract
+  qc-report:
+    required: true
+    path: qc-report.md
+  review-report:
+    required: true
+    path: review-report.md
 
 change_lifecycle:
-  - proposed
+  - aligned
   - designed
   - approved
   - in-progress
-  - completed
+  - reviewed
   - archived
 
 archive:
   path: changes/archive/
+
+skills:
+  alignment:
+    - grill-with-docs
+    - domain-modeling
+  design:
+    - need-explorer
+    - codebase-design
+    - spec-writer
+    - contract-builder
+  qc:
+    - plan-qc
+  implementation:
+    - tdd
+    - build-executor
+  review:
+    - code-review
+    - diagnosing-bugs
+  archive:
+    - openspec-archive-change
+    - openspec-sync-specs
+  independent:
+    - improve-codebase-architecture

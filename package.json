@@ -1,13 +1,18 @@
 {
   "name": "openspec-workflow",
-  "version": "1.0.0",
-  "description": "OpenSpec Spec-Driven Development workflow template — skills, agents, and pipeline for structured codebase changes",
+  "version": "2.0.0",
+  "description": "Enhanced OpenSpec workflow — integrates Matt Pocock's engineering skills (tdd, code-review, grill-with-docs, codebase-design, diagnosing-bugs, improve-codebase-architecture) into the standard OpenSpec pipeline for multi-agent spec-driven development",
   "keywords": [
     "opencode",
     "openspec",
     "sdd",
     "spec-driven-development",
-    "workflow"
+    "tdd",
+    "code-review",
+    "grilling",
+    "multi-agent",
+    "deep-module",
+    "pipeline"
   ],
   "license": "MIT"
 }

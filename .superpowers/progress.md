@@ -1,15 +1,17 @@
 # Superpowers Progress
 
-Top-level progress ledger for all changes managed under the OpenSpec workflow.
+Enhanced OpenSpec pipeline progress ledger.
 
 ## Active Changes
 
-| Change | Status | Started | Completed |
-|--------|--------|---------|-----------|
-| -      | -      | -       | -         |
+| Change | Phase | Status | Started | Completed |
+|--------|-------|--------|---------|-----------|
+| -      | -     | -      | -       | -         |
+
+**Phase legend:** 0=Alignment / 1=Design / 2=QC / 3=Implementation / 4=Review / 5=Archive
 
 ## Archived Changes
 
-| Change | Status | Archived | Tasks |
-|--------|--------|----------|-------|
-| -      | -      | -        | -     |
+| Change | Archived | Specs Synced |
+|--------|----------|--------------|
+| -      | -        | -            |

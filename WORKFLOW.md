@@ -1,125 +1,319 @@
-# OpenSpec Workflow — 完整执行流程
+# OpenSpec Workflow — 完整执行流程（增强版）
 
-定义从问题输入到变更归档的完整端到端流程，包含各 agent 的介入点和输出。
+集成 Matt Pocock Skills 的 6 阶段多 Agent Pipeline。
 
 ```
-Phase 1        Phase 2        Phase 3        Phase 4        Phase 5
-───────        ───────        ───────        ───────        ───────
-Explore  ──►   Propose  ──►   Apply    ──►   Review   ──►   Archive
-         │              │              │              │
-         ▼              ▼              ▼              ▼
-    openspec-     openspec-      openspec-      openspec-
-    explore       propose        apply-change   archive-change
-         │              │              │              │
-         │              ▼              │              │
-         │         plan-qc-agent       │              │
-         │         (质量门禁)           │              │
-         │              │              │              │
-         ▼              ▼              ▼              ▼
-    explore      architect-       senior-        senior-test-
-    agent        agent            engineer       engineer
+Phase 0        Phase 1        Phase 2        Phase 3        Phase 4        Phase 5
+───────        ───────        ───────        ───────        ───────        ───────
+对齐    ──►   设计+规约 ──►   方案质检 ──►   实现    ──►   审查    ──►   归档+同步
+ │              │              │              │              │              │
+ ▼              ▼              ▼              ▼              ▼              ▼
+grill-      need-         plan-qc       tdd           code-         openspec-
+with-docs   explorer                    (seam-first)  review        archive
++           +                            +             (双轴)        +
+domain-     spec-         ─────────▶     build-        ─────────▶    openspec-
+modeling    writer                       executor      diagnosing-  sync-specs
+            +                                            bugs
+            codebase-
+            design
+            +
+            contract-
+            builder
 ```
 
-## Phase 1: 探索 (Explore)
+---
 
-**触发命令**: `opsx-explore <topic>`
+## Phase 0: 对齐 (Alignment)
 
-**执行 agent**: `explore`
+**触发**: 新变更需求到达
 
-**步骤**:
-1. 用户输入探索主题
-2. `explore` agent 遍历代码库
-3. 输出结构化探索报告
+**Agent**: `general-purpose`
 
-**产出**: `openspec/explorations/<topic>-<timestamp>.md`
+**Skills**: `grill-with-docs` + `domain-modeling`
 
-**进入下一阶段条件**: 探索报告完成
+### 执行步骤
+
+```
+① 加载 grill-with-docs skill
+② 一次一个问题，走遍决策树
+   ├─ 事实从环境找（代码、文档、配置）
+   └─ 决策问用户（提供推荐答案）
+③ 用户用模糊术语
+   ├─ domain-modeling 介入 → 精确定义
+   └─ 立即写入 CONTEXT.md（不批量处理）
+④ 遇到难回退决策 → 检查 3 条件：
+   ① 回退成本高？② 不读上下文看不懂？③ 有真实权衡？
+   都满足 → 创建 ADR
+⑤ 用具体场景压力测试概念边界
+⑥ 用户确认 shared understanding
+```
+
+### 产出
+- `CONTEXT.md` — 领域术语表（更新）
+- `docs/adr/` — 架构决策记录（按需）
+- **确认**: 用户确认已达成共同理解
+
+### 进入下一阶段条件
+- [ ] CONTEXT.md 已更新
+- [ ] ADR 已记录（如需）
+- [ ] 用户确认
 
 ---
 
-## Phase 2: 提案 (Propose)
+## Phase 1: 设计 & 规约 (Design & Spec)
 
-**触发命令**: `opsx-propose <change-name>`
+**触发**: Phase 0 完成（需求已对齐）
 
-**执行 agent**: `architect-agent`
+**Agent**: `architect-agent`
 
-**步骤**:
-1. 读取探索报告（如有）
-2. `architect-agent` 进行方案设计
-3. 生成契约（proposal + design + tasks）
-4. 调用 `plan-qc-agent` 进行质检
+**Skills**: `need-explorer` + `codebase-design` + `spec-writer` + `contract-builder`
 
-**产出**:
-- `openspec/changes/<name>/proposal.md`
-- `openspec/changes/<name>/design.md`
-- `openspec/changes/<name>/tasks.md`
-- 质检报告
+### 执行步骤
 
-**质量门禁**: `plan-qc-agent` 必须通过
+```
+① need-explorer — 分析需求 vs 现有代码库
+② codebase-design — 模块接口设计：
+   ├─ 确定 Seam（接缝位置）
+   ├─ 应用删除测试（验证模块深度）
+   ├─ 依赖注入（不在内部创建依赖）
+   ├─ 返回结果（不产生副作用）
+   └─ 小接口面积
+③ spec-writer — 写规约文档
+④ contract-builder — 生成执行契约
+```
 
----
+### 产出
+- `openspec/changes/{name}/specs/` — 规约
+- `openspec/changes/{name}/execution-contract` — 契约
 
-## Phase 3: 执行 (Apply)
-
-**触发命令**: `opsx-apply <change-name>`
-
-**执行 agent**: `senior-engineer`
-
-**前置条件**: 方案已批准（plan-qc 通过）
-
-**步骤**:
-1. 读取已批准的 proposal + design + tasks
-2. 按 capability 逐条实现
-3. 每完成一条，更新 tasks.md
-4. 全部完成后执行 lint/typecheck 验证
-
-**产出**:
-- 代码变更
-- 更新后的 tasks.md（全部标记完成）
+### 质量要求
+- 使用 CONTEXT.md 词汇表
+- 不要含具体文件路径或代码片段
+- 模块接口必须明确 seam 位置
 
 ---
 
-## Phase 4: 审查 (Review)
+## Phase 2: 方案质检 (Plan QC)
 
-**执行 agent**: `senior-test-engineer`
+**触发**: Spec + Contract 就绪
 
-**步骤**:
-1. 审查 senior-engineer 提交的代码变更
-2. 运行测试套件
-3. 输出审查报告
+**Agent**: `plan-qc-agent`
 
-**产出**: 审查报告（通过 → 进入 Phase 5 / 需修复 → 退回 Phase 3）
+**Skill**: `plan-qc`
+
+### 检查项
+
+```
+□ Spec 完整性（是否覆盖所有需求？）
+□ Spec 一致性（术语前后一致？）
+□ 可测试性（spec 中的功能是否可以验证？）
+□ Contract 中的 seam 是否正确？
+□ 范围是否合理（不多不少？）
+□ 术语与 CONTEXT.md 一致？
+□ 设计决策不违反现有 ADR？
+```
+
+### 产出
+- 质检报告（通过 / 需修改 / 拒绝）
+
+### 路由
+- **通过** → Phase 3
+- **需修改** → 退回 Phase 1
+- **拒绝** → 退回 Phase 0
 
 ---
 
-## Phase 5: 归档 (Archive)
+## Phase 3: 实现 (Implementation)
 
-**触发命令**: `opsx-archive <change-name>`
+**触发**: QC 通过
 
-**执行 agent**: 当前 agent + 子代理委派
+**Agent**: `senior-engineer`
 
-**步骤**:
-1. 确认所有任务完成
-2. （可选）委派子代理执行 `openspec-sync-specs`
-3. 将 change 移入 `openspec/changes/archive/`
-4. 更新 `.superpowers/progress.md`
+**Skills**: `tdd` + `build-executor`
 
-**产出**: `openspec/changes/archive/<change-name>/`（只读）
+### 执行步骤
+
+```
+① 加载 tdd skill — seam-first 方法：
+   ├─ 确认 seam 位置（与 Phase 1 一致）
+   ├─ 先写失败测试（red）
+   ├─ 写刚好够的代码让它通过（green）
+   └─ 一次一个垂直切片（非水平切片）
+
+   测试纪律：
+   ├─ 禁止循环断言（expect(add(a,b)).toBe(a+b)）
+   ├─ 禁止水平切片（先写所有测试再实现）
+   ├─ 禁止测试私有方法
+   ├─ 禁止测实现细节
+   └─ 通过 seam（public interface）测试
+
+② build-executor — 集成构建
+③ 定期跑 typecheck，最后跑全量测试
+④ 提交到当前分支
+```
+
+### 产出
+- 实现代码
+- 测试代码
+- 提交记录
+
+### 进入下一阶段条件
+- [ ] 全部测试通过（green）
+- [ ] 测试通过 seam 验证外部行为
+- [ ] 无测试污染（实现耦合、循环断言、水平切片）
+- [ ] 已提交
+
+---
+
+## Phase 4: 审查 (Code Review)
+
+**触发**: Phase 3 提交完成
+
+**Agent**: `senior-test-engineer`
+
+**Skills**: `code-review` + `diagnosing-bugs`（按需）
+
+### 执行步骤
+
+```
+① 加载 code-review skill — 双轴并行审查：
+
+   Standards 轴（sub-agent A）     Spec 轴（sub-agent B）
+   ┌──────────────────────────┐   ┌──────────────────────────┐
+   │ • 编码规范检查            │   │ • 规约符合度检查          │
+   │ • 12 种坏味道检测：       │   │ • 遗漏功能检测            │
+   │   - Mysterious Name      │   │ • Scope creep 检测        │
+   │   - Feature Envy         │   │ • 实现错误检测            │
+   │   - Data Clumps          │   │ └── "规约要求 X，          │
+   │   - Primitive Obsession  │   │    但实现了 Y"             │
+   │   - Shotgun Surgery      │   │                          │
+   │   - Duplicated Code      │   │                          │
+   │   - … (共 12 项)         │   │                          │
+   └──────────┬───────────────┘   └──────────┬───────────────┘
+              │                              │
+              ▼                              ▼
+     ┌──────────────────────────────────────────┐
+     │          汇总报告（不合并）                │
+     │  两个轴独立呈现，不取交集                  │
+     └──────────────────────────────────────────┘
+
+② 发现 bug → 加载 diagnosing-bugs skill：
+   Phase 1: 构建反馈循环（pass/fail 信号）
+   Phase 2: 复现 + 最小化
+   Phase 3: 3-5 个可证伪假设
+   Phase 4: 验证
+   Phase 5: 修复 + 回归测试（在正确 seam）
+   Phase 6: 清理 + 后事分析
+```
+
+### 产出
+- 审查报告（双轴）
+
+### 路由
+- **通过** → Phase 5
+- **需修复** → 退回 Phase 3
+
+---
+
+## Phase 5: 归档 & 同步 (Archive & Sync)
+
+**触发**: 审查通过
+
+**Agent**: `general-purpose`
+
+**Skills**: `openspec-archive-change` + `openspec-sync-specs`
+
+### 执行步骤
+
+```
+① 加载 openspec-archive-change
+   └─ change/{name}/ → changes/archive/{name}/
+② 加载 openspec-sync-specs
+   └─ 本地 specs/ ↔ 远端同步
+③ 更新进度记录
+```
+
+### 产出
+- `openspec/changes/archive/{name}/` — 只读归档
+- specs/ 已同步
+
+---
+
+## 独立流程
+
+### 架构健康检查
+
+**触发**: 定期（每周/大版本前）或手动
+
+**Agent**: `general-purpose`
+
+**Skill**: `improve-codebase-architecture`
+
+```
+① git log --oneline 扫描热点
+② 有机探索（删除测试、深度评估）
+③ 生成 HTML 报告（存在 $TMPDIR）
+   ├─ 每个候选：文件/问题/方案/收益
+   ├─ Before/After 可视化
+   └─ 推荐强度（Strong/Worth/Speculative）
+④ 用户选候选 → grilling + domain-modeling 细化
+⑤ 产出 → 新 change proposal → Phase 0
+```
+
+### 调试
+
+**触发**: 出 bug 时（不绑定 pipeline）
+
+**Agent**: `senior-test-engineer` / `general-purpose`
+
+**Skill**: `diagnosing-bugs`
+
+```
+6 阶段循环：反馈循环 → 复现 → 假设 → 验证 → 修复 → 清理
+后事分析 → 架构问题交给 improve-codebase-architecture
+```
 
 ---
 
 ## 快速开始
 
+### 安装技能
+
 ```bash
-# 1. 探索
-opsx-explore "理解当前认证模块架构"
+npx skills@latest add mattpocock/skills --yes
+```
 
-# 2. 提案
-opsx-propose "add-oidc-support"
+### 配置
 
-# 3. 执行（plan-qc 通过后）
-opsx-apply "add-oidc-support"
+```bash
+# 运行一次初始化配置
+/setup-matt-pocock-skills
+```
 
-# 4. 归档
-opsx-archive "add-oidc-support"
+### 执行一次变更
+
+```bash
+# Phase 0: 对齐
+/grill-with-docs "我想要实现..."
+
+# Phase 1: 设计 + 规约
+opsx-propose "my-change"
+
+# Phase 2: 方案质检（architect-agent 内自动调用）
+
+# Phase 3: 实现
+opsx-apply "my-change"
+
+# Phase 4: 审查
+/code-review
+
+# Phase 5: 归档
+opsx-archive "my-change"
+```
+
+### 架构体检
+
+```bash
+# 定期执行
+/improve-codebase-architecture
 ```
