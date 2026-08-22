@@ -1,7 +1,7 @@
 {
   "name": "openspec-workflow",
-  "version": "2.0.0",
-  "description": "Enhanced OpenSpec workflow — integrates Matt Pocock's engineering skills (tdd, code-review, grill-with-docs, codebase-design, diagnosing-bugs, improve-codebase-architecture) into the standard OpenSpec pipeline for multi-agent spec-driven development",
+  "version": "2.1.0",
+  "description": "Expert-paired OpenSpec workflow — integrates Matt Pocock's engineering skills (tdd, code-review, grill-with-docs, codebase-design, diagnosing-bugs, improve-codebase-architecture) with 12 curated experts from agency-agents-zh into the standard OpenSpec pipeline for multi-agent spec-driven development",
   "keywords": [
     "opencode",
     "openspec",

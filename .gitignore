@@ -2,3 +2,6 @@ node_modules/
 .agents/
 skills-lock.json
 .claude/
+.opencode/package.json
+.opencode/package-lock.json
+.opencode/node_modules/

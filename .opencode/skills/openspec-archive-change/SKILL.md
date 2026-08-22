@@ -21,7 +21,7 @@ If option (b) is chosen, delegate to:
 
 ```yaml
 tool: Task
-subagent_type: "general-purpose"
+subagent_type: "engineering-technical-writer"
 prompt: "Run openspec-sync-specs skill for change <name>"
 ```
 

@@ -1,12 +1,23 @@
-# OpenSpec Workflow — 增强版多 Agent Pipeline
+# OpenSpec Workflow — 专家配对版多 Agent Pipeline
 
-**Spec-Driven Development (SDD) + Matt Pocock 工程技能** — 融合规约驱动开发与代码质量工程实践的 6 阶段多 Agent 工作流。
+**Spec-Driven Development (SDD) + Matt Pocock 工程技能 + agency-agents-zh 专家角色** — 融合规约驱动开发、代码质量工程实践与精选专家人设的 6 阶段多 Agent 工作流。
 
 ---
 
 ## 概述
 
-本项目是一个 **OpenCode Agent 工作流模板**，在标准 OpenSpec 规约驱动开发流程的基础上，集成了 Matt Pocock 的工程技能（TDD、Code Review、Grilling 需求对齐等），形成一套完整的 **6 阶段多 Agent Pipeline**。
+本项目是一个 **OpenCode Agent 工作流模板**，在标准 OpenSpec 规约驱动开发流程的基础上：
+
+1. 集成了 Matt Pocock 的工程技能（TDD、Code Review、Grilling 需求对齐等）作为**方法论**
+2. 从 [agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh) 精选 12 个专家担任各阶段角色（`.opencode/agents/`），每个专家带**职责边界硬约束**
+
+**专家回答「我是谁」，skill 回答「我怎么干活」—— 两层互补。**
+
+### 三条铁律
+
+1. **编排者不干活** — `agents-orchestrator` 只路由、只传递产物
+2. **裁判不修理工** — Phase 2 质检 / Phase 4 审查只出报告，bug 一律回流 Phase 3 修复
+3. **边界即法律** — 专家文件末尾「🚧 职责边界」与人设冲突时，以边界为准
 
 ### 核心流程
 
@@ -34,6 +45,20 @@ Phase 5: 归档同步  ← 变更归档 + 规约同步
 | 代码审查 | 有（单轴） | 双轴（Standards 轴 + Spec 轴并行） |
 | 调试方法 | 无 | 6 阶段循环（反馈环→复现→假设→验证→修复→清理） |
 | 架构体检 | 无 | HTML 报告 + 热点扫描 + 可视化分析 |
+| 角色定义 | 笼统（general-purpose 等） | 12 个专家人设 + 职责边界硬约束（输入/输出/禁止） |
+
+### 专家配对速查
+
+| 阶段 | 专家（`@slug` 调用） |
+|------|---------------------|
+| 全流程路由 | `agents-orchestrator` |
+| Phase 0 对齐 | `product-manager` |
+| Phase 1 设计+规约 | `engineering-software-architect` |
+| Phase 2 方案质检 | `project-manager-senior`（只审） |
+| Phase 3 实现 | `engineering-frontend-developer` / `engineering-backend-architect` |
+| Phase 4 审查 | `engineering-code-reviewer`（只审） |
+| Bug 诊断 | `testing-reality-checker`（只诊断） |
+| Phase 5 归档 | `engineering-technical-writer` |
 
 ---
 
@@ -52,13 +77,31 @@ git clone https://gitee.com/October123123/openspec-workflow.git
 cd openspec-workflow
 ```
 
-### 2. 安装 Matt Pocock 技能
+### 2. 技能（已内置，无需安装）
+
+19 个流水线技能（中文版）已内置于 `.opencode/skills/`，上游快照与清单见 `.opencode/skills/UPSTREAM.md`。
+
+如改用在线安装，与内置**二选一**（双装会导致每个技能装两遍）：
 
 ```bash
-npx skills@latest add mattpocock/skills --yes
+npx skills@latest add vinvcn/mattpocock-skills-zh-CN
 ```
 
-### 3. 初始化配置
+### 3. 专家 Agent（已随本项目提供）
+
+12 个精选专家已在 `.opencode/agents/`，OpenCode 中通过 `@slug` 调用（如 `@engineering-code-reviewer`）。
+
+如需重新生成或更新：
+
+```bash
+git clone https://github.com/jnMetaCode/agency-agents-zh.git
+cd agency-agents-zh
+./scripts/convert.sh --tool opencode
+# 按需挑选 output/opencode/agents/*.md 复制到本项目 .opencode/agents/
+# ⚠️ 只保留配对表中的 12 个 —— 全量安装 268 个会稀释 Agent 匹配命中率
+```
+
+### 4. 初始化配置
 
 在 OpenCode 中运行一次：
 
@@ -68,6 +111,10 @@ npx skills@latest add mattpocock/skills --yes
 
 这将配置 Issue Tracker（GitHub Issues）和 triage labels。
 
+### 交付模型（重要）
+
+**用户只与一个主 Agent 交付。** 12 个专家全部是 `mode: subagent`，不进入主 Agent 选择器，由主 Agent 按路由表（见 `AGENTS.md`）调度，所有产物回流主 Agent 统一汇总。详见 `WORKFLOW.md` 铁律 4。
+
 ---
 
 ## 完整工作流
@@ -76,7 +123,7 @@ npx skills@latest add mattpocock/skills --yes
 
 **目标**：在写任何规约之前，通过结构化对话彻底对齐需求。
 
-**Agent**：`general-purpose`
+**Agent**：`product-manager`（产品经理）
 
 **执行**：
 
@@ -106,7 +153,7 @@ Grilling 协议：
 
 **目标**：基于对齐结果，设计模块接口并编写规约。
 
-**Agent**：`architect-agent`
+**Agent**：`engineering-software-architect`（软件架构师）
 
 **执行**：
 
@@ -137,7 +184,7 @@ opsx-propose "my-change-name"
 
 **目标**：独立审查规约和契约的质量。
 
-**Agent**：`plan-qc-agent`
+**Agent**：`project-manager-senior`（高级项目经理，**只审不修**）
 
 **检查项**：
 
@@ -163,7 +210,8 @@ opsx-propose "my-change-name"
 
 **目标**：基于已批准的契约，用 TDD 纪律实现代码。
 
-**Agent**：`senior-engineer`
+**Agent**：`engineering-frontend-developer` / `engineering-backend-architect`（按切片类型选择）
+**支援**：`engineering-git-workflow-master`（提交规范，按需）
 
 **执行**：
 
@@ -193,7 +241,8 @@ TDD 纪律（每条变更强制）：
 
 **目标**：双轴审查代码，确保既符合规范又满足规约。
 
-**Agent**：`senior-test-engineer`
+**Agent**：`engineering-code-reviewer`（代码审查员，**裁判只审不修**）
+**支援**：`testing-api-tester` / `testing-performance-benchmarker`（出证据，按需）
 
 **执行**：
 
@@ -225,8 +274,9 @@ Standards 轴                    Spec 轴
 ```
 
 如果发现 bug：
-- 加载 `diagnosing-bugs` 技能
-- 6 阶段循环：构建反馈环 → 复现 → 假设 → 验证 → 修复 → 清理
+- 调用 `@testing-reality-checker` 产出**诊断单**（复现步骤 + 最小化用例 + 可证伪假设）
+- 诊断单回流 Phase 3 由实现专家修复，code-reviewer 只验证回归测试
+- **裁判不修理工** —— 审查者不直接改实现代码
 
 **产出**：审查报告（通过 / 需修复）
 
@@ -240,7 +290,7 @@ Standards 轴                    Spec 轴
 
 **目标**：将已完成变更归档，同步规约。
 
-**Agent**：`general-purpose`
+**Agent**：`engineering-technical-writer`（技术文档工程师）
 
 **执行**：
 
@@ -281,6 +331,8 @@ opsx-archive "my-change-name"
 
 **触发**：任何时候出 bug
 
+**Agent**：`testing-reality-checker`（现实检验者，**只诊断，修复回流 Phase 3**）
+
 **Skill**：`diagnosing-bugs`
 
 **6 阶段循环**：
@@ -303,6 +355,7 @@ opsx-archive "my-change-name"
 ├── README.md                    ← 本文件
 ├── package.json                 ← 项目元信息
 ├── .opencode/                   ← 系统文件（勿手动编辑）
+│   ├── agents/                  ← 精选专家 Agent（12 个，agency-agents-zh）
 │   ├── commands/opsx-*          ← OpenSpec 命令
 │   └── skills/openspec-*        ← OpenSpec 技能
 ├── docs/
@@ -330,14 +383,14 @@ opsx-archive "my-change-name"
 # 安装
 git clone https://gitee.com/October123123/openspec-workflow.git
 cd openspec-workflow
-npx skills@latest add mattpocock/skills --yes
+# 技能与专家 Agent 均已内置（.opencode/skills/ + .opencode/agents/），无需额外安装
 
 # 跑一次完整变更
-/grill-with-docs "我想要..."
-opsx-propose "my-change"
-opsx-apply "my-change"
-/code-review
-opsx-archive "my-change"
+/grill-with-docs "我想要..."          # @product-manager
+opsx-propose "my-change"             # @engineering-software-architect
+opsx-apply "my-change"               # @engineering-frontend-developer / @engineering-backend-architect
+/code-review                         # @engineering-code-reviewer（只审不修）
+opsx-archive "my-change"             # @engineering-technical-writer
 
 # 定期维护
 /improve-codebase-architecture
@@ -349,13 +402,13 @@ opsx-archive "my-change"
 
 | 你的场景 | 走哪条路 |
 |----------|---------|
-| 新想法/需求来了 | Phase 0 → grilling 对齐 |
-| 需求已对齐 | Phase 1 → opsx-propose |
-| 规约/契约已写好 | Phase 2 → 质检 |
-| 质检通过 | Phase 3 → opsx-apply（TDD 强制） |
-| 代码已提交 | Phase 4 → code-review |
-| 审查通过 | Phase 5 → opsx-archive |
-| 出 bug 了 | diagnosing-bugs |
+| 新想法/需求来了 | Phase 0 → `@product-manager` grilling 对齐 |
+| 需求已对齐 | Phase 1 → `@engineering-software-architect` opsx-propose |
+| 规约/契约已写好 | Phase 2 → `@project-manager-senior` 质检 |
+| 质检通过 | Phase 3 → `@engineering-frontend-developer` / `@engineering-backend-architect` opsx-apply（TDD 强制） |
+| 代码已提交 | Phase 4 → `@engineering-code-reviewer` code-review |
+| 审查通过 | Phase 5 → `@engineering-technical-writer` opsx-archive |
+| 出 bug 了 | `@testing-reality-checker` 诊断 → Phase 3 修复 |
 | 代码库感觉越来越乱 | improve-codebase-architecture |
 | 规约需要同步远端 | opsx-sync |
 
