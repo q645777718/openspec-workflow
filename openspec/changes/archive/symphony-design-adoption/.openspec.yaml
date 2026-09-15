@@ -1,0 +1,26 @@
+schema: spec-driven
+name: symphony-design-adoption
+created: 2026-09-14T00:00:00+08:00
+status: archived
+capabilities:
+  - name: state-machine-semantics
+    description: >
+      流水线状态机语义：每次阶段启动前 reconcile 上游产物（检测 drift）、blocked 作为一等状态、
+      区分微调回流与推倒重来两种返工模式、attempt 计数进入执行契约。
+  - name: gate-quality
+    description: >
+      门禁质量：阶段启动前的 preflight 校验（技能/agent/上游产物存在性）、门禁分级
+      fatal/advisory 与超时预算、Validation Matrix 与 Definition of Done 成为 spec 必需章节、
+      Phase 4 审查意见逐条表态纪律。
+  - name: progress-observability
+    description: >
+      可观测性：每个 change 恰好一份持久 workpad（只编辑不新建、开工先 reconcile、顶部环境戳、
+      底部 Confusions 段）、进度条目携带 change/phase/agent/ticket/attempt 结构化字段。
+  - name: doc-config-governance
+    description: >
+      文档与配置治理：AGENTS.md / WORKFLOW.md / README.md 单一所有权分工、
+      修复 openspec/config.yaml 的幽灵技能引用与路径错误、清理 3 个专家文件的人设残留。
+  - name: glossary-and-contract-precedence
+    description: >
+      词汇表与契约原则：流水线自身词汇表与目标项目 CONTEXT.md 分离（落于 docs/glossary.md）、
+      确立「实现可以是 spec 的超集但不得与 spec 冲突，语义变化必须在同一 change 内更新 spec」。

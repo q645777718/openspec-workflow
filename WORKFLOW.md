@@ -1,54 +1,167 @@
 # OpenSpec Workflow — 完整执行流程（专家配对版）
 
-6 阶段多 Agent Pipeline，角色由 [agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh) 精选专家担任。
-每个专家的定义文件在 `.opencode/agents/`，职责边界（硬约束）附在文件末尾。
+**本文件的权威范围 = 操作性内容（"怎么做"）**：各阶段执行步骤与阶段进入协议、`preflight` / `reconcile` / `blocked` 出口、返工注入语义、门禁超时预算、产物落点。
 
-## 专家配对总览
+**判定规则**：问题答案若为"按什么步骤做 / 超时多少" ⇒ 归本文件；若为"应该由谁做 / 是否阻断" ⇒ 归规则文档 [`AGENTS.md`](AGENTS.md)；若为"新用户怎么开始" ⇒ 归引导文档 [`README.md`](README.md)。
 
-| 阶段 | 专家 Agent（slug） | 人设 | 核心职责 |
-|------|-------------------|------|---------|
-| 全流程 | `agents-orchestrator` | 智能体编排者 | 只路由、只传递产物 |
-| Phase 0 | `product-manager` | 产品经理 | 需求对齐 + 术语表 |
-| Phase 1 | `engineering-software-architect` | 软件架构师 | Seam 设计 + 规约 |
-| Phase 2 | `project-manager-senior` | 高级项目经理 | 方案质检（只审不修） |
-| Phase 3 | `engineering-frontend-developer` / `engineering-backend-architect` | 前端 / 后端 | TDD 实现 |
-| Phase 3 支援 | `engineering-git-workflow-master` | Git 工作流大师 | 提交规范（按需） |
-| Phase 4 | `engineering-code-reviewer` | 代码审查员 | 双轴审查（只审不修） |
-| Phase 4 支援 | `testing-api-tester` / `testing-performance-benchmarker` | API 测试员 / 性能基准师 | 出证据（按需，不评判） |
-| Bug 诊断 | `testing-reality-checker` | 现实检验者 | 只诊断，修复回流 Phase 3 |
-| Phase 5 | `engineering-technical-writer` | 技术文档工程师 | 归档 + 同步 |
+**同一事实只有一个权威落点**：本文件**不复制**决策性内容 —— 四条铁律、阶段路由表、专家与技能清单、门禁分级结论一律以链接引用 [`AGENTS.md`](AGENTS.md)；本文件只写**操作**（步骤、出口、超时值），不写"谁该 fatal"这类判定。
 
-**四条铁律**（修复原版职责混乱）：
+本文件定义 **6 阶段**多 Agent Pipeline 的**执行细节**（阶段数与阶段名以本文各阶段小节为唯一权威落点）。专家定义文件在 `.opencode/agents/`，职责边界（硬约束）附在文件末尾，清单见 [`AGENTS.md` §专家与技能清单](AGENTS.md)。
 
-1. **编排者不干活** — `agents-orchestrator` 只做路由和产物传递，不设计、不写码、不下审查结论。
-2. **裁判不修理工** — Phase 2 质检和 Phase 4 审查都只出报告；发现 bug 一律回流 Phase 3 修复，裁判只验证回归。
-3. **边界即法律** — 每个专家文件末尾的「🚧 职责边界」是硬约束，与其人设冲突时以边界为准。
-4. **单一对外入口** — 用户只与**主 Agent** 交付。12 个专家全部 `mode: subagent`，不进入主 Agent 选择器，只能由主 Agent 按路由表调用；专家产物一律回流主 Agent 汇总汇报，专家永远不直接面向用户。
+---
 
-```
-Phase 0        Phase 1        Phase 2        Phase 3        Phase 4        Phase 5
-───────        ───────        ───────        ───────        ───────        ───────
-对齐    ──►   设计+规约 ──►   方案质检 ──►   实现    ──►   审查    ──►   归档+同步
- │              │              │              │              │              │
- ▼              ▼              ▼              ▼              ▼              ▼
-product-     engineering-   project-      engineering-   engineering-   engineering-
-manager      software-      manager-      frontend/      code-          technical-
-+            architect      senior        backend-       reviewer       writer
-grill-       +              (只审不修,    developer/     (只审不修)     +
-domain-      research       QC清单内嵌)   architect      +              openspec-
-modeling     +                            +              diagnosing-   archive
-             codebase-                     git-workflow-  bugs→回流P3    + sync
-             design                        master(按需)   (reality-
-             +                                            checker)
-             to-spec
-             +
-             to-tickets
-                                      ▲                            │
-                                      └────── 修复回流 ←───────────┘
+## 阶段进入协议（唯一派发入口）
 
-全流程路由：agents-orchestrator（不产出任何阶段实质产物）
-单一对外入口：用户 ⇄ 主 Agent（专家均为 subagent，由主 Agent 调度）
-```
+任何阶段派发**必须且只能**经由本协议；动作序列固定为 **preflight → reconcile → 派发**，顺序不可交换、不可省略。
+
+**不存在旁路派发**：既不经过 preflight 也不经过 reconcile 的派发视为**无效**，其产出不得进入下游门禁。
+
+本协议的**骨架只在本节定义一次**；`preflight` 的校验内容与门禁分级 / 超时预算见下方「门禁质量」一节（此处**只引用，不复制**）。
+
+### reconcile：比对语义（三分支，全部由规则给定）
+
+每次阶段派发**前**，必须比对：**本次读到的上游产物集内容哈希** 与 **上游门禁通过时记录在台账中的基准哈希**。
+
+1. 哈希**相等** → 允许派发；
+2. 哈希**不等** → 判定 **drift**（见下）；
+3. 台账中**不存在对应的门禁记录行** → **按 drift 处理**（"没有基准可比对"不等于"上游可信"）。
+
+比对的对象是**哈希字符串**：不做内容比对、不做时间戳比对、不引入人工判断。
+
+### reconcile 基准哈希（`baseline-hash`）：覆盖集 / 算法 / 记录 / 责任 / 时机
+
+| 项 | 规定 |
+|----|------|
+| **覆盖集** | 每个 `gate fatal` 门禁的「被审产物集」；基准哈希是该集合的**单一聚合内容哈希**。集合成员一律以**文件内容**为单位 |
+| **算法** | 见下方「算法（可按文复算）」 |
+| **记录位置** | 台账（workpad）的「门禁记录」行 `baseline-hash` 列 |
+| **写入者** | **主 Agent 独占**（裁判专家只在报告中给出"被审产物集清单 + 结论"，**不写台账**） |
+| **时机** | 收到该 `gate fatal` 门禁 `pass` 结论之后、勾选该阶段 exit criteria 之前 |
+| **缺失后果** | 未写入基准哈希 ⇒ 该门禁**不成立**；「写入基准哈希」必须出现在对应阶段的 exit criteria 中 |
+
+**禁用的取哈希方式**：任何依赖版本控制命令的取法（**不得依赖 `git`**）；不得做模糊匹配；不得以时间戳作回退基准。
+
+**算法（可按文复算；规则层内的唯一定义点 = 本节，溯源见本 change 的设计说明 §4.2）**
+
+规范化 `norm(f)`（对每个成员文件）：
+
+1. 去除 UTF-8 BOM；
+2. 行尾 `CRLF` / `CR` 统一为 `LF`；
+3. 删除每行行尾的空白字符（空格与 Tab）；
+4. 文件末尾多余空行压缩为单个 `LF`；
+5. 空文件视为空串。
+
+哈希与聚合：
+
+- 单文件：`h(f) = sha256(norm(f))`，取十六进制小写**全 64 位**（仅用于聚合，**不写入台账**）；
+- 聚合：`baseline = sha256(join_{f ∈ sort_by_path(集合)}( path(f) + "\n" + h(f) + "\n" ))`，取十六进制小写**前 12 位**写入台账；
+- 比较 = 写入台账的 **12 位**字符串相等。
+
+**集合不完整**：被审产物集**为空**、或任一成员缺失 ⇒ 该门禁**不得通过**（由 preflight 拦截）。
+
+### drift 的后果与路由（固定五步，无判断空间）
+
+1. **不派发**本阶段；
+2. 该门禁及其**全部下游门禁**结论级联标记为**作废**；
+3. **判定返工模式**（`微调回流` / `推倒重来`；判定权四级见 [`AGENTS.md`](AGENTS.md) 的 Routing Rules 段）；
+4. **退回**产出该被审产物集的阶段，经本协议重新进入；
+5. 重过门禁 → 写入**新的**基准哈希 → 才允许重新向下游派发。
+
+台账之外的任何产物（规约、契约、报告、诊断单）都不得成为"实际状态"的载体：**状态只存在于台账**（单一权威状态）。
+
+### blocked 出口（一等状态，与 pass / return 互斥）
+
+- `blocked` **不是**失败重试、**不是**返工、**不是**降级放行；
+- 进入 blocked 的专家必须产出**三段式 brief**：① **缺什么**（具体到密钥名 / 权限 / 决策项）② **为什么它阻塞验收**（指出哪条 exit criteria 因此无法判定）③ **需要人做什么具体动作**（形状见 `.superpowers/sdd/task-brief-template.md`）；
+- 流水线**停在当前阶段**等待人类输入：不自动重试、不自动延长超时、不跳过；
+- **禁止条款**：若某阶段能在**显式记录假设**的前提下继续推进，则**禁止**声明 `blocked` —— `blocked` 只用于"不解决就无法判定验收"的情形；
+- `blocked` 状态**不计入** phase timeout。
+
+### 派发（③）与 attempt 注入
+
+派发 subagent 时必须携带：专家定义 + 任务 + 方法论技能 + 输出契约 + ticket + **`attempt`**。
+
+- `attempt = 1` = **首次 kickoff**；
+- `attempt > 1` 且返工模式为 **`微调回流`** ⇒ **续做**：prompt 必须显式写"**从当前状态续做，不要重做已完成的调查**"；
+- 返工模式为 **`推倒重来`** ⇒ `attempt` 归 **1**，**重新 kickoff**（废弃旧产物，已完成的调查不复用）。
+
+**attempt 计数语义**：`微调回流` 递增（n → n+1）；`推倒重来` 归 1。注入 prompt 必须与 attempt 对应的模式语义一致。
+
+### 阶段出口（⑤）：门禁裁决与写入基准哈希
+
+阶段出口按固定顺序执行：
+
+1. **门禁裁决**：裁判专家给出结论（`pass` / `return`（必须附**返工模式**）/ `blocked`）；
+2. **写入基准哈希**：收到 `pass` 后由**主 Agent** 写入台账「门禁记录」行（`baseline-hash` + `mode` + `attempt`）；
+3. **勾选 exit criteria** → 经本协议进入下一阶段。
+
+**缺基准哈希 ⇒ 该门禁不成立**（下游 reconcile 会按 drift 处理）。
+
+### 台账纪律（进入阶段时执行）
+
+**① 单一持久 workpad（三条例律，无例外）**
+
+1. 一个 change **恰好一份** workpad（台账），且只**编辑**不**新建**；
+2. **禁止另发总结文件**（"总结 / 汇报 / 进展"类文件一律不得新建）—— 任何阶段性总结都写回同一份 workpad。理由：一旦分叉，reconcile 就没有稳定载体可比（"哪个文件说了门禁结论"重新变成不可判定问题）；
+3. change 的运行状态**只存在于该 workpad**（单一权威状态）—— 规约、契约、报告、诊断单一律不得成为"实际状态"的载体；它们都是**产物**。
+
+**② 开工前先 reconcile 台账（三步固定）**
+
+与"上游产物 drift 检测"是**两件不同的事**，不可互相替代：
+
+1. **勾掉已完成**条目；
+2. **修正计划**（含"哪些 ticket 的验收标准已不成立"）；
+3. **确认验收标准仍然成立**。
+
+**③ 临时性验证改动必须记录并回滚**
+
+为验证而做的临时改动（临时日志、临时开关、临时文件）**必须随做随记**在台账："做了什么 / 何时 / 是否已回滚"；**回滚必须发生在阶段退出之前** —— 未回滚的临时改动视为遗留污染，不得进入该阶段的出口门禁。
+
+> **台账的形状**（环境戳固定一行 / `target` / `change` / 门禁记录表 / 进度条目 / `Confusions` 段）由**台账模板** `.superpowers/sdd/progress.md` 固定；写入权分工（门禁记录行仅主 Agent；进度与 `Confusions` 由派发中的专家，限自身 ticket 区段）见 [`AGENTS.md`](AGENTS.md)。
+
+---
+
+## 门禁质量（preflight 校验、门禁清单与超时预算）
+
+### preflight：阶段启动前的机械校验（**本节为唯一定义点**）
+
+每个阶段启动前，协议必须校验**三件事**：
+
+1. **技能存在性**：配置清单为**本阶段**引用的技能名，在技能库中存在对应的技能目录；
+2. **专家存在性**：本阶段路由到的专家名，在专家定义集中存在；
+3. **上游产物存在性**：本阶段的上游产物集**存在且非空**（产物集定义见本文「阶段进入协议」的被审产物集）。
+
+任一不过 ⇒ **拦截并停在当前阶段**：不崩溃、不跳过、不硬着头皮上、不"先跑起来再说"。拦截后的正确动作是**报告并停下**（可转 `blocked`），**不是**自动修正。
+
+preflight 只做**存在性核对**，不做语义判断（"技能质量好不好"不是 preflight 的问题）。
+
+### 门禁清单（分级引用 + 被审产物集 + 超时预算）
+
+**分级判定**（谁该 fatal）属决策，权威落点 = [`AGENTS.md`](AGENTS.md)；下表是本文件的**操作侧**内容（超时预算 + 被审产物集），机器可读字段见 `openspec/config.yaml` 的 `gates:` 段。同一事实不得有两个不同值。
+
+| gate-id | 阶段 | 被审产物集（基准哈希覆盖范围） | phase timeout | per-ticket timeout |
+|---------|------|-------------------------------|---------------|--------------------|
+| G0 | Phase 0 出口 | 变更清单 + 提案 + 领域模板 + 本次新增决策记录 | 45 min | — |
+| G2 | Phase 2 质检 | 规约集（本 change 全部 spec）+ 契约 + 设计说明 | 30 min | — |
+| G3 | Phase 3 出口 | 规约集 + 契约 + 实现产物集（= 契约中各 ticket 的落地文件清单去重） | 180 min | 30 min（**可按 ticket 覆盖**） |
+| G4 | Phase 4 审查 | 实现产物集 + 规约集 | 60 min | — |
+| G5 | Phase 5 归档 | 归档目录内容清单 + 同步结果 | 20 min | — |
+| GA | 架构体检（独立流程） | 体检报告 | 无硬超时（仅记录） | — |
+| GB | 台账 `Confusions` 内容质量 | 台账 `Confusions` 段 | 无硬超时（仅记录） | — |
+| GC | 新术语入词汇表 | 规约集 + 契约 + 词汇表 | 无硬超时（仅记录） | — |
+
+- **Phase 1 不单设门禁**：其验收由 G2（Phase 2 质检）承担。Phase 1 只有**阶段预算** 60 min —— 阶段预算**不是**门禁条目，不得写成门禁。理由：门禁必须同时给出被审产物集，而 Phase 1 的产物正是 G2 的被审对象；单设一个无产物集的门禁会与"空产物集 ⇒ 门禁不得通过"直接冲突。
+- **不存在"空被审产物集"的门禁条目**：被审产物集**为空**、或任一成员缺失 ⇒ 该门禁**不得通过**（由 preflight 拦截）。
+- **超时语义 = 报告并停下**（可转 `blocked`）；**禁止**自动重试、**禁止**自动延长、**禁止**自动降级放行。
+- `blocked` 状态**不计入** phase timeout（等待人类输入不属于挂起）。
+- 独立流程（架构体检）为 advisory，声明"无硬超时"（仅记录）。
+
+### per-ticket 超时预算的覆盖规则
+
+- 默认值 **30 min** 为**下限**；宽粒度 ticket（跨多文件 / 多类规则）可声明更高的预算（建议 60–90 min）。
+- **覆盖值必须有声明位置**：写在**执行契约的 implementation notes** 中（形如"**per-ticket 超时预算声明**：90 min"）；**不得隐式放宽**。
+- 逐 ticket 推进的阶段（Phase 3）同时受 **phase timeout（180 min）** 与 **per-ticket timeout（默认 30 min / 可覆盖）** 两级约束。
+- 设计期默认值可由用户或主 Agent 调整；调整须在**同一 change 内回写本节与 `openspec/config.yaml` 的 `gates:` 段**（同一事实不得有两个不同值）。
 
 ---
 
@@ -59,6 +172,16 @@ modeling     +                            +              diagnosing-   archive
 **Agent**: `product-manager`（路由由 `agents-orchestrator` 完成）
 
 **Skills**: `grill-with-docs` + `domain-modeling`
+
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段门禁 = `G0`（**分级判定**见 [`AGENTS.md`](AGENTS.md)；**超时预算**见本文「门禁质量」节）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
 
 ### 执行步骤
 
@@ -90,6 +213,7 @@ modeling     +                            +              diagnosing-   archive
 - [ ] CONTEXT.md 已更新
 - [ ] ADR 已记录（如需）
 - [ ] 用户确认
+- [ ] **写入基准哈希**（门禁 G0：被审产物集 = 变更清单 + 提案 + 领域模板 + 本次新增决策记录；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项即该门禁不成立**
 
 ---
 
@@ -100,6 +224,16 @@ modeling     +                            +              diagnosing-   archive
 **Agent**: `engineering-software-architect`
 
 **Skills**: `research` + `codebase-design` + `to-spec` + `to-tickets`
+
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段**不单设门禁**（其验收由 `G2` 承担）；**阶段预算** = 60 min（阶段预算**不是**门禁条目）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
 
 ### 执行步骤
 
@@ -113,19 +247,32 @@ modeling     +                            +              diagnosing-   archive
    └─ 小接口面积
 ③ to-spec — 把 Phase 0 对齐结论综合成规约文档（不做访谈）
 ④ to-tickets — 生成执行契约：tracer-bullet 垂直切片 tickets + 阻塞边（blocking edges）
+⑤ 新术语入表自查（advisory，但**必须记录结论**）：
+   ├─ 提取本 change **引入或改义**的机制术语（规约集与契约中的加粗术语）
+   ├─ 逐条在词汇表 `docs/glossary.md` 检索 —— 判据：命中率 100%，且命中条目含 `_Avoid_` 反例清单
+   ├─ 未入表 → 在同一 change 内补入词汇表条目（含反例清单）
+   └─ 已入表但语义有变 → 在同一 change 内回写该条目（SPEC 优先的同构条款，回写触发 drift 见 `AGENTS.md`）
+⑥ 副本同步条自查（**仅规则变更类 change**；本步骤只负责**写入**，其核对是 Phase 2 的 **fatal** 项）：
+   ├─ 判据：本 change 是否改动**规则层规则**（规则文档 / 执行文档 / 词汇表 / 配置清单）？
+   ├─ 是 ⇒ 在**承载该改动的 capability** 的 `## Definition of Done` 中写入一条：
+   │   「**运行时副本已同步，且其派生标记的 `revision` 已更新**」（措辞为"**至少一份**"：其余 capability 以**引用**覆盖，不逐份复制）
+   └─ **落地顺序**：副本同步必须晚于规则集的**末次写入**（副本是编译产物：规则集先冻结、副本后同步）；
+       未获用户显式授权时，该条按**降级条件**处理，并在规约中标注"未授权时按降级条件处理"（判定规则见 `AGENTS.md`）
 ```
 
 ### 产出
 - `openspec/changes/{name}/specs/` — 规约
-- `openspec/changes/{name}/execution-contract` — 契约（tickets 形式，Phase 3 按依赖序执行）
+- `openspec/changes/{name}/execution-contract.md` — 契约（tickets 形式，Phase 3 按依赖序执行）
 
 ### 边界
 - ✅ 只定义问题域、Seam、spec、contract；全文使用 CONTEXT.md 词汇
 - ❌ 不写实现代码；spec 不含具体文件路径或代码片段；不改变 Phase 0 确认的需求范围
 
 ### 质量要求
-- 使用 CONTEXT.md 词汇表
+- **领域术语**使用 `CONTEXT.md`；**机制术语**使用 [`docs/glossary.md`](docs/glossary.md)（唯一权威定义点，不造同义词）
 - 模块接口必须明确 seam 位置
+- 术语入表自查已执行并记录结论（见执行步骤 ⑤）
+- 规则变更类 change 的副本同步条已写入**至少一份**规约的 `Definition of Done`（见执行步骤 ⑥）
 
 ---
 
@@ -137,6 +284,16 @@ modeling     +                            +              diagnosing-   archive
 
 **Skill**: 无外部技能依赖 — QC 检查清单内嵌于该专家的职责边界（上游技能库不存在 plan-qc，刻意不引用以防幻觉）
 
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段门禁 = `G2`（**分级判定**见 [`AGENTS.md`](AGENTS.md)；**超时预算**见本文「门禁质量」节）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
+
 ### 检查项
 
 ```
@@ -145,12 +302,34 @@ modeling     +                            +              diagnosing-   archive
 □ 可测试性（spec 中的功能是否可以验证？）
 □ Contract 中的 seam 是否正确？
 □ 范围是否合理（不多不少？）
-□ 术语与 CONTEXT.md 一致？
+□ 术语与 CONTEXT.md 一致？（领域术语）
 □ 设计决策不违反现有 ADR？
+□ 术语入表复核 —— 分级 **advisory**：不阻断 pass，但**必须记录结论**
+   ├─ 提取规约集与契约中的加粗术语（及疑似机制术语）
+   ├─ 逐条在词汇表 `docs/glossary.md` 检索
+   └─ 判据：命中率 100%，且命中条目含 `_Avoid_` 反例清单；结论写入质检报告与台账进度条目
+□ Validation Matrix 格式合规 —— 分级 **fatal**
+   ├─ 章节存在性**行首锚定** `^## Validation Matrix$`，每份规约**恰好 1 次**（**不得**用全文子串搜索：规约正文含该标题名的说明文字，子串搜索会假通过）
+   ├─ 六列齐备（验证项 ID / 验证项 / 验证方式 / 通过判据 / 验证阶段 / 分级）
+   ├─ ID 采用 `<能力前缀>-R<需求号>-<序号>` 且全 change 内唯一；跨能力核对行 `-X-` 必须为 advisory
+   └─ 无"人工判断是否合理"这类不可重复的验证方式
+□ Definition of Done 格式合规 —— 分级 **fatal**
+   ├─ 章节存在性**行首锚定** `^## Definition of Done$`，每份规约**恰好 1 次**
+   ├─ 逐条可判 true/false；含三条固定项（全部 fatal 验证项通过 / advisory 已记录结论 / 范围条款）
+   └─ **规则变更类 change 的副本同步条存在性**（并入本项 ⇒ 同属 **fatal**）：
+      ├─ 机械核对：本 change 改动**规则层规则**时，在规约集内逐份**检索**「运行时副本已同步」与「派生标记的 `revision` 已更新」两个可检索要件
+      │   ⇒ **命中 ≥ 1 份 = 通过**（措辞为"至少一份"，其余 capability 以引用覆盖亦算满足）；**命中 0 份 = fatal 不通过**（退回 Phase 1 补齐）
+      ├─ 本项只核对**条款存在性**；「副本已实际同步、且派生标记的 `revision` = 规则集当前 `revision`」须待**同步动作完成之后**由该条自身的验收环节判定，**不得**据此在 Phase 2 判不通过
+      └─ **未获用户显式授权**时该条按**降级条件**处理（`advisory`：只记录不阻断、**不判不通过**），但必须在报告与台账显式声明「运行时副本未同步 ⇒ 本变更在运行时不生效（死文档状态）」
+□ **R↔V 覆盖差集为空** —— 分级 **fatal**
+   └─ 逐份解析矩阵 ID 中段的 `R<需求号>` 集合，与 `### R<n>` 集合求差集：**差集必须为空**（每条 Requirement 至少 1 行）
+□ 规约集内**不得出现文件路径与代码片段** —— 分级 **fatal**
+   └─ 无以 `/` 起始的路径、无带扩展名的文件名（frontmatter 的 `capability` / `change` / `status` 除外）、无代码块中的实现片段
 ```
 
 ### 产出
-- 质检报告，结论只能是：`pass` / `return-to-phase-1` / `return-to-phase-0`
+- `openspec/changes/{name}/qc-report.md` — 质检报告，结论只能是：`pass` / `return-to-phase-1` / `return-to-phase-0`
+- `return` 类结论**必须**声明**返工模式**（`微调回流` / `推倒重来`）—— **缺模式字段的报告不成立**（判定权四级见 [`AGENTS.md`](AGENTS.md) 的 Routing Rules 段）
 
 ### 边界
 - ✅ 只出质检报告
@@ -160,6 +339,12 @@ modeling     +                            +              diagnosing-   archive
 - **通过** → Phase 3
 - **需修改** → 退回 Phase 1（附 findings）
 - **拒绝** → 退回 Phase 0（需求本身有问题）
+
+### 门禁记录与阶段出口（G2）
+
+- 结论为 `pass` ⇒ **写入基准哈希**（门禁 G2）：由**主 Agent** 写入台账「门禁记录」行（`baseline-hash` = 被审产物集〔规约集 + 契约 + 设计说明〕的聚合内容哈希 + `mode` + `attempt`）；
+- **缺基准哈希 ⇒ 该门禁不成立**，不得向下游派发（下游 reconcile 会按 drift 处理）；
+- `return` ⇒ 依 `AGENTS.md` 的返工模式判定权执行，退回目标阶段并**经阶段进入协议重新进入**。
 
 ---
 
@@ -171,6 +356,17 @@ modeling     +                            +              diagnosing-   archive
 **支援**: `engineering-git-workflow-master`（提交规范，按需）+ `resolving-merge-conflicts`（冲突解决，按需）
 
 **Skills**: `tdd` + `implement`
+
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段门禁 = `G3`（逐 ticket 推进：**phase timeout 180 min + per-ticket timeout 30 min**，可按 ticket 覆盖，见本文「门禁质量」节）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
+- **逐 ticket 的 reconcile**：每张 ticket 开工前都要对上一张的产出去 reconcile（防「改完 A 再改 B 时 A 被动过」）
 
 ### 执行步骤
 
@@ -191,6 +387,9 @@ modeling     +                            +              diagnosing-   archive
 ② implement — 按 tickets 依赖序集成构建（tracer-bullet 逐张推进）
 ③ 定期跑 typecheck，最后跑全量测试
 ④ 提交到当前分支（遵循约定式提交，必要时 @engineering-git-workflow-master；遇 merge/rebase 冲突加载 resolving-merge-conflicts）
+⑤ attempt 注入（依 ticket 的 `attempt` 字段与返工模式决定 prompt 语义）：
+   ├─ attempt = 1（或推倒重来后归 1）⇒ 首次 kickoff：按契约从零实现
+   └─ attempt > 1 且模式 = 微调回流 ⇒ 续做：prompt 必须显式写"从当前状态续做，不要重做已完成的调查"
 ```
 
 ### 产出
@@ -202,11 +401,21 @@ modeling     +                            +              diagnosing-   archive
 - ✅ 只按 contract 实现；TDD red→green 不可跳步
 - ❌ 不扩大 scope；不测私有方法；不做审查（那是 Phase 4 的事）
 
+### 审查意见表态（Phase 4 退回后必做）
+
+Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态**：`accept` / `clarify` / `justified pushback`。
+
+- **改代码之前先声明**所采取的模式：表态必须在**任何修复动作之前**落盘，禁止"先改一部分再声称已修复"；
+- 表态记录落在**台账进度条目**（字段：`ticket` + `attempt` + 意见编号 + 表态 + 理由），**不另发文件**；
+- **未表态的意见视为未处理** ⇒ Phase 4 复审**不通过**；
+- 本角色**无权改判**返工模式，只能记录异议；异议若源于信息缺失且阻塞验收则走 `blocked`。
+
 ### 进入下一阶段条件
 - [ ] 全部测试通过（green）
 - [ ] 测试通过 seam 验证外部行为
 - [ ] 无测试污染（实现耦合、循环断言、水平切片）
 - [ ] 已提交
+- [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + 实现产物集〔契约中各 ticket 的落地文件清单去重〕；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项即该门禁不成立**
 
 ---
 
@@ -218,6 +427,16 @@ modeling     +                            +              diagnosing-   archive
 **支援**: `testing-api-tester` / `testing-performance-benchmarker`（出证据，按需，不评判）
 
 **Skills**: `code-review`
+
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段门禁 = `G4`（**分级判定**见 [`AGENTS.md`](AGENTS.md)；**超时预算**见本文「门禁质量」节）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
 
 ### 执行步骤
 
@@ -253,16 +472,29 @@ modeling     +                            +              diagnosing-   archive
 ```
 
 ### 产出
-- 审查报告（双轴），结论只能是 `pass` / `return-to-phase-3`
+- `openspec/changes/{name}/review-report.md` — 审查报告（双轴），结论只能是 `pass` / `return-to-phase-3`
+- `return` 类结论**必须**声明**返工模式**（`微调回流` / `推倒重来`）—— **缺模式字段的报告不成立**
 - 如有 bug：诊断单（不是修复代码）
 
 ### 边界
 - ✅ 只出报告和诊断单
 - ❌ 不直接修改实现代码 —— 修复是 Phase 3 实现专家的职责
 
+### 表态完整性核对（复审前必做）
+
+- 逐条核对 Phase 3 是否已对**每条**意见（含 inline）在台账表态（`accept` / `clarify` / `justified pushback`）；
+- 表态记录字段完整性：`ticket` + `attempt` + 意见编号 + 表态 + 理由；
+- **未表态的意见视为未处理** ⇒ 复审结论**不得**为 `pass`，只能是 `return-to-phase-3`。
+
 ### 路由
 - **通过** → Phase 5
 - **需修复** → 退回 Phase 3（附诊断单）
+
+### 门禁记录与阶段出口（G4）
+
+- 结论为 `pass` ⇒ **写入基准哈希**（门禁 G4）：由**主 Agent** 写入台账「门禁记录」行（`baseline-hash` = 被审产物集〔实现产物集 + 规约集〕的聚合内容哈希 + `mode` + `attempt`）；
+- **缺基准哈希 ⇒ 该门禁不成立**；
+- 返工模式判定权四级（裁判声明必填 / 主 Agent 最终 / 接收方无权 / 用户可推翻）见 [`AGENTS.md`](AGENTS.md) 的 Routing Rules 段。
 
 ---
 
@@ -273,6 +505,16 @@ modeling     +                            +              diagnosing-   archive
 **Agent**: `engineering-technical-writer`
 
 **Skills**: `openspec-archive-change` + `openspec-sync-specs`
+
+### 阶段进入协议（派发前必做）
+
+派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+
+- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
+- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
+- **门禁与超时预算**：本阶段门禁 = `G5`（**分级判定**见 [`AGENTS.md`](AGENTS.md)；**超时预算**见本文「门禁质量」节）
+- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
+- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
 
 ### 执行步骤
 
@@ -286,11 +528,22 @@ modeling     +                            +              diagnosing-   archive
 
 ### 产出
 - `openspec/changes/archive/{name}/` — 只读归档
-- specs/ 已同步
+- `openspec/specs/` — **共享规约目录**（Phase 5 的同步目标；与 Phase 1 的变更局部规约目录 `openspec/changes/{name}/specs/` 是两个不同的落点，配置清单分开声明）
 
 ### 边界
 - ✅ 只做归档、同步、发布产物
 - ❌ 不修改实现代码；不改写已归档 spec 的语义
+
+### 阶段出口（G5）
+
+- 归档与同步完成 ⇒ 由**主 Agent**写入台账「门禁记录」行：`baseline-hash`（被审产物集 = 归档目录内容清单 + 同步结果）+ `mode` + `attempt`；
+- **缺基准哈希 ⇒ 该门禁不成立**；本阶段为流水线终点，无下游派发。
+
+**阶段完成条件**：
+
+- [ ] change 已归档到 `openspec/changes/archive/`
+- [ ] 共享规约已同步
+- [ ] **写入基准哈希**（门禁 G5）—— **缺此项即该门禁不成立**
 
 ---
 
@@ -324,7 +577,7 @@ modeling     +                            +              diagnosing-   archive
 **Skill**: `diagnosing-bugs`
 
 ```
-6 阶段循环：反馈循环 → 复现 → 假设 → 验证 → 修复 → 清理
+6 步循环：反馈循环 → 复现 → 假设 → 验证 → 修复 → 清理
 证据驱动：没有复现不动手；每个假设可证伪
 修复由 Phase 3 实现专家执行，reality-checker 负责诊断与回归验证
 后事分析 → 架构问题交给 improve-codebase-architecture
@@ -334,88 +587,22 @@ modeling     +                            +              diagnosing-   archive
 
 ## 稳定性护栏（跨阶段技能，内置于 `.opencode/skills/`）
 
-上游：[vinvcn/mattpocock-skills-zh-CN](https://github.com/vinvcn/mattpocock-skills-zh-CN)，同步快照见 `.opencode/skills/UPSTREAM.md`。
+稳定性护栏技能（`resolving-merge-conflicts` / `setup-pre-commit` / `handoff` / `wayfinder` / `prototype` / `writing-for-agents` / `grilling` / `setup-matt-pocock-skills`）的**挂载点与用途**属"谁用哪个技能"，权威落点 = [`AGENTS.md` §技能清单](AGENTS.md)（含上游快照标识与技能库同步记录的位置）。
 
-| 技能 | 挂载点 | 稳定性收益 |
-|------|--------|-----------|
-| `to-tickets` | Phase 1→3 交接 | 契约 = 带阻塞边的 tickets，Phase 3 按依赖序执行，交接不再靠自由文本 |
-| `resolving-merge-conflicts` | Phase 3 按需 | 冲突解决纪律：查原始意图、不发明新行为、跑 checks |
-| `setup-pre-commit` | 项目初始化（一次） | Husky + lint-staged + typecheck + test 提交钩子，物理拦截坏提交 |
-| `handoff` | 跨会话 | 交接文档规范，长变更跨 session 不断链 |
-| `wayfinder` | 大变更预处理 | 单会话装不下的工作先拆 decision tickets，防 Phase 3 迷路 |
-| `prototype` | 按需 | 一次性原型回答设计问题（wayfinder 配套） |
-| `writing-for-agents` | Phase 0/1/5 | CONTEXT.md / spec / AGENTS.md 写作规范（context pointer 提升触达率） |
-| `grilling` | Phase 0 依赖 | grill-with-docs 的访谈原语 |
+本文件只声明它们的**操作挂载时机**：Phase 3 按需（冲突解决）、项目初始化一次（提交钩子）、跨会话交接、大变更预处理、文档写作规范。
 
 ---
 
 ## 路由规则（Routing Rules）
 
-| 情形 | 路由到 |
-|------|--------|
-| 新想法 / 变更请求 | Phase 0 → `product-manager` |
-| 需求已对齐 | Phase 1 → `engineering-software-architect` |
-| Spec + contract 就绪 | Phase 2 → `project-manager-senior` |
-| QC 通过 | Phase 3 → `engineering-frontend-developer` / `engineering-backend-architect` |
-| 代码已提交 | Phase 4 → `engineering-code-reviewer` |
-| 审查通过 | Phase 5 → `engineering-technical-writer` |
-| 开发中发现 bug | `testing-reality-checker`（诊断）→ Phase 3（修复） |
-| 架构债 | `improve-codebase-architecture` → Phase 0 |
-| Spec 失同步 | 直接 `opsx-sync` |
-| 阶段推进 / 产物传递 | `agents-orchestrator`（只路由） |
+阶段与专家的**对应关系**属决策，权威落点 = [`AGENTS.md` §Routing Rules](AGENTS.md)。本文件不复制该表。
+
+各阶段的**出口条件**见本文各阶段小节的「进入下一阶段条件」/「门禁记录与阶段出口」/「阶段出口」段 —— 路由判定由主 Agent 依该段执行（不满足即**拦截并停在当前阶段**并退回对应阶段）。
 
 ---
 
-## 快速开始
+## 上手（不在本文件）
 
-### 1. 技能（已内置于 `.opencode/skills/`，中文版，无需安装）
+环境要求、安装、跑一次变更的**最短路径**与目录结构属引导内容，唯一权威落点 = [`README.md`](README.md)。
 
-```bash
-# 19 个流水线技能已随本项目提供（快照：9fb0161，见 .opencode/skills/UPSTREAM.md）
-# 如改用在线安装（与内置二选一，双装会导致技能重复）：
-# npx skills@latest add vinvcn/mattpocock-skills-zh-CN
-```
-
-### 2. 安装专家 Agent（已精选 12 个，勿全量安装 268 个——会稀释命中率）
-
-```bash
-# 专家已随本项目提供在 .opencode/agents/，如需重新生成：
-git clone https://github.com/jnMetaCode/agency-agents-zh.git
-cd agency-agents-zh && ./scripts/convert.sh --tool opencode
-# 然后按「专家配对总览」表格挑选对应的 {部门}-{专家}.md 放入 .opencode/agents/
-```
-
-### 3. 配置
-
-```bash
-# 运行一次初始化配置
-/setup-matt-pocock-skills
-```
-
-### 4. 执行一次变更
-
-```bash
-# Phase 0: 对齐（@product-manager）
-/grill-with-docs "我想要实现..."
-
-# Phase 1: 设计 + 规约（@engineering-software-architect）
-opsx-propose "my-change"
-
-# Phase 2: 方案质检（@project-manager-senior 自动调用）
-
-# Phase 3: 实现（@engineering-frontend-developer / @engineering-backend-architect）
-opsx-apply "my-change"
-
-# Phase 4: 审查（@engineering-code-reviewer，只审不修）
-/code-review
-
-# Phase 5: 归档（@engineering-technical-writer）
-opsx-archive "my-change"
-```
-
-### 架构体检
-
-```bash
-# 定期执行
-/improve-codebase-architecture
-```
+---

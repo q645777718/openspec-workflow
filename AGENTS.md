@@ -6,183 +6,140 @@
 
 ---
 
+## 本文件的权威范围与判定规则（决策性内容）
+
+三份流程文档各有**唯一切分维度**的所有权，**同一事实只有一个权威落点**，其余位置一律以**链接**引用（不复制内容）：
+
+| 文档（资产角色名） | 权威范围 | 判定规则 |
+|---------------|---------|---------|
+| **规则文档**（本文件 `AGENTS.md`） | **谁做什么** —— 路由表、四条铁律、门禁分级、专家与技能清单、配置入口 | 问题答案若为"应该由谁做 / 是否阻断" ⇒ 归本文件 |
+| **执行文档**（[`WORKFLOW.md`](WORKFLOW.md)） | **怎么做** —— 各阶段执行步骤与阶段进入协议、preflight / reconcile / blocked 出口、返工注入语义、门禁超时预算 | 问题答案若为"按什么步骤做 / 超时多少" ⇒ 归执行文档 |
+| **引导文档**（[`README.md`](README.md)） | **怎么上手** —— 环境要求、安装、跑一次变更的最短路径、目录结构 | 问题答案若为"新用户怎么开始" ⇒ 归引导文档；只允许**链接**流程细节 |
+
+**边界模糊处的分工**：门禁的**分级**（谁该 fatal）是决策，归本文件；门禁的**超时预算具体值**是操作，归执行文档。两份文档各自只写自己那一半，互不复制。
+
+**七个事实的唯一权威落点**（其余位置只允许链接）：
+
+| 事实 | 唯一权威落点 |
+|------|------------|
+| 阶段数 / 阶段名 / 各阶段执行细节 | 执行文档 [`WORKFLOW.md`](WORKFLOW.md) |
+| 专家数 / 技能数 | 本文件「专家与技能清单」 |
+| 门禁分级 | 本文件「门禁分级」段（判定规则与适用范围；门禁表字段见配置清单） |
+| 门禁超时值 | 执行文档 [`WORKFLOW.md`](WORKFLOW.md)（机器可读值见配置清单） |
+
+> 机制术语（workpad / reconcile / drift / blocked / attempt / gate 分级 / Validation Matrix / DoD …）的唯一权威定义点 = [`docs/glossary.md`](docs/glossary.md)，本文件只使用其术语，不另造同义词。
+
+---
+
 ## Pipeline Overview
 
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│                      Enhanced Multi-Agent Pipeline                       │
-│                                                                          │
-│  Phase 0: Alignment                                                      │
-│  Agent: product-manager (产品经理)                                       │
-│  Skills: grill-with-docs + domain-modeling                               │
-│  Output: CONTEXT.md + ADRs                                               │
-│  ↓                                                                       │
-│  Phase 1: Design & Spec                                                  │
-│  Agent: engineering-software-architect (软件架构师)                       │
-│  Skills: research + codebase-design + to-spec + to-tickets               │
-│  Output: openspec/changes/{name}/specs/ + execution-contract             │
-│  ↓                                                                       │
-│  Phase 2: Plan QC (review-only)                                          │
-│  Agent: project-manager-senior (高级项目经理)                             │
-│  Skills: —（QC 清单内嵌于专家边界，无外部技能）                            │
-│  Output: QC report (pass / return-to-phase-1 / return-to-phase-0)        │
-│  ↓                                                                       │
-│  Phase 3: Implementation                                                 │
-│  Agent: engineering-frontend-developer / engineering-backend-architect   │
-│  Support: engineering-git-workflow-master + resolving-merge-conflicts    │
-│  Skills: tdd + implement                                                 │
-│  Output: implementation code + tests                                     │
-│  ↓                                                                       │
-│  Phase 4: Code Review (review-only)                                      │
-│  Agent: engineering-code-reviewer (代码审查员)                            │
-│  Support: testing-api-tester / testing-performance-benchmarker (证据)    │
-│  Skills: code-review                                                     │
-│  Output: dual-axis report (pass / return-to-phase-3)                     │
-│  ↓                                                                       │
-│  Phase 5: Archive & Sync                                                 │
-│  Agent: engineering-technical-writer (技术文档工程师)                     │
-│  Skills: openspec-archive-change + openspec-sync-specs                   │
-│  Output: change moved to archive/, specs synced                          │
-└──────────────────────────────────────────────────────────────────────────┘
+各阶段的**执行细节**（步骤、产物、出口条件）不在本文件 —— 唯一权威落点是 [`WORKFLOW.md`](WORKFLOW.md)。
+本文件只定义**路由决策**（谁做什么）：
 
-Cross-cutting:
-  agents-orchestrator (智能体编排者) → 路由与阶段推进，不产出实质产物
-  testing-reality-checker (现实检验者) → Bug 诊断（只诊断，修复回流 Phase 3）
-  improve-codebase-architecture → 定期架构体检（产出进入 Phase 0）
-```
+| 阶段 | 主责专家（slug） | 路由性质 |
+|------|----------------|---------|
+| Phase 0 对齐 | `product-manager` | 人机对话：需求访谈与术语定义 |
+| Phase 1 设计 & 规约 | `engineering-software-architect` | 设计与规约（不写实现） |
+| Phase 2 方案质检 | `project-manager-senior` | **review-only**：只出质检报告 |
+| Phase 3 实现 | `engineering-frontend-developer` / `engineering-backend-architect` | 按契约实现（TDD） |
+| Phase 4 审查 | `engineering-code-reviewer` | **review-only**：只出双轴报告 |
+| Phase 5 归档 & 同步 | `engineering-technical-writer` | 归档与规约同步 |
 
-### 四条铁律
+> 上表中的阶段名为**引用**（用于表达路由决策）；**阶段数与阶段名的唯一权威落点 = 执行文档 [`WORKFLOW.md`](WORKFLOW.md)**，本文件不定义阶段细节。
+
+跨阶段与独立角色（编排者 / Bug 诊断 / 架构体检）见下方「Cross-Cutting & Independent」。
+
+## 四条铁律
 
 1. **编排者不干活** — `agents-orchestrator` 只路由、只传递产物。
 2. **裁判不修理工** — Phase 2 / Phase 4 只出报告；bug 一律回流 Phase 3 修复，裁判只验证回归。
 3. **边界即法律** — 专家文件末尾「🚧 职责边界」与其人设冲突时，以边界为准。
 4. **单一对外入口** — 用户只与主 Agent 交互。全部专家 `mode: subagent`，由主 Agent 按本文件路由表调度，产物回流主 Agent 汇总；专家不直接面向用户。
 
----
+**铁律的约束力延伸：状态机语义（规则层）**
 
-## Phase Details
+以下各条是**硬约束**（不是建议）；其操作步骤的唯一权威落点在执行文档：
 
-### Phase 0: Alignment
+- **`reconcile-before-dispatch` 有约束力**：阶段派发**前**必须完成上游门禁基准哈希的比对。**不等 ⇒ `drift`** —— 该门禁及其**全部下游门禁**结论**作废**，必须退回产出该被审产物集的阶段、重过门禁后重新派发；**台账中不存在对应的门禁记录行 ⇒ 按 `drift` 处理**（"没有基准可比对"不等于"上游可信"）。
+- **`blocked` 是一等状态**：与 `pass` / `return` 并列且**互斥** —— 缺权限 / 密钥 / 关键信息时走 `blocked`（**必须**产出三段式 brief：缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作），流水线**停在当前阶段**等待人类输入，不自动重试、不跳过。
+- **`blocked` 的禁止条款**：**若某阶段能在显式记录假设的前提下继续推进，则禁止声明 `blocked`** —— `blocked` 只用于"不解决就无法判定验收"的情形，不得用于逃避困难任务。
+- **单一权威状态**：一个 change 的运行状态**只存在于它的 workpad 台账**；规约、契约、报告、诊断单一律不得成为"实际状态"的载体。
+- **基准哈希链不可缺**：每个 `gate fatal` 门禁的**覆盖集 / 算法 / 记录位置 / 写入者 / 时机**由**执行文档单一定义**（唯一权威落点）；本文件只声明其后果 —— `pass` 之后未写入基准哈希 ⇒ **该门禁不成立**，下游必然按 `drift` 处理。
 
-**Agent:** `product-manager`
+**台账写入权分工（规则层）**
 
-**边界:** 只做需求访谈与术语定义；不写 spec、不做技术设计、不碰代码；用户未确认 shared understanding 不得进入下一阶段。
+| 台账位置 | 写入者 |
+|---------|-------|
+| **门禁记录行**（`gate-id` / 被审产物集 / `baseline-hash` / 结论 / `mode` / `attempt`） | **主 Agent 独占**；裁判专家只在报告中给出"被审产物集清单 + 结论"，**不写台账** |
+| **进度条目**与 **`Confusions` 段** | 派发中的专家，**限自身被派发 ticket 的区段**（其余区段不可写） |
 
-**Steps:**
-1. Load `grill-with-docs` skill
-2. Interview user one question at a time (grilling protocol)
-3. Sharpen fuzzy terms → update `CONTEXT.md` inline
-4. Identify hard-to-reverse decisions → offer ADR in `docs/adr/`
-5. Run `domain-modeling` to stress-test terminology with concrete scenarios
-6. Confirm user has reached shared understanding before proceeding
-
-**Exit criteria:**
-- [ ] CONTEXT.md updated with new/resolved terms
-- [ ] ADRs written for hard-to-reverse decisions (if any)
-- [ ] User confirmed shared understanding
+> 专家定义集侧的对应句子（"仅可写自身被派发 ticket 的区段"）落在 `.opencode/agents/*.md` 的「🚧 职责边界」。
+> 台账的**形状**（环境戳固定一行 / `target` / `change` / 门禁记录表 / 进度条目 / `Confusions` 段）由**台账模板** [`.superpowers/sdd/progress.md`](.superpowers/sdd/progress.md) 固定；台账的**填写纪律**（单一持久 workpad：恰好一份 / 只编辑不新建 / 禁止另发总结文件；开工前先 reconcile 台账；临时性验证改动记录并回滚）的唯一权威落点 = 执行文档 [`WORKFLOW.md`](WORKFLOW.md) 的「阶段进入协议」节。本段只声明**谁写什么**（决策），不复制形状与纪律（操作）。
 
 ---
 
-### Phase 1: Design & Spec
+## 门禁分级（fatal / advisory）：判定规则与适用范围
 
-**Agent:** `engineering-software-architect`
+每个门禁必须声明分级，取值域只有两个。**分级判定属决策，权威落点 = 本节**；具体门禁表、被审产物集与超时预算的字段形状落在**配置清单**，**超时数值**落在**执行文档**（本文件不写超时数值）。
 
-**边界:** 只定义问题域、Seam、spec、contract；不写实现代码；spec 不含具体文件路径/代码片段；不改变 Phase 0 确认的范围。
+**判定规则（怎么判）**：
 
-**Steps:**
-1. `research` — investigate requirements against existing codebase (primary sources, background notes)
-2. `codebase-design` — design module interfaces:
-   - Determine seams (where interface lives)
-   - Apply deletion test (verify module depth)
-   - Design for testability (accept deps, return results, small surface)
-   - Record design decisions in spec
-3. `to-spec` — synthesize aligned requirements into spec in `openspec/changes/{name}/specs/`
-4. `to-tickets` — produce execution contract as tracer-bullet tickets with blocking edges
+1. **gate fatal** —— 失败即**阻断**：必须退回或停下，不得放行。"它是某阶段交付的验收"或"下游门禁的成立以它为输入"时，必须判 fatal。
+2. **gate advisory** —— 失败**只记录不阻断**：必须被执行并**记录结论**（记录在台账进度条目或门禁记录行），但**不判不通过**、不改写流程走向。
+3. **不允许"未分级门禁"**：清单之外的门禁必须显式归入 fatal 或 advisory 之一。
+4. **不允许"空被审产物集"的门禁条目**：门禁必须同时给出被审产物集（供基准哈希使用）。某阶段的验收若由其下游门禁承担，就**不得**再单设一个空产物集门禁；某阶段的时长约束若只是**阶段预算**，就**不得**写成门禁条目。
 
-**Exit criteria:**
-- [ ] Spec written to `openspec/changes/{name}/specs/`
-- [ ] Module interfaces designed (seams identified)
-- [ ] Execution contract produced (tickets + blocking edges)
-- [ ] Uses CONTEXT.md vocabulary throughout
+**适用范围（本流水线的分级结论）**：
 
----
+| 分级 | 覆盖（gate-id） |
+|------|----------------|
+| **fatal —— 5 个阶段门禁** | `G0` Phase 0 出口、`G2` Phase 2 方案质检、`G3` Phase 3 出口、`G4` Phase 4 审查、`G5` Phase 5 归档 |
+| **advisory —— 3 类** | `GA` 架构体检（独立流程）、`GB` 台账 `Confusions` 段的内容质量、`GC` 新术语是否已入词汇表 |
 
-### Phase 2: Plan QC
-
-**Agent:** `project-manager-senior` — **review-only**
-
-**边界:** 只出质检报告（pass / return-to-phase-1 / return-to-phase-0）；不重新设计、不直接修改 spec、不携带阻塞项放行。
-
-**Steps:**
-1. 按专家边界内嵌的 QC 清单执行（无外部技能依赖——上游技能库不存在 plan-qc，防幻觉引用）
-2. Review spec quality (completeness, consistency, testability)
-3. Review contract quality (seams correct, scope appropriate)
-4. Verify spec vocabulary matches CONTEXT.md
-5. Verify design decisions don't contradict existing ADRs
-
-**Routing:** pass → Phase 3 / fail → Phase 1 with findings / reject → Phase 0
+- **Phase 1 不单设门禁**：其验收由 `G2` 承担；Phase 1 只有**阶段预算**（不是门禁条目）。
+- **Phase 2 质检清单**中的四项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段。同清单中的「术语入表复核」为 **advisory**（必须记录结论）。
+- **Phase 4 审查意见表态**：未表态的意见视为**未处理** ⇒ 复审不得判 `pass`（回流 Phase 3）。
+- 门禁结论的三出口（`pass` / `return`（必须附返工模式）/ `blocked`）及其后果见上节「铁律的约束力延伸」与执行文档。
 
 ---
 
-### Phase 3: Implementation
+## 运行时副本是派生副本（防再漂移）
 
-**Agent:** `engineering-frontend-developer`（前端切片）or `engineering-backend-architect`（后端切片）
-**Support:** `engineering-git-workflow-master`（提交规范，按需）+ `resolving-merge-conflicts`（冲突解决，按需）
+**规则集**（规则文档 + 执行文档 + 词汇表 + 配置清单）= **权威源**；**运行时协议** = 规则集的**派生副本 / 编译产物**，**不得独立演进**。同步方向**单向**（规则集 → 副本）：副本上的实质改动**必须先落到规则集**，否则视为无效改动。副本头部固定一行**派生标记**（规则集绝对路径 + `<revision>`），使"副本是否落后于规则集"成为**一次字符串比较**；两份副本还必须**逐字节一致**。
 
-**边界:** 只按 contract 实现；TDD red→green 不可跳步；不扩大 scope；不测私有方法。
+**规则变更类 change**（改动了**规则层规则** —— 规则文档 / 执行文档 / 词汇表 / 配置清单 —— 的 change）必须满足以下三条纪律。**判定属决策，落在本节**；其**操作步骤**（写入位置、核对清单项、顺序的核对方式）的唯一权威落点 = 执行文档 [`WORKFLOW.md`](WORKFLOW.md)。
 
-**Steps:**
-1. Load `tdd` skill — seam-first approach:
-   - Confirm seam location (as designed in Phase 1)
-   - Write failing test first (red)
-   - Write minimal code to pass (green)
-   - One vertical slice at a time (NOT horizontal slicing)
-   - No circular assertions (expect(add(a,b)).toBe(a+b))
-   - Test through the seam (public interface), not internals
-2. `implement` — integrate and build ticket by ticket (tracer-bullet, dependency order)
-3. Run typechecking regularly, full test suite at end
-4. Commit to current branch (conventional commits; @engineering-git-workflow-master if needed; load `resolving-merge-conflicts` on merge/rebase conflicts)
+1. **DoD 必填条目** —— 该 change 的**规约集**中**至少一份**规约（承载该改动的 capability）的 `Definition of Done` **必须**含「**运行时副本已同步，且其派生标记的 `revision` 已更新**」条；其余 capability 以**引用**方式覆盖该条，**不逐份复制**。
+2. **Phase 2 质检作 `fatal` 机械核对** —— 该条由 Phase 2 质检作为 **`fatal`** 核对项（并入上方「门禁分级」适用范围的第 ② 项「`Definition of Done` 格式合规」）：**规约集中命中 0 份 ⇒ 不得判 `pass`**，必须退回 Phase 1 补齐。
+3. **同步晚于规则集的末次写入** —— 副本同步**必须**发生在规则集的**末次写入之后**：副本是**编译产物**，**规则集先冻结、副本后同步**。顺序颠倒（或"曾经同步过一次"）⇒ 派生标记的 `<revision>` 落后于规则集**当前** `<revision>` ⇒ 防再漂移的"一次字符串比较"退化为**假阴性**（比较看似相等、实际已漂移）。因此该条的完成判据是「**副本派生标记的 `<revision>` = 规则集当前 `<revision>`（按同一套算法复算）**」，而不是"同步动作发生过"。
 
-**Exit criteria:**
-- [ ] All tests pass (green)
-- [ ] Tests verify external behavior through the seam
-- [ ] No test pollution (implementation-coupled, tautological, horizontal)
-- [ ] Code committed
+**越界与降级**：副本位于**用户作用域**（仓库之外），该项改动必须由用户**显式授权**，范围严格限于这两份副本文件。**未获授权**时该条按**降级条件**处理（降为 `advisory`：只记录不阻断、**不判不通过** —— 未授权不是缺陷），但**必须**在阶段报告与台账**显式声明**「运行时副本未同步 ⇒ **本变更在运行时不生效（死文档状态）**」，并作为**遗留风险**移交归档阶段与下一 change；**禁止**以"未授权"为由静默跳过（既不伪造同步，也不当成已完成）。
 
 ---
 
-### Phase 4: Code Review
+## SPEC 优先（规约优先于实现）与裁决优先级
 
-**Agent:** `engineering-code-reviewer` — **裁判，review-only**
-**Support:** `testing-api-tester` / `testing-performance-benchmarker`（出证据，不评判 pass/fail）
+**SPEC 优先四条**（冲突判定与回写义务）—— 权威落点 = 本文件：
 
-**边界:** 只出双轴报告与诊断单；不直接修改实现代码；发现 bug 时产出诊断单（复现步骤 + 最小化用例 + 假设列表），修复回流 Phase 3，本角色仅验证回归测试。
+1. **超集允许** —— 实现**可以**是规约的**超集**（多做不冲突的事允许）；
+2. **冲突禁止** —— 实现**不得与规约冲突**。冲突判定：实现行为与规约某条 Requirement 存在可观察的矛盾 ⇒ 以**规约集**为准，实现必须修正；
+3. **同 change 回写** —— 若判定为"规约写错了"，或实现引入了规约未写且更优的语义，必须**在同一个 change 内**先把语义**回写**进规约集，再据此调整实现；禁止"以代码为准"，禁止"以后再补规约"；
+4. **回写触发上游门禁作废** —— 回写规约集即改动被审产物集 ⇒ 触发 `reconcile` 的 **drift** 规则：该门禁及其全部下游门禁结论**作废**，必须重过该门禁（并写入新基准哈希）后才允许向下游派发。这是"改规约必须付代价"的机制化体现，不是例外。
 
-**Steps:**
-1. Load `code-review` skill — dual-axis parallel review:
-   - **Standards axis** (sub-agent): coding standards + 12 Fowler smell baseline
-   - **Spec axis** (sub-agent): spec compliance, scope creep, wrong implementations
-   - Present both reports side by side — do NOT merge axes
-2. Need evidence? → `@testing-api-tester` / `@testing-performance-benchmarker` produce evidence
-3. Bugs found → `@testing-reality-checker` produces a diagnostic memo (6-phase cycle: feedback loop → reproduce → hypothesise → instrument) → memo routes back to Phase 3 for the fix
+**裁决优先级三条**（冲突时的权威顺序）：
 
-**Routing:** pass → Phase 5 / fail → Phase 3 with diagnostic memo
+1. **规约集 > 实现**；
+2. **词汇表 / 决策记录集 > 单份规约的用词**（术语一律以词汇表为准）；
+3. **提案 = 范围权威** —— 规约不得扩大或偷减提案已确认的范围。
 
 ---
 
-### Phase 5: Archive & Sync
+## 阶段执行细节（不在本文件）
 
-**Agent:** `engineering-technical-writer`
+各阶段的**执行步骤、阶段进入协议（preflight → reconcile → 派发）、产物落点、出口条件（含写入基准哈希）**属"怎么做"，
+唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md)。本文件只保留**决策**：上一节的阶段路由表、上一节的七个事实落点表、下方四条铁律与 Routing Rules。
 
-**边界:** 只做归档、同步、发布产物；不修改实现代码；不改写已归档 spec 的语义。
-
-**Steps:**
-1. Load `openspec-archive-change` skill — move change from `changes/{name}/` to `changes/archive/{name}/`
-2. Load `openspec-sync-specs` skill — sync local specs with remote
-
-**Exit criteria:**
-- [ ] Change archived to `changes/archive/`
-- [ ] Specs synced with remote
+专家自身"只做什么 / 不做什么"的硬约束的唯一权威落点 = `.opencode/agents/*.md` 末尾的「🚧 职责边界」（本文件不复制）。
 
 ---
 
@@ -204,6 +161,8 @@ Cross-cutting:
 
 ## Routing Rules
 
+> **路由的前提**：任何派发前必须先完成 `preflight`（技能 / 专家 / 上游产物三项校验）与 `reconcile`（基准哈希比对）—— 见执行文档「阶段进入协议」与「门禁质量」两节。**preflight 任一不过 ⇒ 拦截并停在当前阶段**（报告并停下，可转 `blocked`），不得派发。
+
 | Situation | Route to |
 |-----------|----------|
 | New idea / change request | Phase 0 → `product-manager` |
@@ -216,12 +175,35 @@ Cross-cutting:
 | Architecture debt | `improve-codebase-architecture` → Phase 0 |
 | Spec out of sync | `opsx-sync` directly |
 | Phase routing / handoff | `agents-orchestrator`（只路由） |
+| **preflight 不过**（技能 / 专家 / 上游产物任一缺失或为空） | **拦截并停在当前阶段**：报告并停下（可转 `blocked`），**不派发**、不自动修正 |
+
+### 返工模式（`return` 的两种模式）与判定权
+
+返工只有两种模式，且**每个 `return` 结论必须声明属于哪一种**：
+
+| 模式 | 语义 | `attempt` |
+|------|------|-----------|
+| `微调回流` | 目标与范围不变；保留已完成的调查与可用产物（prompt 明写"从当前状态续做，不要重做已完成的调查"） | 递增（n → n+1） |
+| `推倒重来` | 方向性重做；废弃旧产物、重新 kickoff；已完成的调查不复用 | 归 1 |
+
+**判定权四级**（权威落点 = 本节）：
+
+1. **裁判声明（必填）** —— 出报告的 `gate fatal` 门禁裁判专家（Phase 2 / Phase 4）**必须**在报告中**声明**模式；该字段**缺失 ⇒ 报告不成立**；
+2. **主 Agent 最终判定** —— **主 Agent** 可确认或**改判**；改判必须写入台账 `mode` 字段并给出理由；
+3. **接收方无权** —— 目标阶段专家**无权自行改判**，只能记录异议；异议源于信息缺失且阻塞验收时走 `blocked`；
+4. **用户可推翻** —— **用户可推翻**任何模式判定；推翻后由主 Agent 记录覆盖事实与理由。用户未表态时按"裁判声明 + 主 Agent 确认"执行。
+
+> 两种模式导致的失效范围不同：`微调回流` 使被指门禁作废并级联其下游；`推倒重来` 使全部门禁作废并级联重过。两者都必须在重过门禁后写入**新的**基准哈希。
 
 ---
 
-## Agent & Skills Reference
+## 专家与技能清单（**本流水线的唯一权威落点**）
 
-### 专家 Agent（`.opencode/agents/`，来自 agency-agents-zh 精选 12 个）
+> **数量口径与成员清单只在本节定义**。`WORKFLOW.md`、`README.md`、运行时协议等其余位置一律以**链接**引用本节，**不得复述数量**（避免"三份文档各自拥有一点点真相"的漂移）。
+
+### 专家清单（12 个）
+
+专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选），全部 `mode: subagent`：
 
 | Slug | 人设 | 流水线角色 |
 |------|------|-----------|
@@ -238,15 +220,16 @@ Cross-cutting:
 | `testing-reality-checker` | 现实检验者 | Bug 诊断（只诊断） |
 | `engineering-technical-writer` | 技术文档工程师 | Phase 5 归档 & 同步 |
 
-> ⚠️ 只安装这 12 个。不要全量安装 268 个专家 —— 会稀释 Agent 匹配命中率。
+> ⚠️ 只安装本清单列出的专家。**不要全量安装上游专家库** —— 会稀释 Agent 匹配命中率。
 
-### Matt Pocock Skills（方法论，内置于 `.opencode/skills/`，中文版）
+### 技能清单（24 个技能 = 19 个上游内嵌技能 + 5 个 OpenSpec 自带技能）
 
-上游 [vinvcn/mattpocock-skills-zh-CN](https://github.com/vinvcn/mattpocock-skills-zh-CN)，快照 `9fb0161`，清单见 `.opencode/skills/UPSTREAM.md`。
+**口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
+技能库正文保持上游快照原样，本流水线**不改写技能正文**（新字段只定义在规则层）。
 
-**流水线主技能**（替换了原版的幽灵引用 need-explorer / spec-writer / contract-builder / plan-qc / build-executor）：
+**19 个上游内嵌技能**（Matt Pocock 方法论，中文版，快照 `9fb0161`，内嵌清单见 [`.opencode/skills/UPSTREAM.md`](.opencode/skills/UPSTREAM.md)）：
 
-| Skill | Type | Used by |
+| 技能 | 类型 | 使用方 |
 |-------|------|---------|
 | `grill-with-docs` | User-invoked | `product-manager`（Phase 0） |
 | `domain-modeling` | Model-invoked | `product-manager`（Phase 0） |
@@ -260,9 +243,9 @@ Cross-cutting:
 | `diagnosing-bugs` | Model-invoked | `testing-reality-checker`（Bug 诊断） |
 | `improve-codebase-architecture` | User-invoked | 架构体检（独立流程） |
 
-**稳定性护栏**（跨阶段）：
+**跨阶段稳定性护栏**（19 个上游内嵌技能的子集，按挂载点列出）：
 
-| Skill | 挂载点 |
+| 技能 | 挂载点 |
 |-------|--------|
 | `resolving-merge-conflicts` | Phase 3 按需 |
 | `setup-pre-commit` | 项目初始化（一次） |
@@ -275,6 +258,8 @@ Cross-cutting:
 
 > 专家回答「我是谁」，skill 回答「我怎么干活」—— 两层互补，不冲突。
 > ⚠️ 技能已内嵌，勿再运行 `npx skills add`（双装会导致技能重复）。
+
+**5 个 OpenSpec 自带技能**：`openspec-explore` / `openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`（命令入口见下方命令表）。
 
 ### OpenSpec Commands
 
@@ -289,6 +274,16 @@ Cross-cutting:
 ---
 
 ## Configuration
+
+### 词汇表（机制术语的唯一定义点）
+
+**入口**：[`docs/glossary.md`](docs/glossary.md) —— 流水线**机制术语**（workpad / reconcile / drift / blocked / attempt / gate 分级 / preflight / Validation Matrix / Definition of Done / SPEC 优先 …）的**唯一权威定义点**。
+
+规则：
+
+- 机制术语一律**查词汇表**；本文件、执行文档、专家定义集与报告类产物（质检报告 / 审查报告 / 诊断单 / blocked brief）只使用词汇表中的**同一术语**，不造同义词、不设第二定义点；
+- "机制术语 / 领域术语 / 一般编程概念"的切分规则见词汇表顶部与 [ADR-0004](docs/adr/0004-pipeline-glossary-separate-from-context.md)；
+- 目标项目**领域术语**的唯一权威落点 = [`CONTEXT.md`](CONTEXT.md)（保持纯模板，**不得写入机制术语**）。
 
 ### Issue tracker
 
@@ -306,10 +301,10 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
 
 ```
 用户 ⇄ 主 Agent（唯一对外接口）
-         │  按 Routing Rules 调度
+         │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
-         ├── @product-manager … @engineering-technical-writer（12 个 subagent 专家）
-         └── .opencode/skills/*（19 个内嵌技能）
+         ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
+         └── .opencode/skills/*（24 个技能：19 上游内嵌 + 5 OpenSpec 自带）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```
