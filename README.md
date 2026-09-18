@@ -24,14 +24,15 @@
 | 每个阶段的具体步骤、产物、出口条件、超时预算 | [`WORKFLOW.md`](WORKFLOW.md) |
 | 机制术语（workpad / reconcile / drift / blocked / attempt / gate 分级 / Validation Matrix / DoD …） | [`docs/glossary.md`](docs/glossary.md) |
 | 难回退决策的"为什么" | [`docs/adr/`](docs/adr/) |
+| 一次完整变更长什么样（提案 → 设计 → 质检 → 双轴审查 → 归档的真实实例） | [`openspec/changes/archive/`](openspec/changes/archive/) |
 
 ---
 
 ## 环境要求
 
-- **Node.js** >= 18（用于 `npx` 安装技能）
 - **OpenCode**（Agent 运行环境）
 - **Git**（版本管理）
+- **Node.js**（**可选**）>= 18 —— 仅在改用下方"在线安装技能"这一替代路径时才需要。技能与专家**已内置于本仓库**，正常使用不需要 Node
 
 ## 安装
 
@@ -79,6 +80,13 @@ cd agency-agents-zh
 ### 交付模型（重要）
 
 **用户只与一个主 Agent 交付。** 全部专家均为 `mode: subagent`，不进入主 Agent 选择器，由主 Agent 按路由表调度，所有产物回流主 Agent 统一汇总。权威表述见 [`AGENTS.md` 铁律 4 与「单一对外入口」](AGENTS.md)。
+
+### 两个入口
+
+本仓库的规则集（`AGENTS.md` / `WORKFLOW.md` / `docs/glossary.md`）是**唯一权威源**；运行时有两种进入方式：
+
+1. **直接用 OpenCode** —— 主 Agent + `@slug` 专家 + `opsx-*` 命令（见下方最短路径）。
+2. **经 ZCode 侧的 `/sdd` 运行时入口**（可选）—— 该入口是规则集的**派生副本**，只承载调度协议；权威源仍是本仓库，副本头部带派生标记（规则集路径 + `revision`）用于自检是否落后。派生关系与同步纪律见 [`AGENTS.md` §运行时副本是派生副本](AGENTS.md)。
 
 ---
 

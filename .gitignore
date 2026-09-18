@@ -5,3 +5,5 @@ skills-lock.json
 .opencode/package.json
 .opencode/package-lock.json
 .opencode/node_modules/
+# 工具残留（会话/计划文件等，非项目内容）
+.zcode/
