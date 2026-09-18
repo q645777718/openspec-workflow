@@ -78,6 +78,26 @@
           "when_contains": "不适用",
           "require": ["不适用", "由 Phase 3 的接收方承担"]
         }
+      },
+      {
+        "id": "review-scope-declaration",
+        "_desc": "按文件限定作用域（files）：只有出审查报告的角色承担该义务，其余文件不设义务",
+        "desc": "审查范围的排他声明（声明哪些问题类别不由本轴判定，防 pass 被读成「代码没问题」）",
+        "kind": "canary",
+        "files": ["engineering-code-reviewer.md"],
+        "all_of": ["本轴未覆盖"],
+        "any_of": ["正确性缺陷", "安全漏洞", "性能退化"],
+        "min_any": 1
+      },
+      {
+        "id": "simplification-marker",
+        "_desc": "按文件限定作用域（files）：只有 Phase 3 的实现角色承担该义务",
+        "desc": "刻意简化的可收割标记（ceiling + upgrade 成对；缺 upgrade 视为腐烂）",
+        "kind": "canary",
+        "files": ["engineering-backend-architect.md", "engineering-frontend-developer.md"],
+        "all_of": ["ceiling:", "upgrade:"],
+        "any_of": ["视为腐烂"],
+        "min_any": 1
       }
     ]
   },

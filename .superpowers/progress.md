@@ -26,6 +26,7 @@
 | `grilling-quality-hardening` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-15T10:20+08:00 | 不适用（无规约集产物） |
 | `reproducible-verification` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T01:10+08:00 | 不适用（无规约集产物） |
 | `bidirectional-criterion-samples` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T02:20+08:00 | **已同步**（更新 1：`gate-quality` 新增 R7） |
+| `review-scope-and-debt-markers` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T03:10+08:00 | 不适用（未改规约集） |
 
 - **本行取值来源**（与 workpad 同构，本表仅为派生视图）：
   - `Phase` = 5（归档 & 同步）；`Status` = `archived`（`change_lifecycle` 末态，对应归档目录内 `.openspec.yaml` 的 `status: archived`）；

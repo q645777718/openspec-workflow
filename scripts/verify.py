@@ -253,6 +253,7 @@ def check_experts(root, cfg, report):
     files = sorted(f for f in os.listdir(agents_dir) if f.endswith(".md"))
     problems = []
     variants = {c["id"]: {} for c in spec["classes"]}
+    scopes = {c["id"]: c.get("files") for c in spec["classes"]}
 
     for name in files:
         with open(os.path.join(agents_dir, name), encoding="utf-8") as fh:
@@ -268,6 +269,9 @@ def check_experts(root, cfg, report):
 
         for cls in spec["classes"]:
             cid = cls["id"]
+            # 按文件限定作用域的类：不在 files 内的文件不承担该义务（不判失败）
+            if cls.get("files") and name not in cls["files"]:
+                continue
             if cls["kind"] == "byte-identical":
                 if cls["line"] not in section:
                     problems.append(f"{name}: 类 {cid} 未逐字节命中（应为他文件同款整行）")
@@ -300,7 +304,10 @@ def check_experts(root, cfg, report):
 
     lines = [f"专家文件数 = {len(files)}"]
     for cid, hits in variants.items():
-        lines.append(f"类 {cid}: {len(hits)}/{len(files)} 命中"
+        scope = scopes.get(cid)
+        total = len([f for f in files if not scope or f in scope])
+        tag = f"（仅 {len(scope)} 个文件承担）" if scope else ""
+        lines.append(f"类 {cid}: {len(hits)}/{total} 命中{tag}"
                      + (f"（措辞变体 {len(set(hits.values()))} 种）" if hits else ""))
     lines += problems
     report.add("experts", FAIL if problems else PASS, lines)
@@ -515,6 +522,15 @@ def selftest(src_root: str, cfg: dict) -> bool:
             ("破坏章节行首锚定 → specs 必须失败", "specs",
              lambda d, c: _edit(os.path.join(d, "openspec/specs/gate-quality/spec.md"),
                                 "## Definition of Done", "## DoD")),
+            ("删掉审查员的排他声明 → experts 必须失败", "experts",
+             lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-code-reviewer.md"),
+                                "本轴未覆盖", "（无声明）")),
+            ("删掉实现专家的 upgrade 键（标记腐烂）→ experts 必须失败", "experts",
+             lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-backend-architect.md"),
+                                "upgrade:", "（缺）")),
+            ("删掉作用域内专家的简化标记整句 → experts 必须失败", "experts",
+             lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-frontend-developer.md"),
+                                "ceiling:", "（无标记）")),
         ]
         for label, expect_check, mutate in cases:
             case_dir = os.path.join(tmp, re.sub(r"[^\w]+", "-", label)[:32])
