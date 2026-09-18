@@ -1,0 +1,14 @@
+schema: spec-driven
+name: grilling-quality-hardening
+created: 2026-09-15T10:00:00+08:00
+status: archived
+execution-path: lightweight   # 轻量路径：Phase 0/1 合并、不启动门禁（偏离声明见 notes.md）
+capabilities:
+  - name: grilling-dialect
+    description: >
+      访谈口径的显式声明：本流水线采用「一次一问」，并明确这是对 grilling 技能默认模式
+      （一轮问完整条 frontier）的有意 opt-out —— 消除当前规则层未经声明的偏离，防止再次漂移。
+  - name: grilling-quality
+    description: >
+      四条提问质量纪律（假共识防护 / ungrillable 判定 / agent 不得自问自答 / 不设问题数量上限
+      且区分两种失败模式），以及 Phase 0 的 advisory 自检清单。
