@@ -1,0 +1,15 @@
+schema: spec-driven
+name: reproducible-verification
+created: 2026-09-19T01:00:00+08:00
+status: archived
+execution-path: lightweight   # 轻量路径：不启动门禁（偏离声明见 notes.md）
+capabilities:
+  - name: reproducible-verification
+    description: >
+      仓库内可复跑校验器 scripts/verify.py：把此前靠人工临场命令、证据落在 /tmp 的 5 类判据
+      （revision 复算 / 副本逐字节一致 / 技能库基线 / 12 个专家边界段不变量 / 技能计数允许清单法）
+      变成一条命令；并记录跨 change 可复验的技能库基线。堵上归档遗留 L-12。
+  - name: boundary-invariants-canary
+    description: >
+      12 个专家边界段的不变量金丝雀清单 scripts/invariants.json：可逐字比对的用 byte compare
+      （台账写入权范围），按角色分叉的用 canary 短语（其余四类），并报告措辞变体使漂移可见。

@@ -14,5 +14,10 @@
     "deep-module",
     "pipeline"
   ],
+  "scripts": {
+    "verify": "python3 scripts/verify.py all",
+    "verify:selftest": "python3 scripts/verify.py selftest",
+    "verify:record-skills": "python3 scripts/verify.py record-skills"
+  },
   "license": "MIT"
 }

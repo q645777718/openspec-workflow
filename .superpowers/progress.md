@@ -24,6 +24,7 @@
 |--------|-------|--------|-------------|---------|----------|--------------|
 | `symphony-design-adoption` | 5 | `archived` | `434ba0cb1b72` | `微调回流`（G2 attempt 2 / G4 attempt 1） | 2026-09-15T00:24+08:00 | 已同步（5 个 capability → `openspec/specs/`） |
 | `grilling-quality-hardening` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-15T10:20+08:00 | 不适用（无规约集产物） |
+| `reproducible-verification` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T01:10+08:00 | 不适用（无规约集产物） |
 
 - **本行取值来源**（与 workpad 同构，本表仅为派生视图）：
   - `Phase` = 5（归档 & 同步）；`Status` = `archived`（`change_lifecycle` 末态，对应归档目录内 `.openspec.yaml` 的 `status: archived`）；

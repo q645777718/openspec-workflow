@@ -163,6 +163,25 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - 逐 ticket 推进的阶段（Phase 3）同时受 **phase timeout（180 min）** 与 **per-ticket timeout（默认 30 min / 可覆盖）** 两级约束。
 - 设计期默认值可由用户或主 Agent 调整；调整须在**同一 change 内回写本节与 `openspec/config.yaml` 的 `gates:` 段**（同一事实不得有两个不同值）。
 
+### 核对入口：可复跑校验器（`scripts/verify.py`）
+
+上文的机械核对项由仓库内脚本提供。**证据形态纪律**（为什么必须用脚本）的权威落点 = [`AGENTS.md`](AGENTS.md)「证据形态（可复跑优先）」节；本节只给**运行方式与覆盖范围**。
+
+| 命令 | 覆盖的判据 |
+|------|-----------|
+| `python3 scripts/verify.py all` | 下列全部；**任一失败 → 退出码 1** |
+| `python3 scripts/verify.py revision` | `revision` 复算 + 两份运行时副本的派生标记比对（**缺基准哈希即门禁不成立**的证据） |
+| `python3 scripts/verify.py copies` | 两份运行时副本**逐字节一致** |
+| `python3 scripts/verify.py skills` | 技能库 vs `scripts/baselines/skills.sha256` 基线（**技能库字节级未改动**的跨 change 证据） |
+| `python3 scripts/verify.py experts` | 12 个专家边界段不变量（并报告**措辞变体**，使漂移可见） |
+| `python3 scripts/verify.py skill-count` | 技能计数允许清单法 |
+| `python3 scripts/verify.py selftest` | **量具自证**：好样本必过、坏样本必被抓 |
+| `python3 scripts/verify.py record-skills` | 有意同步上游技能库后，**重录基线** |
+
+- **不变量清单**放在 `scripts/invariants.json`。⚠️ 它**只承载已落成的措辞**，不定义"应该有哪些类"——类目的权威仍是 `doc-config-governance` R4 与 `gate-quality` AC8。改类目要改规约，改措辞才动该文件（**它不得成为第二定义点**）。
+- **运行时副本路径**可用环境变量 `OPENSPEC_RUNTIME_COPIES` 覆盖（路径分隔符分隔）；副本不存在时该检查报 **`SKIP`** 而非失败 —— 模板被他人克隆时那些路径本就不存在。
+- 脚本**只做存在性与形态核对，不做语义判断**（与 preflight 同一条原则）。
+
 ---
 
 ## Phase 0: 对齐 (Alignment)
