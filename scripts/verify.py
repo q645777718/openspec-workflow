@@ -138,9 +138,13 @@ def check_revision(root, cfg, report):
     bad = []
     for path in existing:
         got = copy_revision(path)
-        lines.append(f"{path} → {got}")
+        lines.append(f"{path} → {got or '（无标记 / 格式不符）'}")
         if got != want:
-            bad.append(f"{path}: 派生标记 {got} ≠ 复算值 {want}")
+            bad.append(
+                f"{path}: 派生标记 "
+                + (got if got else "无法解析（缺标记，或反引号/格式不符）")
+                + f" ≠ 复算值 {want}"
+            )
     report.add("revision", FAIL if bad else PASS, lines + bad)
     return want, existing
 
@@ -332,11 +336,97 @@ def check_skill_count(root, cfg, report):
 
 
 # ---------------------------------------------------------------------------
+# 检查 6：规约集结构（Validation Matrix / DoD / R↔V 覆盖差集）
+# ---------------------------------------------------------------------------
+
+MATRIX_HEAD = re.compile(r"^## Validation Matrix$", re.M)
+DOD_HEAD = re.compile(r"^## Definition of Done$", re.M)
+R_HEAD = re.compile(r"^### R(\d+)", re.M)
+ROW_RE = re.compile(r"^(\|\s*V\S+.*\|)\s*$", re.M)
+
+
+def spec_files(root):
+    """共享规约 + 各 change 的 delta 规约（不含归档 —— 归档是只读历史）。"""
+    out = []
+    for base in ("openspec/specs", "openspec/changes"):
+        top = os.path.join(root, base)
+        if not os.path.isdir(top):
+            continue
+        for dirpath, dirnames, filenames in os.walk(top):
+            if "archive" in dirpath.split(os.sep):
+                continue
+            for name in filenames:
+                if name == "spec.md":
+                    out.append(os.path.join(dirpath, name))
+    return sorted(out)
+
+
+def check_specs(root, cfg, report):
+    files = spec_files(root)
+    if not files:
+        report.add("specs", SKIP, ["未找到任何 spec（openspec/specs/ 与 openspec/changes/*/specs/）"])
+        return
+    problems, checked = [], 0
+    for path in files:
+        rel = os.path.relpath(path, root)
+        checked += 1
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+
+        # ① 章节存在性：行首锚定，各恰好 1 次
+        for label, pat in (("Validation Matrix", MATRIX_HEAD), ("Definition of Done", DOD_HEAD)):
+            n = len(pat.findall(text))
+            if n != 1:
+                problems.append(f"{rel}: 行首锚定 `## {label}` 出现 {n} 次（应为 1）")
+
+        # ② 矩阵结构 + ID 方案
+        m = MATRIX_HEAD.search(text)
+        d = DOD_HEAD.search(text)
+        if not (m and d):
+            continue
+        section = text[m.end():d.start()]
+        ids, rows_bad = [], []
+        for line in section.split("\n"):
+            if not line.startswith("|") or re.match(r"^\|\s*[-:|\s]+\|$", line):
+                continue
+            if "验证项 ID" in line:
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) != 6:
+                rows_bad.append(f"{rel}: 矩阵行 {len(cells)} 列（应 6）：{line.strip()[:60]}…")
+                continue
+            vid, grade = cells[0], cells[5].strip("`")
+            ids.append(vid)
+            if grade not in ("fatal", "advisory"):
+                rows_bad.append(f"{rel}: {vid} 分级 {grade!r} ∉ {{fatal, advisory}}")
+            if "-X-" in vid and grade != "advisory":
+                rows_bad.append(f"{rel}: 跨能力核对行 {vid} 必须为 advisory，实为 {grade}")
+        problems += rows_bad
+        dupes = {i for i in ids if ids.count(i) > 1}
+        if dupes:
+            problems.append(f"{rel}: 验证项 ID 重复 {sorted(dupes)}")
+
+        # ③ R↔V 覆盖差集（正反向）
+        reqs = {int(x) for x in R_HEAD.findall(text)}
+        seen = {int(x) for x in re.findall(r"-R(\d+)-", " ".join(ids))}
+        only_r = sorted(reqs - seen)
+        only_v = sorted(seen - reqs)
+        if only_r:
+            problems.append(f"{rel}: R↔V 差集非空 —— 无验证行的 Requirement {only_r}")
+        if only_v:
+            problems.append(f"{rel}: 验证行引用了不存在的 Requirement {only_v}")
+
+    lines = [f"检查 {checked} 份规约（共享 + 各 change delta，不含归档）"]
+    lines += [f"✗ {p}" for p in problems]
+    report.add("specs", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
 # selftest：量具先自证（good 必须过、bad 必须被抓）
 # ---------------------------------------------------------------------------
 
 MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md"]
-MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts"]
+MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts", "openspec"]
 
 
 def build_fixture(src_root: str, dst_root: str, cfg: dict):
@@ -362,6 +452,7 @@ def run_all(root, cfg):
     check_skills(root, cfg, report)
     check_experts(root, cfg, report)
     check_skill_count(root, cfg, report)
+    check_specs(root, cfg, report)
     return report
 
 
@@ -414,8 +505,16 @@ def selftest(src_root: str, cfg: dict) -> bool:
                                 "\n", "\n# 被篡改\n", count=1)),
             ("篡改副本派生标记 → revision 必须失败", "revision",
              lambda d, c: _edit(c[0], "`revision` = `", "`revision` = `000000000000")),
+            ("抹掉副本标记的反引号（格式不符）→ revision 必须失败", "revision",
+             lambda d, c: _edit(c[0], "`revision` = `", "`revision` = ")),
             ("让两份副本不一致 → copies 必须失败", "copies",
              lambda d, c: _edit(c[1], "\n", "\n# 分叉\n", count=1)),
+            ("让某 Requirement 失去唯一验证行 → specs 必须失败", "specs",
+             lambda d, c: _edit(os.path.join(d, "openspec/specs/gate-quality/spec.md"),
+                                "V2-R5-1", "V2-R9-1")),
+            ("破坏章节行首锚定 → specs 必须失败", "specs",
+             lambda d, c: _edit(os.path.join(d, "openspec/specs/gate-quality/spec.md"),
+                                "## Definition of Done", "## DoD")),
         ]
         for label, expect_check, mutate in cases:
             case_dir = os.path.join(tmp, re.sub(r"[^\w]+", "-", label)[:32])
@@ -455,7 +554,7 @@ def _edit(path: str, old: str, new: str, count: int = -1):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="openspec-workflow 可复跑校验器")
     ap.add_argument("check", choices=["all", "revision", "copies", "skills", "experts",
-                                      "skill-count", "record-skills", "selftest"])
+                                      "skill-count", "specs", "record-skills", "selftest"])
     ap.add_argument("--root", default=None, help="仓库根（默认 = 本脚本的上一级目录）")
     args = ap.parse_args(argv)
 
@@ -477,6 +576,7 @@ def main(argv=None):
         "skills": check_skills,
         "experts": check_experts,
         "skill-count": check_skill_count,
+        "specs": check_specs,
     }
     if args.check == "all":
         check_revision(root, cfg, report)
@@ -484,6 +584,7 @@ def main(argv=None):
         check_skills(root, cfg, report)
         check_experts(root, cfg, report)
         check_skill_count(root, cfg, report)
+        check_specs(root, cfg, report)
     else:
         dispatch[args.check](root, cfg, report)
 

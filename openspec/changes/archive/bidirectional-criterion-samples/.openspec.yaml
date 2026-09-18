@@ -1,0 +1,11 @@
+schema: spec-driven
+name: bidirectional-criterion-samples
+created: 2026-09-19T02:00:00+08:00
+status: archived
+execution-path: lightweight   # 轻量路径：不启动门禁（偏离声明见 notes.md）
+capabilities:
+  - name: gate-quality
+    description: >
+      新增 R7「判据的样本自证（双向对偶）」：本次新增或被修改的验证项必须成对给出必过样本
+      （G-<ID>）与必失败样本（B-<ID>），各含可复造的构造说明；既有验证项不追溯但必须显式登记
+      （含「触发条件 = 其下次被修改」）。本规约自身即该纪律的首个合规实例。

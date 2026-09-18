@@ -9,6 +9,7 @@
 | change | 归档路径 | 同步时间 | 新增 | 更新 | 标注（deprecated） | 冲突 | 结果 |
 |--------|----------|----------|------|------|--------------------|------|------|
 | `symphony-design-adoption` | `openspec/changes/archive/symphony-design-adoption/` | 2026-09-15T00:24+08:00 | 5 | 0 | 0 | **无** | 已同步 |
+| `bidirectional-criterion-samples` | `openspec/changes/archive/bidirectional-criterion-samples/` | 2026-09-19T02:20+08:00 | 0 | **1**（`gate-quality` 新增 R7） | 0 | **无** | 已同步 |
 
 合并策略按 `openspec-sync-specs` 技能：**新增能力 → 追加** / 更新能力 → diff 合并 / 废弃能力 → 标注不删除。
 本次为**首个 change**（主规约目录此前不存在）⇒ 5 个 capability 全部按「**新增能力 → 追加**」写入，无 diff 合并、无废弃标注。
@@ -18,7 +19,7 @@
 | # | capability | 规约文件 | frontmatter `status` | 来源 change | sha256（前 12 位） |
 |---|-----------|----------|----------------------|-------------|--------------------|
 | 1 | `state-machine-semantics` | `openspec/specs/state-machine-semantics/spec.md` | `synced` | `symphony-design-adoption` | `df9d10c48a17` |
-| 2 | `gate-quality` | `openspec/specs/gate-quality/spec.md` | `synced` | `symphony-design-adoption` | `5de7b72dc1ed` |
+| 2 | `gate-quality` | `openspec/specs/gate-quality/spec.md` | `synced` | `symphony-design-adoption` → **`bidirectional-criterion-samples`**（最近一次同步） | `73d29afe7193` |
 | 3 | `progress-observability` | `openspec/specs/progress-observability/spec.md` | `synced` | `symphony-design-adoption` | `63f6cb1194db` |
 | 4 | `doc-config-governance` | `openspec/specs/doc-config-governance/spec.md` | `synced` | `symphony-design-adoption` | `5cbe2e428c04` |
 | 5 | `glossary-and-contract-precedence` | `openspec/specs/glossary-and-contract-precedence/spec.md` | `synced` | `symphony-design-adoption` | `b28be4c2c6e9` |
