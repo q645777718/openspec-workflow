@@ -25,6 +25,12 @@ artifacts:
   spec:
     required: true
     path: openspec/changes/{name}/specs/        # 变更局部规约目录（Phase 1 产物）
+  design:
+    required: true
+    path: openspec/changes/{name}/design.md     # 设计说明（Phase 1 产物；Seam / 裁决记录 / 落地顺序；G2 被审产物集成员）
+  acceptance-samples:
+    required: true
+    path: openspec/changes/{name}/acceptance-samples.md   # 验收样本集（Phase 1 协同产物：把每条「通过判据」展开成具体输入与预期；供 Phase 3 落成测试代码；G2 被审产物集成员）
   shared-spec:
     required: false
     path: openspec/specs/                       # 共享规约目录（Phase 5 同步目标，与上一条是两个不同落点）
@@ -52,6 +58,7 @@ contract:
     required:            # 每张 ticket 必填
       - Title
       - What it delivers
+      - 执行者             # 实现专家 slug，或 —（非代码类 ticket，由主 Agent 自身执行）；判定锚 = 落点文件集
       - Blocked by
       - Status
       - attempt
@@ -75,26 +82,45 @@ gates:
   # 门禁清单。分级判定规则（谁该 fatal）见 AGENTS.md「门禁分级」段；
   # 被审产物集的语义与超时值的权威落点 = WORKFLOW.md「门禁质量」节（同一事实不得有两个不同值）。
   # grade ∈ {fatal, advisory}；不允许未分级项；不允许被审产物集为空。
+  #
+  # `artifacts` = 被审产物集的**语义描述**（人读；与 WORKFLOW.md 门禁表同值）。
+  # `paths`     = 被审产物集的**机器可读文件集合**（glob，相对仓库根；{name} = change 名）。
+  #              它是"复算基准哈希"得以成立的**前提** —— 无 `paths` 的门禁无法复算（校验器报不可复算）。
+  #              校验器 scripts/verify.py 的 workpad 子命令据此逐行复算台账的门禁记录。
   G0:
     stage: Phase 0 出口
     grade: fatal
     artifacts: 变更清单 + 提案 + 领域模板 + 本次新增决策记录
+    paths:
+      - openspec/changes/{name}/proposal.md
+      - openspec/changes/{name}/design.md
+      - CONTEXT.md
     phase_timeout: 45            # min
   G2:
     stage: Phase 2 质检
     grade: fatal
-    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明
+    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明 + 验收样本集
+    paths:
+      - openspec/changes/{name}/specs/**/spec.md
+      - openspec/changes/{name}/execution-contract.md
+      - openspec/changes/{name}/design.md
+      - openspec/changes/{name}/acceptance-samples.md
     phase_timeout: 30
   G3:
     stage: Phase 3 出口
     grade: fatal
     artifacts: 规约集 + 契约 + 实现产物集（契约中各 ticket 的落地文件清单去重）
+    # 无 `paths`：被审产物集含「实现产物集 = 契约中各 ticket 的落地文件清单去重」——
+    # 该集合**依赖契约的声明**，不是静态 glob 可表达。给一个"部分集合"的 glob 会产出
+    # **看起来通过**的假证据，故本门禁**如实声明为不可复算**（校验器报"不可复算"，不判失败）。
+    # 扩展路径（后续 change）：校验器解析契约的 ticket 落地文件清单后合并复算。
     phase_timeout: 180
     per_ticket_timeout: 30       # 仅逐 ticket 推进的阶段；可按 ticket 覆盖（声明位置 = 契约的 implementation notes）
   G4:
     stage: Phase 4 审查
     grade: fatal
     artifacts: 实现产物集 + 规约集
+    # 无 `paths`：同 G3 —— 被审产物集含契约声明的实现产物集，不可静态声明（如实报不可复算）。
     phase_timeout: 60
   G5:
     stage: Phase 5 归档
@@ -110,13 +136,22 @@ gates:
     stage: 台账 Confusions 段的内容质量
     grade: advisory
     artifacts: 台账 Confusions 段
+    paths:
+      - openspec/changes/{name}/workpad.md
     phase_timeout: 无硬超时
   GC:
     stage: 新术语入词汇表
     grade: advisory
     artifacts: 规约集 + 契约 + 词汇表
+    paths:
+      - openspec/changes/{name}/specs/**/spec.md
+      - openspec/changes/{name}/execution-contract.md
+      - docs/glossary.md
     phase_timeout: 无硬超时
   # Phase 1 不单设门禁：其验收由 G2 承担；Phase 1 只有阶段预算（60 min，不是门禁条目）。
+  # 无 `paths` 的门禁（G3 / G4 / G5 / GA）⇒ **不可复算**：其被审产物集或依赖契约的声明（实现产物集）、
+  #   或按归档动作生成（G5 的归档目录内容清单）、或路径不固定（GA 的体检报告）。
+  #   校验器按其语义报"不可复算"，**不判失败** —— 不给出"部分集合"的假证据是该纪律的要求。
 
 skills:
   # 本段只声明「各阶段引用的技能目录名」；名字必须与技能库目录一致，由 preflight 在派发前核对。

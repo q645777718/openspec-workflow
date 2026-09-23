@@ -1,0 +1,12 @@
+schema: spec-driven
+name: criterion-authorship
+created: 2026-09-23T10:22:00+08:00
+status: archived
+capabilities:
+  - name: criterion-authorship
+    description: >
+      验收标准的作者独立性：新增第 13 个专家（验收样本作者）置于 Phase 1 内协同，
+      产出新产物类「验收样本集」（把每条通过判据展开成具体输入与预期，供实现阶段落成测试代码），
+      并进 Phase 2 质检门禁的被审产物集；新增术语「验收样本」并消解既有忌用规则对同一词的相反指示；
+      同 change 修订被"专家数 12"焊死的 13 处判据数字与两处词汇表计数基线，
+      并为被修改的既有验证项补出双向样本。阶段数保持 6（不新增阶段与门禁）。

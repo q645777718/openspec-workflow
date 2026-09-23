@@ -1,0 +1,13 @@
+schema: spec-driven
+name: declaration-integrity
+created: 2026-09-23T10:10:00+08:00
+status: archived
+capabilities:
+  - name: pipeline-declaration-integrity
+    description: >
+      流水线声明的完整性与可核对性：消灭被强制引用却无定义的资产（「输出契约」幽灵引用、
+      排他声明点名的未定义通道）、补齐 fatal 门禁被审产物集内无声明产出者与路径的产物
+      （「设计说明」）、消除同一事实的多个主（诊断单、提交动作）、给 Phase 3 内部分派补上
+      可判定判据（切片性质 + 契约的 per-ticket 执行者字段）、裁决串行/并行冲突并给
+      "按需"支援专家补触发条件、声明门禁不存在旁路；并把已写成散文的判据（台账基准哈希复算、
+      报告形状）脚本化为可复跑的校验器子命令。

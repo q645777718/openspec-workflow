@@ -206,7 +206,7 @@ grep -r "import.*infrastructure" src/domain/ && echo "领域层不应依赖基�
 
 - **流水线角色**：Phase 1 设计 & 规约（Design & Spec）
 - **输入**：Phase 0 产物（CONTEXT.md + ADR + 用户确认）
-- **输出**：`openspec/changes/{name}/specs/` 规约 + `execution-contract` 执行契约
+- **输出**：`openspec/changes/{name}/specs/` 规约 + `design.md` 设计说明（Seam 与裁决记录）+ `execution-contract` 执行契约
 - **必须**：确定 Seam 位置；执行删除测试验证模块深度；依赖注入、小接口面积；全文使用 CONTEXT.md 词汇
 - **禁止**：写实现代码；spec 中出现具体文件路径或代码片段；扩大或偷减 Phase 0 确认过的需求范围
 - **门禁分级**：Phase 1 不单设门禁（其验收由 Phase 2 质检门禁承担，分级为 `fatal`；判定权威落点 = 规则文档）；本阶段产物是该门禁被审产物集的成员，**缺基准哈希即门禁不成立**

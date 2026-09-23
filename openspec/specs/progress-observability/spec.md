@@ -1,6 +1,6 @@
 ---
 capability: progress-observability
-change: symphony-design-adoption
+change: criterion-authorship
 status: synced
 ---
 
@@ -116,6 +116,15 @@ status: synced
 3. **一致性核对**：`revision` 规则在词汇表与台账模板填写说明两处**字面一致**（逐字符比对关键句）；台账总表与 workpad 冲突时的优先级有明文（workpad 优先）。
 4. **可追溯演练**：任取一条进度记录，核对能否回答"哪个 change / 哪个阶段 / 谁 / 哪张 ticket / 第几次尝试"。
 
+### 双向样本（good / bad）
+
+> 双向样本纪律：本 change **修改**了 `V3-R3-3` 的判据，故其**从「不追溯」转为须补样本**。
+
+- **`G-V3-R3-3`（必过）** —— 构造：规则文档写入权段声明「门禁记录行仅主 Agent 独占」，且 13 个专家边界段各含「仅可写自身 ticket 区段」⇒ 必须判**通过**。
+- **`B-V3-R3-3`（必失败）** —— 构造：把某专家边界段的「仅可写自身 ticket 区段」改为「可写全台账」⇒ 与规则层声明不一致 ⇒ 必须判**不通过**。
+
+**本 change 修改的验证项缺口**：`V3-R3-3` 已由上列成对样本覆盖，**移出缺口登记**；其余既有验证项按「不追溯」处理（**触发条件 = 其下次被修改**）。
+
 ## Validation Matrix
 
 | 验证项 ID | 验证项 | 验证方式 | 通过判据 | 验证阶段 / 角色 | 分级 |
@@ -127,7 +136,7 @@ status: synced
 | V3-R2-2 | 不依赖 git | 文档核对：检索台账模板与规则层 | 无任何以版本控制命令取修订号的表述，且无"无 git 历史即取 `nogit`"的表述 | Phase 2 / `project-manager-senior` | fatal |
 | V3-R3-1 | 结构化字段齐备 + 时间戳填写要求可机械核对（**不依赖 mtime**） | 核对台账模板的进度条目列与时间戳填写要求；对实例台账做一次核对（**逐条判：不晚于墙钟且与条目文本的时序声明自洽；行序单调不减**） | change / phase / agent / ticket / attempt 五字段齐备；时间戳**四条**填写要求齐备（真实写入 / 不晚于墙钟且与文本时序自洽 / 行序单调不减 / 越界给可复算依据），且模板显式声明**不以文件 `mtime` 作判定依据**；实例台账条目的时间戳满足该四条（对模板生效前已存在的违例，由台账唯一写者订正后复核） | Phase 2 / `project-manager-senior` | fatal |
 | V3-R3-2 | 门禁记录行含基准哈希与模式 | 核对台账模板的门禁记录列 | 含 gate-id / 被审产物集 / baseline-hash / 结论 / mode / attempt | Phase 2 / `project-manager-senior` | fatal |
-| V3-R3-3 | 写入权分工一致（规则层 + 专家定义集） | 文档核对：规则文档写入权段 + 12 个专家边界段 | 门禁记录行声明主 Agent 独占；专家边界段含"仅可写自身 ticket 区段" | Phase 3（承载专家定义集改动的 ticket 完成后）/ 实现专家（自验收） | fatal |
+| V3-R3-3 | 写入权分工一致（规则层 + 专家定义集） | 文档核对：规则文档写入权段 + 13 个专家边界段 | 门禁记录行声明主 Agent 独占；专家边界段含"仅可写自身 ticket 区段" | Phase 3（承载专家定义集改动的 ticket 完成后）/ 实现专家（自验收） | fatal |
 | V3-R4-1 | Confusions 段固定存在且定性为 advisory | 核对台账模板 + 词汇表条目 | 段落存在；标注"advisory，不用于评分" | Phase 2 / `project-manager-senior` | fatal |
 | V3-R5-1 | 台账总表降级为索引 | 文档核对：总表说明段 | 明示为派生视图、冲突以 workpad 为准；新增列含基准哈希与退回模式 | Phase 2 / `project-manager-senior` | advisory |
 | V3-R6-1 | 简报模板含 attempt 与三段式 | 核对简报模板 | 两处均存在 | Phase 3 / 实现专家（自验收） | fatal |

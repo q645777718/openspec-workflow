@@ -27,7 +27,7 @@
 
   "expert_boundary": {
     "dir": ".opencode/agents",
-    "_note": "12 个专家定义文件的边界段不变量。section_marker 之后为边界段。",
+    "_note": "13 个专家定义文件的边界段不变量。section_marker 之后为边界段。",
     "section_marker": "🚧 OpenSpec Workflow 职责边界",
     "structural": ["**流水线角色**", "**输入**", "**输出**"],
     "_compare_kinds": {

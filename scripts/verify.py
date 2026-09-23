@@ -11,8 +11,13 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py revision       # revision 复算 + 与两份副本派生标记比对
     python3 scripts/verify.py copies         # 两份副本逐字节一致
     python3 scripts/verify.py skills         # 技能库 vs 基线
-    python3 scripts/verify.py experts        # 12 个专家边界段不变量
+    python3 scripts/verify.py experts        # 13 个专家边界段不变量
     python3 scripts/verify.py skill-count    # 允许清单法（技能计数漂移扫描）
+    python3 scripts/verify.py specs          # 规约的 Validation Matrix / DoD / R↔V / 无路径无代码片段
+    python3 scripts/verify.py workpad        # 台账核对：字段齐备 / 基准哈希复算（drift）/ mode / attempt / 时间戳
+    python3 scripts/verify.py reports        # 报告形状核对：头部字段 / 结论取值域 / 返工模式必填 / 被审产物集非空
+    python3 scripts/verify.py commands       # 命令表完整性：子命令集合 ↔ 命令表行（判据可达性入口①）
+    python3 scripts/verify.py scope          # 范围闭包：源条目清单 vs 范围表（双向差集）/ 叶子粒度 / 交付落点 / 推迟升级 / 原理上限登记
     python3 scripts/verify.py record-skills  # 记录技能库基线（有意同步上游后重录）
     python3 scripts/verify.py selftest       # 量具自证：好样本必须过、坏样本必须被抓
 
@@ -26,6 +31,7 @@ openspec-workflow 可复跑校验器
 """
 
 import argparse
+import glob
 import hashlib
 import json
 import os
@@ -33,6 +39,7 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime
 
 # ---------------------------------------------------------------------------
 # 基础：§4.2 的内容哈希算法（与 docs/glossary.md「workpad 环境戳」同一套）
@@ -238,7 +245,7 @@ def record_skills(root, cfg):
 
 
 # ---------------------------------------------------------------------------
-# 检查 4：12 个专家边界段的不变量
+# 检查 4：13 个专家边界段的不变量
 # ---------------------------------------------------------------------------
 
 
@@ -432,8 +439,469 @@ def check_specs(root, cfg, report):
 # selftest：量具先自证（good 必须过、bad 必须被抓）
 # ---------------------------------------------------------------------------
 
-MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md"]
+# ---------------------------------------------------------------------------
+# 台账（workpad）与报告：把此前只以散文形式存在的判据变成可复跑的核对
+#
+# 纪律出处：AGENTS.md「证据形态（可复跑优先）」——"凡判据能写成仓库内脚本的，必须写成脚本"。
+# 本段不是新增机制：基准哈希的规范化算法已由执行文档逐字给出并标注"可按文复算"，
+# "缺基准哈希即门禁不成立"与"缺模式字段的报告不成立"也都已被反复声明，但此前**无任何脚本读台账/报告**。
+# 原则与既有子命令一致：只做形态核对，不做语义判断。
+# ---------------------------------------------------------------------------
+
+GATE_ROW_RE = re.compile(r"^\|\s*(G[A-Z0-9]+)\s*\|")
+GATE_VERDICTS = ("pass", "return", "blocked")
+REWORK_MODES = ("微调回流", "推倒重来")
+NO_MODE = "—"
+
+REPORT_ENUMS = {
+    "qc-report.md": ("pass", "return-to-phase-1", "return-to-phase-0"),
+    "review-report.md": ("pass", "return-to-phase-3"),
+}
+REPORT_REQUIRED_FIELDS = ("结论", "返工模式", "attempt", "被审产物集")
+
+
+def _cells(line: str):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _field(text: str, name: str):
+    """取 `**name**：value` 形态的字段值；值为反引号包裹时取反引号内首个记号（剥离同行附加说明）。"""
+    pat = r"\*\*\s*`?" + re.escape(name) + r"`?\s*\*\*\s*[：:]\s*(.+)"
+    m = re.search(pat, text)
+    if not m:
+        return None
+    raw = m.group(1).strip()
+    bt = re.match(r"`([^`]+)`", raw)
+    return (bt.group(1) if bt else raw).strip()
+
+
+def change_dirs(root):
+    """活动 change 目录（不含归档 —— 归档是只读历史，不纳入核对）。"""
+    base = os.path.join(root, "openspec", "changes")
+    if not os.path.isdir(base):
+        return []
+    return [os.path.join(base, n) for n in sorted(os.listdir(base))
+            if os.path.isdir(os.path.join(base, n)) and n != "archive"]
+
+
+def load_gate_paths(root):
+    """从**配置清单**读取各门禁的被审产物集文件集合（glob）—— 复算基准哈希的前提。
+
+    为什么不用 YAML 库：本脚本的承诺 = **仅标准库、无需安装任何东西**。故只解析本仓库声明的**固定形状**
+    （`gates:` → 两空格缩进的门禁 id → 四空格 `paths:` → 六空格 `- <glob>`）。
+
+    为什么不去别处取真值：门禁的被审产物集的**字段形状权威落点 = 配置清单**。把它另存一份（例如放进
+    invariants.json）会造出**第二定义点**，与 doc-config-governance 的单一所有权直接冲突。
+
+    安全的失败模式：形状不符或未声明 ⇒ 该项按"**未声明**"处理（报"不可复算"），**不判失败**。
+    """
+    path = os.path.join(root, "openspec", "config.yaml")
+    if not os.path.isfile(path):
+        return {}
+    out, in_gates, cur, in_paths = {}, False, None, False
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if re.match(r"^gates:\s*$", line):
+                in_gates, cur, in_paths = True, None, False
+                continue
+            if in_gates and re.match(r"^\S", line):        # 回到顶层键 ⇒ gates 段结束
+                break
+            if not in_gates:
+                continue
+            m = re.match(r"^  ([A-Za-z0-9_]+):\s*$", line)  # 门禁 id
+            if m:
+                cur, in_paths = m.group(1), False
+                out.setdefault(cur, [])
+                continue
+            if cur and re.match(r"^    paths:\s*$", line):
+                in_paths = True
+                continue
+            if cur and in_paths:
+                m = re.match(r"^      -\s*(\S+)\s*$", line)
+                if m:
+                    out[cur].append(m.group(1))
+                else:
+                    in_paths = False
+    return {k: v for k, v in out.items() if v}
+
+
+def gate_files(gate_paths, gate_id, name, root):
+    """按该门禁声明的 glob 展开出被审产物集文件集合（按路径排序）；未声明或展开为空返回 None。"""
+    pats = gate_paths.get(gate_id)
+    if not pats:
+        return None
+    hits = []
+    for pat in pats:
+        hits.extend(glob.glob(os.path.join(root, pat.replace("{name}", name)), recursive=True))
+    rels = sorted(os.path.relpath(h, root) for h in hits if os.path.isfile(h))
+    return rels or None
+
+
+def check_workpad(root, cfg, report):
+    """台账核对：字段齐备 / 哈希复算（drift）/ mode 与结论一致 / attempt 语义 / 时间戳单调不减。"""
+    problems, notes, checked, unrecomputable = [], [], 0, []
+    gate_paths = load_gate_paths(root)
+    pads = [os.path.join(d, "workpad.md") for d in change_dirs(root)]
+    pads = [p for p in pads if os.path.isfile(p)]
+    if not pads:
+        report.add("workpad", SKIP, ["未找到活动 change 的台账（workpad.md）"])
+        return
+
+    for pad in pads:
+        name = os.path.basename(os.path.dirname(pad))
+        rel_pad = os.path.relpath(pad, root)
+        rows = []
+        with open(pad, encoding="utf-8") as fh:
+            for ln in fh:
+                if GATE_ROW_RE.match(ln):
+                    rows.append(ln.rstrip("\n"))
+        if not rows:
+            notes.append(f"{rel_pad}：无门禁记录行（尚未过门禁）")
+            continue
+        # 同一门禁可有多行（重过门禁 ⇒ 追加新行，历史行保留供追溯）。
+        # 只有**每个门禁的最新一行**是当前生效的基准；历史行不复算（否则重过后历史行会被永久误报为 drift）。
+        latest = {}
+        for i, ln in enumerate(rows):
+            g = _cells(ln)[0]
+            latest[g] = i
+        prev_ts = None
+        for i, ln in enumerate(rows):
+            cells = _cells(ln)
+            checked += 1
+            if len(cells) < 7:
+                problems.append(f"{rel_pad}：门禁记录行字段不足 7 列 —— {ln}")
+                continue
+            gate, _audited, recorded, verdict, mode, attempt, ts = cells[:7]
+            superseded = latest.get(gate) != i
+            if superseded:
+                notes.append(f"{gate}（{rel_pad}）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希")
+            # ① 字段齐备（空值即缺）
+            if not recorded or recorded.upper() == "PENDING":
+                problems.append(f"{rel_pad}：{gate} 的 baseline-hash 为空/未写 ⇒ 该门禁不成立")
+            if not ts or ts.upper() == "PENDING":
+                problems.append(f"{rel_pad}：{gate} 的时间戳为空/未写")
+            # ③ 结论取值域 + mode 一致性
+            if verdict not in GATE_VERDICTS:
+                problems.append(f"{rel_pad}：{gate} 结论取值越域 {verdict!r}（允许 {list(GATE_VERDICTS)}）")
+            elif verdict == "return" and mode not in REWORK_MODES:
+                problems.append(f"{rel_pad}：{gate} 结论为 return 但返工模式无效 {mode!r}（缺模式字段的报告不成立）")
+            elif verdict == "pass" and mode != NO_MODE:
+                problems.append(f"{rel_pad}：{gate} 结论为 pass 但 mode 非 {NO_MODE}（{mode!r}）")
+            # ④ attempt 语义
+            if not re.fullmatch(r"\d+", attempt):
+                problems.append(f"{rel_pad}：{gate} 的 attempt 非整数 {attempt!r}")
+            # ⑤ 时间戳单调不减
+            t = None
+            for fmt in ("%Y-%m-%dT%H:%M%z", "%Y-%m-%dT%H:%M:%S%z"):
+                try:
+                    t = datetime.strptime(ts, fmt)
+                    break
+                except ValueError:
+                    continue
+            if t is None:
+                problems.append(f"{rel_pad}：{gate} 的时间戳不可解析 {ts!r}（期望 ISO 8601 带时区）")
+            if t is not None and prev_ts is not None and t < prev_ts:
+                problems.append(f"{rel_pad}：{gate} 的时间戳较前行回退（{ts} < {prev_ts:%Y-%m-%dT%H:%M%z}）")
+            if t is not None:
+                prev_ts = t
+            # ② 哈希复算（复算的前提 = 配置清单为该门禁声明了文件集合）
+            if superseded:
+                continue
+            files = gate_files(gate_paths, gate, name, root)
+            if files is None:
+                unrecomputable.append(f"{gate}（{rel_pad}）")
+                continue
+            expect = aggregate(files, root)
+            if recorded and recorded != expect:
+                problems.append(
+                    f"{rel_pad}：{gate} 复算哈希不一致 —— 台账 {recorded} ≠ 复算 {expect}"
+                    f" ⇒ drift（被审产物集在门禁通过后被改动）")
+
+    lines = [f"核对 {checked} 行门禁记录（{len(pads)} 份台账）"]
+    if unrecomputable:
+        lines.append(f"不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：{'、'.join(unrecomputable)}")
+    lines += notes + problems
+    report.add("workpad", FAIL if problems else PASS, lines)
+
+
+def check_reports(root, cfg, report):
+    """报告形状核对：头部字段齐备 / 结论取值域 / return 时返工模式必填 / 被审产物集非空。"""
+    problems, notes, checked = [], [], 0
+    found = []
+    for d in change_dirs(root):
+        for fname in REPORT_ENUMS:
+            p = os.path.join(d, fname)
+            if os.path.isfile(p):
+                found.append(p)
+    if not found:
+        report.add("reports", SKIP, ["未找到活动 change 的质检/审查报告"])
+        return
+
+    for p in found:
+        fname = os.path.basename(p)
+        enum = REPORT_ENUMS[fname]
+        rel = os.path.relpath(p, root)
+        checked += 1
+        with open(p, encoding="utf-8") as fh:
+            text = fh.read()
+        missing = [f for f in REPORT_REQUIRED_FIELDS if not _field(text, f)]
+        if missing:
+            problems.append(f"{rel}：头部字段缺失/为空 {missing} ⇒ 报告不成立"
+                            f"（唯一后续动作 = 按 return 等价处置并计入 attempt）")
+            continue
+        verdict = _field(text, "结论")
+        if verdict not in enum:
+            problems.append(f"{rel}：结论取值越域 {verdict!r}（允许 {list(enum)}）")
+        if verdict and verdict.startswith("return"):
+            if _field(text, "返工模式") not in REWORK_MODES:
+                problems.append(f"{rel}：结论为 return 但返工模式无效 ⇒ 报告不成立")
+        if not _field(text, "被审产物集"):
+            problems.append(f"{rel}：被审产物集为空 ⇒ 报告不成立")
+
+    lines = [f"核对 {checked} 份报告（{len(found)} 份命中）"] + notes + problems
+    report.add("reports", FAIL if problems else PASS, lines)
+
+
+
+# ---------------------------------------------------------------------------
+# 检查 9：范围闭包（源材料 -> 范围）
+#
+# 本检查的存在理由：只声明"可机械核对"而不脚本化，就是复现它所诊断的缺陷本身。
+# 真值全部取自被审变更**自己的产物**（提案的清单节与映射表节），不硬编码任何源材料路径
+# —— 因为源材料可能位于仓库之外。原则与既有子命令一致：只做形态与集合核对，不做语义判断。
+# ---------------------------------------------------------------------------
+
+MANIFEST_HEAD = "源材料条目清单"        # 清单节标题（行首锚定用常量拼，避免与正文说明混淆）
+MAPPING_HEAD = "全量映射表"
+STATE_DELIVERED, STATE_OOS, STATE_INSCOPE = "已交付", "显式范围外", "本次纳入"
+UPGRADE_MARKERS = ("升级", "已知边界", "显式裁决请求")
+FAKE_COVERAGE = ("已由判据覆盖", "已由闭包判据覆盖", "该风险已覆盖", "已被判据覆盖")
+_CHANGE_RE = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
+_ITEM_RE = re.compile(r"\b(T\d+|V\d+-R\d+-\d+)\b")
+_ID_ANY = re.compile(r"\b([A-Z]\d+[a-z]?|L-\d+)\b")
+
+
+def _section(text, keyword, next_prefix="##"):
+    """取以 `### ...<keyword>...` 开头的节内容（到下一个同级或更高级标题为止）。"""
+    lines = text.split("\n")
+    start = None
+    for i, l in enumerate(lines):
+        if l.startswith("### ") and keyword in l:
+            start = i + 1
+            break
+    if start is None:
+        return None
+    out = []
+    for l in lines[start:]:
+        if l.startswith("##") or (l.startswith("### ") and keyword not in l):
+            break
+        out.append(l)
+    return "\n".join(out)
+
+
+def _manifest_ids(text):
+    """清单条目 = 以 `- `<ID>`：` 开头的行，只取行首那个 ID。
+
+    缺陷修复记录：初版对整个节做 findall，把**条目内容里提到**的其它大写编号（例如某条源
+    条目的标题里含门禁编号）也当成了源条目 ⇒ 双向差集出现假"静默丢失"。改为**行首锚定**。
+    """
+    sec = _section(text, MANIFEST_HEAD)
+    if sec is None:
+        return None
+    ids = set()
+    for l in sec.split("\n"):
+        m = re.match(r"^\s*-\s*`([A-Z]\d+[a-z]?|L-\d+)`", l)
+        if m:
+            ids.add(m.group(1))
+    return ids
+
+
+def _mapping_rows(text):
+    sec = _section(text, MAPPING_HEAD)
+    if sec is None:
+        return None
+    rows = []
+    for l in sec.split("\n"):
+        if not l.startswith("|") or l.startswith("|---") or "源条目" in l.split("|")[1:2]:
+            continue
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if len(cells) >= 4 and _ID_ANY.fullmatch(cells[0]):
+            rows.append({"id": cells[0], "body": cells[2], "where": cells[3]})
+    return rows or None
+
+
+def all_proposals(root):
+    """全部提案（含归档 —— R1d 的推迟计数必须跨 change，归档不能漏）。"""
+    out = []
+    base = os.path.join(root, "openspec", "changes")
+    for dirpath, dirnames, filenames in os.walk(base):
+        for fn in filenames:
+            if fn == "proposal.md":
+                out.append(os.path.join(dirpath, fn))
+    return sorted(out)
+
+
+def check_scope(root, cfg, report):
+    """R1a–R1e：闭包判定 / 叶子粒度 / 交付核对 / 推迟升级 / 原理上限登记。"""
+    problems, notes, audited = [], [], 0
+    props = all_proposals(root)
+    # 跨 change 的"范围外"计数（R1d 的输入）
+    oos_count = {}
+    for p in props:
+        with open(p, encoding="utf-8") as fh:
+            rows = _mapping_rows(fh.read())
+        for r in (rows or []):
+            if STATE_OOS in r["body"]:
+                oos_count[r["id"]] = oos_count.get(r["id"], 0) + 1
+
+    for p in props:
+        rel = os.path.relpath(p, root)
+        with open(p, encoding="utf-8") as fh:
+            text = fh.read()
+        man, rows = _manifest_ids(text), _mapping_rows(text)
+        if man is None and rows is None:
+            continue                      # 未声明外部范围权威 ⇒ 本条不适用
+        if man is None or not man:
+            problems.append(f"{rel}：有范围表但**源条目清单缺失或为空** ⇒ 闭包左集合不可得（R1a）")
+            continue
+        if rows is None:
+            problems.append(f"{rel}：有源条目清单但**范围表缺失或为空** ⇒ 右集合不可得（R1a）")
+            continue
+        audited += 1
+        got = {r["id"] for r in rows}
+        # R1a 双向差集
+        lost, invented = sorted(man - got), sorted(got - man)
+        if lost:
+            problems.append(f"{rel}：**静默丢失** {len(lost)} 条 —— 源材料有而范围表无：{lost}（R1a）")
+        for i in invented:
+            parent = re.fullmatch(r"([A-Z]\d+)[a-z]", i)
+            if not (parent and parent.group(1) in man):
+                problems.append(f"{rel}：**凭空新增/无父编号** `{i}` —— 既不在源清单、也不是清单内条目的子项（R1b）")
+        # 叶子粒度：子项必须在范围表内独立成行（不得只在父项行内以散文描述拆分）
+        for r in rows:
+            if "拆" in r["where"] and r["id"] in man:
+                notes.append(f"{rel}：`{r['id']}` 的落点提到拆分 —— 请确认子项已独立编号成行（R1b 需人工复核）")
+        # R1c 交付核对
+        for r in rows:
+            if STATE_DELIVERED in r["body"]:
+                if not (_CHANGE_RE.search(r["where"]) and _ITEM_RE.search(r["where"])):
+                    problems.append(f"{rel}：`{r['id']}` 标为已交付但**落点缺 change 名或编号** ⇒ 自述不可核对：{r['where'][:60]!r}（R1c）")
+        # R1d 推迟升级（源条目 + 遗留项 L-<n>）
+        for r in rows:
+            if STATE_OOS in r["body"]:
+                n = oos_count.get(r["id"], 0)
+                upgraded = any(m in r["where"] for m in UPGRADE_MARKERS)
+                if n >= 2 and not upgraded:
+                    problems.append(f"{rel}：`{r['id']}` 已被标范围外 **{n} 次**且**无升级标记** ⇒ 不得再标范围外，须升级为显式裁决请求或已知边界（R1d）")
+        # R1e 原理上限登记 + 禁止伪装
+        if "输入不可枚举" not in text or "源材料自身不完整" not in text:
+            problems.append(f"{rel}：**两条原理上限未显式登记**（须同时出现「输入不可枚举」与「源材料自身不完整」及其触发条件）（R1e）")
+        # 自指防护：判据自身必须引用被禁形态才能描述它 ⇒ 排除处于禁令语境中的出现
+        fake = []
+        for k in FAKE_COVERAGE:
+            for m in re.finditer(re.escape(k), text):
+                window = text[max(0, m.start() - 30):m.start()]
+                if not any(x in window for x in ("不得", "禁止", "非")):
+                    fake.append(k); break
+        if fake:
+            problems.append(f"{rel}：出现**把原理上限伪装为已覆盖**的表述 {fake} ⇒ 把未知的未知伪装成已覆盖（R1e）")
+
+    if audited == 0 and not problems:
+        report.add("scope", SKIP, ["无声明外部范围权威的活动变更 ⇒ 本条不适用"])
+        return
+    lines = [f"核对 {audited} 份提案的闭包（跨 {len(props)} 份提案统计推迟次数）"] + notes + problems
+    report.add("scope", FAIL if problems else PASS, lines)
+
+
+
+# ---------------------------------------------------------------------------
+# 检查 10：命令表完整性（判据可达性的入口 ①）
+#
+# 存在理由：判据做齐"规则层 + 校验器 + 规约"三层，仍可能一次也不被执行 ——
+# 因为没人被告知去跑它。实证：两个 change 都写了"接入入口"的 ticket，却都没接进命令表，
+# 且没有任何判据核对接线 ⇒ 同一缺陷类复发两次。本检查把"接线"变成机械判据。
+#
+# 关键设计：左集合**动态提取**（取自本模块的子命令清单），不得硬编码 ——
+# 硬编码会使本判据在新增子命令时漏检（它比的仍是旧清单）。
+# ---------------------------------------------------------------------------
+
+SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "skill-count",
+               "specs", "workpad", "reports", "scope", "commands",
+               "record-skills", "selftest"]
+
+_CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
+
+
+def check_commands(root, cfg, report):
+    """左集合 = 本模块的子命令清单（动态）；右集合 = 执行文档命令表里的行；判定双向差集。"""
+    left = set(SUBCOMMANDS)
+    wf = os.path.join(root, "WORKFLOW.md")
+    if not os.path.isfile(wf):
+        report.add("commands", SKIP, ["未找到执行文档 ⇒ 命令表不可得"])
+        return
+    with open(wf, encoding="utf-8") as fh:
+        text = fh.read()
+    right = set(_CMD_ROW.findall(text))
+    if not right:
+        report.add("commands", SKIP, ["执行文档中未找到命令表行 ⇒ 本条不适用"])
+        return
+    missing, extra = sorted(left - right), sorted(right - left)
+    problems = []
+    if missing:
+        problems.append(f"命令表未列出这些子命令 ⇒ 判据不可达（无人被要求跑它）：{missing}")
+    if extra:
+        problems.append(f"命令表列出了不存在的子命令：{extra}")
+    lines = [f"子命令 {len(left)} 个 / 命令表列出 {len(right)} 行"] + problems
+    report.add("commands", FAIL if problems else PASS, lines)
+
+
+MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md", "CONTEXT.md"]
 MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts", "openspec"]
+
+
+SELFTEST_CHANGE = "selftest-sample"
+
+
+def seed_sample_change(fixture: str, cfg: dict):
+    """在夹具内造一个**合成 change**，供台账/报告类夹具使用。
+
+    为什么必须自带：夹具若指向某个**真实 change** 的文件，该 change 一旦**被归档**
+    （目录移入 archive）其路径即失效 ⇒ 夹具抛异常、selftest 循环中断、**余下夹具静默不跑**。
+    这是本脚本自测抓到的一个真实缺陷（失效是静默的：好样本仍过、已跑的夹具仍被抓住）。
+    自带合成 change 后，夹具与任何真实 change 的存在性解耦。
+    """
+    root = os.path.join(fixture, "openspec", "changes", SELFTEST_CHANGE)
+    os.makedirs(root, exist_ok=True)
+    synth_proposal = (
+        "### 1.0 源材料条目清单（合成）\n\n"
+        "- `A1`：合成源条目一\n- `A2`：合成源条目二\n\n"
+        "### 1.1 全量映射表（合成）\n\n"
+        "| 源条目 | 内容 | 三态 | 落点/依据 |\n|---|---|---|---|\n"
+        "| A1 | 一 | 已交付 | `%s` / T01 |\n"
+        "| A2 | 二 | 本次纳入 | 本 change 交付 |\n\n"
+        "> 原理上限登记：输入不可枚举；源材料自身不完整（各附触发条件）。\n" % SELFTEST_CHANGE)
+    for rel, body in (("proposal.md", synth_proposal),
+                      ("design.md", "# 合成设计说明（selftest）\n"),
+                      ("execution-contract.md", "# 合成契约（selftest）\n")):
+        with open(os.path.join(root, rel), "w", encoding="utf-8") as fh:
+            fh.write(body)
+    # G0 行：哈希必须与复算一致，否则好样本自己就不通过
+    files = gate_files(load_gate_paths(fixture), "G0", SELFTEST_CHANGE, fixture)
+    h = aggregate(files, fixture) if files else "0" * 12
+    pad = os.path.join(root, "workpad.md")
+    with open(pad, "w", encoding="utf-8") as fh:
+        fh.write("fixture:fixture@fixture\ntarget=nogit\nchange=%s\n\n"
+                 "## 门禁记录\n\n"
+                 "| gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 |\n"
+                 "|---------|-----------|---------------|------|------|---------|--------|\n"
+                 "| G0 | 合成被审产物集 | %s | pass | %s | 1 | 2026-01-01T00:00+0800 |\n"
+                 % (SELFTEST_CHANGE, h, NO_MODE))
+    with open(os.path.join(root, "qc-report.md"), "w", encoding="utf-8") as fh:
+        fh.write("## 结论\n\n**结论**：`pass`\n**返工模式**：`%s`\n**`attempt`**：1\n"
+                 "**被审产物集**：合成被审产物集\n\n## 合成报告（selftest）\n" % NO_MODE)
 
 
 def build_fixture(src_root: str, dst_root: str, cfg: dict):
@@ -450,6 +918,7 @@ def build_fixture(src_root: str, dst_root: str, cfg: dict):
         s = os.path.join(src_root, rel)
         if os.path.isdir(s):
             shutil.copytree(s, os.path.join(dst_root, rel), dirs_exist_ok=True)
+    seed_sample_change(dst_root, cfg)
 
 
 def run_all(root, cfg):
@@ -460,6 +929,10 @@ def run_all(root, cfg):
     check_experts(root, cfg, report)
     check_skill_count(root, cfg, report)
     check_specs(root, cfg, report)
+    check_workpad(root, cfg, report)
+    check_reports(root, cfg, report)
+    check_scope(root, cfg, report)
+    check_commands(root, cfg, report)
     return report
 
 
@@ -531,6 +1004,31 @@ def selftest(src_root: str, cfg: dict) -> bool:
             ("删掉作用域内专家的简化标记整句 → experts 必须失败", "experts",
              lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-frontend-developer.md"),
                                 "ceiling:", "（无标记）")),
+            # --- 台账（workpad）与报告：夹具一律指向夹具自带的合成 change ---
+            ("改动被审产物集成员一个字符 → workpad 必须失败（drift）", "workpad",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "design.md"),
+                                "合成设计说明（selftest）", "合成设计说明（selftest，被改）")),
+            ("门禁记录结论置为 return 却不给返工模式 → workpad 必须失败", "workpad",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "workpad.md"),
+                                "| pass | %s |" % NO_MODE, "| return | %s |" % NO_MODE)),
+            ("门禁记录时间戳不可解析 → workpad 必须失败", "workpad",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "workpad.md"),
+                                "2026-01-01T00:00+0800", "不是时间戳")),
+            ("把报告的结论改为枚举外取值 → reports 必须失败", "reports",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "qc-report.md"),
+                                "**结论**：`pass`", "**结论**：`maybe`")),
+            ("从命令表删去一行 → commands 必须失败（判据不可达）", "commands",
+             lambda d, c: _edit(os.path.join(d, "WORKFLOW.md"), "| `python3 scripts/verify.py scope` |",
+                                "| （已删除）|")),
+            ("从范围表删去一条源条目 → scope 必须失败（静默丢失）", "scope",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "proposal.md"),
+                                "| A2 | 二 | 本次纳入 | 本 change 交付 |\n", "")),
+            ("已交付行缺交付落点 → scope 必须失败", "scope",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "proposal.md"),
+                                "| A1 | 一 | 已交付 | `%s` / T01 |" % SELFTEST_CHANGE, "| A1 | 一 | 已交付 | — |")),
+            ("删掉报告的『被审产物集』字段 → reports 必须失败", "reports",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "qc-report.md"),
+                                "**被审产物集**：", "**原被审产物集**：")),
         ]
         for label, expect_check, mutate in cases:
             case_dir = os.path.join(tmp, re.sub(r"[^\w]+", "-", label)[:32])
@@ -569,8 +1067,7 @@ def _edit(path: str, old: str, new: str, count: int = -1):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="openspec-workflow 可复跑校验器")
-    ap.add_argument("check", choices=["all", "revision", "copies", "skills", "experts",
-                                      "skill-count", "specs", "record-skills", "selftest"])
+    ap.add_argument("check", choices=SUBCOMMANDS)
     ap.add_argument("--root", default=None, help="仓库根（默认 = 本脚本的上一级目录）")
     args = ap.parse_args(argv)
 
@@ -593,6 +1090,10 @@ def main(argv=None):
         "experts": check_experts,
         "skill-count": check_skill_count,
         "specs": check_specs,
+        "workpad": check_workpad,
+        "reports": check_reports,
+        "scope": check_scope,
+        "commands": check_commands,
     }
     if args.check == "all":
         check_revision(root, cfg, report)
@@ -601,6 +1102,10 @@ def main(argv=None):
         check_experts(root, cfg, report)
         check_skill_count(root, cfg, report)
         check_specs(root, cfg, report)
+        check_workpad(root, cfg, report)
+        check_reports(root, cfg, report)
+        check_scope(root, cfg, report)
+        check_commands(root, cfg, report)
     else:
         dispatch[args.check](root, cfg, report)
 
