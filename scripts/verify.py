@@ -575,6 +575,15 @@ def check_workpad(root, cfg, report):
                 problems.append(f"{rel_pad}：门禁记录行字段不足 7 列 —— {ln}")
                 continue
             gate, _audited, recorded, verdict, mode, attempt, ts = cells[:7]
+            # ⑥ 独立验证位（completion-verification R2）：必填列 verified ∈ {true,false}；pass 行必须 true
+            if len(cells) < 8:
+                problems.append(f"{rel_pad}：{gate} 缺 `verified` 列（独立验证位）⇒ 该行无效")
+            else:
+                vflag = cells[7].strip().lower()
+                if vflag not in ("true", "false"):
+                    problems.append(f"{rel_pad}：{gate} 的 `verified` 取值越域 {cells[7]!r}（允许 true / false）")
+                elif verdict == "pass" and vflag != "true":
+                    problems.append(f"{rel_pad}：{gate} 结论为 pass 但 `verified != true` ⇒ 该门禁不成立（五门未全部核对）")
             superseded = latest.get(gate) != i
             if superseded:
                 notes.append(f"{gate}（{rel_pad}）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希")
@@ -963,9 +972,9 @@ def seed_sample_change(fixture: str, cfg: dict):
     with open(pad, "w", encoding="utf-8") as fh:
         fh.write("fixture:fixture@fixture\ntarget=nogit\nchange=%s\n\n"
                  "## 门禁记录\n\n"
-                 "| gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 |\n"
-                 "|---------|-----------|---------------|------|------|---------|--------|\n"
-                 "| G0 | 合成被审产物集 | %s | pass | %s | 1 | 2026-01-01T00:00+0800 |\n"
+                 "| gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |\n"
+                 "|---------|-----------|---------------|------|------|---------|--------|----------|\n"
+                 "| G0 | 合成被审产物集 | %s | pass | %s | 1 | 2026-01-01T00:00+0800 | true |\n"
                  % (SELFTEST_CHANGE, h, NO_MODE))
     with open(os.path.join(root, "qc-report.md"), "w", encoding="utf-8") as fh:
         fh.write("## 结论\n\n**结论**：`pass`\n**返工模式**：`%s`\n**`attempt`**：1\n"
@@ -1041,6 +1050,12 @@ def selftest(src_root: str, cfg: dict) -> bool:
         # 注意：mutate 接收 (fixture_dir, fixture_copies)，副本类用例必须改「本用例自己的」副本，
         # 否则 env 已指向本用例的副本目录、改动落在别处 ⇒ 会漏检（这是本脚本自测抓到的自身 bug）。
         cases = [
+            ("台账 pass 行 verified=false → workpad 必须失败", "workpad",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes/%s/workpad.md" % SELFTEST_CHANGE),
+                                "| 2026-01-01T00:00+0800 | true |", "| 2026-01-01T00:00+0800 | false |")),
+            ("删去台账 verified 列 → workpad 必须失败", "workpad",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes/%s/workpad.md" % SELFTEST_CHANGE),
+                                "| 2026-01-01T00:00+0800 | true |", "| 2026-01-01T00:00+0800 |")),
             ("从 Phase 2 清单删去『边界类覆盖差集为空』→ test-quality 必须失败", "test-quality",
              lambda d, c: _edit(os.path.join(d, "WORKFLOW.md"), "边界类覆盖差集为空", "（缺）")),
             ("删去词汇表『可证伪证据（测试）』条目 → test-quality 必须失败", "test-quality",

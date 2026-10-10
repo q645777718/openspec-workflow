@@ -115,6 +115,18 @@ opsx-archive "my-change"            # 归档与规约同步（@engineering-techn
 
 ---
 
+## 质量与完成判定（本文件只链接，不复制定义）
+
+本流水线对「交付是否可信」有两层**可机械核对**的要求，其**定义不在本文件**：
+
+- **极端场景测试**（`test-quality`）：边界类覆盖（R↔E 差集为空）+ 可证伪证据。规约见 [`openspec/specs/test-quality/spec.md`](openspec/specs/test-quality/spec.md)。
+- **完成判定**（`completion-verification`）：门禁结论 `pass` 须同时满足**五门合取**（证据 / 独立 / 自洽 / 完整 / 对齐）；台账「门禁记录行」带**独立验证位列 `verified`**（`pass` 且 `verified != true` ⇒ 门禁不成立）；被审产物集的删除/改名未申报 ⇒ 判 `drift`。规约见 [`openspec/specs/completion-verification/spec.md`](openspec/specs/completion-verification/spec.md)，分级判定见 [`AGENTS.md` §门禁分级](AGENTS.md)。
+- 共享规约总览：[`openspec/specs/INDEX.md`](openspec/specs/INDEX.md)。
+
+一句话：**「完成」= 在当前判据与 oracle 下不可证伪的完成**，不是绝对真理；报告须含 `limitations` 段登记未解决的未知。
+
+---
+
 ## 目录结构
 
 ```
