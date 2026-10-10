@@ -103,5 +103,11 @@
   },
 
   "skills_dir": ".opencode/skills",
-  "baseline_file": "scripts/baselines/skills.sha256"
+  "baseline_file": "scripts/baselines/skills.sha256",
+
+  "_test_quality_note": [
+    "本文件**不承载**边界类清单（清单的唯一权威落点 = test-quality 规约）。",
+    "本文件**不承载** test-quality 的接线（接线落点 = 执行文档 Phase 2/3 与规则文档门禁分级段）。",
+    "故本 change 对该文件**只做此措辞登记**，未新增任何类目（避免造第二定义点）。"
+  ]
 }

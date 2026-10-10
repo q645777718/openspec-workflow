@@ -829,7 +829,7 @@ def check_scope(root, cfg, report):
 # ---------------------------------------------------------------------------
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "skill-count",
-               "specs", "workpad", "reports", "scope", "commands",
+               "specs", "workpad", "reports", "scope", "commands", "test-quality",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
@@ -856,6 +856,74 @@ def check_commands(root, cfg, report):
         problems.append(f"命令表列出了不存在的子命令：{extra}")
     lines = [f"子命令 {len(left)} 个 / 命令表列出 {len(right)} 行"] + problems
     report.add("commands", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查 10：极端场景测试接线（test-quality）
+#
+# 判定对象 = **本规则集对 test-quality capability 的接线**（目标项目的样本/测试不在本仓库内，
+# 故本子命令核对"规则与入口是否接对了"）：
+#   ① 词汇表含 3 条新术语，各含 `_Avoid_` 反例清单；
+#   ② 执行文档 Phase 2 清单含两项 fatal 核对项；
+#   ③ 执行文档 Phase 3 出口条件含两项；
+#   ④ 规则文档门禁分级段含两项。
+# 边界类**清单本身**的权威落点 = `test-quality` 规约（本检查**不复制类名**，不做第二定义点）。
+# ---------------------------------------------------------------------------
+
+TQ_TERMS = ("边界类", "极端场景", "可证伪证据（测试）")
+TQ_ITEMS = ("边界类覆盖差集为空", "可证伪证据存在")
+
+
+def _phase_span(text, no):
+    m = re.search(r"^## Phase %d\b" % no, text, re.M)
+    if not m:
+        return None
+    tail = text[m.end():]
+    n = re.search(r"^## ", tail, re.M)
+    return text[m.start(): m.end() + (n.start() if n else len(tail))]
+
+
+def _glossary_entry(text, term):
+    m = re.search(r"^\*\*" + re.escape(term) + r"\*\*", text, re.M)
+    if not m:
+        return None
+    rest = text[m.end():]
+    n = re.search(r"^\*\*|^## ", rest, re.M)
+    return rest[: n.start() if n else len(rest)]
+
+
+def check_test_quality(root, cfg, report):
+    wf = os.path.join(root, "WORKFLOW.md")
+    ag = os.path.join(root, "AGENTS.md")
+    gl = os.path.join(root, "docs", "glossary.md")
+    if not os.path.isfile(wf):
+        report.add("test-quality", SKIP, ["未找到执行文档 ⇒ 接线不可得"])
+        return
+    wf_t = open(wf, encoding="utf-8").read()
+    ag_t = open(ag, encoding="utf-8").read() if os.path.isfile(ag) else ""
+    gl_t = open(gl, encoding="utf-8").read() if os.path.isfile(gl) else ""
+    problems = []
+
+    for term in TQ_TERMS:
+        entry = _glossary_entry(gl_t, term)
+        if entry is None:
+            problems.append(f"词汇表缺术语 {term!r}")
+        elif "_Avoid_" not in entry:
+            problems.append(f"词汇表术语 {term!r} 缺 `_Avoid_` 反例清单")
+
+    for label, seg in (("Phase 2", _phase_span(wf_t, 2)),
+                       ("Phase 3", _phase_span(wf_t, 3)),
+                       ("规则文档", ag_t or None)):
+        if not seg:
+            problems.append(f"{label} 段不可得")
+            continue
+        for item in TQ_ITEMS:
+            if item not in seg:
+                problems.append(f"{label} 未含核对项 {item!r}")
+
+    lines = [f"术语 {len(TQ_TERMS)} 条（各含 _Avoid_）/ 核对项 {len(TQ_ITEMS)} 项 × 3 处（Phase 2 / Phase 3 / 规则文档）"]
+    lines += [f"✗ {p}" for p in problems]
+    report.add("test-quality", FAIL if problems else PASS, lines)
 
 
 MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md", "CONTEXT.md"]
@@ -933,6 +1001,7 @@ def run_all(root, cfg):
     check_reports(root, cfg, report)
     check_scope(root, cfg, report)
     check_commands(root, cfg, report)
+    check_test_quality(root, cfg, report)
     return report
 
 
@@ -972,6 +1041,10 @@ def selftest(src_root: str, cfg: dict) -> bool:
         # 注意：mutate 接收 (fixture_dir, fixture_copies)，副本类用例必须改「本用例自己的」副本，
         # 否则 env 已指向本用例的副本目录、改动落在别处 ⇒ 会漏检（这是本脚本自测抓到的自身 bug）。
         cases = [
+            ("从 Phase 2 清单删去『边界类覆盖差集为空』→ test-quality 必须失败", "test-quality",
+             lambda d, c: _edit(os.path.join(d, "WORKFLOW.md"), "边界类覆盖差集为空", "（缺）")),
+            ("删去词汇表『可证伪证据（测试）』条目 → test-quality 必须失败", "test-quality",
+             lambda d, c: _edit(os.path.join(d, "docs/glossary.md"), "**可证伪证据（测试）**", "**（缺）**")),
             ("破坏台账写入权整行 → experts 必须失败", "experts",
              lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-backend-architect.md"),
                                 "门禁记录行不可写", "门禁记录行可写")),
@@ -1094,6 +1167,7 @@ def main(argv=None):
         "reports": check_reports,
         "scope": check_scope,
         "commands": check_commands,
+        "test-quality": check_test_quality,
     }
     if args.check == "all":
         check_revision(root, cfg, report)
@@ -1106,6 +1180,7 @@ def main(argv=None):
         check_reports(root, cfg, report)
         check_scope(root, cfg, report)
         check_commands(root, cfg, report)
+        check_test_quality(root, cfg, report)
     else:
         dispatch[args.check](root, cfg, report)
 
