@@ -839,7 +839,7 @@ def check_scope(root, cfg, report):
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "skill-count",
                "specs", "workpad", "reports", "scope", "commands", "test-quality",
-               "record-skills", "selftest"]
+               "completion", "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
 
@@ -935,6 +935,83 @@ def check_test_quality(root, cfg, report):
     report.add("test-quality", FAIL if problems else PASS, lines)
 
 
+# ---------------------------------------------------------------------------
+# 检查 11：完整性对账（completion-verification R3/R5）
+#
+# 对每个**活动 change**（不含归档）按其 `status` 推出必需产物集；缺失成员若未被
+# 台账 `### 申报（删除 / 改名）` 段覆盖 ⇒ FAIL（等价 drift）。
+# 复用 change_dirs / 台账解析；不新增产物类、不做第二定义点。
+# ---------------------------------------------------------------------------
+
+COMPLETION_DECL_HEAD = "### 申报（删除 / 改名）"
+_CV_STATUS_RE = re.compile(r"^status:\s*(\S+)\s*$", re.M)
+_CV_BASE = [".openspec.yaml", "proposal.md", "design.md", "tasks.md",
+            "execution-contract.md", "workpad.md"]
+_CV_QC = ["qc-report.md", "acceptance-samples.md"]
+_CV_REVIEW = ["review-report.md"]
+
+
+def _cv_status(change_dir):
+    p = os.path.join(change_dir, ".openspec.yaml")
+    if not os.path.isfile(p):
+        return ""
+    m = _CV_STATUS_RE.search(open(p, encoding="utf-8").read())
+    return m.group(1) if m else ""
+
+
+def _cv_declared(workpad_path):
+    """申报段内的成员集合（反引号包裹者优先，否则取首个记号）。"""
+    if not os.path.isfile(workpad_path):
+        return set()
+    t = open(workpad_path, encoding="utf-8").read()
+    i = t.find(COMPLETION_DECL_HEAD)
+    if i < 0:
+        return set()
+    seg = t[i + len(COMPLETION_DECL_HEAD):]
+    n = re.search(r"^## |^### ", seg, re.M)
+    body = seg[: n.start()] if n else seg
+    out = set()
+    for ln in body.split("\n"):
+        s = ln.strip()
+        if s[:2] in ("- ", "* "):
+            s = s[2:].strip()
+        if not s or s.startswith(">") or s.startswith("（") or s.startswith("("):
+            continue
+        m = re.search(r"`([^`]+)`", s)
+        if m:
+            out.add(m.group(1).strip())
+        else:
+            out.add(re.split(r"\s+—\s+|\s+-\s+", s, 1)[0].strip())
+    return out
+
+
+def check_completion(root, cfg, report):
+    dirs = change_dirs(root)
+    if not dirs:
+        report.add("completion", SKIP, ["未找到活动 change ⇒ 对账不适用"])
+        return
+    problems, checked = [], 0
+    for d in dirs:
+        rel = os.path.relpath(d, root)
+        checked += 1
+        status = _cv_status(d)
+        required = list(_CV_BASE)
+        if status in ("approved", "in-progress", "reviewed", "archived"):
+            required += _CV_QC
+        if status in ("reviewed", "archived"):
+            required += _CV_REVIEW
+        declared = _cv_declared(os.path.join(d, "workpad.md"))
+        missing = [f for f in required if not os.path.isfile(os.path.join(d, f))]
+        if not glob.glob(os.path.join(d, "specs", "**", "spec.md"), recursive=True):
+            missing.append("specs/**/spec.md")
+        for m in missing:
+            if m not in declared:
+                problems.append(f"{rel}：必需产物缺失且未被申报覆盖 —— {m}（判 drift）")
+    lines = [f"核对 {checked} 个活动 change（基线 {len(_CV_BASE)} 项 + 按 status 追加）"]
+    lines += [f"✗ {p}" for p in problems]
+    report.add("completion", FAIL if problems else PASS, lines)
+
+
 MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md", "CONTEXT.md"]
 MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts", "openspec"]
 
@@ -960,10 +1037,26 @@ def seed_sample_change(fixture: str, cfg: dict):
         "| A1 | 一 | 已交付 | `%s` / T01 |\n"
         "| A2 | 二 | 本次纳入 | 本 change 交付 |\n\n"
         "> 原理上限登记：输入不可枚举；源材料自身不完整（各附触发条件）。\n" % SELFTEST_CHANGE)
+    fixture_spec = (
+        "---\ncapability: selftest\nchange: %s\nstatus: spec'd\n---\n\n"
+        "# 合成规约（selftest）\n\n### R1 合成\n\n- 合成条目\n\n"
+        "## Validation Matrix\n\n"
+        "| 验证项 ID | 验证项 | 验证方式 | 通过判据 | 验证阶段 / 角色 | 分级 |\n"
+        "|----|-------|---------|---------|----------------|------|\n"
+        "| V0-R1-1 | 合成 | 文档核对 | 存在 | Phase 2 / `x` | fatal |\n\n"
+        "## Definition of Done\n\n"
+        "- [ ] 全部 fatal 验证项通过。\n"
+        "- [ ] advisory 验证项已记录结论。\n"
+        "- [ ] 未越界。\n" % SELFTEST_CHANGE)
     for rel, body in (("proposal.md", synth_proposal),
                       ("design.md", "# 合成设计说明（selftest）\n"),
-                      ("execution-contract.md", "# 合成契约（selftest）\n")):
-        with open(os.path.join(root, rel), "w", encoding="utf-8") as fh:
+                      ("tasks.md", "# 合成任务清单（selftest）\n"),
+                      ("execution-contract.md", "# 合成契约（selftest）\n"),
+                      (".openspec.yaml", "schema: spec-driven\nname: %s\nstatus: designed\n" % SELFTEST_CHANGE),
+                      ("specs/selftest/spec.md", fixture_spec)):
+        p = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
             fh.write(body)
     # G0 行：哈希必须与复算一致，否则好样本自己就不通过
     files = gate_files(load_gate_paths(fixture), "G0", SELFTEST_CHANGE, fixture)
@@ -1011,6 +1104,7 @@ def run_all(root, cfg):
     check_scope(root, cfg, report)
     check_commands(root, cfg, report)
     check_test_quality(root, cfg, report)
+    check_completion(root, cfg, report)
     return report
 
 
@@ -1050,6 +1144,13 @@ def selftest(src_root: str, cfg: dict) -> bool:
         # 注意：mutate 接收 (fixture_dir, fixture_copies)，副本类用例必须改「本用例自己的」副本，
         # 否则 env 已指向本用例的副本目录、改动落在别处 ⇒ 会漏检（这是本脚本自测抓到的自身 bug）。
         cases = [
+            ("移除活动 change 的 design.md（未申报）→ completion 必须失败", "completion",
+             lambda d, c: os.remove(os.path.join(d, "openspec/changes/%s/design.md" % SELFTEST_CHANGE))),
+            ("申报段未覆盖被删成员 → completion 仍必须失败", "completion",
+             lambda d, c: (
+                 _edit(os.path.join(d, "openspec/changes/%s/workpad.md" % SELFTEST_CHANGE),
+                       "## 门禁记录", "### 申报（删除 / 改名）\n\n- `other.md` — 删除 — 无关成员\n\n## 门禁记录"),
+                 os.remove(os.path.join(d, "openspec/changes/%s/design.md" % SELFTEST_CHANGE)))),
             ("台账 pass 行 verified=false → workpad 必须失败", "workpad",
              lambda d, c: _edit(os.path.join(d, "openspec/changes/%s/workpad.md" % SELFTEST_CHANGE),
                                 "| 2026-01-01T00:00+0800 | true |", "| 2026-01-01T00:00+0800 | false |")),
@@ -1183,6 +1284,7 @@ def main(argv=None):
         "scope": check_scope,
         "commands": check_commands,
         "test-quality": check_test_quality,
+        "completion": check_completion,
     }
     if args.check == "all":
         check_revision(root, cfg, report)
@@ -1196,6 +1298,7 @@ def main(argv=None):
         check_scope(root, cfg, report)
         check_commands(root, cfg, report)
         check_test_quality(root, cfg, report)
+        check_completion(root, cfg, report)
     else:
         dispatch[args.check](root, cfg, report)
 

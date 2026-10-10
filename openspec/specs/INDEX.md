@@ -16,8 +16,11 @@
 | `criterion-reachability` | `openspec/changes/archive/criterion-reachability/` | 2026-09-23T14:25+08:00 | **1** | 0 | 0 | **无** | 已同步 |
 | `edge-case-test-quality` | `openspec/changes/archive/edge-case-test-quality/` | 2026-10-10T02:20+08:00 | **1**（`test-quality`） | **1**（`gate-quality` 新增 R8） | 0 | **无** | 已同步 |
 | `completion-verification` | `openspec/changes/archive/completion-verification/` | 2026-10-10T04:00+08:00 | **1**（`completion-verification`） | 0 | 0 | **无** | 已同步 |
+| `completion-integrity-judge` | `openspec/changes/archive/completion-integrity-judge/` | 2026-10-10T06:00+08:00 | 0 | **1**（`completion-verification` 新增 R5） | 0 | **无** | 已同步 |
 
-本次（`completion-verification`）为**第 8 次同步**：新增 1 个 capability（完成判定：五门合取 + 独立验证位 `verified` + 完整性对账），无更新、无废弃标注。
+本次（`completion-integrity-judge`）为**第 9 次同步**：无新增 capability，**更新 1 个**（`completion-verification` 新增 R5：完整性对账的机械判据 + 申报载体），无废弃标注。
+
+原第 8 次同步（`completion-verification`）：新增 1 个 capability（完成判定：五门合取 + 独立验证位 `verified` + 完整性对账），无更新、无废弃标注。
 
 原第 7 次同步（`edge-case-test-quality`）：新增 1 个 capability（`test-quality`）+ **更新 1 个**（`gate-quality` 新增 R8：Phase 2 清单承接 test-quality 的两项 fatal 核对），无废弃标注。
 
@@ -46,7 +49,7 @@
 | 8 | `scope-closure` | `openspec/specs/scope-closure/spec.md` | `synced` | `scope-closure` | `8019aaeff038` |
 | 9 | `criterion-reachability` | `openspec/specs/criterion-reachability/spec.md` | `synced` | `criterion-reachability` | `56f05cd236ec` |
 | 10 | `test-quality` | `openspec/specs/test-quality/spec.md` | `synced` | `edge-case-test-quality` | `562e9efaf1a7` |
-| 11 | `completion-verification` | `openspec/specs/completion-verification/spec.md` | `synced` | `completion-verification` | `bf590ddf318d` |
+| 11 | `completion-verification` | `openspec/specs/completion-verification/spec.md` | `synced` | `completion-verification` → **`completion-integrity-judge`**（最近一次同步） | `a0da1af6e002` |
 
 ## 说明
 
