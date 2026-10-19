@@ -6,6 +6,8 @@
 
 **2026-10-19 增量**（自目标仓 `ai-timeseries-platform` 归档 change `harness-delivery-hardening` 回写）：Phase 3「会话规程」（WIP=1 / Pass-state / Maker≠Checker / 三层 DoD / 闭环门闩）；G3 `paths` 含 `workpad.md`；词汇表补 SDD 执行 harness 六术语；派生 skill `openspec-workflow` Hard rules 同步。
 
+**2026-10-19 增量（sdd-architecture-hardening + 能力补全）**：Phase 0 QAS；Phase 1 候选方案/决策因素；W0 的 DoD 层必须是 L3；Phase 4 三轴（Standards / Spec / Architecture & Risk）；ADR 索引与 Revisit Triggers；context manifest；`verify.py architecture/guard/metrics`；G3/G4 从契约「落地文件集」复算；第三轴报告必须声明隔离状态。
+
 ## 路径映射
 
 | OpenCode 原版 | Cursor 本机 |
@@ -56,7 +58,7 @@ Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/workflow-con
 
 ## 版本
 
-- **上游**: openspec-workflow package `2.1.0`（同步自 zip，2026-10-10；含 `edge-case-test-quality`）
+- **上游**: openspec-workflow package `2.1.0`（同步自规则集，2026-10-19；含 `sdd-architecture-hardening` + 能力补全）
 - **技能快照**: `UPSTREAM.md`（commit `9fb0161`）
 - **本机备份**: `~/.cursor/openspec-workflow.bak-20261010-edge-case-test-quality`
 
