@@ -7,3 +7,7 @@ skills-lock.json
 .opencode/node_modules/
 # 工具残留（会话/计划文件等，非项目内容）
 .zcode/
+
+# Python 缓存
+__pycache__/
+*.pyc

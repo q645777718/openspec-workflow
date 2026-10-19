@@ -1,0 +1,79 @@
+# Cursor 适配说明（v2.1.0 · 2026-10-10 同步）
+
+本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
+
+本次相对 2026-09-20 装的增量：归档 change `edge-case-test-quality` —— 新增 capability `test-quality`（边界类 / 极端场景 / 可证伪证据），Phase 2 fatal 机械核对由 5 项扩为 7 项，Phase 3 出口 fatal 由 3 项扩为 5 项，校验器新增 `test-quality` 子命令，词汇表补三条术语。技能快照仍为 UPSTREAM `9fb0161`；`grill-with-docs` 保留 Cursor 增强版（不上游 stub 覆盖）。
+
+**2026-10-19 增量**（自目标仓 `ai-timeseries-platform` 归档 change `harness-delivery-hardening` 回写）：Phase 3「会话规程」（WIP=1 / Pass-state / Maker≠Checker / 三层 DoD / 闭环门闩）；G3 `paths` 含 `workpad.md`；词汇表补 SDD 执行 harness 六术语；派生 skill `openspec-workflow` Hard rules 同步。
+
+## 路径映射
+
+| OpenCode 原版 | Cursor 本机 |
+|---------------|-------------|
+| `.opencode/skills/*` | `~/.cursor/skills/*` |
+| `.opencode/agents/*` | `~/.cursor/openspec-workflow/agents/*` |
+| `.opencode/commands/opsx-*` | `~/.cursor/skills/opsx-*`（斜杠命令 wrapper） |
+| `WORKFLOW.md` / `AGENTS.md` / `docs/` | `~/.cursor/openspec-workflow/` |
+| `scripts/verify.py` | `~/.cursor/openspec-workflow/scripts/verify.py` |
+| `.superpowers/` 模板 | `~/.cursor/openspec-workflow/templates/superpowers/` |
+
+上游文档中的 `.opencode/...` 路径按上表理解；不要改写权威文档里的原路径（避免与 OpenCode 副本漂移）。
+
+## 单一对外入口
+
+Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/workflow-conductor`** 或 **`/sdd`** 与主 Agent 交付；主 Agent 按 `AGENTS.md` 路由表加载对应 skill，并以 `~/.cursor/openspec-workflow/agents/` 中的专家人设约束行为。
+
+## Phase 2 说明
+
+上游将 QC 清单内嵌于 `project-manager-senior` 专家边界（不引用外部 `plan-qc` 技能名以防幻觉）。Cursor 保留 **`plan-qc`** skill 作为 Phase 2 的可执行入口（`/opsx-qc`），语义等价于该专家的「只审不修」质检，并跟进最新 fatal/advisory 机械核对项（含 `test-quality` R2/R3）。
+
+## 斜杠命令速查
+
+| 命令 | 阶段 |
+|------|------|
+| `/workflow-conductor` / `/sdd` | 主入口（推荐） |
+| `/openspec-init` | 初始化项目 |
+| `/setup-matt-pocock-skills` | 配置 issue tracker |
+| `/grill-with-docs` | Phase 0 |
+| `/opsx-explore` | 探索（可选） |
+| `/opsx-propose` | Phase 1 |
+| `/opsx-qc` | Phase 2 |
+| `/opsx-apply` | Phase 3 |
+| `/code-review` | Phase 4 |
+| `/opsx-archive` | Phase 5 |
+| `/opsx-sync` | 规约同步 |
+| `/improve-codebase-architecture` | 架构体检 |
+| `/setup-pre-commit` | 提交钩子（一次） |
+
+## 新项目初始化时多拷的文件
+
+`/openspec-init` 除原有 `CONTEXT.md` / `openspec/` / `docs/agents/` 外，还应确保：
+
+- `docs/glossary.md`（机制术语；与领域 `CONTEXT.md` 分离）
+- `.superpowers/sdd/progress.md`（台账模板）
+
+可选：把 `~/.cursor/openspec-workflow/scripts/verify.py` 拷入仓库 `scripts/`，用于复跑门禁机械核对。
+
+## 版本
+
+- **上游**: openspec-workflow package `2.1.0`（同步自 zip，2026-10-10；含 `edge-case-test-quality`）
+- **技能快照**: `UPSTREAM.md`（commit `9fb0161`）
+- **本机备份**: `~/.cursor/openspec-workflow.bak-20261010-edge-case-test-quality`
+
+---
+
+## 本机适配差异清单（**必须逐条声明**，依据"运行时副本是派生副本"纪律）
+
+本安装是规则集的**派生安装**，布局与仓库不同。以下差异为**环境适配**（非规则差异），逐条声明：
+
+| 项 | 仓库 | 本安装（Cursor） | 处置 |
+|---|---|---|---|
+| 专家定义位置 | `.opencode/agents/` | `agents/` | 已据此设 `invariants.json` 的 `expert_boundary.dir` |
+| 技能位置 | `.opencode/skills/`（内置 24 个） | 全局 `~/.cursor/skills/`（本安装不内置） | `skills_dir` 指向全局根；**其基线与仓库内置技能不对应 ⇒ 本布局下 `skills` 检查不可比**（如实报出，不隐藏） |
+| `grill-with-docs` | 上游 stub（委派 grilling + domain-modeling） | Cursor 增强版（Intent Pre-Pass + Phase 0 流程） | **有意保留**本机增强；不同步上游 stub |
+| 台账/简报模板 | `.superpowers/` | `templates/superpowers/` | 已同步模板 |
+| 运行时副本 | 用户作用域的多处副本 | 本机仅 1 处：`~/.cursor/skills/sdd/SKILL.md` | `copies` 按"可用副本 < 2" SKIP；`revision` **如实报 FAIL** —— 该副本**无派生标记**，故"规则集 ↔ 运行时"的防漂移比对**在本机无法成立**。这是遗留项 L-1 的真实形态，**不得**以"已适配"掩盖 |
+
+> **机械核对现状**（2026-10-10）：`python3 scripts/verify.py all` = **9/11 通过**；  
+> 未过两项（`revision` / `skills`）**全部源于上表的布局与标记差异**，非规则内容缺陷。  
+> 规则内容侧（`experts` 13/13、`specs` 10 份、`scope`、`commands` 14/14、`skill-count`、`test-quality`）**全部通过**。

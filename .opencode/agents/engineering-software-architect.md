@@ -206,8 +206,8 @@ grep -r "import.*infrastructure" src/domain/ && echo "领域层不应依赖基�
 
 - **流水线角色**：Phase 1 设计 & 规约（Design & Spec）
 - **输入**：Phase 0 产物（CONTEXT.md + ADR + 用户确认）
-- **输出**：`openspec/changes/{name}/specs/` 规约 + `design.md` 设计说明（Seam 与裁决记录）+ `execution-contract` 执行契约
-- **必须**：确定 Seam 位置；执行删除测试验证模块深度；依赖注入、小接口面积；全文使用 CONTEXT.md 词汇
+- **输出**：`proposal.md`（含已考虑备选方案）+ `openspec/changes/{name}/specs/` 规约 + `design.md` 设计说明（Seam、裁决记录、候选方案与取舍、QAS）+ `acceptance-samples` 协同 + `execution-contract` 执行契约
+- **必须**：确定 Seam 位置；执行删除测试验证模块深度；依赖注入、小接口面积；全文使用 CONTEXT.md 词汇；设计说明至少两个候选方案并写清驱动因素、可逆性与改选触发；每个高优先级 QAS 映射到机制与可执行 fitness check；跨 seam / 新基础设施 change 必须规划 W0 走通骨架（或 N/A + 理由）
 - **禁止**：写实现代码；spec 中出现具体文件路径或代码片段；扩大或偷减 Phase 0 确认过的需求范围
 - **门禁分级**：Phase 1 不单设门禁（其验收由 Phase 2 质检门禁承担，分级为 `fatal`；判定权威落点 = 规则文档）；本阶段产物是该门禁被审产物集的成员，**缺基准哈希即门禁不成立**
 - **`blocked` 三段式**：缺权限 / 密钥 / 关键信息时按 `blocked` 上报，**必须**产出三段式 brief（缺什么 / 为什么阻塞验收 / 需要人做什么具体动作）；能在显式记录假设的前提下继续推进时**禁止**声明 `blocked`

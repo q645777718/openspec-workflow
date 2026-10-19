@@ -2,7 +2,7 @@
 
 **Spec-Driven Development (SDD) + Matt Pocock 工程技能 + agency-agents-zh 专家角色** —— 融合规约驱动开发、代码质量工程实践与精选专家人设的多 Agent 工作流模板。
 
-本项目是一个 **OpenCode Agent 工作流模板**：流程骨架来自 OpenSpec，方法论来自 Matt Pocock 工程技能，各阶段角色由 [agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh) 精选专家担任（每个专家文件末尾附**职责边界硬约束**）。
+本项目是一个 **OpenCode / ZCode / Cursor 多运行时 Agent 工作流模板**：流程骨架来自 OpenSpec，方法论来自 Matt Pocock 工程技能，各阶段角色由 [agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh) 精选专家担任（每个专家文件末尾附**职责边界硬约束**）。
 
 **专家回答「我是谁」，skill 回答「我怎么干活」—— 两层互补。**
 
@@ -24,7 +24,7 @@
 | 每个阶段的具体步骤、产物、出口条件、超时预算 | [`WORKFLOW.md`](WORKFLOW.md) |
 | 机制术语（workpad / reconcile / drift / blocked / attempt / gate 分级 / Validation Matrix / DoD …） | [`docs/glossary.md`](docs/glossary.md) |
 | 难回退决策的"为什么" | [`docs/adr/`](docs/adr/) |
-| 一次完整变更长什么样（提案 → 设计 → 质检 → 双轴审查 → 归档的真实实例） | [`openspec/changes/archive/`](openspec/changes/archive/) |
+| 一次完整变更长什么样（提案 → 设计 → 质检 → 三轴审查 → 归档的真实实例） | [`openspec/changes/archive/`](openspec/changes/archive/) |
 
 ---
 
@@ -91,6 +91,21 @@ cd agency-agents-zh
 
 ---
 
+## 架构工作硬化（2026-10-19）
+
+在既有六阶段 + 交付 harness 之上，新增“架构是否选对、是否被验证、是否被独立审查”的机械控制面：
+
+- **候选方案与决策因素**：design 模板强制至少两个候选 + 驱动因素 + 可逆性 + 否决理由 + 改选触发。
+- **QAS → fitness function**：每条高优先级质量属性必须映射到可执行检查（命令/测试/指标/断言），`N/A` 必须带理由。
+- **W0 走通骨架**：跨 seam / 新基础设施 / 跨进程契约的 change，W0 的 `DoD 层` 必须是 **L3**；L1/L2 会被 `guard` 拒绝。
+- **ADR 生命周期**：`docs/adr/INDEX.md` + `0000-template.md`；架构关键 ADR 必须有 Options / Decision Factors / Consequences / Revisit Triggers。
+- **Architecture & Risk 第三轴**：Phase 4 三轴（Standards / Spec / Architecture & Risk）；第三轴首轮 advisory，报告必须声明隔离状态。
+- **阶段上下文清单**：`templates/context-manifest.yaml` 声明每阶段必读/禁读/可写/预算；`guard` 检查其存在。
+- **G3/G4 可复算**：配置未声明 `paths` 时，校验器解析契约的「落地文件集」复算实现产物集。
+- **L3 证据**：真实跨进程 harness 示例（gateway→alert→agent，trace chain、并发、负样本、metrics）见归档 change `tenant-quota-l3`。
+
+---
+
 ## 跑一次变更的最短路径
 
 ```bash
@@ -98,7 +113,7 @@ cd agency-agents-zh
 opsx-propose "my-change"            # 设计与规约（@engineering-software-architect）
 # 方案质检（@project-manager-senior，只审不修）
 opsx-apply "my-change"              # 实现（@engineering-frontend-developer / @engineering-backend-architect）
-/code-review                        # 双轴审查（@engineering-code-reviewer，只审不修）
+/code-review                        # 三轴审查（@engineering-code-reviewer，只审不修）
 opsx-archive "my-change"            # 归档与规约同步（@engineering-technical-writer）
 ```
 
@@ -127,6 +142,20 @@ opsx-archive "my-change"            # 归档与规约同步（@engineering-techn
 
 ---
 
+## 校验器命令
+
+```bash
+python3 scripts/verify.py all            # 全部门禁；任一 FAIL 退出码 1
+python3 scripts/verify.py architecture   # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
+python3 scripts/verify.py guard          # WIP=1 / 契约字段 / W0 L3 / context manifest
+python3 scripts/verify.py metrics        # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
+python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏样本必被抓
+```
+
+目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
+
+---
+
 ## 目录结构
 
 ```
@@ -135,14 +164,17 @@ opsx-archive "my-change"            # 归档与规约同步（@engineering-techn
 ├── WORKFLOW.md                  ← 执行文档：怎么做（阶段步骤 / 产物 / 出口条件 / 超时预算）
 ├── CONTEXT.md                   ← 领域术语表（需求对齐时填充）
 ├── README.md                    ← 本文件（上手引导）
+├── CURSOR.md                    ← Cursor 适配说明与路径映射
 ├── package.json                 ← 项目元信息
+├── templates/                   ← design / proposal / ADR / review-report / context-manifest 模板
+├── agents/                      ← Cursor 布局的专家副本（OpenCode 用 .opencode/agents/）
 ├── .opencode/                   ← 系统文件（勿手动编辑）
 │   ├── agents/                  ← 精选专家定义（末尾附「🚧 职责边界」）
 │   ├── commands/opsx-*          ← OpenSpec 命令
 │   └── skills/                  ← 内嵌技能库（含 UPSTREAM.md 同步记录）
 ├── docs/
 │   ├── glossary.md              ← 流水线机制术语的唯一定义点
-│   ├── adr/                     ← 架构决策记录（按需创建）
+│   ├── adr/                     ← 架构决策记录（INDEX.md + 0000-template.md）
 │   └── agents/
 │       ├── issue-tracker.md     ← Issue 跟踪器配置
 │       └── domain.md            ← 领域文档布局规范

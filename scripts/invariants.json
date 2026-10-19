@@ -14,8 +14,7 @@
     "可用环境变量 OPENSPEC_RUNTIME_COPIES 覆盖（路径分隔符分隔，macOS/Linux 用 ':'）。"
   ],
   "runtime_copies": [
-    "/Users/amireux/.zcode/skills/sdd/SKILL.md",
-    "/Users/amireux/.agents/skills/sdd/SKILL.md"
+    "/Users/mjl/.zcode/skills/openspec-sdd/SKILL.md"
   ],
 
   "allowlist": {

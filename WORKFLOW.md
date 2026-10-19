@@ -203,6 +203,9 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py workpad` | 台账核对：字段齐备 / 基准哈希复算（drift）/ `mode` 与结论一致 / `attempt` 语义 / 时间戳单调不减 |
 | `python3 scripts/verify.py reports` | 报告形状核对：头部字段 / 结论取值域 / 返工模式必填 / 被审产物集非空 |
 | `python3 scripts/verify.py scope` | 范围闭包：源条目清单 ↔ 范围表（双向差集）/ 叶子粒度 / 交付落点 / 推迟升级 / 原理上限登记 |
+| `python3 scripts/verify.py architecture` | 架构决策形状：候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段 |
+| `python3 scripts/verify.py guard` | 执行护栏：WIP=1 / 契约字段 / W0 L3 / context manifest |
+| `python3 scripts/verify.py metrics` | 台账派生聚合：耗时 / attempt / 门禁失败 / findings |
 | `python3 scripts/verify.py commands` | 命令表完整性：校验器的子命令集合 ↔ 本表行集合（双向差集） |
 | `python3 scripts/verify.py selftest` | **量具自证**：好样本必过、坏样本必被抓 |
 | `python3 scripts/verify.py test-quality` | 极端场景测试接线：词汇表 3 条新术语 / Phase 2 清单两项 / Phase 3 出口两项（依据 `test-quality`） |
@@ -377,6 +380,12 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 □ 范围是否合理（不多不少？）
 □ 术语与 CONTEXT.md 一致？（领域术语）
 □ 设计决策不违反现有 ADR？
+□ **架构决策形状** —— 分级 **advisory**（归档后按“同类 ≥2 晋升”转 fatal）
+   ├─ 运行 `python3 scripts/verify.py architecture`，取**命令 + 实际输出**为证据
+   ├─ 设计说明至少两个候选 + 决策因素 + 可逆性 + 否决理由 + 改选触发
+   ├─ 每条 QAS 有可执行 fitness check（命令/测试/指标/断言），或 N/A + 理由
+   ├─ 跨 seam / 跨进程 / 新基础设施：W0 的 DoD 层必须是 L3
+   └─ 架构关键 ADR 必须有 Options / Decision Factors / Consequences / Revisit Triggers
 □ 对抗性语义维度（**本组为五类，逐类给结论**）—— 分级见下，**不得一律设为 fatal**
    ├─ **隐藏假设**：该判据隐含什么前提？（如"用户一定已登录"、"输入一定非空"）—— 分级 **advisory**（属判断，不可复算）但**必须记录结论**
    ├─ **边界条件**：空集合 / 单元素 / 超长 / 并发 / 重复提交 / 幂等 / 事务回滚 —— 可机械化者（"该 Requirement 是否含边界条款"可解析）分级 **fatal**

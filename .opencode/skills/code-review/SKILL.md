@@ -1,14 +1,15 @@
 ---
 name: code-review
-description: 从固定点（commit、branch、tag 或 merge-base）开始，按 Standards（代码是否符合本仓库记录的编码标准？）和 Spec（代码是否符合来源 issue/spec 的要求？）两个轴线审查变更。两个审查会在并行子代理中运行，并并排报告。适用于用户想审查 branch、PR、进行中的变更，或要求 “review since X” 时。
+description: 从固定点（commit、branch、tag 或 merge-base）开始，按 Standards（代码是否符合本仓库记录的编码标准？）、Spec（代码是否符合来源 issue/spec 的要求？）和 Architecture & Risk（架构决策、边界、失败模式、安全与可运维性是否成立？）三个轴线审查变更。三个审查在独立子代理中运行，并并排报告。适用于用户想审查 branch、PR、进行中的变更，或要求 “review since X” 时。
 ---
 
-对用户提供的 fixed point 与 `HEAD` 之间的 diff 做双轴 review：
+对用户提供的 fixed point 与 `HEAD` 之间的 diff 做三轴 review：
 
 - **Standards** — 代码是否符合这个 repo 记录下来的 coding standards？
 - **Spec** — 代码是否忠实实现来源 issue / spec？
+- **Architecture & Risk** — 变更是否破坏架构决策、边界、数据所有权、失败模式、安全或可运维性？
 
-两个轴线都作为**并行 sub-agents**运行，避免互相污染 context；然后这个 skill 聚合它们的 findings。
+三个轴线都作为**独立 sub-agents**运行，避免互相污染 context；然后这个 skill 并排聚合它们的 findings。Architecture & Risk 轴首轮为 advisory。
 
 Issue tracker 应该已经提供给你；如果缺少 `docs/agents/issue-tracker.md`，运行 `/setup-matt-pocock-skills`。
 
@@ -55,7 +56,9 @@ Repo 中任何记录代码应该如何写的内容，例如 `CODING_STANDARDS.md
 - **Middle Man** — class 或 function 基本只是在继续委托。-> 删掉它，直接调用真实目标。
 - **Refused Bequest** — subclass 或 implementer 忽略或 override 了继承来的大部分内容。-> 去掉 inheritance，使用 composition。
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn three sub-agents in parallel
+
+**Context isolation**：每个 sub-agent 使用独立 context 与只读工具；不读实现者中间推理或其他轴的草稿。无法隔离时必须显式声明降级。
 
 **Standards sub-agent prompt** — 包含：
 
@@ -71,17 +74,24 @@ Repo 中任何记录代码应该如何写的内容，例如 `CODING_STANDARDS.md
 
 如果缺少 spec，跳过 Spec sub-agent，并在最终报告中说明。
 
+**Architecture & Risk sub-agent prompt** — 包含：
+
+- Diff command 和 commit list。
+- 相关 ADR（`docs/adr/` 中 accepted 的记录）与 design.md 的候选方案 / QAS / W0 章节。
+- Brief："Report: (a) ADR 一致性；(b) 跨模块边界、数据所有权、循环依赖或分布式单体征兆；(c) 超时、重试、幂等、背压、部分失败与补偿；(d) 鉴权、越权、密钥、PII、输入校验；(e) 指标、Trace、日志、发布回滚、容量。逐项给 finding 或 N/A + 理由。Under 400 words. 本轴为 advisory。"
+
 ### 5. Aggregate
 
-在 `## Standards` 和 `## Spec` headings 下展示两个 reports，可原样或轻微清理。**不要**合并或重新排序 findings；这两个轴线刻意保持分离（见 _Why two axes_）。
+在 `## Standards`、`## Spec` 和 `## Architecture & Risk` headings 下展示三份 reports，可原样或轻微清理。**不要**合并或重新排序 findings；三个轴线刻意保持分离（见 _Why three axes_）。
 
-最后用一行总结：每个轴线的 findings 总数，以及每个轴线内最严重的问题（如果有）。不要跨轴线选一个总冠军；分离就是为了避免这种 reranking。
+最后用一行总结：每个轴线的 findings 总数，以及每个轴线内最严重的问题（如果有）。不要跨轴线选一个总冠军；分离就是为了避免这种 reranking。Architecture & Risk 轴必须附 `limitations` 与隔离状态声明。
 
-## Why two axes
+## Why three axes
 
 一个变更可能通过其中一个轴线，但失败在另一个轴线：
 
 - 代码符合所有 standard，但实现了错误的东西 -> **Standards pass, Spec fail.**
 - 代码完全符合 issue 要求，但破坏了项目约定 -> **Spec pass, Standards fail.**
+- 代码符合标准与规约，但破坏了模块边界、失败模式或可运维性 -> **Standards/Spec pass, Architecture & Risk fail.**
 
-分开报告能避免一个轴线掩盖另一个轴线。
+分开报告能避免一个轴线掩盖另一个轴线。Architecture & Risk 轴首轮 advisory；校准后再把机械可判定项晋升为 fatal。

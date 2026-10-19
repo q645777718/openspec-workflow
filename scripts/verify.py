@@ -528,10 +528,35 @@ def load_gate_paths(root):
     return {k: v for k, v in out.items() if v}
 
 
+def _contract_landing_files(root, name):
+    """解析契约『落地文件集』，使 G3/G4 从不可复算变为可复算。"""
+    contract = os.path.join(root, "openspec", "changes", name, "execution-contract.md")
+    if not os.path.isfile(contract):
+        return None
+    files, in_landing = [], False
+    for raw in open(contract, encoding="utf-8"):
+        s = raw.strip()
+        if "落地文件集" in s:
+            in_landing = True
+            continue
+        if not in_landing:
+            continue
+        if s.startswith("## ") or s.startswith("- **") or (s and not s.startswith("- ")):
+            in_landing = False
+            continue
+        m = re.search(r"`([^`]+)`", s)
+        if m:
+            files.append(m.group(1).strip())
+    out = sorted({f for f in files if f})
+    return out or None
+
+
 def gate_files(gate_paths, gate_id, name, root):
-    """按该门禁声明的 glob 展开出被审产物集文件集合（按路径排序）；未声明或展开为空返回 None。"""
+    """按该门禁声明的 glob 展开出被审产物集文件集合；G3/G4 未声明时解析契约落地文件集。"""
     pats = gate_paths.get(gate_id)
     if not pats:
+        if gate_id in ("G3", "G4"):
+            return _contract_landing_files(root, name)
         return None
     hits = []
     for pat in pats:
@@ -669,6 +694,12 @@ def check_reports(root, cfg, report):
                 problems.append(f"{rel}：结论为 return 但返工模式无效 ⇒ 报告不成立")
         if not _field(text, "被审产物集"):
             problems.append(f"{rel}：被审产物集为空 ⇒ 报告不成立")
+        if fname == "review-report.md" and "Architecture & Risk" in text:
+            iso = re.search(r"(?im)^.*(隔离状态|isolation).*$", text)
+            if iso is None:
+                problems.append(f"{rel}：Architecture & Risk 轴缺隔离状态声明")
+            elif re.search(r"未独立|not independent|degraded|降级|\b否\b", iso.group(0), re.I):
+                notes.append(f"{rel}：第三轴未独立（已显式降级）——不得据本报告宣称独立验证")
 
     lines = [f"核对 {checked} 份报告（{len(found)} 份命中）"] + notes + problems
     report.add("reports", FAIL if problems else PASS, lines)
@@ -837,9 +868,243 @@ def check_scope(root, cfg, report):
 # 硬编码会使本判据在新增子命令时漏检（它比的仍是旧清单）。
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# 架构工作检查（sdd-architecture-work）
+# ---------------------------------------------------------------------------
+
+ARCH_CANDIDATE_RE = re.compile(r"^## .*(候选方案|Candidate Options)", re.M)
+ARCH_QAS_RE = re.compile(r"^## .*(质量属性|Quality Attribute|\bQAS\b)", re.M)
+ARCH_W0_RE = re.compile(r"^## .*(Walking Skeleton|走通骨架|\bW0\b)", re.M)
+ARCH_CROSS_SEAM_RE = re.compile(r"跨\s*seam|跨进程|新中间件|新基础设施|部署拓扑", re.I)
+
+
+def _section_after(pattern, text):
+    m = pattern.search(text)
+    if not m:
+        return None
+    tail = text[m.end():]
+    n = re.search(r"^## ", tail, re.M)
+    return tail[: n.start()] if n else tail
+
+
+def _table_data_rows(section):
+    rows = []
+    for ln in section.splitlines():
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if not cells or all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+            continue
+        if cells[0] in ("候选", "QAS", "QAS ID", "选项", "方案", "决策", "字段"):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def check_architecture(root, cfg, report):
+    designs = [os.path.join(d, "design.md") for d in change_dirs(root)
+               if os.path.isfile(os.path.join(d, "design.md"))]
+    if not designs:
+        report.add("architecture", SKIP, ["未找到活动 change 的 design.md"])
+        return
+    problems, notes, checked = [], [], 0
+    legacy_allow = set(cfg.get("architecture_legacy_allow", []))
+    for path in designs:
+        rel = os.path.relpath(path, root)
+        name = os.path.basename(os.path.dirname(path))
+        if name in legacy_allow:
+            notes.append(f"{rel}：既有 change 豁免（触发条件 = 下次修改 design.md 时补齐）")
+            continue
+        text = open(path, encoding="utf-8").read()
+        checked += 1
+
+        cand = _section_after(ARCH_CANDIDATE_RE, text)
+        if cand is None:
+            problems.append(f"{rel}：缺「候选方案与取舍」章节（至少两个候选 + 决策因素 + 可逆性 + 否决理由 + 改选触发）")
+        else:
+            rows = [r for r in _table_data_rows(cand) if len(r) >= 3 and not any("<" in c for c in r)]
+            if len(rows) < 2:
+                problems.append(f"{rel}：候选方案不足两个（非占位数据行 {len(rows)} 行）")
+
+        qas = _section_after(ARCH_QAS_RE, text)
+        if qas is None:
+            problems.append(f"{rel}：缺「质量属性 / QAS」章节（刺激 / 响应 / 度量 / 机制 / fitness check）")
+        else:
+            rows = [r for r in _table_data_rows(qas) if len(r) >= 3 and not any("<" in c for c in r)]
+            if not rows:
+                problems.append(f"{rel}：质量属性章节无可解析的数据行")
+            else:
+                for i, row in enumerate(rows, 1):
+                    check = row[-1].strip()
+                    if not check or check in ("—", "-"):
+                        problems.append(f"{rel}：QAS 第 {i} 行缺 fitness check")
+                        continue
+                    if check.upper().startswith("N/A"):
+                        if "理由" not in check:
+                            problems.append(f"{rel}：QAS 第 {i} 行 N/A 缺理由")
+                        continue
+                    if not re.search(r"`|fitness|verify|test|grep|mvn|python|java|curl|assert|检查|验证|断言|单测|基准|指标|spike", check, re.I):
+                        problems.append(f"{rel}：QAS 第 {i} 行的 fitness check 不可执行（需命令/测试/指标/断言）")
+
+        adr_dir = os.path.join(root, "docs", "adr")
+        if os.path.isdir(adr_dir):
+            adrs = [p for p in glob.glob(os.path.join(adr_dir, "*.md"))
+                    if os.path.basename(p) not in ("INDEX.md", "0000-template.md")]
+            if adrs and not os.path.isfile(os.path.join(adr_dir, "INDEX.md")):
+                problems.append("docs/adr/ 有 ADR 但缺 INDEX.md")
+            for adr in adrs:
+                atext = open(adr, encoding="utf-8").read()
+                arel = os.path.relpath(adr, root)
+                if not (re.search(r"^##\s+(Status|状态)\s*$", atext, re.M)
+                        or re.search(r"^[-*]\s*(\*\*)?(Status|状态)(\*\*)?\s*[:：]", atext, re.M)):
+                    problems.append(f"{arel}：ADR 缺 Status/状态 段")
+                if re.search(r"^##\s+(Options Considered|候选方案)\s*$", atext, re.M):
+                    for label, pat in {
+                        "Decision Factors": r"^##\s+(Decision Factors|决策因素)\s*$",
+                        "Consequences": r"^##\s+(Consequences|后果)\s*$",
+                        "Revisit Triggers": r"^##\s+(Revisit Triggers|复评触发)\s*$",
+                    }.items():
+                        if not re.search(pat, atext, re.M):
+                            problems.append(f"{arel}：架构关键 ADR 缺 {label}")
+
+        if ARCH_CROSS_SEAM_RE.search(text) and _section_after(ARCH_W0_RE, text) is None:
+            problems.append(f"{rel}：设计声明跨 seam/跨进程/新基础设施，但缺 W0 走通骨架（或显式 N/A）")
+
+    lines = [f"核对 {checked} 份活动 design.md"] + notes
+    report.add("architecture", FAIL if problems else PASS, lines + problems)
+
+
+# ---------------------------------------------------------------------------
+# 执行护栏（guard）
+# ---------------------------------------------------------------------------
+
+GUARD_FIELDS = ("Title", "What it delivers", "Blocked by", "Status",
+                "attempt", "Acceptance criteria")
+
+
+def _contract_in_progress(text):
+    count = 0
+    for ln in text.splitlines():
+        s = ln.strip()
+        if re.match(r"^-\s*\*\*Status\*\*:\s*`?in-progress`?", s, re.I):
+            count += 1
+        elif s.startswith("|"):
+            cells = [c.strip().strip("`") for c in s.strip("|").split("|")]
+            if "in-progress" in cells:
+                count += 1
+    return count
+
+
+def check_guard(root, cfg, report):
+    dirs = change_dirs(root)
+    if not dirs:
+        report.add("guard", SKIP, ["未找到活动 change"])
+        return
+    problems, notes, checked = [], [], 0
+    manifest_candidates = ("openspec/context-manifest.yaml",
+                           "openspec/templates/context-manifest.yaml",
+                           "templates/context-manifest.yaml")
+    if not any(os.path.isfile(os.path.join(root, p)) for p in manifest_candidates):
+        problems.append("缺 per-phase context manifest")
+    legacy_allow = set(cfg.get("guard_legacy_allow", []))
+    for d in dirs:
+        rel = os.path.relpath(d, root)
+        name = os.path.basename(d)
+        checked += 1
+        if not os.path.isfile(os.path.join(d, ".openspec.yaml")):
+            problems.append(f"{rel}：缺 .openspec.yaml（manifest）")
+        if not os.path.isfile(os.path.join(d, "workpad.md")):
+            problems.append(f"{rel}：缺 workpad.md（单一权威台账）")
+        contract = os.path.join(d, "execution-contract.md")
+        design = os.path.join(d, "design.md")
+        if not os.path.isfile(contract):
+            notes.append(f"{rel}：尚无执行契约（Phase 1 前属正常）")
+            continue
+        text = open(contract, encoding="utf-8").read()
+        if _contract_in_progress(text) > 1:
+            problems.append(f"{rel}：契约出现多处 in-progress ⇒ 违反 WIP=1")
+        missing = [f for f in GUARD_FIELDS if f not in text]
+        if missing:
+            problems.append(f"{rel}：契约缺字段 {missing}")
+        if name in legacy_allow:
+            notes.append(f"{rel}：既有 change 豁免 W0/L3 检查（触发条件 = 下次修改契约时补齐）")
+            continue
+        if os.path.isfile(design):
+            dtext = open(design, encoding="utf-8").read()
+            w0 = _section_after(ARCH_W0_RE, text)
+            if ARCH_CROSS_SEAM_RE.search(dtext) and w0 is None:
+                problems.append(f"{rel}：设计声明跨 seam/跨进程/新基础设施，但契约无 W0 走通骨架票")
+            elif w0 is not None:
+                if "N/A" in w0:
+                    notes.append(f"{rel}：W0 声明 N/A（需在验收时核对理由）")
+                else:
+                    m = re.search(r"-\s*\*\*DoD 层\*\*\s*[:：]\s*([^\n]+)", w0)
+                    val = (m.group(1) if m else "").replace("*", "").replace("`", "").strip()
+                    if not val.startswith("L3"):
+                        problems.append(f"{rel}：W0 存在但 DoD 层不是 L3（跨 seam change 的 W0 必须是端到端层）")
+    lines = [f"核对 {checked} 个活动 change"] + notes
+    report.add("guard", FAIL if problems else PASS, lines + problems)
+
+
+# ---------------------------------------------------------------------------
+# 流水线遥测（metrics）
+# ---------------------------------------------------------------------------
+
+METRICS_PROGRESS_RE = re.compile(r"^## 进度", re.M)
+METRICS_GATE_RE = re.compile(r"^## 门禁记录", re.M)
+
+
+def _metrics_cells(line):
+    s = line.strip()
+    if not s.startswith("|"):
+        return None
+    cells = [c.strip() for c in s.strip("|").split("|")]
+    if not cells or all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+        return None
+    return cells
+
+
+def check_metrics(root, cfg, report):
+    pads = [os.path.join(d, "workpad.md") for d in change_dirs(root)]
+    pads = [p for p in pads if os.path.isfile(p)]
+    if not pads:
+        report.add("metrics", SKIP, ["未找到活动 change 的台账"])
+        return
+    lines = []
+    for pad in pads:
+        rel = os.path.relpath(pad, root)
+        text = open(pad, encoding="utf-8").read()
+        prog = _section_after(METRICS_PROGRESS_RE, text) or ""
+        entries = duration = retries = findings = 0
+        for ln in prog.splitlines():
+            cells = _metrics_cells(ln)
+            if not cells or len(cells) < 5 or cells[0] == "change":
+                continue
+            entries += 1
+            if len(cells) >= 7 and re.fullmatch(r"\d+", cells[6]):
+                duration += int(cells[6])
+            if re.fullmatch(r"\d+", cells[4]) and int(cells[4]) > 1:
+                retries += 1
+            if len(cells) >= 9 and re.fullmatch(r"\d+", cells[8]):
+                findings += int(cells[8])
+        gates = _section_after(METRICS_GATE_RE, text) or ""
+        returns = 0
+        for ln in gates.splitlines():
+            cells = _metrics_cells(ln)
+            if not cells or len(cells) < 4 or cells[0] == "gate-id":
+                continue
+            if cells[3] in ("return", "blocked"):
+                returns += 1
+        lines.append(f"{rel}：进度 {entries} 条 / 耗时合计 {duration} min / attempt>1 {retries} 次"
+                     f" / 门禁 return|blocked {returns} 次 / findings {findings}")
+    report.add("metrics", PASS, lines)
+
+
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "skill-count",
-               "specs", "workpad", "reports", "scope", "commands", "test-quality",
-               "completion", "record-skills", "selftest"]
+               "specs", "workpad", "reports", "scope", "architecture", "guard",
+               "metrics", "commands", "test-quality", "completion",
+               "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
 
@@ -1013,7 +1278,7 @@ def check_completion(root, cfg, report):
 
 
 MINIMAL_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md", "CONTEXT.md"]
-MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts", "openspec"]
+MINIMAL_DIRS = [".opencode/agents", ".opencode/skills", "scripts", "openspec", "templates"]
 
 
 SELFTEST_CHANGE = "selftest-sample"
@@ -1049,9 +1314,31 @@ def seed_sample_change(fixture: str, cfg: dict):
         "- [ ] advisory 验证项已记录结论。\n"
         "- [ ] 未越界。\n" % SELFTEST_CHANGE)
     for rel, body in (("proposal.md", synth_proposal),
-                      ("design.md", "# 合成设计说明（selftest）\n"),
+                      ("design.md",
+                       "# 合成设计说明（selftest）\n\n"
+                       "## 1. Architecture Overview\n\n合成。\n\n"
+                       "## 2. Architecture Drivers / Quality Attribute Scenarios\n\n"
+                       "| QAS | 刺激 | 期望响应 | 度量 | 架构机制 | fitness check |\n"
+                       "|---|---|---|---|---|---|\n"
+                       "| QAS-1 | 合成 | 合成 | 通过 | 合成机制 | 合成检查 |\n\n"
+                       "## 3. Candidate Options and Trade-offs\n\n"
+                       "| 候选 | 驱动因素 | 优点 | 代价 | 可逆性 | 结论 | 改选触发 |\n"
+                       "|---|---|---|---|---|---|---|\n"
+                       "| A | 合成 | 合成 | 合成 | 高 | 采纳 | 合成 |\n"
+                       "| B | 合成 | 合成 | 合成 | 中 | 否决 | 合成 |\n\n"
+                       "## 10. Walking Skeleton\n\n跨 seam 合成骨架。\n"),
                       ("tasks.md", "# 合成任务清单（selftest）\n"),
-                      ("execution-contract.md", "# 合成契约（selftest）\n"),
+                      ("execution-contract.md",
+                       "# 合成契约（selftest）\n\n"
+                       "- **Title**: 合成\n"
+                       "- **What it delivers**: 合成\n"
+                       "- **Blocked by**: —\n"
+                       "- **Status**: ready-for-agent\n"
+                       "- **attempt**: 0\n"
+                       "- **Acceptance criteria**:\n"
+                       "  - [ ] 合成\n\n"
+                       "## W0 — Walking Skeleton\n\n"
+                       "- **DoD 层**: L3\n\n合成骨架。\n"),
                       (".openspec.yaml", "schema: spec-driven\nname: %s\nstatus: designed\n" % SELFTEST_CHANGE),
                       ("specs/selftest/spec.md", fixture_spec)):
         p = os.path.join(root, rel)
@@ -1088,6 +1375,23 @@ def build_fixture(src_root: str, dst_root: str, cfg: dict):
         s = os.path.join(src_root, rel)
         if os.path.isdir(s):
             shutil.copytree(s, os.path.join(dst_root, rel), dirs_exist_ok=True)
+    # 夹具隔离：不得复制真实活动 change；保留 archive。
+    changes_dir = os.path.join(dst_root, "openspec", "changes")
+    if os.path.isdir(changes_dir):
+        for n in os.listdir(changes_dir):
+            p = os.path.join(changes_dir, n)
+            if n != "archive" and os.path.isdir(p):
+                shutil.rmtree(p, ignore_errors=True)
+    # 合成 ADR：让 ADR 生命周期检查在夹具内可测。
+    adr_dir = os.path.join(dst_root, "docs", "adr")
+    os.makedirs(adr_dir, exist_ok=True)
+    with open(os.path.join(adr_dir, "0001-selftest.md"), "w", encoding="utf-8") as fh:
+        fh.write("# ADR-0001: selftest\n\n## Status\n\naccepted\n\n"
+                 "## Options Considered\n\n| A | B |\n|---|---|\n| x | y |\n\n"
+                 "## Decision Factors\n\n1. selftest\n\n## Consequences\n\n- selftest\n\n"
+                 "## Revisit Triggers\n\n- selftest\n")
+    with open(os.path.join(adr_dir, "INDEX.md"), "w", encoding="utf-8") as fh:
+        fh.write("# ADR Index\n\n| ID | Title | Status |\n|---|---|---|\n| 0001 | selftest | accepted |\n")
     seed_sample_change(dst_root, cfg)
 
 
@@ -1102,6 +1406,9 @@ def run_all(root, cfg):
     check_workpad(root, cfg, report)
     check_reports(root, cfg, report)
     check_scope(root, cfg, report)
+    check_architecture(root, cfg, report)
+    check_guard(root, cfg, report)
+    check_metrics(root, cfg, report)
     check_commands(root, cfg, report)
     check_test_quality(root, cfg, report)
     check_completion(root, cfg, report)
@@ -1195,8 +1502,19 @@ def selftest(src_root: str, cfg: dict) -> bool:
                                 "ceiling:", "（无标记）")),
             # --- 台账（workpad）与报告：夹具一律指向夹具自带的合成 change ---
             ("改动被审产物集成员一个字符 → workpad 必须失败（drift）", "workpad",
+             lambda d, c: open(os.path.join(d, "CONTEXT.md"), "a", encoding="utf-8").write("\n# drift\n")),
+            ("QAS 的 fitness check 不可执行 → architecture 必须失败", "architecture",
              lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "design.md"),
-                                "合成设计说明（selftest）", "合成设计说明（selftest，被改）")),
+                                "| QAS-1 | 合成 | 合成 | 通过 | 合成机制 | 合成检查 |",
+                                "| QAS-1 | 合成 | 合成 | 通过 | 合成机制 | 看起来可以 |")),
+            ("架构关键 ADR 缺 Revisit Triggers → architecture 必须失败", "architecture",
+             lambda d, c: _edit(os.path.join(d, "docs", "adr", "0001-selftest.md"),
+                                "## Revisit Triggers", "## 已删除")),
+            ("W0 DoD 层不是 L3 → guard 必须失败", "guard",
+             lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "execution-contract.md"),
+                                "- **DoD 层**: L3", "- **DoD 层**: L1")),
+            ("删掉 context manifest → guard 必须失败", "guard",
+             lambda d, c: os.remove(os.path.join(d, "templates", "context-manifest.yaml"))),
             ("门禁记录结论置为 return 却不给返工模式 → workpad 必须失败", "workpad",
              lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "workpad.md"),
                                 "| pass | %s |" % NO_MODE, "| return | %s |" % NO_MODE)),
@@ -1282,6 +1600,9 @@ def main(argv=None):
         "workpad": check_workpad,
         "reports": check_reports,
         "scope": check_scope,
+        "architecture": check_architecture,
+        "guard": check_guard,
+        "metrics": check_metrics,
         "commands": check_commands,
         "test-quality": check_test_quality,
         "completion": check_completion,

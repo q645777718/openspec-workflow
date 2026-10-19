@@ -37,6 +37,15 @@ Issue tracker 和 triage label vocabulary 应该已经提供；如果没有，�
 
 为每个 ticket 给出 **blocking edges**：它开始前必须完成的其他 tickets。没有 blockers 的 ticket 可以立即开始。
 
+**Walking skeleton（W0）优先。** 跨 seam、引入新基础设施、跨进程契约或改变部署拓扑的 change，第一张票必须是 **W0 walking skeleton / viability spike**：
+
+- 只实现一条最薄的端到端路径（入口 → 核心 → 存储/消息 → 出口），用最小字段与一条成功路径；
+- 完成层必须声明为 L3（端到端），不得用单测或“能启动”冒充；
+- 它验证的是**架构假设**，不是功能完整性；失败时回到 Phase 1 修改架构决策，不继续铺功能票；
+- 单模块、无跨 seam 的 change 可省略 W0，但必须在切片说明写“W0 N/A + 理由”。
+
+W0 通过后，其余 ticket 才按 blocking edges 展开。
+
 **Wide refactors 是 vertical slicing 的例外。** **Wide refactor** 是一个影响整个 codebase 的 mechanical change，例如 rename column 或 retype shared symbol；一次 edit 会破坏成千上万 call sites，无法让任何 vertical slice 独立保持 green。不要强行做成 tracer bullet；应按 **expand–contract** 排序。先 expand：在旧形式旁加入新形式，保持一切正常。再按 blast radius 分批迁移 call sites（按 package、directory 等），每批一个 ticket，并被 expand block；旧形式仍存在，因此 CI 每批都保持 green。最后 contract：一旦没有 caller 残留，就在被所有 migrate batches block 的 ticket 中删除旧形式。如果连单独 batches 也不能保持 green，仍保留这个 sequence，但让它们共享 integration branch，并全部 block 最后的 integrate-and-verify ticket；只在最后承诺 green。
 
 ### 4. Quiz the user

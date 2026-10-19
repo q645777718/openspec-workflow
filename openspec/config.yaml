@@ -43,6 +43,24 @@ artifacts:
   review-report:
     required: true
     path: openspec/changes/{name}/review-report.md
+  manifest:
+    required: true
+    path: openspec/changes/{name}/.openspec.yaml
+  tasks:
+    required: false
+    path: openspec/changes/{name}/tasks.md
+  workpad:
+    required: true
+    path: openspec/changes/{name}/workpad.md
+  evidence:
+    required: false
+    path: openspec/changes/{name}/evidence/
+  archive-report:
+    required: false
+    path: openspec/changes/archive/{name}/archive-report.md
+  sync-report:
+    required: false
+    path: openspec/changes/archive/{name}/sync-report.md
 
 change_lifecycle:
   - aligned
@@ -90,11 +108,10 @@ gates:
   G0:
     stage: Phase 0 出口
     grade: fatal
-    artifacts: 变更清单 + 提案 + 领域模板 + 本次新增决策记录
+    artifacts: 领域模板 + 本次新增/修改决策记录 + 对齐记录
     paths:
-      - openspec/changes/{name}/proposal.md
-      - openspec/changes/{name}/design.md
       - CONTEXT.md
+      - docs/adr/*.md
     phase_timeout: 45            # min
   G2:
     stage: Phase 2 质检
