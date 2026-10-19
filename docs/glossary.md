@@ -128,6 +128,34 @@ _Avoid_: 边界测试（与"双向样本"混用）、edge case（未经定义的
 只证明"测试能通过"**不算满足**（单侧证据）—— 与判据的双向样本纪律**同源**（`gate-quality` R7）。
 _Avoid_: 覆盖率、已确认覆盖、测试通过截图
 
+## SDD 执行 harness（交付绑定）
+
+> 开发流水线钉死交付的纪律；**不是**产品运行时的 Agent 超时/Tool 轮次护栏。
+
+**SDD 执行 harness**:
+Pass-state gating、WIP=1、三层终止 DoD、开场基线、干净交接、Maker ≠ Checker 等执行侧纪律的合称。
+_Avoid_: 与产品 Agent harness 混称、平行 feature_list 真相源
+
+**Pass-state gating**:
+ticket `done` / AC 勾选前须有验证「命令+输出」入台账；无证据不得改完成态。
+_Avoid_: 口头完成
+
+**闭环门闩**:
+跨 seam 的主路径全链路验收项；G3 前必过；局部单测绿 ≠ 产品交付。
+_Avoid_: 仅单元绿即交付
+
+**三层终止 DoD**:
+L1 静态 → L2 集成/启动 → L3 跨组件全链路；跨组件以声明最高层为准。
+_Avoid_: 测试金字塔（相关但非本门闩名）
+
+**WIP=1**:
+同时至多一张 `in-progress`；基线红禁开新票。
+_Avoid_: 多票并行开工
+
+**Maker ≠ Checker**:
+实现者不得自填 `verified` 或自称 G3 `pass`。
+_Avoid_: 自评完成
+
 ## 完成判定
 
 **完成判定**:
