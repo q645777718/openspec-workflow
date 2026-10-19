@@ -102,7 +102,7 @@ cd agency-agents-zh
 - **Architecture & Risk 第三轴**：Phase 4 三轴（Standards / Spec / Architecture & Risk）；第三轴首轮 advisory，报告必须声明隔离状态。
 - **阶段上下文清单**：`templates/context-manifest.yaml` 声明每阶段必读/禁读/可写/预算；`guard` 检查其存在。
 - **G3/G4 可复算**：配置未声明 `paths` 时，校验器解析契约的「落地文件集」复算实现产物集。
-- **L3 证据**：真实跨进程 harness 示例（gateway→alert→agent，trace chain、并发、负样本、metrics）见归档 change `tenant-quota-l3`。
+- **L3 证据**：真实跨进程 harness 示例（gateway→alert→agent，trace chain、并发、负样本、metrics）见目标仓 `ai-timeseries-platform` 的归档 change `tenant-quota-l3`。
 
 ---
 
