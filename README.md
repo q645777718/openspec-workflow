@@ -89,6 +89,8 @@ cd agency-agents-zh
 1. **直接用 OpenCode** —— 主 Agent + `@slug` 专家 + `opsx-*` 命令（见下方最短路径）。
 2. **经 ZCode 侧的 `/sdd` 运行时入口**（可选）—— 该入口是规则集的**派生副本**，只承载调度协议；权威源仍是本仓库，副本头部带派生标记（规则集路径 + `revision`）用于自检是否落后。派生关系与同步纪律见 [`AGENTS.md` §运行时副本是派生副本](AGENTS.md)。
 
+> **ZCode 侧还需一份规则集副本**用于解析专家人设、模板与 `verify.py`（推荐落在 `~/.zcode/openspec-workflow/`）。各 skill 内对该路径的引用应指向 ZCode 自身副本，**不要指向 Cursor 安装路径**，避免形成跨运行时隐式依赖。
+
 ---
 
 ## 架构工作硬化（2026-10-19）
@@ -106,15 +108,35 @@ cd agency-agents-zh
 
 ---
 
+## 交付链硬化（2026-10-22）
+
+在六阶段 + 架构控制面之上，把「需求拆解 → 契约左移 → 测试一体化 → 联调诊断 → 发布校验」补成一条**可机械核对的端到端交付链**。**不新增编排 Phase，不引入外部 runtime。**
+
+- **Phase 0 需求拆解流水线**：`product-manager` 须读取需求源（多模输入 A/B/C）+ 项目知识库，产出独立「需求拆解文档」（业务点 / 接口清单 / 业务约束 / 风险点）；无成文不得进 Phase 1。
+- **Phase 1 契约条件强制**：跨 FE·BE / HTTP·MQ / 事件 ⇒ design 必须含接口契约；触及持久化模型 ⇒ 必须含 DDL/迁移草案。单模块无跨端可 `N/A` + 理由，G2 对适用项缺失判 `fatal`。
+- **Phase 3 测试一体化**：实现票完成后派发 `testing-integration`，生成并执行 L2/L3（适用时 UI）用例、出测试报告与缺陷清单、识别联调阻塞点；**不得自填 `verified` / 自称 G3 `pass`**（L1 主路径仍归实现者 TDD）。
+- **Phase 3 联调回修环**：L2/L3 失败派发 `integration-diagnosis`，workpad 须记诊断摘要（契约 / 后端 / 前端 / 环境）与迭代计数；默认最大迭代 **3** 次，达上限 ⇒ `blocked` 或人工 `ACCEPT_WITH_RISKS`，**禁止无限空转或静默标绿**。
+- **Phase 3 可选发布校验票**：仅当 change/拆解/契约**显式声明**需要上线或发版时，由 `release-verification` 执行静态检查摘要 / 变更风险评估 / 发版前清单 / 冒烟；未声明则 `N/A`。
+- **机械门禁**：`verify.py delivery-chain` 核对需求拆解模板、契约条件强制、联调槽、三位新专家与清单计数。
+
+专家数量相应由 **13 → 16**（三位新增均为本仓库自建，非上游同构），完整清单与触发条件见 [`AGENTS.md` §专家清单](AGENTS.md)。
+
+> 阶段级细则（执行步骤 / 产物 / 出口条件 / 超时预算）以 [`WORKFLOW.md`](WORKFLOW.md) 的 Phase 0 / Phase 1 / Phase 3 为准；本段只作增量速览。
+
+---
+
 ## 跑一次变更的最短路径
 
 ```bash
-/grill-with-docs "我想要实现..."      # 需求对齐（@product-manager）
-opsx-propose "my-change"            # 设计与规约（@engineering-software-architect）
-# 方案质检（@project-manager-senior，只审不修）
-opsx-apply "my-change"              # 实现（@engineering-frontend-developer / @engineering-backend-architect）
-/code-review                        # 三轴审查（@engineering-code-reviewer，只审不修）
-opsx-archive "my-change"            # 归档与规约同步（@engineering-technical-writer）
+/grill-with-docs "我想要实现..."      # Phase 0 需求对齐 + 需求拆解（@product-manager）
+opsx-propose "my-change"            # Phase 1 设计与规约（@engineering-software-architect）
+# Phase 2 方案质检（@project-manager-senior，只审不修）
+opsx-apply "my-change"              # Phase 3 实现（@engineering-frontend-developer / @engineering-backend-architect）
+#   ├─ 测试一体化（@testing-integration：L2/L3，不自填 verified）
+#   ├─ 联调失败 → @integration-diagnosis 回流（默认 ≤3 轮）
+#   └─ 声明发版 → @release-verification（否则 N/A）
+/code-review                        # Phase 4 三轴审查（@engineering-code-reviewer，只审不修）
+opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineering-technical-writer）
 ```
 
 每步的具体步骤、产物与出口条件见 [`WORKFLOW.md`](WORKFLOW.md)；路由判定见 [`AGENTS.md` §Routing Rules](AGENTS.md)。
@@ -146,11 +168,14 @@ opsx-archive "my-change"            # 归档与规约同步（@engineering-techn
 
 ```bash
 python3 scripts/verify.py all            # 全部门禁；任一 FAIL 退出码 1
+python3 scripts/verify.py delivery-chain # 需求拆解模板 / 契约条件强制 / 联调槽 / 三位新专家 / 清单计数
 python3 scripts/verify.py architecture   # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
 python3 scripts/verify.py guard          # WIP=1 / 契约字段 / W0 L3 / context manifest
 python3 scripts/verify.py metrics        # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
 python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏样本必被抓
 ```
+
+> 完整子命令共 **19 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `test-quality` / `completion` / `record-skills` 等。
 
 目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
 
@@ -166,7 +191,7 @@ python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏�
 ├── README.md                    ← 本文件（上手引导）
 ├── CURSOR.md                    ← Cursor 适配说明与路径映射
 ├── package.json                 ← 项目元信息
-├── templates/                   ← design / proposal / ADR / review-report / context-manifest 模板
+├── templates/                   ← design / proposal / requirements-decomposition / qc-report / review-report / execution-contract / acceptance-samples / context-manifest 模板
 ├── agents/                      ← Cursor 布局的专家副本（OpenCode 用 .opencode/agents/）
 ├── .opencode/                   ← 系统文件（勿手动编辑）
 │   ├── agents/                  ← 精选专家定义（末尾附「🚧 职责边界」）
