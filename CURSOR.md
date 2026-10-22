@@ -2,6 +2,8 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
+**2026-10-22 增量（sdd-agent-delivery-chain）**：专家 13→16（`testing-integration` / `integration-diagnosis` / `release-verification`）；Phase0 需求拆解；Phase1 契约/DDL 条件强制；`verify.py delivery-chain`；派生 revision 见 `~/.cursor/skills/sdd/SKILL.md`。
+
 本次相对 2026-09-20 装的增量：归档 change `edge-case-test-quality` —— 新增 capability `test-quality`（边界类 / 极端场景 / 可证伪证据），Phase 2 fatal 机械核对由 5 项扩为 7 项，Phase 3 出口 fatal 由 3 项扩为 5 项，校验器新增 `test-quality` 子命令，词汇表补三条术语。技能快照仍为 UPSTREAM `9fb0161`；`grill-with-docs` 保留 Cursor 增强版（不上游 stub 覆盖）。
 
 **2026-10-19 增量**（自目标仓 `ai-timeseries-platform` 归档 change `harness-delivery-hardening` 回写）：Phase 3「会话规程」（WIP=1 / Pass-state / Maker≠Checker / 三层 DoD / 闭环门闩）；G3 `paths` 含 `workpad.md`；词汇表补 SDD 执行 harness 六术语；派生 skill `openspec-workflow` Hard rules 同步。

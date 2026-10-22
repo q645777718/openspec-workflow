@@ -17,8 +17,14 @@
 | `edge-case-test-quality` | `openspec/changes/archive/edge-case-test-quality/` | 2026-10-10T02:20+08:00 | **1**（`test-quality`） | **1**（`gate-quality` 新增 R8） | 0 | **无** | 已同步 |
 | `completion-verification` | `openspec/changes/archive/completion-verification/` | 2026-10-10T04:00+08:00 | **1**（`completion-verification`） | 0 | 0 | **无** | 已同步 |
 | `completion-integrity-judge` | `openspec/changes/archive/completion-integrity-judge/` | 2026-10-10T06:00+08:00 | 0 | **1**（`completion-verification` 新增 R5） | 0 | **无** | 已同步 |
+| `sdd-spec-acceleration` | `openspec/changes/archive/sdd-spec-acceleration/` | 2026-10-22 | **1**（`spec-acceleration`） | 0 | 0 | **无** | 已同步（补登记） |
+| `sdd-agent-delivery-chain` | `openspec/changes/archive/sdd-agent-delivery-chain/` | 2026-10-22 | **1**（`agent-delivery-chain`） | 0 | 0 | **无** | 已同步 |
 
-本次（`completion-integrity-judge`）为**第 9 次同步**：无新增 capability，**更新 1 个**（`completion-verification` 新增 R5：完整性对账的机械判据 + 申报载体），无废弃标注。
+本次（`sdd-agent-delivery-chain`）为**第 11 次同步**：新增 1 个 capability（`agent-delivery-chain`），无更新、无废弃标注。
+
+原第 10 次同步（`sdd-spec-acceleration`，补登记）：新增 1 个 capability（`spec-acceleration`）。
+
+原第 9 次同步（`completion-integrity-judge`）为：无新增 capability，**更新 1 个**（`completion-verification` 新增 R5：完整性对账的机械判据 + 申报载体），无废弃标注。
 
 原第 8 次同步（`completion-verification`）：新增 1 个 capability（完成判定：五门合取 + 独立验证位 `verified` + 完整性对账），无更新、无废弃标注。
 
@@ -50,6 +56,8 @@
 | 9 | `criterion-reachability` | `openspec/specs/criterion-reachability/spec.md` | `synced` | `criterion-reachability` | `56f05cd236ec` |
 | 10 | `test-quality` | `openspec/specs/test-quality/spec.md` | `synced` | `edge-case-test-quality` | `562e9efaf1a7` |
 | 11 | `completion-verification` | `openspec/specs/completion-verification/spec.md` | `synced` | `completion-verification` → **`completion-integrity-judge`**（最近一次同步） | `a0da1af6e002` |
+| 12 | `spec-acceleration` | `openspec/specs/spec-acceleration/spec.md` | `synced` | `sdd-spec-acceleration` | （见文件） |
+| 13 | `agent-delivery-chain` | `openspec/specs/agent-delivery-chain/spec.md` | `synced` | `sdd-agent-delivery-chain` | `59f3a6fc1b7b` |
 
 ## 说明
 

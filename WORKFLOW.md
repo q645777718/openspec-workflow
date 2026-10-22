@@ -197,7 +197,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py revision` | `revision` 复算 + 两份运行时副本的派生标记比对（**缺基准哈希即门禁不成立**的证据） |
 | `python3 scripts/verify.py copies` | 两份运行时副本**逐字节一致** |
 | `python3 scripts/verify.py skills` | 技能库 vs `scripts/baselines/skills.sha256` 基线（**技能库字节级未改动**的跨 change 证据） |
-| `python3 scripts/verify.py experts` | 13 个专家边界段不变量（并报告**措辞变体**，使漂移可见） |
+| `python3 scripts/verify.py experts` | 专家边界段不变量（并报告**措辞变体**，使漂移可见） |
+| `python3 scripts/verify.py delivery-chain` | 交付链：需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / 清单计数 |
 | `python3 scripts/verify.py skill-count` | 技能计数允许清单法 |
 | `python3 scripts/verify.py specs` | 规约的 Validation Matrix / DoD / R↔V 覆盖 / 无路径无代码片段 |
 | `python3 scripts/verify.py workpad` | 台账核对：字段齐备 / 基准哈希复算（drift）/ `mode` 与结论一致 / `attempt` 语义 / 时间戳单调不减 |
@@ -259,7 +260,33 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 ### 产出
 - `CONTEXT.md` — 领域术语表（更新）
 - `docs/adr/` — 架构决策记录（按需）
+- **需求对抗清单**（≥5：隐含假设 / 边界 / 可测验收 / 歧义 / NFR）及处置 — 可写入 proposal §7 或 workpad
 - **确认**: 用户确认已达成共同理解
+
+### 需求对抗出口（编码前 · 来源 change `sdd-spec-acceleration`）
+
+结构化需求形成后、进入 `/opsx-propose` 前：
+
+1. 产出至少 5 条对抗问题并记录处置（改需求 / 接受假设 / 入 Non-Goals）
+2. 人工确认清单已审
+3. **未完成 ⇒ 不得宣称 G0 对齐结束、不得进入 Phase 1**
+
+### Scratch → Promote（设计细化）
+
+- HITL 设计确认前，允许在 `.superpowers/scratch/<change>/` 或独立 worktree 细化 design/AS 草稿
+- 人工 `APPROVED`（或 `ACCEPT_WITH_RISKS` + 风险入台账）后，再写入 `openspec/changes/<name>/`
+- **禁止**半截草稿长期占用 `openspec/changes/` 却未过设计确认
+
+### HITL 载荷（仅认以下枚举）
+
+| 载荷 | 含义 |
+|------|------|
+| `APPROVED` | 放行 |
+| `REVISE` + 修订文档 | 打回并替换产物 |
+| `ACCEPT_WITH_RISKS` + 风险表 | 显式带债放行；风险 MUST 写入 workpad「已知风险」 |
+| `BLOCKED` + 三段 brief | 停在本阶段等人 |
+
+**禁止** Agent 因返工次数达上限而**静默放行**。
 
 ### 自检清单（**advisory**：必须执行并记录结论，不阻断）
 
@@ -268,14 +295,16 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - [ ] 命中的 ungrillable 项已**转出**（`prototype` 或 `blocked`），未在 Phase 0 反复硬聊
 - [ ] 未出现 agent 自问自答（若出现 → 视为 bug，须改问用户后重跑本项）
 - [ ] 若会话已明显过长 / 提问质量下降 ⇒ 已**拆分范围**或转 `prototype`（不得设问题数量上限）
+- [ ] 需求对抗清单 ≥5 且已人工确认
 
 > **分级说明**：本清单为 **advisory**（必须执行并记录结论，但**不判不通过**）。依据本项目的实证教训② —— 判据必须能被第三方用命令复跑，而"用户是否假共识"属主观判断，**设成 fatal 会造出一条永远无法复算的门禁**。故其结论记入 workpad 即视为履行，**不得**据此判本阶段不通过。
 
 ### 边界（完整版见 `.opencode/agents/product-manager.md`）
-- ✅ 只做需求访谈和术语定义
-- ❌ 不写 spec、不做技术设计、不碰代码；用户未确认不得进入 Phase 1
+- ✅ 需求访谈、术语定义、**需求拆解**（多模需求源 A/B/C）
+- ❌ 不写 spec、不做技术设计、不碰代码；用户未确认不得进入 Phase 1；无需求拆解成文不得进入 Phase 1
 
 ### 进入下一阶段条件
+- [ ] **需求拆解**文档已产出（业务点、接口清单、约束、风险）且声明本轮**需求源模式**
 - [ ] CONTEXT.md 已更新
 - [ ] ADR 已记录（如需）
 - [ ] 用户确认（**必须由用户给出**，agent 不得代答；且已按本阶段 advisory 自检清单核对「接受推荐」占比并记录结论）
@@ -498,19 +527,31 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 ### 会话规程（SDD 执行 harness · 交付绑定）
 
-> 来源：目标仓 change `harness-delivery-hardening`（2026-10-19）。与产品运行时「Agent harness 护栏」无关。
+> 来源：目标仓 change `harness-delivery-hardening`（2026-10-19）；增量 `sdd-spec-acceleration`。与产品运行时「Agent harness 护栏」无关。
 
 - **WIP=1**：任意时刻至多一张 ticket `in-progress`；基线红禁止开新票。
 - **开场基线**：派发前跑约定 verify；红则先修基线。
+- **自愈门禁环**（每张 ticket，禁止跳步宣称 done）：
+  1. 开场基线 verify
+  2. 先写/改测试 → 预期红（测试名宜可追溯 `AS-<id>`）
+  3. 写最小实现 → 预期绿
+  4. 跑契约 verify；失败则读输出（宜含 ERROR/WHY/FIX）→ 自修 → 再跑，直至绿；连续失败达阈值 → `blocked` 升级人工（**禁止**静默放弃门禁）
+  5. 「命令+输出」入 workpad 后才可将票标 `done`
+- **契约左移（端到端宽度 · 保留门禁深度）**：跨 FE·BE、HTTP/MQ/事件契约的 change，契约草案（design 契约节或等价）与 AS **同轮 human-ok** 之前，不得开实现票；测试压力（AS）可先于实现生成。单模块无跨端契约可 N/A + 理由。**条件强制**：跨端须接口契约；触及持久化须 DDL/迁移草案。
+- **测试一体化**：实现票之后派发 `testing-integration`——生成并执行 L2/L3（适用时 UI）、报告与缺陷清单、识别联调阻塞点；**不得**自填 `verified`。L1 主路径仍归实现者 TDD。
+- **联调回修环**：L2/L3 verify 失败时，派发 `integration-diagnosis`（与 `testing-reality-checker` 分流）；workpad 须写诊断摘要（疑似端：契约 / 后端 / 前端 / 环境）与**迭代计数**；回流对应票修复；**默认最大迭代 3**（可在契约声明覆盖）；达上限 → `blocked` 或人工 `ACCEPT_WITH_RISKS`（风险入台账），**禁止**无限空转或静默标绿。
+- **可选发布校验票**：仅当 change 声明需要上线/发版时，契约末增加「发布/冒烟校验」票并由 `release-verification` 执行（仍服从闭环门闩与 HITL）；不声明则 N/A，不新增默认 Phase。
 - **Pass-state gating**：`done` / AC 勾选前须有「命令+输出」入台账（或等价 evidence）；无证据不得改完成态。
-- **Maker ≠ Checker**：实现者不得自填 `verified` / 自称 G3 `pass`。
-- **干净交接**：结束时台账含证据指针、风险、下一步命令。
+- **Maker ≠ Checker**：实现者与测试一体化均不得自填 `verified` / 自称 G3 `pass`。
+- **角色锁**：实现中**禁止**静默改规约；若必须改 spec → 先作废 G2，退回 Phase 1。
+- **双输入开工**：ticket 无 `AS refs` 不得标 `in-progress`。
+- **干净交接**：结束时台账含证据指针、风险、下一步命令；宜含 `resume:` 三行（`phase` / `waiting-for` / `next-cmd`）。
 - **三层终止 DoD**：跨进程/MQ/UI 须声明 L1/L2/L3，禁止仅 L1 宣称完成。
 - **闭环门闩**：跨 seam change 须有主路径全链路验收项；G3 前过线。
 - **失败信息前瞻**：新/改 verify 宜含 ERROR/WHY/FIX。
 - **Review 晋升**：Phase4 同类问题可晋升为可执行检查（另 change 落地）。
 - **G3 自检**：WIP / 基线 / 证据 / 双向·边界类 / 可证伪 / 独立判定 / 交接。
-- **模板**：目标仓可复制 `openspec/templates/acceptance-samples.md`（含 **verify** 列）与 `execution-contract.md`（闭环 + DoD 层）。
+- **模板**：目标仓可复制 `templates/` 下 design（含 §0 S1–S5）、acceptance-samples、execution-contract、**requirements-decomposition**、**qc-report**。
 
 ### 执行步骤
 

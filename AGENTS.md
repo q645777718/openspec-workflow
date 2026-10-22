@@ -38,10 +38,10 @@
 
 | 阶段 | 主责专家（slug） | 路由性质 |
 |------|----------------|---------|
-| Phase 0 对齐 | `product-manager` | 人机对话：需求访谈与术语定义 |
+| Phase 0 对齐 | `product-manager` | 人机对话：需求访谈、**需求拆解**与术语定义 |
 | Phase 1 设计 & 规约 | `engineering-software-architect` | 设计与规约（不写实现） |
 | Phase 2 方案质检 | `project-manager-senior` | **review-only**：只出质检报告 |
-| Phase 3 实现 | `engineering-frontend-developer` / `engineering-backend-architect` | 按契约实现（TDD） |
+| Phase 3 实现 | `engineering-frontend-developer` / `engineering-backend-architect`（提交主责）+ `testing-integration`（L2/L3）+ 条件 `integration-diagnosis` / `release-verification` | 按契约实现（TDD）与测试一体化 |
 | Phase 4 审查 | `engineering-code-reviewer` | **review-only**：只出三轴报告（Standards / Spec / Architecture & Risk） |
 | Phase 5 归档 & 同步 | `engineering-technical-writer` | 归档与规约同步 |
 
@@ -54,7 +54,8 @@
 每个阶段派发前，主 Agent 必须按 `templates/context-manifest.yaml` 解析本阶段的**必读 / 禁读 / 可写 / 上游产物 / 预算**，并写入 task brief。
 
 - **禁读是硬约束**：实现者的中间推理不得进入评审上下文；其他审查轴的草稿不得互相污染。
-- **评审独立**：Phase 2 / Phase 4 优先使用独立 context + 只读工具；无法隔离时报告必须声明“未独立 / 已降级”。
+- **评审独立**：Phase 2 / Phase 4 **默认**新 context / 新 subagent（`isolation=new-context`）；无法隔离时报告必须声明 `isolation=degraded`（未独立/已降级）。QC 报告形状以 `templates/qc-report.md` 为准（含语义对抗三节填空纪律）。
+- **生成器 ≠ 批评者**：QC / Review 优先独立 subagent；有条件时可换模型，不作硬门禁。
 - **spike 隔离**：W0 / 可行性探针使用独立 worktree；spike 代码可丢弃或带证据晋升。
 - 本清单是输入声明，不是第二状态源；状态仍只在 workpad。
 
@@ -112,7 +113,10 @@
 - **Phase 1 不单设门禁**：其验收由 `G2` 承担；Phase 1 只有**阶段预算**（不是门禁条目）。
 - **Phase 2 质检清单**中的七项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段；⑤ **双向样本齐备且既有缺口已登记**（依据 `gate-quality` R7：本次**新增或被修改**的验证项须成对给出必过 `G-` / 必失败 `B-` 样本；既有验证项**不追溯**，但须显式登记并附「触发条件 = 其下次被修改」）。⑥ **边界类覆盖差集为空**（依据 `test-quality` R2）；⑦ **可证伪证据存在**（依据 `test-quality` R3）。同清单中的「术语入表复核」为 **advisory**（必须记录结论）。
 - **Phase 3 出口**的 `fatal` 项由 **3** 项扩为 **5** 项（新增「边界类覆盖差集为空」与「可证伪证据存在」；依据 `test-quality` R2/R3）。
-- **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、Pass-state gating、Maker ≠ Checker、干净交接、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 change `harness-delivery-hardening`）。
+- **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
+- **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
+- **Phase 1 分步**：设计会话遵守 `templates/design.md` §0 S1–S5；AS 与 design 同轮出口。
+- **端到端宽度（参考蜂群交付链，不换底座）**：契约左移、联调回修上限、可选发布校验票见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3；**不得**削弱 G2/可证伪/Maker≠Checker；**不**引入 ACP/Codex 蜂群 runtime。
 - **Phase 4 审查意见表态**：未表态的意见视为**未处理** ⇒ 复审不得判 `pass`（回流 Phase 3）。
 - 门禁结论的三出口（`pass` / `return`（必须附返工模式）/ `blocked`）及其后果见上节「铁律的约束力延伸」与执行文档。
 
@@ -288,7 +292,7 @@
 | New idea / change request | Phase 0 → `product-manager` |
 | Aligned requirements | Phase 1 → `engineering-software-architect`（主责）+ `testing-acceptance-author`（协同：验收样本集） |
 | Spec + contract ready | Phase 2 → `project-manager-senior` |
-| QC approved | Phase 3 → `engineering-frontend-developer` / `engineering-backend-architect` |
+| QC approved | Phase 3 → FE/BE 提交主责 → `testing-integration` →（失败）`integration-diagnosis` →（声明发版）`release-verification` |
 | Code committed | Phase 4 → `engineering-code-reviewer` |
 | Review passed | Phase 5 → `engineering-technical-writer` |
 | Bug during dev | `testing-reality-checker`（诊断）→ Phase 3（修复） |
@@ -331,24 +335,27 @@
 
 > **数量口径与成员清单只在本节定义**。`WORKFLOW.md`、`README.md`、运行时协议等其余位置一律以**链接**引用本节，**不得复述数量**（避免"三份文档各自拥有一点点真相"的漂移）。
 
-### 专家清单（13 个）
+### 专家清单（16 个）
 
-专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选），全部 `mode: subagent`：
+专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选 + 本仓库自建），全部 `mode: subagent`：
 
 | Slug | 人设 | 流水线角色 |
 |------|------|-----------|
 | `agents-orchestrator` | 智能体编排者 | 全流程路由（不干活） |
-| `product-manager` | 产品经理 | Phase 0 对齐 |
-| `engineering-software-architect` | 软件架构师 | Phase 1 设计 & 规约 |
-| `testing-acceptance-author` | 验收样本作者 | Phase 1 设计 & 规约 —— **协同产出者**（验收样本集）⚠️ **本仓库自建**（上游专家库无对应人设） |
+| `product-manager` | 产品经理 | Phase 0 对齐 + **需求拆解** |
+| `engineering-software-architect` | 软件架构师 | Phase 1 设计 & 规约（条件强制契约/DDL） |
+| `testing-acceptance-author` | 验收样本作者 | Phase 1 设计 & 规约 —— **协同产出者**（验收样本集）⚠️ **本仓库自建** |
 | `project-manager-senior` | 高级项目经理 | Phase 2 方案质检（只审） |
 | `engineering-frontend-developer` | 前端开发者 | Phase 3 实现（前端切片）—— **提交主责** |
 | `engineering-backend-architect` | 后端架构师 | Phase 3 实现（后端切片）—— **提交主责** |
+| `testing-integration` | 测试一体化 | Phase 3 —— L2/L3 生成·执行·报告·缺陷（不写 `verified`）⚠️ **本仓库自建** |
+| `integration-diagnosis` | 联调诊断 | Phase 3 —— L2/L3 失败回流（与 reality-checker 分流）⚠️ **本仓库自建** |
+| `release-verification` | 发布校验 | Phase 3 —— **声明触发**的发版检查/冒烟 ⚠️ **本仓库自建** |
 | `engineering-git-workflow-master` | Git 工作流大师 | Phase 3 支援（按需）—— 提交规范的**支援**角色（主责 = 该 ticket 的实现专家） |
-| `engineering-code-reviewer` | 代码审查员 | Phase 4 审查（只审） |
+| `engineering-code-reviewer` | 代码审查员 | Phase 4 审查（只审；**不**改为测试执行） |
 | `testing-api-tester` | API 测试员 | Phase 4 证据支援（按需） |
 | `testing-performance-benchmarker` | 性能基准师 | Phase 4 证据支援（按需） |
-| `testing-reality-checker` | 现实检验者 | Bug 诊断（只诊断；**诊断单的唯一归属角色**） |
+| `testing-reality-checker` | 现实检验者 | Bug 诊断（只诊断；**已实现行为缺陷**诊断单的唯一归属角色） |
 | `engineering-technical-writer` | 技术文档工程师 | Phase 5 归档 & 同步 |
 
 > ⚠️ 只安装本清单列出的专家。**不要全量安装上游专家库** —— 会稀释 Agent 匹配命中率。
@@ -360,7 +367,10 @@
 | `engineering-git-workflow-master` | 该 ticket 的提交**出现下列任一情形**时触发：① 需要非约定式提交格式的例外；② 分支策略出现分歧；③ 提交历史需要重整（rebase / squash 判定）。**否则不触发** —— 实现专家自行按约定式提交（提交主责在实现专家） |
 | `testing-api-tester` | Phase 4 需要**对外接口的可观察行为证据**（请求 / 响应 / 状态码 / 边界用例）才能判定某条 Spec 轴意见时触发；只在本阶段存在此类待证事项时触发 |
 | `testing-performance-benchmarker` | 变更**触及被规约集或契约声明的性能相关验证项**（如"响应时间不超过某量值"）时触发；无此类验证项则不触发 |
-| `testing-reality-checker` | Phase 4 发现 bug、或收到生产环境 bug 报告时触发（Bug 诊断流程）。**这是诊断单的唯一归属角色** |
+| `testing-reality-checker` | Phase 4 发现 bug、或收到生产环境 bug 报告时触发（Bug 诊断流程）。**这是已实现行为缺陷诊断单的唯一归属角色**（联调契约错配走 `integration-diagnosis`） |
+| `testing-integration` | 实现票完成后、契约含测试一体化票时触发；负责 L2/L3（适用时 UI） |
+| `integration-diagnosis` | L2/L3 联调失败（契约错配/参数/环境）时触发；计入联调迭代 |
+| `release-verification` | change/拆解/契约**显式声明**需要上线/发版时触发；否则 N/A |
 
 > **分级纪律**：上述判据一律 `advisory` —— 触发与否属场景判断，不可复算的判断**不得**设成 `fatal`（那会造出永远无法复算的门禁）。台账的进度条目**必须**记录"本次是否触发"及依据。
 

@@ -10,6 +10,7 @@
 
 | Change | Phase | Status | 门禁基准哈希 | 退回模式 | Started | Completed |
 |--------|-------|--------|-------------|---------|---------|-----------|
+| `sdd-agent-delivery-chain` | 5 | 已归档（archived） | G2=`ccf828cca6e2` / G3 verified | G2 微调回流 attempt1 | 2026-10-22 | 2026-10-22 |
 | `declaration-integrity` | 5 | 已归档（archived） | `4c99ca288bff`（G5） | —（全程无 return） | 2026-09-23T10:10+08:00 | 2026-09-23T10:20+08:00 |
 | `criterion-authorship` | 5 | 已归档（archived） | `d41cd359827e`（G5） | —（全程无 return；两次 drift 级联重过 G0/G2） | 2026-09-23T10:22+08:00 | 2026-09-23T10:34+08:00 |
 | `scope-closure` | 5 | 已归档（archived） | `75b1a1263a95`（G5） | —（全程无 return；G0/G2 各重过一次） | 2026-09-23T10:53+08:00 | 2026-09-23T10:58+08:00 |
@@ -40,3 +41,5 @@
   - `Specs Synced` = 共享规约目录 `openspec/specs/` 由本次同步**首次创建**，5 个 capability 按「新增能力 → 追加」写入，冲突 = 无。
 - **新增列说明（与上表同构，供跨 change 一眼看出"谁卡在哪 / 用什么模式返工"）**：`Phase` / `Status` / `门禁基准哈希` / `退回模式` 四列与 **Active Changes** 表同名列同构；本行**不再**另设 `Started` / `Completed`（该 change 的起止时刻以其 workpad 的进度表为准，本表只登记**归档时点**）。
 - **登记方式说明**：本 change 此前**未在 Active Changes 表登记过**（该表开列即为占位行 `-`），故本次为**首次登记**（直接落入 Archived），不存在"从 Active 移出"的动作；该缺口（Active 表在本 change 期间始终为占位状态）已作为观察项在 Phase 5 归档报告中上报。
+
+- 2026-10-22 archived `sdd-spec-acceleration` (Spec 加速 + e2e 宽度)

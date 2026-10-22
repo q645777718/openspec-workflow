@@ -156,6 +156,58 @@ _Avoid_: 多票并行开工
 实现者不得自填 `verified` 或自称 G3 `pass`。
 _Avoid_: 自评完成
 
+**填写步 stale（渐进承诺）**:
+design §0 S1–S5 中，上游步骤修改后下游步骤的失效标记；带 `stale` 的产物不得进入 G2。
+_Avoid_: 草稿、过期（表述过泛）
+
+**ACCEPT_WITH_RISKS**:
+人工显式带债放行的 HITL 载荷；必须附风险表并写入 workpad「已知风险」；禁止 Agent 自判超次放行。
+_Avoid_: 强制放行、max_revisions 静默通过
+
+**类型化 HITL**:
+仅认 `APPROVED` / `REVISE`+文档 / `ACCEPT_WITH_RISKS`+风险表 / `BLOCKED`+三段 brief。
+_Avoid_: 自由散文当作唯一放行信号
+
+**自愈门禁环**:
+Phase 3 每张 ticket 的固定循环：基线 → 红测 → 绿码 → verify → evidence → done；失败读输出自修；连续失败可 `blocked`。
+_Avoid_: 写完再测、口头绿
+
+**resume 断点**:
+workpad 中建议的三行续跑提示：`phase` / `waiting-for` / `next-cmd`；对话崩溃后续跑依据，不是第二状态源。
+_Avoid_: LangGraph thread_id（本流水线不采用）
+
+**Scratch → Promote**:
+设计 HITL 确认前在 scratch/worktree 细化；确认后再写入 `openspec/changes/`。
+_Avoid_: 半截 change 长期占目录
+
+**契约左移**:
+跨端/跨进程契约 change 在实现票之前完成契约草案与 AS（可驱动测试）；测试压力可先于实现生成。
+_Avoid_: 先写完前后端再补契约
+
+**联调回修环**:
+L2/L3 失败 → 诊断摘要 → 回流修复 → 再验；有最大迭代；达上限 blocked 或 ACCEPT_WITH_RISKS。
+_Avoid_: 无限自动重修、静默标绿
+
+**需求拆解**:
+Phase 0 出口的独立产物：业务点拆解、接口清单、业务约束、风险点；缺则不得进入 propose。
+_Avoid_: 仅靠口头对齐、无成文拆解进 Phase 1
+
+**需求源多模输入**:
+Phase 0 需求源可任选或组合：仓库路径（A）、会话/issue 归档（B）、外部系统拉取（C）；对齐记录须声明本轮模式。
+_Avoid_: 未声明来源却宣称已读 PRD
+
+**测试一体化**:
+Phase 3 实现票之后的质量角色：生成并执行 L2/L3（接口/边界/适用时 UI），产出报告与缺陷清单、识别联调阻塞点；不得自填独立验证位；L1 主路径仍归实现者 TDD。
+_Avoid_: 把 code-review 当成测试执行；测试角色自称 G3 pass
+
+**联调诊断**:
+L2/L3 联调失败时的诊断角色：定位契约错配/参数错误，产出问题清单与修复建议并回流 FE/BE，计入联调回修迭代。
+_Avoid_: 与现实检验（已实现行为缺陷）混用触发条件
+
+**发布校验**:
+仅当 change/拆解/契约声明需要上线/发版时触发：检查报告与冒烟；否则 N/A。
+_Avoid_: 每个库内 change 默认跑发版检查；把审查阶段改成测试执行
+
 ## 完成判定
 
 **完成判定**:

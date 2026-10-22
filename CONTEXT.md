@@ -6,7 +6,20 @@
 
 | 术语 | 定义 |
 |------|------|
-| _(你的领域在这里)_ | _(Phase 0 对齐时填充)_ |
+| 交付链 Agent 补齐 | 在现有六阶段 OpenSpec 流水线上，对照「需求拆解→架构契约→FE/BE→测试一体化→联调诊断→发布校验」补齐专家职责与强制产物；不新增编排 Phase，不引入 ACP/Codex/LangGraph |
+| 专家清单策略 A | 扩写现有 PM/架构/FE/BE 边界；仅新建缺口专家：`testing-integration`（测试一体化）、`integration-diagnosis`（联调诊断）、`release-verification`（发布校验）；`testing-acceptance-author` 仍只产验收样本集 |
+| 测试一体化 | Phase 3 内、实现票之后的质量角色：接收 FE/BE 产出，生成并执行 L2/L3（接口/边界/适用时 UI）用例，产出测试报告与缺陷清单、识别联调阻塞点；**不得**自填 `verified` / 自称 G3 `pass`；L1 单测仍归实现者 TDD |
+| 联调诊断 | 分析 L2/L3 失败日志，定位契约错配/参数错误，产出问题清单与修复建议并回流 FE/BE；服从联调回修环迭代上限 |
+| 发布校验 | 条件触发：静态检查摘要、变更风险评估、发版前检查清单、冒烟；产出发布检查报告与冒烟结果；不声明发版则 N/A |
+| Phase1 契约条件强制 | 跨 FE·BE / HTTP·MQ·事件 → design 必须含接口契约（OpenAPI 或等价）；触及持久化模型 → 必须含 DDL/迁移草案；单模块无跨端可 N/A+理由。G2 对适用项缺失判 fatal |
+| 需求拆解流水线 | Phase 0：`product-manager` 须读取 PRD（或等价需求源）+ 项目知识库，产出独立「需求拆解文档」（含业务点拆解、接口清单、业务约束、风险点）；缺则不得进 Phase 1 |
+| 需求源多模输入 | Phase 0 需求源可任选或组合：**A** 仓库路径（如 `docs/prd/` 或用户指定）**B** 本轮聊天/issue 归档为 `prd-input.md` **C** 外部系统（飞书/Notion 等）拉取（须已配置/授权）。知识库默认索引：`CONTEXT.md` + `openspec/specs/` + `docs/adr/` +（若有）`docs/architecture/`；外部知识库为可选扩展。对齐记录须声明本轮采用的输入模式 |
+| UI 脚本条件强制 | 测试一体化：契约/拆解声明含 UI 变更 → 必须生成并执行 UI 脚本（工具不可用则 `blocked`）；纯后端/库 change → N/A+理由 |
+| 发布校验声明触发 | 仅当 change/拆解/契约显式声明「需要上线/发版」时派发 `release-verification` 末票；否则 N/A |
+| 诊断分流 | L2/L3 联调失败 → `integration-diagnosis`（回流 FE/BE，计入联调迭代）；已实现行为缺陷/回归 → `testing-reality-checker`（诊断单 → Phase3 修） |
+| 交付链补齐 Non-Goals | V1 不做：LangGraph/ACP/Codex 运行时；不内置飞书/Notion SDK（C 模=规程+配置钩子）；不重写业务仓测试框架；Phase4 code-review 不改为测试执行角色 |
+| 交付链机械门禁 | V1 **额外做**：本仓库 `verify`/`sdd-verify` 增加对需求拆解产物、契约条件声明、联调迭代槽等的机械检查（失败含 ERROR/WHY/FIX） |
+| L1 单测归属 | 实现者 TDD 写主路径 L1；`testing-integration` 可增补/评审缺口单测；其主责仍为 L2/L3 生成·执行·报告·缺陷清单（不得自填 `verified`） |
 
 ## 技术词汇表（codebase-design 约定）
 

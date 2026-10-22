@@ -11,7 +11,8 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py revision       # revision 复算 + 与两份副本派生标记比对
     python3 scripts/verify.py copies         # 两份副本逐字节一致
     python3 scripts/verify.py skills         # 技能库 vs 基线
-    python3 scripts/verify.py experts        # 13 个专家边界段不变量
+    python3 scripts/verify.py experts        # 专家边界段不变量（清单与文件数一致）
+    python3 scripts/verify.py delivery-chain # 交付链：拆解模板/契约条件/联调槽/三新专家
     python3 scripts/verify.py skill-count    # 允许清单法（技能计数漂移扫描）
     python3 scripts/verify.py specs          # 规约的 Validation Matrix / DoD / R↔V / 无路径无代码片段
     python3 scripts/verify.py workpad        # 台账核对：字段齐备 / 基准哈希复算（drift）/ mode / attempt / 时间戳
@@ -318,6 +319,125 @@ def check_experts(root, cfg, report):
                      + (f"（措辞变体 {len(set(hits.values()))} 种）" if hits else ""))
     lines += problems
     report.add("experts", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：交付链（agent-delivery-chain）
+# ---------------------------------------------------------------------------
+
+
+def check_delivery_chain(root, cfg, report):
+    """需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / AGENTS 清单计数。
+
+    失败输出含 ERROR / WHY / FIX。
+    """
+    problems = []
+    lines = []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    # 1) 需求拆解模板
+    rd = os.path.join(root, "templates", "requirements-decomposition.md")
+    if not os.path.isfile(rd):
+        fail("缺少需求拆解模板", "Phase0 出口强制产物无模板可复制",
+             "创建 templates/requirements-decomposition.md（含需求源模式）")
+    else:
+        with open(rd, encoding="utf-8") as fh:
+            text = fh.read()
+        if "需求拆解" not in text or "需求源模式" not in text:
+            fail("需求拆解模板缺关键句", "须含「需求拆解」与「需求源模式」",
+                 "按 templates/requirements-decomposition.md 形状补齐")
+        else:
+            lines.append("需求拆解模板: OK")
+
+    # 2) design 条件强制
+    design = os.path.join(root, "templates", "design.md")
+    if not os.path.isfile(design):
+        fail("缺少 design 模板", "契约左移条件强制无处落点", "恢复 templates/design.md")
+    else:
+        with open(design, encoding="utf-8") as fh:
+            dtext = fh.read()
+        need = ["条件强制", "契约左移", "DDL"]
+        missing = [k for k in need if k not in dtext]
+        if missing:
+            fail(f"design 模板缺条件强制关键词 {missing}",
+                 "跨端契约与持久化草案须可机械检索",
+                 "在 §7/§8 写入条件强制与 N/A 理由句")
+        else:
+            lines.append("design 条件强制: OK")
+
+    # 3) 联调迭代槽（契约模板）
+    contract = os.path.join(root, "templates", "execution-contract.md")
+    if not os.path.isfile(contract):
+        fail("缺少 execution-contract 模板", "联调回修样板缺失",
+             "恢复 templates/execution-contract.md")
+    else:
+        with open(contract, encoding="utf-8") as fh:
+            ctext = fh.read()
+        if "联调" not in ctext or "迭代" not in ctext:
+            fail("契约模板缺联调迭代槽样板", "联调回修环无法复制到新 change",
+                 "在 execution-contract 模板增加联调回修节与迭代上限")
+        else:
+            lines.append("契约联调样板: OK")
+        if "testing-integration" not in ctext and "测试一体化" not in ctext:
+            fail("契约模板缺测试一体化票样板", "Phase3 无法按模板派发",
+                 "增加测试一体化票节")
+        else:
+            lines.append("契约测试一体化样板: OK")
+        if "release-verification" not in ctext and "发布校验" not in ctext:
+            fail("契约模板缺发布校验样板", "声明触发的发布票无处复制",
+                 "增加发布校验票节（含 N/A）")
+        else:
+            lines.append("契约发布校验样板: OK")
+
+    # 4) 三新专家文件
+    agents_dir = os.path.join(root, cfg["expert_boundary"]["dir"])
+    for slug in ("testing-integration.md", "integration-diagnosis.md",
+                 "release-verification.md"):
+        path = os.path.join(agents_dir, slug)
+        if not os.path.isfile(path):
+            fail(f"缺专家文件 {slug}", "交付链角色未落地",
+                 f"在 {cfg['expert_boundary']['dir']}/ 创建并含职责边界段")
+        else:
+            with open(path, encoding="utf-8") as fh:
+                atext = fh.read()
+            if "🚧 OpenSpec Workflow 职责边界" not in atext:
+                fail(f"{slug} 缺边界段", "experts 检查会失败", "补齐边界硬约束段")
+            elif "verified" not in atext and slug == "testing-integration.md":
+                fail(f"{slug} 未提及禁止 verified", "Maker≠Checker 未成文",
+                     "边界段写明不得自填 verified")
+            else:
+                lines.append(f"专家 {slug}: OK")
+
+    # 5) AGENTS 清单计数与文件数一致
+    agents_md = os.path.join(root, "AGENTS.md")
+    n_files = len([f for f in os.listdir(agents_dir) if f.endswith(".md")])
+    if os.path.isfile(agents_md):
+        with open(agents_md, encoding="utf-8") as fh:
+            am = fh.read()
+        m = re.search(r"专家清单（(\d+)\s*个）", am)
+        if not m:
+            fail("AGENTS.md 无「专家清单（N 个）」", "计数权威句缺失",
+                 "在专家清单标题写明数量")
+        else:
+            listed = int(m.group(1))
+            if listed != n_files:
+                fail(f"清单计数 {listed} ≠ 专家文件数 {n_files}",
+                     "会稀释匹配或漏装角色",
+                     "同步 AGENTS.md 标题计数与 .opencode/agents/*.md")
+            else:
+                lines.append(f"专家清单计数={listed} 与文件数一致: OK")
+        for slug in ("testing-integration", "integration-diagnosis",
+                     "release-verification"):
+            if slug not in am:
+                fail(f"AGENTS.md 未列出 {slug}", "路由表权威缺失",
+                     "写入专家清单表")
+    else:
+        fail("缺少 AGENTS.md", "专家权威清单不存在", "恢复 AGENTS.md")
+
+    lines += problems
+    report.add("delivery-chain", FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1101,7 +1221,8 @@ def check_metrics(root, cfg, report):
     report.add("metrics", PASS, lines)
 
 
-SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "skill-count",
+SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
+               "skill-count",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
                "metrics", "commands", "test-quality", "completion",
                "record-skills", "selftest"]
@@ -1595,6 +1716,7 @@ def main(argv=None):
         "copies": check_copies,
         "skills": check_skills,
         "experts": check_experts,
+        "delivery-chain": check_delivery_chain,
         "skill-count": check_skill_count,
         "specs": check_specs,
         "workpad": check_workpad,
@@ -1612,6 +1734,7 @@ def main(argv=None):
         check_copies(root, cfg, report)
         check_skills(root, cfg, report)
         check_experts(root, cfg, report)
+        check_delivery_chain(root, cfg, report)
         check_skill_count(root, cfg, report)
         check_specs(root, cfg, report)
         check_workpad(root, cfg, report)
