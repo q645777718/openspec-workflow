@@ -2,7 +2,9 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
-**2026-11-05 增量（command-style-dynamic-dispatch）**：规则层 Command 式动态派发（`dispatch_table` / 下一跳 Command / `verify.py dispatch` / ADR-0005）；`~/.cursor/openspec-workflow` 与 `~/.zcode/openspec-workflow` 已全量 rsync；派生 skill revision=`bac61e64108c`。
+**2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据 + CodeGraph 钉版本 bootstrap（`ensure-codegraph` / pin 1.6.2 / MCP 模板）+ 薄技能 `codegraph-impact`；技能口径 30=24+5+1；`~/.cursor/openspec-workflow` 与 `~/.zcode/openspec-workflow` 已全量 rsync；`~/.cursor/skills/codegraph-impact` 已挂载；派生 skill revision=`90cacb7e24be`。
+
+**2026-11-05 增量（command-style-dynamic-dispatch）**：规则层 Command 式动态派发（`dispatch_table` / 下一跳 Command / `verify.py dispatch` / ADR-0005）；先前已 rsync；派生 skill revision 现已前进至 `90cacb7e24be`（见上条）。
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检后半段纪律（DEEPENING / DESIGN-IT-TWICE / ADR 闭环）；wayfinder/triage 独立流程；会话边界 phase-boundaries；handoff≠workpad；blocked→wizard；retro/pr；implement-spec 非默认约束；上游技能 19→24（总 29）；config.skills 补 prototype/wayfinder/triage/wizard/pr/retro。
 
