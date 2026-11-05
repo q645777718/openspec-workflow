@@ -2,6 +2,8 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
+**2026-11-05 增量（command-style-dynamic-dispatch）**：规则层 Command 式动态派发（`dispatch_table` / 下一跳 Command / `verify.py dispatch` / ADR-0005）；`~/.cursor/openspec-workflow` 与 `~/.zcode/openspec-workflow` 已全量 rsync；派生 skill revision=`bac61e64108c`。
+
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检后半段纪律（DEEPENING / DESIGN-IT-TWICE / ADR 闭环）；wayfinder/triage 独立流程；会话边界 phase-boundaries；handoff≠workpad；blocked→wizard；retro/pr；implement-spec 非默认约束；上游技能 19→24（总 29）；config.skills 补 prototype/wayfinder/triage/wizard/pr/retro。
 
 **2026-10-22 增量（sdd-agent-delivery-chain）**：专家 13→16（`testing-integration` / `integration-diagnosis` / `release-verification`）；Phase0 需求拆解；Phase1 契约/DDL 条件强制；`verify.py delivery-chain`；派生 revision 见 `~/.cursor/skills/sdd/SKILL.md`。
