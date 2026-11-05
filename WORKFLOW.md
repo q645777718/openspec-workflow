@@ -212,7 +212,22 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py selftest` | **量具自证**：好样本必过、坏样本必被抓 |
 | `python3 scripts/verify.py test-quality` | 极端场景测试接线：词汇表 3 条新术语 / Phase 2 清单两项 / Phase 3 出口两项（依据 `test-quality`） |
 | `python3 scripts/verify.py completion` | 完整性对账：活动 change 的必需产物集 ↔ 申报段（缺失且未申报 ⇒ FAIL） |
+| `python3 scripts/verify.py dispatch` | Command 式派发：台账下一跳 Command 形状 + `row-id` ∈ 配置清单 `dispatch_table`（不做漏派语义机判） |
 | `python3 scripts/verify.py record-skills` | 有意同步上游技能库后，**重录基线** |
+
+### Command 式动态派发（操作）
+
+> 决策语义权威 = [`AGENTS.md`](AGENTS.md)「Command 式动态派发」；机器可读行 = 配置清单 `dispatch_table`。
+
+在阶段内需要支援角色，或门禁/联调/缺陷触发跨阶段回流时，主 Agent **必须**：
+
+1. 用当前事件/状态键匹配 `dispatch_table`（只读配置清单行，不凭记忆另造专家）；
+2. 多命中 → 取 **priority 最小** 的一行作为生效 Command；其余命中写入台账「待派 / 并行轨道」；
+3. 在 workpad 写入「下一跳 Command」表行：`row-id` / `expert` / `event`；
+4. 经阶段进入协议（若跨阶段）后 **串行** 派发该专家；WIP=1；
+5. 跑 `python3 scripts/verify.py dispatch` 核对形状（有 Command 记录时）。
+
+独立流程（wayfinder / triage / 架构体检）**不**走本表。阶段主责仍按 Routing Rules 静态表。
 
 - **不变量清单**放在 `scripts/invariants.json`。⚠️ 它**只承载已落成的措辞**，不定义"应该有哪些类"——类目的权威仍是 `doc-config-governance` R4 与 `gate-quality` AC8。改类目要改规约，改措辞才动该文件（**它不得成为第二定义点**）。
 - **运行时副本路径**可用环境变量 `OPENSPEC_RUNTIME_COPIES` 覆盖（路径分隔符分隔）；副本不存在时该检查报 **`SKIP`** 而非失败 —— 模板被他人克隆时那些路径本就不存在。

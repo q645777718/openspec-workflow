@@ -1,0 +1,26 @@
+schema: spec-driven
+name: command-style-dynamic-dispatch
+status: archived
+created: 2026-11-05
+summary: >
+  借鉴 LangGraph Command 语义（非运行时），在 SDD 规则层引入声明式派发表：
+  主 Agent 为支援角色与跨阶段回流动态选下一专家；保留串行/WIP=1 与阶段主责表；
+  verify 做 Command 形状与 row-id∈表核对。
+capabilities:
+  - name: command-style-dispatch
+    description: Command 式动态派发、派发表、下一跳记录与形状核对
+    path: openspec/changes/command-style-dynamic-dispatch/specs/command-style-dispatch/spec.md
+phase0_decisions:
+  - D-MODE-COMMAND: Command 串行；排除 Send/放宽 WIP（用户明确选 1）
+  - D-PAIN-AC: 主痛点支援触发 + 次回流下一跳（接受推荐）
+  - D-SCOPE-B: 支援+回流；主责表不动（用户选 B）
+  - D-AUTH-MAIN: 仅主 Agent 发 Command（用户选 A）
+  - D-TABLE-DECL: 声明式派发表，表外不得派（用户选 A）
+  - D-LOCI-A: AGENTS+config+WORKFLOW 三分落点（用户选 A）
+  - D-ROWS-A: 按需迁移+回流3类（用户选 A）
+  - D-MERGE-ONDEMAND: 旧按需表并入单一权威（用户选 A）
+  - D-MULTI-PRIO: priority 一条+其余登记（用户选 A）
+  - D-VERIFY-SHAPE: 形状+row-id∈表（用户选 A）
+  - D-NONGOALS: Non-Goals 整包（用户选 A）
+  - D-ACCEPT-A: 规程+verify+书面场景验收（用户选 A）
+  - D-SHARED: 共同理解确认（用户选 A / APPROVED）

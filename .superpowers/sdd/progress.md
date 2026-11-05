@@ -56,6 +56,17 @@ change=<change-name>
 | `ticket` | ticket 编号或 `—`（无 ticket 的阶段填 `—`） |
 | `attempt` | 整数 ≥ 0（与契约的 attempt 语义一致） |
 
+### ⑤ter `### 下一跳 Command` 段（Command 式动态派发）
+
+主 Agent 独占写入。有支援/回流派发时必须有数据行；无则段可省略或仅留表头。
+
+| row-id | expert | event |
+|--------|--------|-------|
+| <派发表 id> | <专家 slug> | <事件键或状态摘要> |
+
+- 三字段齐备；`row-id` 必须 ∈ 配置清单 `dispatch_table`。
+- 多命中其余行写入「待派 / 并行轨道」，不得静默丢弃。
+
 ### ⑤bis `### 申报（删除 / 改名）` 段 —— 固定存在（可为空）
 
 承载被审产物集成员的**删除 / 改名申报**（依据 `completion-verification` R3/R5）。每条：`- <成员> — <删除|改名> — <理由> — <时间戳>`。

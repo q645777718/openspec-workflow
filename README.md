@@ -8,6 +8,15 @@
 
 ---
 
+## 最近变更
+
+### 2026-11-05 · `command-style-dynamic-dispatch`
+
+- 规则层引入 **Command 式动态派发**（借鉴 LangGraph `Command` 语义，**不**引入图运行时）
+- 配置清单 `dispatch_table` + 台账「下一跳 Command」+ `python3 scripts/verify.py dispatch`
+- 旧「按需」支援触发表并入派发表；阶段主责路由与 WIP=1 / 串行派发不变
+- ADR-0005；词汇表新增相关机制术语
+
 ## 本文件的权威范围与判定规则（上手引导）
 
 **本文件的权威范围 = 怎么上手**：环境要求、安装、跑一次变更的最短路径、目录结构。
@@ -172,10 +181,11 @@ python3 scripts/verify.py delivery-chain # 需求拆解模板 / 契约条件强�
 python3 scripts/verify.py architecture   # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
 python3 scripts/verify.py guard          # WIP=1 / 契约字段 / W0 L3 / context manifest
 python3 scripts/verify.py metrics        # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
+python3 scripts/verify.py dispatch       # Command 式派发：下一跳 Command 形状 + row-id∈派发表
 python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏样本必被抓
 ```
 
-> 完整子命令共 **19 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `test-quality` / `completion` / `record-skills` 等。
+> 完整子命令共 **20 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `dispatch` / `test-quality` / `completion` / `record-skills` 等。
 
 目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
 

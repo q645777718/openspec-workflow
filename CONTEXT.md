@@ -20,6 +20,11 @@
 | 交付链补齐 Non-Goals | V1 不做：LangGraph/ACP/Codex 运行时；不内置飞书/Notion SDK（C 模=规程+配置钩子）；不重写业务仓测试框架；Phase4 code-review 不改为测试执行角色 |
 | 交付链机械门禁 | V1 **额外做**：本仓库 `verify`/`sdd-verify` 增加对需求拆解产物、契约条件声明、联调迭代槽等的机械检查（失败含 ERROR/WHY/FIX） |
 | L1 单测归属 | 实现者 TDD 写主路径 L1；`testing-integration` 可增补/评审缺口单测；其主责仍为 L2/L3 生成·执行·报告·缺陷清单（不得自填 `verified`） |
+| Command 式动态派发 | 机制术语 → 见 [`docs/glossary.md`](docs/glossary.md)；领域摘要：规则层动态选支援/回流专家，非外部图运行时 |
+| 派发表 | 机制术语 → 见词汇表；配置清单一行一行机器可读 |
+| 下一跳 Command | 机制术语 → 见词汇表；仅主 Agent 可写台账 |
+| Command 派发 V1 范围 | 支援角色 + 跨阶段回流；主责路由表固定；旧按需表并入派发表 |
+| Command 派发 Non-Goals | 无 LangGraph/ACP/Codex 运行时；不放宽串行/WIP=1；不发明清单外专家；不吞独立流程；V1 不做漏派语义机判 |
 
 ## 技术词汇表（codebase-design 约定）
 

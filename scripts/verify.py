@@ -18,6 +18,7 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py workpad        # 台账核对：字段齐备 / 基准哈希复算（drift）/ mode / attempt / 时间戳
     python3 scripts/verify.py reports        # 报告形状核对：头部字段 / 结论取值域 / 返工模式必填 / 被审产物集非空
     python3 scripts/verify.py commands       # 命令表完整性：子命令集合 ↔ 命令表行（判据可达性入口①）
+    python3 scripts/verify.py dispatch       # Command 式派发：台账下一跳 Command 形状 + row-id ∈ 配置清单派发表
     python3 scripts/verify.py scope          # 范围闭包：源条目清单 vs 范围表（双向差集）/ 叶子粒度 / 交付落点 / 推迟升级 / 原理上限登记
     python3 scripts/verify.py record-skills  # 记录技能库基线（有意同步上游后重录）
     python3 scripts/verify.py selftest       # 量具自证：好样本必须过、坏样本必须被抓
@@ -1224,10 +1225,160 @@ def check_metrics(root, cfg, report):
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
                "skill-count",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
-               "metrics", "commands", "test-quality", "completion",
+               "metrics", "commands", "dispatch", "test-quality", "completion",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
+
+_DISPATCH_ROW = re.compile(
+    r"^\s*-\s*\{id:\s*([^,\s]+)\s*,\s*event:\s*([^,\s]+)\s*,\s*expert:\s*([^,\s]+)\s*,"
+    r"\s*priority:\s*(\d+)\s*,\s*kind:\s*([^,\s]+)\s*,\s*trigger:"
+)
+_CMD_TABLE_ROW = re.compile(
+    r"^\|\s*([A-Za-z0-9_-]+)\s*\|\s*([A-Za-z0-9_-]+)\s*\|\s*([^|]+?)\s*\|\s*$"
+)
+_KINDS = {"support", "cross_phase_return"}
+
+
+def load_dispatch_table(root):
+    """解析配置清单 `dispatch_table` 固定形状行（仅标准库）。"""
+    path = os.path.join(root, "openspec", "config.yaml")
+    if not os.path.isfile(path):
+        return None, ["缺少配置清单 openspec/config.yaml"]
+    rows, errors, seen = [], [], set()
+    in_table = False
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if re.match(r"^dispatch_table:\s*$", line):
+                in_table = True
+                continue
+            if in_table and re.match(r"^\S", line):
+                break
+            if not in_table:
+                continue
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            m = _DISPATCH_ROW.match(line)
+            if not m:
+                errors.append(f"派发表行形状不符：{line.strip()[:120]}")
+                continue
+            rid, event, expert, prio, kind = m.group(1), m.group(2), m.group(3), int(m.group(4)), m.group(5)
+            if rid in seen:
+                errors.append(f"派发表行标识重复：{rid}")
+            seen.add(rid)
+            if kind not in _KINDS:
+                errors.append(f"派发表 {rid} 的 kind={kind} 不在 {_KINDS}")
+            rows.append({"id": rid, "event": event, "expert": expert, "priority": prio, "kind": kind})
+    if in_table is False:
+        return [], ["配置清单未声明 dispatch_table"]
+    return rows, errors
+
+
+def load_expert_slugs(root):
+    """从规则文档专家清单表提取 slug（`slug` 列）。"""
+    path = os.path.join(root, "AGENTS.md")
+    if not os.path.isfile(path):
+        return set()
+    slugs = set()
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    for m in re.finditer(r"^\|\s*`([a-z0-9-]+)`\s*\|", text, re.M):
+        slugs.add(m.group(1))
+    return slugs
+
+
+def parse_workpad_commands(pad_text):
+    """解析台账「下一跳 Command」表；无段或无数据行 → 空列表。"""
+    lines = pad_text.splitlines()
+    start = None
+    for i, ln in enumerate(lines):
+        if re.match(r"^###\s+下一跳 Command\b", ln):
+            start = i + 1
+            break
+    if start is None:
+        return []
+    cmds, header_seen = [], False
+    for ln in lines[start:]:
+        if ln.startswith("### ") or ln.startswith("## "):
+            break
+        if not ln.strip().startswith("|"):
+            continue
+        # 仅认表头单元格名，避免 event 字段值（如 fake_event）误触发
+        if re.search(r"\|\s*row-id\s*\|", ln, re.I) and "---" not in ln:
+            header_seen = True
+            continue
+        if re.match(r"^\|\s*-+", ln):
+            continue
+        if not header_seen:
+            continue
+        m = _CMD_TABLE_ROW.match(ln)
+        if m:
+            cmds.append({"row-id": m.group(1).strip(), "expert": m.group(2).strip(),
+                         "event": m.group(3).strip()})
+    return cmds
+
+
+def check_dispatch(root, cfg, report):
+    """Command 形状核对：配置清单派发表合法；台账若有下一跳 Command 则三字段齐全且 row-id∈表。
+
+    不做「是否应当触发」的漏派语义机判。失败含 ERROR / WHY / FIX。
+    """
+    problems, lines = [], []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    table, terr = load_dispatch_table(root)
+    if terr and table is None:
+        for e in terr:
+            fail(e, "派发表不可解析", "恢复 openspec/config.yaml 的 dispatch_table 段")
+        report.add("dispatch", FAIL, lines + problems)
+        return
+    for e in terr:
+        fail(e, "派发表行不合法", "按固定形状修正该行（id/event/expert/priority/kind/trigger）")
+    ids = {r["id"] for r in (table or [])}
+    lines.append(f"派发表行数 = {len(table or [])}")
+    experts = load_expert_slugs(root)
+    if not experts:
+        fail("无法从规则文档解析专家 slug", "表外专家核对前提缺失", "检查 AGENTS.md 专家清单表")
+    else:
+        for r in table or []:
+            if r["expert"] not in experts:
+                fail(f"派发表 {r['id']} 的 expert={r['expert']} ∉ 专家清单",
+                     "表外不得派；expert 必须是清单内 slug",
+                     "改 expert 或先把角色写入专家清单")
+
+    pads = [os.path.join(d, "workpad.md") for d in change_dirs(root)]
+    pads = [p for p in pads if os.path.isfile(p)]
+    cmd_total = 0
+    for pad in pads:
+        name = os.path.basename(os.path.dirname(pad))
+        with open(pad, encoding="utf-8") as fh:
+            cmds = parse_workpad_commands(fh.read())
+        if not cmds:
+            lines.append(f"{name}: 无「下一跳 Command」数据行 ⇒ 形状核对无对象")
+            continue
+        cmd_total += len(cmds)
+        for c in cmds:
+            rid, exp, ev = c["row-id"], c["expert"], c["event"]
+            if not rid or not exp or not ev:
+                fail(f"{name}: Command 缺字段 {c}",
+                     "下一跳 Command 必填 row-id / expert / event",
+                     "补全三字段后再派发")
+                continue
+            if rid not in ids:
+                fail(f"{name}: row-id={rid} ∉ 派发表",
+                     "表外不得派",
+                     "改用配置清单中的 id，或先增补 dispatch_table 行")
+            if experts and exp not in experts:
+                fail(f"{name}: expert={exp} ∉ 专家清单",
+                     "不得发明清单外专家",
+                     "改用清单内 slug")
+        lines.append(f"{name}: Command 行 {len(cmds)} 条已核对")
+
+    lines.append(f"合计 Command 行 = {cmd_total}")
+    report.add("dispatch", FAIL if problems else PASS, lines + problems)
 
 
 def check_commands(root, cfg, report):
@@ -1531,6 +1682,7 @@ def run_all(root, cfg):
     check_guard(root, cfg, report)
     check_metrics(root, cfg, report)
     check_commands(root, cfg, report)
+    check_dispatch(root, cfg, report)
     check_test_quality(root, cfg, report)
     check_completion(root, cfg, report)
     return report
@@ -1657,6 +1809,13 @@ def selftest(src_root: str, cfg: dict) -> bool:
             ("删掉报告的『被审产物集』字段 → reports 必须失败", "reports",
              lambda d, c: _edit(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "qc-report.md"),
                                 "**被审产物集**：", "**原被审产物集**：")),
+            ("台账写入表外 row-id 的下一跳 Command → dispatch 必须失败", "dispatch",
+             lambda d, c: open(os.path.join(d, "openspec/changes", SELFTEST_CHANGE, "workpad.md"),
+                               "a", encoding="utf-8").write(
+                 "\n### 下一跳 Command\n\n"
+                 "| row-id | expert | event |\n"
+                 "|--------|--------|-------|\n"
+                 "| NOT-IN-TABLE | agents-orchestrator | fake_event |\n")),
         ]
         for label, expect_check, mutate in cases:
             case_dir = os.path.join(tmp, re.sub(r"[^\w]+", "-", label)[:32])
@@ -1726,6 +1885,7 @@ def main(argv=None):
         "guard": check_guard,
         "metrics": check_metrics,
         "commands": check_commands,
+        "dispatch": check_dispatch,
         "test-quality": check_test_quality,
         "completion": check_completion,
     }
@@ -1741,6 +1901,7 @@ def main(argv=None):
         check_reports(root, cfg, report)
         check_scope(root, cfg, report)
         check_commands(root, cfg, report)
+        check_dispatch(root, cfg, report)
         check_test_quality(root, cfg, report)
         check_completion(root, cfg, report)
     else:
