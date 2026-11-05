@@ -277,9 +277,20 @@
 
 **Agent:** `testing-reality-checker` — 只诊断（复现、最小化、3-5 个可证伪假设、验证），修复回流 Phase 3，本角色负责回归验证。
 
-### Architecture Health Check（定期）
+### Architecture Health Check（定期 · 独立流程重点）
 
-**Skill:** `improve-codebase-architecture` — 扫描热点、生成 HTML 报告；用户选定候选后进入 Phase 0 由 `product-manager` 细化。
+**Skill:** `improve-codebase-architecture` — 默认热点/点名区域扫描（禁止默认全库），生成 HTML 报告；用户选定候选后：
+
+1. Phase 0：`product-manager` 跑 grilling + domain-modeling 闭环（CONTEXT/ADR offer；ADR conflict 仅在 friction 够大时 reopen）；
+2. 形状不清或 Strong 多方案 → `codebase-design` DESIGN-IT-TWICE；
+3. Phase 1 brief **强制**打开 `DEEPENING.md`（依赖四类 + replace-don't-layer）；跨 seam → W0 L3。
+
+操作步骤权威落点 = [`WORKFLOW.md`](WORKFLOW.md)「独立流程 · 架构健康检查」。HTML/候选 ≠ 完成证据。
+
+### Wayfinding / Triage（独立流程）
+
+- **Wayfinding**（`wayfinder`）：大雾多会话 → decision map；路清后进入 Phase 0/1，**禁止**直跳 implement。
+- **Triage**（`triage`）：外来 issue/PR → agent-ready；不用于契约票。
 
 ---
 
@@ -296,9 +307,15 @@
 | Code committed | Phase 4 → `engineering-code-reviewer` |
 | Review passed | Phase 5 → `engineering-technical-writer` |
 | Bug during dev | `testing-reality-checker`（诊断）→ Phase 3（修复） |
-| Architecture debt | `improve-codebase-architecture` → Phase 0 |
+| Architecture debt | `improve-codebase-architecture` → Phase 0（含 DEEPENING / design-it-twice 纪律） |
+| Foggy multi-session effort | `wayfinder` → 路清后 Phase 0/1（禁止直跳 Phase 3） |
+| External issues/PRs backlog | `triage` → ready-for-agent 后再入主流程 |
 | Spec out of sync | `opsx-sync` directly |
-| Phase routing / handoff | `agents-orchestrator`（只路由） |
+| Phase routing / handoff | `agents-orchestrator`（只路由）；便携交接用 skill `handoff`，流水线内续跑用 workpad |
+| Human-only provisioning while blocked | `wizard`（挂在 blocked 三段式 brief 的「需要人做什么」） |
+| User asks for PR body | `pr` |
+| Session/env retrospective | `retro`（advisory；改环境不改业务） |
+| Explicit parallel integration-branch build | `implement-spec`（**非默认**；见下方约束） |
 | **preflight 不过**（技能 / 专家 / 上游产物任一缺失或为空） | **拦截并停在当前阶段**：报告并停下（可转 `blocked`），**不派发**、不自动修正 |
 
 ### 多行命中的消解规则（Routing Rules 表的配套约束）
@@ -374,39 +391,46 @@
 
 > **分级纪律**：上述判据一律 `advisory` —— 触发与否属场景判断，不可复算的判断**不得**设成 `fatal`（那会造出永远无法复算的门禁）。台账的进度条目**必须**记录"本次是否触发"及依据。
 
-### 技能清单（24 个技能 = 19 个上游内嵌技能 + 5 个 OpenSpec 自带技能）
+### 技能清单（29 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能）
 
 **口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
 技能库正文保持上游快照原样，本流水线**不改写技能正文**（新字段只定义在规则层）。
 
-**19 个上游内嵌技能**（Matt Pocock 方法论，中文版，快照 `9fb0161`，内嵌清单见 [`.opencode/skills/UPSTREAM.md`](.opencode/skills/UPSTREAM.md)）：
+**24 个上游内嵌技能**（Matt Pocock 方法论，中文版；快照与增量说明见 [`.opencode/skills/UPSTREAM.md`](.opencode/skills/UPSTREAM.md)）：
 
 | 技能 | 类型 | 使用方 |
 |-------|------|---------|
 | `grill-with-docs` | User-invoked | `product-manager`（Phase 0） |
 | `domain-modeling` | Model-invoked | `product-manager`（Phase 0） |
 | `research` | Model-invoked | `engineering-software-architect`（Phase 1） |
-| `codebase-design` | Model-invoked | `engineering-software-architect`（Phase 1） |
+| `codebase-design` | Model-invoked | `engineering-software-architect`（Phase 1；含 DEEPENING / DESIGN-IT-TWICE） |
 | `to-spec` | User-invoked | `engineering-software-architect`（Phase 1） |
 | `to-tickets` | User-invoked | `engineering-software-architect`（Phase 1→3 契约） |
 | `tdd` | Model-invoked | 实现专家（Phase 3） |
-| `implement` | User-invoked | 实现专家（Phase 3） |
+| `implement` | User-invoked | 实现专家（Phase 3 **默认**） |
+| `implement-spec` | User-invoked | Phase 3 **非默认**并行编排（见下方约束） |
 | `code-review` | User-invoked | `engineering-code-reviewer`（Phase 4） |
 | `diagnosing-bugs` | Model-invoked | `testing-reality-checker`（Bug 诊断） |
-| `improve-codebase-architecture` | User-invoked | 架构体检（独立流程） |
+| `improve-codebase-architecture` | User-invoked | 架构体检（独立流程 · 重点） |
+| `pr` | User-invoked | Phase 4 后写 PR body（用户要开 PR 时） |
+| `retro` | User-invoked | Phase 5/失败后 advisory（改环境） |
+| `triage` | User-invoked | 外来请求独立流程 |
+| `wizard` | Model-invoked | blocked 人机步骤 |
 
-**跨阶段稳定性护栏**（19 个上游内嵌技能的子集，按挂载点列出）：
+**跨阶段稳定性护栏**（上游内嵌子集，按挂载点列出）：
 
 | 技能 | 挂载点 |
 |-------|--------|
 | `resolving-merge-conflicts` | Phase 3 按需 |
 | `setup-pre-commit` | 项目初始化（一次） |
-| `handoff` | 跨会话交接 |
-| `wayfinder` | 大变更预处理 |
-| `prototype` | 按需（wayfinder 配套） |
+| `handoff` | 跨 harness/目录/同事/旁路（≠ workpad 干净交接） |
+| `wayfinder` | 大雾规划独立流程 |
+| `prototype` | Phase 0 ungrillable / wayfinder 配套 |
 | `writing-for-agents` | Phase 0/1/5 文档规范 |
 | `grilling` | Phase 0 依赖（访谈原语） |
 | `setup-matt-pocock-skills` | 初始化 tracker / labels |
+
+**`implement-spec` 约束（非默认）**：仅当用户**显式**要求整 spec 并行 integration-branch 时启用。必须同时满足：① 每个 implementer worktree/票仍遵守 Pass-state（命令+输出进台账）② 实现者**不得**自填 `verified` / 自签 G3 ③ 默认路径仍是串行 `/opsx-apply` + WIP=1。违反任一条件 → 主 Agent 拒绝启用并退回 `implement`。
 
 > 专家回答「我是谁」，skill 回答「我怎么干活」—— 两层互补，不冲突。
 > ⚠️ 技能已内嵌，勿再运行 `npx skills add`（双装会导致技能重复）。
@@ -456,7 +480,7 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
          │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
          ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
-         └── .opencode/skills/*（24 个技能：19 上游内嵌 + 5 OpenSpec 自带）
+         └── .opencode/skills/*（29 个技能：24 上游内嵌 + 5 OpenSpec 自带）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```

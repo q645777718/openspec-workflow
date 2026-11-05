@@ -2,6 +2,8 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
+**2026-11-05 增量（matt-onramp-hardening）**：架构体检后半段纪律（DEEPENING / DESIGN-IT-TWICE / ADR 闭环）；wayfinder/triage 独立流程；会话边界 phase-boundaries；handoff≠workpad；blocked→wizard；retro/pr；implement-spec 非默认约束；上游技能 19→24（总 29）；config.skills 补 prototype/wayfinder/triage/wizard/pr/retro。
+
 **2026-10-22 增量（sdd-agent-delivery-chain）**：专家 13→16（`testing-integration` / `integration-diagnosis` / `release-verification`）；Phase0 需求拆解；Phase1 契约/DDL 条件强制；`verify.py delivery-chain`；派生 revision 见 `~/.cursor/skills/sdd/SKILL.md`。
 
 本次相对 2026-09-20 装的增量：归档 change `edge-case-test-quality` —— 新增 capability `test-quality`（边界类 / 极端场景 / 可证伪证据），Phase 2 fatal 机械核对由 5 项扩为 7 项，Phase 3 出口 fatal 由 3 项扩为 5 项，校验器新增 `test-quality` 子命令，词汇表补三条术语。技能快照仍为 UPSTREAM `9fb0161`；`grill-with-docs` 保留 Cursor 增强版（不上游 stub 覆盖）。

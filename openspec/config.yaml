@@ -175,6 +175,7 @@ skills:
   alignment:
     - grill-with-docs
     - domain-modeling
+    - prototype          # Phase 0 ungrillable / 设计问题旁路
   design:
     - research
     - codebase-design
@@ -184,11 +185,17 @@ skills:
   implementation:
     - tdd
     - implement
+    # implement-spec 非默认：仅用户显式选用并行 integration-branch 时由主 Agent 加载（见 AGENTS）
   review:
     - code-review
     - diagnosing-bugs
+    - pr                 # 用户要开 PR 时
   archive:
     - openspec-archive-change
     - openspec-sync-specs
+    - retro              # advisory：改环境，不改业务代码
   independent:
     - improve-codebase-architecture
+    - wayfinder
+    - triage
+    - wizard             # blocked 人机步骤；亦供独立调用

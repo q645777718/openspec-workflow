@@ -81,6 +81,7 @@
 - 流水线**停在当前阶段**等待人类输入：不自动重试、不自动延长超时、不跳过；
 - **禁止条款**：若某阶段能在**显式记录假设**的前提下继续推进，则**禁止**声明 `blocked` —— `blocked` 只用于"不解决就无法判定验收"的情形；
 - `blocked` 状态**不计入** phase timeout。
+- **人机步骤挂载（`wizard`）**：当 ③ 需要人类在第三方控制台 / 密钥 / CI secrets / 一次性迁移中逐步操作时，主 Agent **应**调用 `wizard` 生成可执行 bash 向导（基于技能内 `template.sh`），把「需要人做什么」从散文变成可跑脚本；向导默认落临时或 `scripts/` 路径，**仅当用户要求可重复安装路径时才入库**。Agent 自己能做的步骤**禁止**塞进 wizard。
 
 ### 派发（③）与 attempt 注入
 
@@ -668,6 +669,9 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
    Phase 3: 3-5 个可证伪假设
    Phase 4: 验证
    → 诊断单回流 Phase 3 修复，修复后由 code-reviewer 验证回归测试
+④ 用户要开/更新 PR 时 → 加载 `pr` 写 PR body：
+   Summary（最小可视化）/ Evidence（before-after）/ Merge Danger（one-way|two-way + blast radius）
+   └─ 使用 CONTEXT.md 领域词；不替代 triage；不构成门禁 fatal
 ```
 
 ### 产出
@@ -734,14 +738,18 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 ② 加载 openspec-sync-specs
    └─ 本地 specs/ ↔ 远端同步
 ③ 更新进度记录
+④ （advisory）会话若走过弯路或机械失误反复出现 → 可选 `/retro`
+   └─ 只改 agent 环境（导航指针 / 自动检查 / 审查 standards / 工具经济），不改业务代码
+   └─ 与「Phase 4 同类问题 ≥2 → 晋升可执行检查」同向；retro 建议须记入台账或另开规则 change
 ```
 
 ### 产出
 - `openspec/changes/archive/{name}/` — 只读归档
 - `openspec/specs/` — **共享规约目录**（Phase 5 的同步目标；与 Phase 1 的变更局部规约目录 `openspec/changes/{name}/specs/` 是两个不同的落点，配置清单分开声明）
+- （可选）retro 建议清单 — 非门禁产物
 
 ### 边界
-- ✅ 只做归档、同步、发布产物
+- ✅ 只做归档、同步、发布产物；retro 仅改环境建议
 - ❌ 不修改实现代码；不改写已归档 spec 的语义
 
 ### 阶段出口（G5）
@@ -759,23 +767,63 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 
 ## 独立流程
 
-### 架构健康检查
+### 架构健康检查（重点）
 
-**触发**: 定期（每周/大版本前）或手动
+**触发**: 定期（每周/大版本前）或手动；**默认范围 = 近期热点或用户点名区域**（YAGNI）。全库扫描**仅当用户显式要求**或大版本/迁移前的有意昂贵调查——禁止默认全库自动体检。
 
-**Agent**: `agents-orchestrator`（路由）→ 细化阶段进入 Phase 0 由 `product-manager` 接手
+**Agent**: `agents-orchestrator`（路由）→ 选中候选后 Phase 0 由 `product-manager` 接手 → Phase 1 由 `engineering-software-architect` 承接加深设计
 
-**Skill**: `improve-codebase-architecture`
+**Skill**: `improve-codebase-architecture`（探索+HTML）；细化依赖 `grilling` / `domain-modeling` / `codebase-design`（含 `DEEPENING.md`、`DESIGN-IT-TWICE.md`）
 
 ```
-① git log --oneline 扫描热点
-② 有机探索（删除测试、深度评估）
-③ 生成 HTML 报告（存在 $TMPDIR）
-   ├─ 每个候选：文件/问题/方案/收益
-   ├─ Before/After 可视化
-   └─ 推荐强度（Strong/Worth/Speculative）
-④ 用户选候选 → 进入 Phase 0（product-manager 做 grilling 细化）
-⑤ 产出 → 新 change proposal → Phase 1
+① 划定范围：用户点名优先；否则 git log 热点。禁止无请求的全库默认扫。
+② 有机探索 + deletion test（浅模块 / 概念跳动 / 泄漏 / 难测）
+③ 生成 HTML 报告（$TMPDIR；不进仓）
+   ├─ 每个候选：Files / Problem / Solution / Benefits / Before-After
+   ├─ Recommendation strength：Strong / Worth exploring / Speculative
+   └─ Top recommendation +（若冲突）ADR callout
+④ 用户选候选（此时仍不提出最终 interface）
+⑤ Phase 0 grilling 闭环（product-manager；强制）：
+   ├─ 加载 grilling + domain-modeling：约束、seam、加深形状、哪些测试能留下
+   ├─ 新概念 → 即时写入 CONTEXT.md；打磨模糊术语同上
+   ├─ 用户以 load-bearing 理由拒绝 → 提议写 ADR（跳过「现在不值得」等临时理由）
+   ├─ 候选与既有 ADR 冲突：仅当 friction 大到值得 reopen 时提出，并在候选/台账标 warning
+   └─ 形状不清或 Strong 且存在 ≥2 种合理 interface → 运行 codebase-design DESIGN-IT-TWICE
+⑥ 进入 Phase 1 前的加深 brief（architect；强制）：
+   ├─ 必读 codebase-design/DEEPENING.md：为加深簇标注依赖类别
+   │    （in-process / local-substitutable / ports&adapters / true-external mock）
+   ├─ 遵守 seam 纪律：one adapter = 假想 seam；two adapters = 真 seam
+   ├─ 测试策略 replace-don't-layer：新 interface 测通后删除浅模块废测
+   └─ 跨 seam / 新基础设施 / 跨进程 → 契约须含 W0 且 DoD=L3（既有硬门禁）
+⑦ 产出 → 新 change（proposal/design/contract）→ Phase 2 QC → …（HTML/候选 ≠ 完成证据，不得跳过 QC）
+```
+
+### Wayfinding（大雾规划）
+
+**触发**: 单 session 装不下、通往 destination 的路尚在 fog 中（绿野 / 巨型特性）；主 Agent / grill Intent Pre-Pass 判定范围过大时**建议**本流程，不得硬塞单次 Phase 0。
+
+**Agent**: `agents-orchestrator`（路由）+ 人类 HITL；research 票可 AFK
+
+**Skill**: `wayfinder`（内用 `grilling` / `domain-modeling` / `research` / `prototype`）
+
+```
+① Chart：命名 Destination → breadth-first 浮现 frontier → 建 wayfinder:map + decision tickets
+② Work：每 session 至多 resolve 一张非 research 票；fog→ticket 升级纪律见技能正文
+③ 路清后 hand off 到 Phase 0/1（to-spec / opsx-propose）—— **禁止** map 直跳 Phase 3 implement
+④ Out of scope 永不 graduate；重画 Destination 须新 effort
+```
+
+### Triage（外来请求队列）
+
+**触发**: 外部 issue / PR / 原始请求堆积，需要变成 agent-ready；**不**用于 `/to-tickets` 已产出的契约票。
+
+**Skill**: `triage`（状态机：needs-triage → needs-info / ready-for-agent / ready-for-human / wontfix）
+
+```
+① 展示待关注桶 → 维护者挑选
+② 冗余/既有实现检查 + .out-of-scope 对照
+③ 必要则 grill；ready-for-agent 时写 AGENT-BRIEF
+④ ready-for-agent → 并入主流程 Phase 0/1 或小票 /implement（仍受 QC 等门禁约束）
 ```
 
 ### 调试
@@ -791,15 +839,51 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 证据驱动：没有复现不动手；每个假设可证伪
 修复由 Phase 3 实现专家执行，reality-checker 负责诊断与回归验证
 后事分析 → 架构问题交给 improve-codebase-architecture
+会话收尾可跑 retro（改环境，不改业务代码）
 ```
+
+---
+
+## 会话边界（phase-boundaries）
+
+会话内「告一段落」的间隙才做上下文处置；**禁止**在 mid-phase compact。有序判定（自上而下，命中即停）：
+
+1. **Continue** — 下一阶段仍需要本阶段作 primary source，或 smart zone（约 150k）仍够用 → 留下。
+2. **`/clear`** — 本会话内容对下一步可丢弃 → 清空（最便宜；旧会话仍可回看）。
+3. **`/handoff`** — 仅当需要**便携性**：换 harness、换目录/仓库、交给同事、mid-phase fork 旁路（含 prototype 独立目录）。产出写 `$TMPDIR`，含 suggested skills。
+4. **Subagent** — 任务可 AFK、边界清晰 → 派生子窗口，本会话不动。
+5. **`/compact`** — 以上皆否时的默认落点（**不是首选**）；须带下一阶段指令以免摘要抹平决策。
+
+**与台账「干净交接」的二分法**（不得混用为唯一真相）：
+
+| 机制 | 载体 | 适用 |
+|------|------|------|
+| 干净交接 | change `workpad.md`（证据指针 / 风险 / 下一步 / resume） | **同一流水线内** ticket/attempt 续跑 |
+| `/handoff` | OS temp markdown | **跨 harness / 目录 / 同事 / prototype 旁路** |
+
+workpad 是流水线状态权威；handoff **不得**替代 workpad 门禁记录。
 
 ---
 
 ## 稳定性护栏（跨阶段技能，内置于 `.opencode/skills/`）
 
-稳定性护栏技能（`resolving-merge-conflicts` / `setup-pre-commit` / `handoff` / `wayfinder` / `prototype` / `writing-for-agents` / `grilling` / `setup-matt-pocock-skills`）的**挂载点与用途**属"谁用哪个技能"，权威落点 = [`AGENTS.md` §技能清单](AGENTS.md)（含上游快照标识与技能库同步记录的位置）。
+稳定性护栏与扩展挂载技能的**挂载点与用途**属"谁用哪个技能"，权威落点 = [`AGENTS.md` §技能清单](AGENTS.md)（含上游快照标识与技能库同步记录的位置）。
 
-本文件只声明它们的**操作挂载时机**：Phase 3 按需（冲突解决）、项目初始化一次（提交钩子）、跨会话交接、大变更预处理、文档写作规范。
+本文件声明**操作挂载时机**：
+
+| 时机 | 技能 |
+|------|------|
+| Phase 3 合并冲突 | `resolving-merge-conflicts` |
+| 项目初始化一次 | `setup-pre-commit` / `setup-matt-pocock-skills` |
+| 跨 harness/目录/同事/旁路 | `handoff`（见上节二分法） |
+| 大雾多会话规划 | `wayfinder`（独立流程） |
+| Phase 0 ungrillable / wayfinder prototype 票 | `prototype` |
+| 文档写作规范 | `writing-for-agents` |
+| Phase 0 访谈原语 | `grilling` |
+| blocked 人机步骤 | `wizard` |
+| Phase 4 后写 PR body（用户要开 PR 时） | `pr`（Summary 可视化 / Evidence / Merge Danger） |
+| Phase 5 后或失败会话收尾（advisory） | `retro`（改 agent 环境：导航指针/检查/standards/工具经济） |
+| 用户**显式**要求并行 integration-branch 编排 | `implement-spec`（非默认；见 AGENTS 约束；不得自填 `verified`） |
 
 ---
 
