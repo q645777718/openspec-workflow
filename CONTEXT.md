@@ -25,6 +25,11 @@
 | 下一跳 Command | 机制术语 → 见词汇表；仅主 Agent 可写台账 |
 | Command 派发 V1 范围 | 支援角色 + 跨阶段回流；主责路由表固定；旧按需表并入派发表 |
 | Command 派发 Non-Goals | 无 LangGraph/ACP/Codex 运行时；不放宽串行/WIP=1；不发明清单外专家；不吞独立流程；V1 不做漏派语义机判 |
+| 结构影响面证据 | 机制术语 → 见 [`docs/glossary.md`](docs/glossary.md)；领域摘要：架构/跨 seam 改动须有 CodeGraph 可复跑影响面记录 |
+| CodeGraph 迁移契约 | 机制术语 → 见词汇表；钉版本 + bootstrap + 可再生索引，不 vendor |
+| CodeGraph 索引同步 | 机制术语 → 见词汇表；init 全量，日常增量 |
+| CodeGraph 接入 V1 范围 | Phase 1 + 架构体检；三触发强制；G2 advisory；openspec-init 默认接线 |
+| CodeGraph 接入 Non-Goals | 不 vendor 引擎；不新造 fatal 门禁；不改 P3/P4；图谱非状态源；不引入第二套图谱产品 |
 
 ## 技术词汇表（codebase-design 约定）
 

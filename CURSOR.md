@@ -59,6 +59,7 @@ Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/workflow-con
 
 - `docs/glossary.md`（机制术语；与领域 `CONTEXT.md` 分离）
 - `.superpowers/sdd/progress.md`（台账模板）
+- **CodeGraph 默认接线**（结构影响面）：复制 `templates/cursor-mcp-codegraph.json` 中的 `codegraph` 段到项目 `.cursor/mcp.json`（或合并）；运行 `scripts/ensure-codegraph.sh` 安装钉死版本；在目标仓执行 `codegraph init`（索引可再生，默认不入库）
 
 可选：把 `~/.cursor/openspec-workflow/scripts/verify.py` 拷入仓库 `scripts/`，用于复跑门禁机械核对。
 

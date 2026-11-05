@@ -181,6 +181,8 @@ skills:
     - codebase-design
     - to-spec
     - to-tickets
+    - codegraph-impact   # 结构影响面（三触发强制）
+
   qc: []                  # Phase 2 无外部技能依赖 —— QC 检查清单内嵌于该专家的职责边界
   implementation:
     - tdd
@@ -196,6 +198,7 @@ skills:
     - retro              # advisory：改环境，不改业务代码
   independent:
     - improve-codebase-architecture
+    - codegraph-impact   # 架构体检加深前结构影响面
     - wayfinder
     - triage
     - wizard             # blocked 人机步骤；亦供独立调用

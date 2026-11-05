@@ -23,6 +23,8 @@ phases:
       - CONTEXT.md
       - docs/adr/
       - Phase 0 质量属性场景清单
+      - 目标仓 CodeGraph 索引与 explore 输出（只读；命中结构影响面触发时）
+      - codegraph-impact 技能
     forbidden:
       - 实现代码的修改
       - 实现者的中间推理

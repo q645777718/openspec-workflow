@@ -283,9 +283,22 @@
 
 1. Phase 0：`product-manager` 跑 grilling + domain-modeling 闭环（CONTEXT/ADR offer；ADR conflict 仅在 friction 够大时 reopen）；
 2. 形状不清或 Strong 多方案 → `codebase-design` DESIGN-IT-TWICE；
-3. Phase 1 brief **强制**打开 `DEEPENING.md`（依赖四类 + replace-don't-layer）；跨 seam → W0 L3。
+3. 选中候选后、加深 brief 前：**强制**结构影响面证据（`codegraph-impact` / CodeGraph）；操作见执行文档 ⑤′；
+4. Phase 1 brief **强制**打开 `DEEPENING.md`（依赖四类 + replace-don't-layer）；跨 seam → W0 L3。
 
 操作步骤权威落点 = [`WORKFLOW.md`](WORKFLOW.md)「独立流程 · 架构健康检查」。HTML/候选 ≠ 完成证据。
+
+### 结构影响面证据（CodeGraph）
+
+> 术语定义见 [`docs/glossary.md`](docs/glossary.md)。本段只定**决策**：谁、何时、什么形态、什么分级。
+
+- **谁**：`engineering-software-architect`（Phase 1 主责；架构体检加深 brief 同）。
+- **何时强制（三触发）**：① Seam / 模块边界 / 对外公共接口；② 跨 seam / 新基础设施 / 跨进程；③ 架构体检加深 brief。否则 **N/A + 理由**。
+- **证据形态**：可复跑命令 + 实际输出摘要，写入 design 固定节；proposal 可引用模块级结论；**图谱不是 workpad 状态源**；**路径/源码不得进 specs**。
+- **迁移契约**：钉死 semver + 仓内 ensure + 项目级 MCP 模板 + 目标仓 init；**不以全局安装为唯一故事**；**不 vendor 引擎源码**。索引：`init` 全量一次，日常增量 sync；**禁止**将全量 `index` 作为 Phase 1 默认步骤。
+- **不可用**：未 bootstrap → preflight/blocked；未 init → blocked；MCP 挂 CLI 可用 → CLI 降级；拒装 → 假设 + 遗留风险；**禁止静默伪造成已评估**。
+- **G2**：对证据节存在或合法出口的核对为 **advisory**（必须记录，不单独据此判不通过）。
+- **操作步骤**唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 1 ①′ 与架构体检 ⑤′。
 
 ### Wayfinding / Triage（独立流程）
 
@@ -396,10 +409,10 @@
 
 **旧「按需」触发表**：已并入 `dispatch_table`，**不再**在本文件维护第二份正文。
 
-### 技能清单（29 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能）
+### 技能清单（30 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 1 个本仓自建技能）
 
 **口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
-技能库正文保持上游快照原样，本流水线**不改写技能正文**（新字段只定义在规则层）。
+技能库正文保持上游快照原样，本流水线**不改写上游技能正文**（新字段与本仓自建技能只定义在规则层 / `.opencode/skills/<自建>/`）。
 
 **24 个上游内嵌技能**（Matt Pocock 方法论，中文版；快照与增量说明见 [`.opencode/skills/UPSTREAM.md`](.opencode/skills/UPSTREAM.md)）：
 
@@ -441,6 +454,8 @@
 > ⚠️ 技能已内嵌，勿再运行 `npx skills add`（双装会导致技能重复）。
 
 **5 个 OpenSpec 自带技能**：`openspec-explore` / `openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`（命令入口见下方命令表）。
+
+**1 个本仓自建技能**：`codegraph-impact` — Phase 1 / 架构体检结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码）。
 
 ### OpenSpec Commands
 
@@ -485,7 +500,7 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
          │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
          ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
-         └── .opencode/skills/*（29 个技能：24 上游内嵌 + 5 OpenSpec 自带）
+         └── .opencode/skills/*（30 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 1 本仓自建）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```

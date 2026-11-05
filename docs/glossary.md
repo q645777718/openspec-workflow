@@ -272,6 +272,18 @@ Phase 4 的第三审查轴：ADR 一致性、边界与耦合、数据所有权�
 首轮 advisory；与 Standards / Spec 轴分列，不合并排序。
 _Avoid_: 架构评审、技术评审（表述过泛）
 
+**结构影响面证据**:
+命中强制触发时，架构师须用 CodeGraph（MCP `codegraph_explore` 或同版本 CLI）产出的**可复跑**影响面记录：命令 + 实际输出摘要，写入 design 固定节（proposal 可引用）；模块级结论可进提案，**路径/源码片段不得进 specs**。
+_Avoid_: 影响分析散文、口头 blast radius、无命令的猜测清单
+
+**CodeGraph 迁移契约**:
+工具链随仓可复述的安装约定：钉死 `@colbymchenry/codegraph@<semver>` + 仓库 ensure/bootstrap 脚本 + openspec-init 默认生成项目级 MCP 模板 + 目标仓 `codegraph init`；索引 `.codegraph/` 为可再生派生物；**不** vendor 引擎源码、**不**以本机全局安装为唯一故事。
+_Avoid_: 随便装一个 codegraph、只写 README 不交脚本、把 MCP 源码拷进业务仓
+
+**CodeGraph 索引同步**:
+`init` 全量建图一次；之后默认文件监视器**增量** auto-sync；`sync` 为手动增量；`index` 为全量重建（损坏/漂移/CI 干净基线）。禁止把「每次 Phase 1 派发先全量 index」写成规程默认。
+_Avoid_: 每次全量拉取、每次重建知识图谱
+
 **上下文清单（context manifest）**:
 按阶段声明「必读 / 禁读 / 可写路径、上游产物、上下文预算、输出」的清单。
 _Avoid_: 上下文管理、提示词清单

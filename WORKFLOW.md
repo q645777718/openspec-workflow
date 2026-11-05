@@ -357,8 +357,15 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 ```
 ① research — 后台调研：需求 vs 现有代码库（对照一手来源，产出调研笔记）
+①′ 结构影响面证据（CodeGraph；命中强制触发时强制，否则 N/A + 理由）—— 决策语义见 AGENTS「结构影响面证据」：
+   ├─ 触发判定：① Seam/模块边界/对外公共接口；② 跨 seam/新基础设施/跨进程；③ 架构体检加深 brief
+   ├─ `scripts/ensure-codegraph.sh --check`（失败 → blocked 或先安装钉死版本）；目标仓 `codegraph status`
+   ├─ 未 init → blocked（人跑 `codegraph init`）；MCP 不可用且 CLI 可用 → CLI 降级并记台账
+   ├─ `codegraph explore "…"` 或 MCP 等价；**禁止**把全量 `codegraph index` 作为本步骤默认（日常增量 auto-sync；必要时 `sync`）
+   ├─ 命令 + 实际输出摘要 → design「结构影响面证据」；proposal 可引用模块级结论；**路径/源码不得进 specs**
+   └─ 拒装 → 显式假设 + workpad 遗留风险；**禁止**伪造成已评估
 ② codebase-design — 模块接口设计：
-   ├─ 确定 Seam（接缝位置）
+   ├─ 确定 Seam（接缝位置；须对照 ①′ 摘要佐证真/假 seam）
    ├─ 应用删除测试（验证模块深度）
    ├─ 依赖注入（不在内部创建依赖）
    ├─ 返回结果（不产生副作用）
@@ -447,6 +454,9 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 提取规约集与契约中的加粗术语（及疑似机制术语）
    ├─ 逐条在词汇表 `docs/glossary.md` 检索
    └─ 判据：命中率 100%，且命中条目含 `_Avoid_` 反例清单；结论写入质检报告与台账进度条目
+□ **结构影响面证据** —— 分级 **advisory**（必须记录结论，不单独据此判 G2 不通过）
+   ├─ 架构触及 / 跨 seam / 架构体检加深：design 含「结构影响面证据」节（命令+输出摘要），或合法 N/A / blocked / 降级声明
+   └─ 结论写入质检报告与台账；**禁止**把「无节」伪造成已评估
 □ Validation Matrix 格式合规 —— 分级 **fatal**
    ├─ 章节存在性**行首锚定** `^## Validation Matrix$`，每份规约**恰好 1 次**（**不得**用全文子串搜索：规约正文含该标题名的说明文字，子串搜索会假通过）
    ├─ 六列齐备（验证项 ID / 验证项 / 验证方式 / 通过判据 / 验证阶段 / 分级）
@@ -788,7 +798,7 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 
 **Agent**: `agents-orchestrator`（路由）→ 选中候选后 Phase 0 由 `product-manager` 接手 → Phase 1 由 `engineering-software-architect` 承接加深设计
 
-**Skill**: `improve-codebase-architecture`（探索+HTML）；细化依赖 `grilling` / `domain-modeling` / `codebase-design`（含 `DEEPENING.md`、`DESIGN-IT-TWICE.md`）
+**Skill**: `improve-codebase-architecture`（探索+HTML）；细化依赖 `grilling` / `domain-modeling` / `codebase-design`（含 `DEEPENING.md`、`DESIGN-IT-TWICE.md`）+ `codegraph-impact`（结构影响面）
 
 ```
 ① 划定范围：用户点名优先；否则 git log 热点。禁止无请求的全库默认扫。
@@ -804,10 +814,14 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
    ├─ 用户以 load-bearing 理由拒绝 → 提议写 ADR（跳过「现在不值得」等临时理由）
    ├─ 候选与既有 ADR 冲突：仅当 friction 大到值得 reopen 时提出，并在候选/台账标 warning
    └─ 形状不清或 Strong 且存在 ≥2 种合理 interface → 运行 codebase-design DESIGN-IT-TWICE
+⑤′ 结构影响面（选中候选后、⑥ 之前；强制）：
+   ├─ 对候选热点符号/模块跑 CodeGraph explore（ensure/status 纪律同 Phase 1 ①′）
+   ├─ 摘要写入候选说明或随后 change 的 design 证据节
+   └─ ⑥ DEEPENING 真/假 seam 标注须引用该摘要
 ⑥ 进入 Phase 1 前的加深 brief（architect；强制）：
    ├─ 必读 codebase-design/DEEPENING.md：为加深簇标注依赖类别
    │    （in-process / local-substitutable / ports&adapters / true-external mock）
-   ├─ 遵守 seam 纪律：one adapter = 假想 seam；two adapters = 真 seam
+   ├─ 遵守 seam 纪律：one adapter = 假想 seam；two adapters = 真 seam（佐证来自 ⑤′）
    ├─ 测试策略 replace-don't-layer：新 interface 测通后删除浅模块废测
    └─ 跨 seam / 新基础设施 / 跨进程 → 契约须含 W0 且 DoD=L3（既有硬门禁）
 ⑦ 产出 → 新 change（proposal/design/contract）→ Phase 2 QC → …（HTML/候选 ≠ 完成证据，不得跳过 QC）
