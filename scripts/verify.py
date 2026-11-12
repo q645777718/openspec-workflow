@@ -1225,7 +1225,8 @@ def check_metrics(root, cfg, report):
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
                "skill-count",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
-               "metrics", "commands", "dispatch", "test-quality", "completion",
+               "metrics", "commands", "dispatch", "test-quality", "acceptance-coverage",
+               "completion",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
@@ -1418,6 +1419,9 @@ def check_commands(root, cfg, report):
 
 TQ_TERMS = ("边界类", "极端场景", "可证伪证据（测试）")
 TQ_ITEMS = ("边界类覆盖差集为空", "可证伪证据存在")
+# Structural floor only — class *names* stay solely in test-quality R1.
+TQ_CLASS_COUNT = 10
+TQ_SPEC = os.path.join("openspec", "specs", "test-quality", "spec.md")
 
 
 def _phase_span(text, no):
@@ -1457,6 +1461,30 @@ def check_test_quality(root, cfg, report):
         elif "_Avoid_" not in entry:
             problems.append(f"词汇表术语 {term!r} 缺 `_Avoid_` 反例清单")
 
+    boundary_entry = _glossary_entry(gl_t, "边界类") or ""
+    if f"**{TQ_CLASS_COUNT} 类**" not in boundary_entry and f"**{TQ_CLASS_COUNT}** 类" not in boundary_entry:
+        problems.append(
+            f"词汇表「边界类」未声明清单为 **{TQ_CLASS_COUNT} 类**（与 test-quality R1 对齐）"
+        )
+
+    spec_path = os.path.join(root, TQ_SPEC)
+    if not os.path.isfile(spec_path):
+        problems.append(f"未找到 {TQ_SPEC} ⇒ 无法核对 R1 类数")
+    else:
+        spec_t = open(spec_path, encoding="utf-8").read()
+        r1 = re.search(
+            r"### R1[\s\S]*?(?=\n### |\n## |\Z)",
+            spec_t,
+        )
+        if not r1:
+            problems.append("test-quality 规约缺少 R1 段")
+        else:
+            classes = re.findall(r"^\d+\.\s+\*\*[^*]+\*\*", r1.group(0), re.M)
+            if len(classes) != TQ_CLASS_COUNT:
+                problems.append(
+                    f"test-quality R1 边界类条目数 = {len(classes)}，期望 {TQ_CLASS_COUNT}"
+                )
+
     for label, seg in (("Phase 2", _phase_span(wf_t, 2)),
                        ("Phase 3", _phase_span(wf_t, 3)),
                        ("规则文档", ag_t or None)):
@@ -1467,9 +1495,82 @@ def check_test_quality(root, cfg, report):
             if item not in seg:
                 problems.append(f"{label} 未含核对项 {item!r}")
 
-    lines = [f"术语 {len(TQ_TERMS)} 条（各含 _Avoid_）/ 核对项 {len(TQ_ITEMS)} 项 × 3 处（Phase 2 / Phase 3 / 规则文档）"]
+    lines = [
+        f"术语 {len(TQ_TERMS)} 条（各含 _Avoid_）/ R1 类数期望 {TQ_CLASS_COUNT} / "
+        f"核对项 {len(TQ_ITEMS)} 项 × 3 处（Phase 2 / Phase 3 / 规则文档）"
+    ]
     lines += [f"✗ {p}" for p in problems]
     report.add("test-quality", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：验收完备度反偷懒接线（acceptance-coverage-completeness）
+# ---------------------------------------------------------------------------
+
+ACC_TERMS = ("等价类/组合清单", "缺口攻击清单", "漏测探针活库", "样本密度下限")
+ACC_FATAL_ITEMS = (
+    "等价类清单与样本映射完备",
+    "验收对抗攻击清单存在且角色分离",
+    "对抗项均已分级且关闭合法",
+    "漏测探针活库勾选纪律",
+)
+ACC_ADVISORY_ITEMS = ("样本密度对照", "对抗严重度分级质量")
+ACC_AGENT = "testing-acceptance-adversary.md"
+ACC_TEMPLATES = (
+    os.path.join("templates", "equivalence-inventory.md"),
+    os.path.join("templates", "acceptance-attack-list.md"),
+)
+
+
+def check_acceptance_coverage(root, cfg, report):
+    wf = os.path.join(root, "WORKFLOW.md")
+    ag = os.path.join(root, "AGENTS.md")
+    gl = os.path.join(root, "docs", "glossary.md")
+    problems = []
+    wf_t = open(wf, encoding="utf-8").read() if os.path.isfile(wf) else ""
+    ag_t = open(ag, encoding="utf-8").read() if os.path.isfile(ag) else ""
+    gl_t = open(gl, encoding="utf-8").read() if os.path.isfile(gl) else ""
+
+    for term in ACC_TERMS:
+        entry = _glossary_entry(gl_t, term)
+        if entry is None:
+            problems.append(f"词汇表缺术语 {term!r}")
+        elif "_Avoid_" not in entry:
+            problems.append(f"词汇表术语 {term!r} 缺 `_Avoid_`")
+
+    agent_paths = [
+        os.path.join(root, "agents", ACC_AGENT),
+        os.path.join(root, ".opencode", "agents", ACC_AGENT),
+    ]
+    if not any(os.path.isfile(p) for p in agent_paths):
+        problems.append(f"缺专家文件 {ACC_AGENT}")
+
+    if "testing-acceptance-adversary" not in ag_t:
+        problems.append("规则文档专家清单未含 testing-acceptance-adversary")
+
+    p2 = _phase_span(wf_t, 2) or ""
+    ag_seg = ag_t
+    for item in ACC_FATAL_ITEMS:
+        if item not in p2 and item not in ag_seg:
+            problems.append(f"Phase 2/规则文档未含 fatal 项 {item!r}")
+    for item in ACC_ADVISORY_ITEMS:
+        if item not in p2 and item not in ag_seg:
+            problems.append(f"Phase 2/规则文档未含 advisory 项 {item!r}")
+
+    for rel in ACC_TEMPLATES:
+        if not os.path.isfile(os.path.join(root, rel)):
+            problems.append(f"缺模板 {rel}")
+
+    probe = os.path.join(root, "docs", "testing", "missed-test-probes.md")
+    if not os.path.isfile(probe):
+        problems.append("缺规则集示范活库 docs/testing/missed-test-probes.md")
+
+    lines = [
+        f"术语 {len(ACC_TERMS)} / fatal 项 {len(ACC_FATAL_ITEMS)} / "
+        f"advisory {len(ACC_ADVISORY_ITEMS)} / 对抗者专家 + 模板 + 活库示范"
+    ]
+    lines += [f"✗ {p}" for p in problems]
+    report.add("acceptance-coverage", FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1887,6 +1988,7 @@ def main(argv=None):
         "commands": check_commands,
         "dispatch": check_dispatch,
         "test-quality": check_test_quality,
+        "acceptance-coverage": check_acceptance_coverage,
         "completion": check_completion,
     }
     if args.check == "all":
@@ -1903,6 +2005,7 @@ def main(argv=None):
         check_commands(root, cfg, report)
         check_dispatch(root, cfg, report)
         check_test_quality(root, cfg, report)
+        check_acceptance_coverage(root, cfg, report)
         check_completion(root, cfg, report)
     else:
         dispatch[args.check](root, cfg, report)

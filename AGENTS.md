@@ -111,7 +111,7 @@
 | **advisory —— 3 类** | `GA` 架构体检（独立流程）、`GB` 台账 `Confusions` 段的内容质量、`GC` 新术语是否已入词汇表 |
 
 - **Phase 1 不单设门禁**：其验收由 `G2` 承担；Phase 1 只有**阶段预算**（不是门禁条目）。
-- **Phase 2 质检清单**中的七项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段；⑤ **双向样本齐备且既有缺口已登记**（依据 `gate-quality` R7：本次**新增或被修改**的验证项须成对给出必过 `G-` / 必失败 `B-` 样本；既有验证项**不追溯**，但须显式登记并附「触发条件 = 其下次被修改」）。⑥ **边界类覆盖差集为空**（依据 `test-quality` R2）；⑦ **可证伪证据存在**（依据 `test-quality` R3）。同清单中的「术语入表复核」为 **advisory**（必须记录结论）。
+- **Phase 2 质检清单**中的既有七项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段；⑤ **双向样本齐备且既有缺口已登记**（依据 `gate-quality` R7：本次**新增或被修改**的验证项须成对给出必过 `G-` / 必失败 `B-` 样本；既有验证项**不追溯**，但须显式登记并附「触发条件 = 其下次被修改」）。⑥ **边界类覆盖差集为空**（依据 `test-quality` R2）；⑦ **可证伪证据存在**（依据 `test-quality` R3）。**完备度增列 fatal**（依据 `acceptance-coverage-completeness` / `gate-quality` R5 增列）：⑧ **等价类清单与样本映射完备**；⑨ **验收对抗攻击清单存在且角色分离**；⑩ **对抗项均已分级且关闭合法**；⑪ **漏测探针活库勾选纪律**。同清单中的「术语入表复核」「样本密度对照」「对抗严重度分级质量」为 **advisory**（必须记录结论）。
 - **Phase 3 出口**的 `fatal` 项由 **3** 项扩为 **5** 项（新增「边界类覆盖差集为空」与「可证伪证据存在」；依据 `test-quality` R2/R3）。
 - **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
 - **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
@@ -314,7 +314,7 @@
 | Situation | Route to |
 |-----------|----------|
 | New idea / change request | Phase 0 → `product-manager` |
-| Aligned requirements | Phase 1 → `engineering-software-architect`（主责）+ `testing-acceptance-author`（协同：验收样本集） |
+| Aligned requirements | Phase 1 → `engineering-software-architect`（主责）+ `testing-acceptance-author`（协同：清单+样本）+ `testing-acceptance-adversary`（协同：缺口攻击；Maker≠Checker） |
 | Spec + contract ready | Phase 2 → `project-manager-senior` |
 | QC approved | Phase 3 → FE/BE 提交主责 → `testing-integration` →（失败）`integration-diagnosis` →（声明发版）`release-verification` |
 | Code committed | Phase 4 → `engineering-code-reviewer` |
@@ -365,7 +365,7 @@
 
 > **数量口径与成员清单只在本节定义**。`WORKFLOW.md`、`README.md`、运行时协议等其余位置一律以**链接**引用本节，**不得复述数量**（避免"三份文档各自拥有一点点真相"的漂移）。
 
-### 专家清单（16 个）
+### 专家清单（17 个）
 
 专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选 + 本仓库自建），全部 `mode: subagent`：
 
@@ -374,7 +374,8 @@
 | `agents-orchestrator` | 智能体编排者 | 全流程路由（不干活） |
 | `product-manager` | 产品经理 | Phase 0 对齐 + **需求拆解** |
 | `engineering-software-architect` | 软件架构师 | Phase 1 设计 & 规约（条件强制契约/DDL） |
-| `testing-acceptance-author` | 验收样本作者 | Phase 1 设计 & 规约 —— **协同产出者**（验收样本集）⚠️ **本仓库自建** |
+| `testing-acceptance-author` | 验收样本作者 | Phase 1 设计 & 规约 —— **协同产出者**（等价类清单 + 验收样本集）⚠️ **本仓库自建** |
+| `testing-acceptance-adversary` | 验收对抗者 | Phase 1 设计 & 规约 —— **协同产出者**（缺口攻击清单；与样本作者 Maker≠Checker）⚠️ **本仓库自建** |
 | `project-manager-senior` | 高级项目经理 | Phase 2 方案质检（只审） |
 | `engineering-frontend-developer` | 前端开发者 | Phase 3 实现（前端切片）—— **提交主责** |
 | `engineering-backend-architect` | 后端架构师 | Phase 3 实现（后端切片）—— **提交主责** |

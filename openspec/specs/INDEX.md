@@ -8,6 +8,8 @@
 
 | change | 归档路径 | 同步时间 | 新增 | 更新 | 标注（deprecated） | 冲突 | 结果 |
 |--------|----------|----------|------|------|--------------------|------|------|
+| `acceptance-coverage-anti-lazy` | `openspec/changes/archive/2026-11-12-acceptance-coverage-anti-lazy/` | 2026-11-12 | **1**（`acceptance-coverage-completeness`） | **2**（`criterion-authorship` R6 / `gate-quality` R9） | 0 | **无** | 已同步 |
+| `test-quality-depth-ladder` | `openspec/changes/archive/2026-11-12-test-quality-depth-ladder/` | 2026-11-12 | 0 | **1**（`test-quality` 7→10） | 0 | **无** | 已同步 |
 | `symphony-design-adoption` | `openspec/changes/archive/symphony-design-adoption/` | 2026-09-15T00:24+08:00 | 5 | 0 | 0 | **无** | 已同步 |
 | `bidirectional-criterion-samples` | `openspec/changes/archive/bidirectional-criterion-samples/` | 2026-09-19T02:20+08:00 | 0 | **1**（`gate-quality` 新增 R7） | 0 | **无** | 已同步 |
 | `declaration-integrity` | `openspec/changes/archive/declaration-integrity/` | 2026-09-23T10:20+08:00 | **1** | 0 | 0 | **无** | 已同步 |

@@ -10,6 +10,24 @@
 
 ## 最近变更
 
+### 2026-11-12 · `test-quality-depth-ladder` + `acceptance-coverage-anti-lazy`
+
+两刀正交、均已归档并同步 Cursor / ZCode：
+
+**层 A · 边界类深度地板**（`test-quality` 7→10）
+
+- 增补 **清洁上下文** / **耦合链路** / **量级阶梯**，堵住窗口污染假绿、单侧 mock 假绿、小 N 冒充容量
+- 词汇表、验收样本模板、`verify.py test-quality`（`TQ_CLASS_COUNT=10`）已对齐
+- 归档：[`openspec/changes/archive/2026-11-12-test-quality-depth-ladder/`](openspec/changes/archive/2026-11-12-test-quality-depth-ladder/)
+
+**层 B · 验收完备度反偷懒**（新 capability `acceptance-coverage-completeness`）
+
+- 等价类/组合清单先行 + 样本映射；自建专家 `testing-acceptance-adversary`（Maker≠Checker）
+- Phase 2 增列四项 fatal（清单映射 / 攻击清单与角色分离 / 对抗关闭 / 活库勾选）；密度对照为 **advisory**
+- **不**采用「一律 ≥100 条」KPI；`python3 scripts/verify.py acceptance-coverage`
+- 归档：[`openspec/changes/archive/2026-11-12-acceptance-coverage-anti-lazy/`](openspec/changes/archive/2026-11-12-acceptance-coverage-anti-lazy/)
+- 派生 revision=`e067b4839a01`；专家 **17**（含验收对抗者）
+
 ### 2026-11-05 · `command-style-dynamic-dispatch`
 
 - 规则层引入 **Command 式动态派发**（借鉴 LangGraph `Command` 语义，**不**引入图运行时）
@@ -128,7 +146,7 @@ cd agency-agents-zh
 - **Phase 3 可选发布校验票**：仅当 change/拆解/契约**显式声明**需要上线或发版时，由 `release-verification` 执行静态检查摘要 / 变更风险评估 / 发版前清单 / 冒烟；未声明则 `N/A`。
 - **机械门禁**：`verify.py delivery-chain` 核对需求拆解模板、契约条件强制、联调槽、三位新专家与清单计数。
 
-专家数量相应由 **13 → 16**（三位新增均为本仓库自建，非上游同构），完整清单与触发条件见 [`AGENTS.md` §专家清单](AGENTS.md)。
+专家数量曾由 **13 → 16**（三位交付链专家均为本仓库自建）；**2026-11-12** 再增 `testing-acceptance-adversary` ⇒ 现为 **17**。完整清单与触发条件见 [`AGENTS.md` §专家清单](AGENTS.md)。
 
 > 阶段级细则（执行步骤 / 产物 / 出口条件 / 超时预算）以 [`WORKFLOW.md`](WORKFLOW.md) 的 Phase 0 / Phase 1 / Phase 3 为准；本段只作增量速览。
 
@@ -163,9 +181,10 @@ opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineeri
 
 ## 质量与完成判定（本文件只链接，不复制定义）
 
-本流水线对「交付是否可信」有两层**可机械核对**的要求，其**定义不在本文件**：
+本流水线对「交付是否可信」有多层**可机械核对**的要求，其**定义不在本文件**：
 
-- **极端场景测试**（`test-quality`）：边界类覆盖（R↔E 差集为空）+ 可证伪证据。规约见 [`openspec/specs/test-quality/spec.md`](openspec/specs/test-quality/spec.md)。
+- **极端场景测试**（`test-quality`）：边界类覆盖（R↔E 差集为空）+ 可证伪证据；清单固定 **10** 类（含清洁上下文 / 耦合链路 / 量级阶梯）。规约见 [`openspec/specs/test-quality/spec.md`](openspec/specs/test-quality/spec.md)。
+- **验收完备度反偷懒**（`acceptance-coverage-completeness`）：等价类清单先行 + 对抗攻击关闭 + 活库勾选（fatal）；样本密度对照（advisory）。与 `test-quality` 正交（类目深度 vs 完备度流程）。规约见 [`openspec/specs/acceptance-coverage-completeness/spec.md`](openspec/specs/acceptance-coverage-completeness/spec.md)。
 - **完成判定**（`completion-verification`）：门禁结论 `pass` 须同时满足**五门合取**（证据 / 独立 / 自洽 / 完整 / 对齐）；台账「门禁记录行」带**独立验证位列 `verified`**（`pass` 且 `verified != true` ⇒ 门禁不成立）；被审产物集的删除/改名未申报 ⇒ 判 `drift`。规约见 [`openspec/specs/completion-verification/spec.md`](openspec/specs/completion-verification/spec.md)，分级判定见 [`AGENTS.md` §门禁分级](AGENTS.md)。
 - 共享规约总览：[`openspec/specs/INDEX.md`](openspec/specs/INDEX.md)。
 
@@ -176,16 +195,18 @@ opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineeri
 ## 校验器命令
 
 ```bash
-python3 scripts/verify.py all            # 全部门禁；任一 FAIL 退出码 1
-python3 scripts/verify.py delivery-chain # 需求拆解模板 / 契约条件强制 / 联调槽 / 三位新专家 / 清单计数
-python3 scripts/verify.py architecture   # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
-python3 scripts/verify.py guard          # WIP=1 / 契约字段 / W0 L3 / context manifest
-python3 scripts/verify.py metrics        # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
-python3 scripts/verify.py dispatch       # Command 式派发：下一跳 Command 形状 + row-id∈派发表
-python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏样本必被抓
+python3 scripts/verify.py all                  # 全部门禁；任一 FAIL 退出码 1
+python3 scripts/verify.py delivery-chain       # 需求拆解模板 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
+python3 scripts/verify.py architecture         # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
+python3 scripts/verify.py guard                # WIP=1 / 契约字段 / W0 L3 / context manifest
+python3 scripts/verify.py metrics              # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
+python3 scripts/verify.py dispatch             # Command 式派发：下一跳 Command 形状 + row-id∈派发表
+python3 scripts/verify.py test-quality         # 边界类 10 类接线 / 词汇表 / Phase 2·3 核对项
+python3 scripts/verify.py acceptance-coverage  # 完备度接线：对抗者 / 四 fatal+两 advisory / 模板 / 活库
+python3 scripts/verify.py selftest             # 量具自证：好样本必过、坏样本必被抓
 ```
 
-> 完整子命令共 **20 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `dispatch` / `test-quality` / `completion` / `record-skills` 等。
+> 完整子命令共 **21 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `dispatch` / `test-quality` / `acceptance-coverage` / `completion` / `record-skills` 等。
 
 目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
 
@@ -201,14 +222,15 @@ python3 scripts/verify.py selftest       # 量具自证：好样本必过、坏�
 ├── README.md                    ← 本文件（上手引导）
 ├── CURSOR.md                    ← Cursor 适配说明与路径映射
 ├── package.json                 ← 项目元信息
-├── templates/                   ← design / proposal / requirements-decomposition / qc-report / review-report / execution-contract / acceptance-samples / context-manifest 模板
+├── templates/                   ← design / proposal / requirements-decomposition / qc-report / review-report / execution-contract / acceptance-samples / equivalence-inventory / acceptance-attack-list / context-manifest 模板
 ├── agents/                      ← Cursor 布局的专家副本（OpenCode 用 .opencode/agents/）
 ├── .opencode/                   ← 系统文件（勿手动编辑）
-│   ├── agents/                  ← 精选专家定义（末尾附「🚧 职责边界」）
+│   ├── agents/                  ← 精选专家定义（末尾附「🚧 职责边界」；含验收对抗者）
 │   ├── commands/opsx-*          ← OpenSpec 命令
 │   └── skills/                  ← 内嵌技能库（含 UPSTREAM.md 同步记录）
 ├── docs/
 │   ├── glossary.md              ← 流水线机制术语的唯一定义点
+│   ├── testing/                 ← 漏测探针活库示范（业务仓可复制演进）
 │   ├── adr/                     ← 架构决策记录（INDEX.md + 0000-template.md）
 │   └── agents/
 │       ├── issue-tracker.md     ← Issue 跟踪器配置

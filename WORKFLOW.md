@@ -167,7 +167,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | gate-id | 阶段 | 被审产物集（基准哈希覆盖范围） | phase timeout | per-ticket timeout |
 |---------|------|-------------------------------|---------------|--------------------|
 | G0 | Phase 0 出口 | 变更清单 + 提案 + 领域模板 + 本次新增决策记录 | 45 min | — |
-| G2 | Phase 2 质检 | 规约集（本 change 全部 spec）+ 契约 + 设计说明 | 30 min | — |
+| G2 | Phase 2 质检 | 规约集 + 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 | 30 min | — |
 | G3 | Phase 3 出口 | 规约集 + 契约 + **台账 workpad**（静态可复算）+ 实现产物集（= 契约落地清单去重；仍不可用假 glob 冒充全量可复算） | 180 min | 30 min（**可按 ticket 覆盖**） |
 | G4 | Phase 4 审查 | 实现产物集 + 规约集 | 60 min | — |
 | G5 | Phase 5 归档 | 归档目录内容清单 + 同步结果 | 20 min | — |
@@ -211,6 +211,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py commands` | 命令表完整性：校验器的子命令集合 ↔ 本表行集合（双向差集） |
 | `python3 scripts/verify.py selftest` | **量具自证**：好样本必过、坏样本必被抓 |
 | `python3 scripts/verify.py test-quality` | 极端场景测试接线：词汇表 3 条新术语 / Phase 2 清单两项 / Phase 3 出口两项（依据 `test-quality`） |
+| `python3 scripts/verify.py acceptance-coverage` | 验收完备度接线：对抗者专家 / 四 fatal+两 advisory 关键词 / 模板 / 活库示范 / 词汇表术语 |
 | `python3 scripts/verify.py completion` | 完整性对账：活动 change 的必需产物集 ↔ 申报段（缺失且未申报 ⇒ FAIL） |
 | `python3 scripts/verify.py dispatch` | Command 式派发：台账下一跳 Command 形状 + `row-id` ∈ 配置清单 `dispatch_table`（不做漏派语义机判） |
 | `python3 scripts/verify.py record-skills` | 有意同步上游技能库后，**重录基线** |
@@ -332,7 +333,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 **触发**: Phase 0 完成（需求已对齐）
 
-**Agent**: `engineering-software-architect`（**主责**）+ `testing-acceptance-author`（**协同产出者**：验收样本集）
+**Agent**: `engineering-software-architect`（**主责**）+ `testing-acceptance-author`（**协同**：等价类/组合清单 + 验收样本集）+ `testing-acceptance-adversary`（**协同**：缺口攻击清单；Maker≠Checker）
 
 **Skills**: `research` + `codebase-design` + `to-spec` + `to-tickets`
 
@@ -389,7 +390,10 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - `openspec/changes/{name}/specs/` — 规约
 - `openspec/changes/{name}/design.md` — 设计说明（Seam 与删除测试、裁决记录、落地顺序与实现说明）。**是 `G2` 被审产物集的成员**，且是"资产角色名 → 文件"映射的权威之一 ⇒ **在配置清单的产物注册表中必须有声明**（含 `required` 与 `path`），否则该门禁的成立条件不完整
 - `openspec/changes/{name}/acceptance-samples.md` — **验收样本集**（协同产物：把每条「通过判据」展开成具体输入与预期，含正常与异常两侧）。**是 `G2` 被审产物集的成员** ⇒ **在配置清单的产物注册表中必须有声明**（含 `required` 与 `path`），且其 glob 必须进该门禁的机器可读文件集合
+- `openspec/changes/{name}/equivalence-inventory.md` — **等价类/组合清单**（样本作者起草；对抗可增补；样本须映射行 ID）。**G2 fatal**（见 `acceptance-coverage-completeness`）
+- `openspec/changes/{name}/acceptance-attack-list.md` — **缺口攻击清单**（验收对抗者）。**G2 fatal**
 - **边界类覆盖义务**：验收样本集须**按适用边界类成组覆盖**（每个本 change 新增/修改的 seam；不适用类须声明理由；清单与判据见 `test-quality` R1/R2）
+- **完备度义务**：清单映射 + 对抗关闭 + 活库勾选（见 `acceptance-coverage-completeness`）；密度对照为 advisory
 - `openspec/changes/{name}/execution-contract.md` — 契约（tickets 形式，Phase 3 按依赖序执行）
 
 ### 边界
@@ -482,6 +486,12 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    └─ 本 change 新增/修改的每个 seam，其「适用边界类集合」与「已覆盖类集合」的 **R↔E 差集必须为空**；判为不适用的类须**声明理由**（不得静默跳过）
 □ **可证伪证据存在** —— 分级 **fatal**（依据 `test-quality` R3）
    └─ 每条覆盖边界类的测试须带「种入缺陷 → 变红 → 回滚」的**命令 + 实际输出**；**单侧证据不算满足**
+□ **等价类清单与样本映射完备** —— 分级 **fatal**（依据 `acceptance-coverage-completeness` R1）
+□ **验收对抗攻击清单存在且角色分离** —— 分级 **fatal**（依据 R2）
+□ **对抗项均已分级且关闭合法** —— 分级 **fatal**（依据 R3）
+□ **漏测探针活库勾选纪律** —— 分级 **fatal**（依据 R4）
+□ **样本密度对照结论已记录** —— 分级 **advisory**（依据 R5；必须记录）
+□ **对抗严重度分级质量复核** —— 分级 **advisory**（必须记录）
 □ **完成判定五门合取** —— 分级 **fatal**（依据 `completion-verification` R1/R2）
    └─ 结论为 `pass` 的每个门禁：五门（证据/独立/自洽/完整/对齐）同时成立；台账该行 `verified = true`；被审产物集无未申报的删除/改名（否则判 `drift`）
    └─ 无以 `/` 起始的路径、无带扩展名的文件名（frontmatter 的 `capability` / `change` / `status` 除外）、无代码块中的实现片段
