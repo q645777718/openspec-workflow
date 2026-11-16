@@ -10,12 +10,25 @@
 
 ## 最近变更
 
-### 2026-11-16 · 人读层狗粮示例 `audit-pass-inbox-notify`
+### 2026-11-16 · `constituent-depth-exploration-loop`（业务落地主路径）
 
-真实需求「审核通过后站内信通知申请人」的 Phase 0–1 文档包（含 `human-brief` 与扫读节），供审阅人读形状；**实现票留给目标业务仓**。
+强制 **业务结果↔机制↔验收** 映射 + 默认两候选 + 条件架构探深；`verify.py business-landing`；与构成深度表正交（禁止冒充）。
 
-- 活动 change：[`openspec/changes/audit-pass-inbox-notify/`](openspec/changes/audit-pass-inbox-notify/)（先读 [`human-brief.md`](openspec/changes/audit-pass-inbox-notify/human-brief.md)）
-- 自检：`python3 scripts/verify.py human-brief`
+- 归档：[`openspec/changes/archive/2026-11-16-constituent-depth-exploration-loop/`](openspec/changes/archive/2026-11-16-constituent-depth-exploration-loop/)
+- 自检：`python3 scripts/verify.py business-landing`
+
+### 2026-11-16 · `marketing-system-dogfood`
+
+本仓狗粮：假装营销活动走通构成深度表 + `verify.py constituent-depth` 种红；**不**同步共享规约、**不**写根 CONTEXT 营销词。
+
+- 归档：[`openspec/changes/archive/2026-11-16-marketing-system-dogfood/`](openspec/changes/archive/2026-11-16-marketing-system-dogfood/)
+
+### 2026-11-16 · `implementation-depth-adjudication`
+
+构成深度裁决：Phase 1 强制 `constituent-depth.md`（或合法整表 N/A）；`deep`↔VM/DoD；`shallow` 须 `upgrade:`；G2/G3 经 `verify.py constituent-depth`；与 `DEEPENING` 正交。
+
+- 归档：[`openspec/changes/archive/2026-11-16-implementation-depth-adjudication/`](openspec/changes/archive/2026-11-16-implementation-depth-adjudication/)
+- 自检：`python3 scripts/verify.py constituent-depth`
 
 ### 2026-11-16 · `human-readable-spec-layer`
 

@@ -167,7 +167,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | gate-id | 阶段 | 被审产物集（基准哈希覆盖范围） | phase timeout | per-ticket timeout |
 |---------|------|-------------------------------|---------------|--------------------|
 | G0 | Phase 0 出口 | 变更清单 + 提案 + 领域模板 + 本次新增决策记录 | 45 min | — |
-| G2 | Phase 2 质检 | 规约集 + 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief） | 30 min | — |
+| G2 | Phase 2 质检 | 规约集 + 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief）+ 构成深度表（constituent-depth） | 30 min | — |
 | G3 | Phase 3 出口 | 规约集 + 契约 + **台账 workpad**（静态可复算）+ 实现产物集（= 契约落地清单去重；仍不可用假 glob 冒充全量可复算） | 180 min | 30 min（**可按 ticket 覆盖**） |
 | G4 | Phase 4 审查 | 实现产物集 + 规约集 | 60 min | — |
 | G5 | Phase 5 归档 | 归档目录内容清单 + 同步结果 | 20 min | — |
@@ -202,6 +202,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py delivery-chain` | 交付链：需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / 清单计数 |
 | `python3 scripts/verify.py closed-loop` | 业务闭环：活动 change 的 hop 证据表形状（WIRED/BROKEN/N/A；未处理 BROKEN ⇒ FAIL） |
 | `python3 scripts/verify.py human-brief` | 人读层：模板扫读节 + 活动 change 的 `human-brief.md` 必填节形状（缺节/空节 ⇒ FAIL） |
+| `python3 scripts/verify.py constituent-depth` | 构成深度：模板 + 词汇表术语 + 活动 change 表/合法整表 N/A / 种子层 / deep 映射 / shallow upgrade / deep 证据占位拒绝 |
+| `python3 scripts/verify.py business-landing` | 业务落地主路径：拆解映射表/主路径 N/A、design 机制支撑节、两候选或 N/A、条件架构探深痕迹；与构成深度正交 |
 | `python3 scripts/verify.py pinned-skills` | 固定斜杠：`/sdd` 等源文件 + Agent 技能根挂载（gstack 式） |
 | `python3 scripts/verify.py skill-count` | 技能计数允许清单法 |
 | `python3 scripts/verify.py specs` | 规约的 Validation Matrix / DoD / R↔V 覆盖 / 无路径无代码片段 |
@@ -407,6 +409,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - **完备度义务**：清单映射 + 对抗关闭 + 活库勾选（见 `acceptance-coverage-completeness`）；密度对照为 advisory
 - `openspec/changes/{name}/execution-contract.md` — 契约（tickets 形式，Phase 3 按依赖序执行）
 - `openspec/changes/{name}/human-brief.md` — **人读摘要**（与 design/spec **同轮出口**；主写 = `engineering-software-architect`）。**是 `G2` 被审产物集成员**；形状见 `templates/human-brief.md`；**非**行为权威
+- `openspec/changes/{name}/constituent-depth.md` — **构成深度表**（与 design **同轮出口**；主写 = `engineering-software-architect`；design 固定节摘要并**链接**本文件为权威）。**是 `G2` 被审产物集成员**；形状见 `templates/constituent-depth.md`；与 `DEEPENING` 正交
 - 模板扫读节：填写 `proposal` / `design` / `tasks` 时须保留模板「扫读摘要」节（不得删节）
 
 ### 边界
@@ -508,6 +511,14 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 活动 change 必须有 `human-brief.md`，且含必填节：一句话问题 / 关键决策 / 不做 / 验收一句话 / 任务依赖概览（空节 ⇒ FAIL）
    ├─ 模板：`templates/human-brief.md` 存在；`proposal`/`design`/`tasks` 模板含扫读摘要节
    └─ **不**把文笔好坏设为 fatal（文笔/六维可读性最多 **advisory**）
+□ **构成深度表存在或合法整表 N/A** —— 分级 **fatal**（依据 `implementation-depth` R1）
+   └─ 运行 `python3 scripts/verify.py constituent-depth`，取**命令 + 实际输出**为证据
+□ **构成深度种子层与取值纪律** —— 分级 **fatal**（依据 R2；种子不得删行；shallow 须 upgrade 触发）
+□ **构成深度 deep 映射完备** —— 分级 **fatal**（依据 R3；每 deep ≥1 个 VM/DoD 映射）
+□ **业务落地映射表存在或合法主路径 N/A** —— 分级 **fatal**（依据 `business-landing-depth`；与构成深度**正交**，**禁止**用构成深度表冒充）
+   └─ 运行 `python3 scripts/verify.py business-landing`，取**命令 + 实际输出**为证据
+□ **业务结果与验收映射完备** —— 分级 **fatal**（映射行须含非空机制与 VM/样本 ID）
+□ **选型候选两方案或合法 N/A** —— 分级 **fatal**（design 候选表；条件架构探深触发见 design W0/DEEPENING）
 □ **样本密度对照结论已记录** —— 分级 **advisory**（依据 R5；必须记录）
 □ **对抗严重度分级质量复核** —— 分级 **advisory**（必须记录）
 □ **人读文笔复核** —— 分级 **advisory**（必须记录结论；不单独阻断）
@@ -666,6 +677,7 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - [ ] 无测试污染（实现耦合、循环断言、水平切片）
 - [ ] **边界类覆盖差集为空**（每个适用边界类均有样本；不适用类已声明理由）
 - [ ] **可证伪证据存在**（每条边界类测试附「命令 + 输出」）
+- [ ] **构成深度 deep 证据形状** —— 分级 **fatal**（依据 `implementation-depth` R4/R6）；`python3 scripts/verify.py constituent-depth` PASS（deep 证据非纯占位）
 - [ ] 已提交
 - [ ] **Pass-state / WIP=1 / 交接**：每张 done 票有命令+输出；无多开 in-progress；台账含下一步
 - [ ] **闭环门闩**（跨 seam）：主路径全链路过线 + hop 证据表无未处理 BROKEN；或显式 N/A + 理由；`verify.py closed-loop` PASS（适用时）

@@ -46,6 +46,16 @@
 | 人读层（human-brief） | change 级 Markdown 扫读视图：问题→决策→不做→验收一句话→任务依赖概览；**非**行为权威（权威仍在 spec/tasks）；Phase 1 与 design 同轮出口；形状 G2 fatal、文笔不 fatal |
 | 模板扫读节 | proposal/design/tasks 模板开头的轻量摘要/决策/不做节，使人在打开权威稿时也能基本读懂 |
 | 人读层 Non-Goals | 不产 HTML；不追溯归档；不替换 spec/tasks；不把「写得好不好」设为 fatal；不新增斜杠技能；不改写 writing-for-agents 为人读技能 |
+| 构成深度裁决 | 进实现前强制声明能力**构成层**的 `deep \| shallow \| N/A+触发`，堵住「只验已声明接线、漏掉该深做却未声明的层」；活动 change：`implementation-depth-adjudication` |
+| 构成深度表 | Phase 1 产物 `constituent-depth.md`（权威）；design 固定节摘要并链接；架构师主笔；对抗者可攻漏层/错标 shallow（并入验收攻击清单） |
+| 构成层深度取值 | `deep`：本 change 必须做成并可证伪（映射 VM/DoD + G3 证据落点）；`shallow`：必须写 `upgrade:` 触发；层级 `N/A+触发`：本 change 该层不适用 |
+| 构成深度整表 N/A | 仅纯文档/措辞/词汇表同步，或仅改门禁接线且不引入新可执行行为/产物语义；须理由+触发条件；禁止静默跳过 |
+| 构成深度 vs DEEPENING | **正交**：本表管能力构成（业务交付完整度）；模块接口加深仍走 `DEEPENING` / design-it-twice；刻意不把架构加深并进本表 fatal |
+| 构成深度 Non-Goals | 不新阶段；不换 Spec Kit/蜂群底座；不装人设库门禁；不追溯历史 change；不做全仓语义/AST 空心扫；不新增专家 |
+| 构成深度种子层 | 模板种子：对外契约、领域/业务逻辑、持久化、身份/立场（LLM 角色时）、可观测/运维、评价/样本；可增列；种子不适用须逐行 N/A+理由，不得删行 |
+| 业务落地主路径 | 强制：业务结果↔方案机制↔可证伪验收成文，且选型/架构按触发探深，才允许实现；与构成深度表正交；**禁止**互相冒充；活动 change：`constituent-depth-exploration-loop`（推倒重来） |
+| 业务落地映射 | 拆解表 + design「机制如何支撑」；`verify.py business-landing` |
+| 业务落地 Non-Goals | 不新阶段；不废构成深度表；不另造第三套架构方法论；不核文笔；不追溯 |
 
 ## 技术词汇表（codebase-design 约定）
 

@@ -15,6 +15,8 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py delivery-chain # 交付链：拆解模板/契约条件/联调槽/三新专家
     python3 scripts/verify.py closed-loop    # 业务闭环：活动 change hop 证据表形状
     python3 scripts/verify.py human-brief    # 人读层：模板扫读节 + 活动 human-brief 形状
+    python3 scripts/verify.py constituent-depth  # 构成深度：表/N/A/种子/deep·shallow/证据形状
+    python3 scripts/verify.py business-landing   # 业务落地：映射表/候选/条件架构探深（与构成深度正交）
     python3 scripts/verify.py pinned-skills  # 固定斜杠：/sdd 等源文件+挂载点
     python3 scripts/verify.py skill-count    # 允许清单法（技能计数漂移扫描）
     python3 scripts/verify.py specs          # 规约的 Validation Matrix / DoD / R↔V / 无路径无代码片段
@@ -1666,7 +1668,8 @@ def check_metrics(root, cfg, report):
 
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
-               "skill-count", "closed-loop", "human-brief", "pinned-skills",
+               "skill-count", "closed-loop", "human-brief", "constituent-depth",
+               "business-landing", "pinned-skills",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
                "metrics", "commands", "dispatch", "test-quality", "acceptance-coverage",
                "completion",
@@ -2017,6 +2020,339 @@ def check_acceptance_coverage(root, cfg, report):
 
 
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# 检查：构成深度裁决（implementation-depth）
+# ---------------------------------------------------------------------------
+
+DEPTH_SEED_LAYERS = (
+    "对外契约",
+    "领域/业务逻辑",
+    "持久化",
+    "身份/立场",
+    "可观测/运维",
+    "评价/样本",
+)
+DEPTH_GLOSSARY_TERMS = (
+    "构成深度裁决",
+    "构成深度表",
+    "构成层 deep",
+    "构成层 shallow",
+    "构成深度整表 N/A",
+    "构成深度空心形状核对",
+)
+DEPTH_FATAL_P2 = (
+    "构成深度表存在或合法整表 N/A",
+    "构成深度种子层与取值纪律",
+    "构成深度 deep 映射完备",
+)
+DEPTH_FATAL_P3 = ("构成深度 deep 证据形状",)
+DEPTH_PLACEHOLDER = re.compile(
+    r"^\s*(TODO|TBD|占位|placeholder|not\s*implemented|\.\.\.|…|-|—)?\s*$",
+    re.I,
+)
+
+
+def _depth_whole_na(text):
+    checked = bool(re.search(r"-\s*\[x\]\s*本 change 适用整表 N/A", text, re.I))
+    reason = re.search(r"\*\*理由\*\*[：:]\s*(\S.+)", text)
+    trigger = re.search(r"\*\*触发条件\*\*[：:]\s*(\S.+)", text)
+    r = reason.group(1).strip() if reason else ""
+    t = trigger.group(1).strip() if trigger else ""
+    if r in ("—", "-", "…", "..."):
+        r = ""
+    if t in ("—", "-", "…", "..."):
+        t = ""
+    return checked, r, t
+
+
+def _depth_strip_html_comments(text):
+    """去掉 HTML 注释，避免模板里的「增列示例」行被当成真实构成层。"""
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+
+def _depth_parse_rows(text):
+    rows = []
+    for ln in _depth_strip_html_comments(text).splitlines():
+        if not ln.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) < 7:
+            continue
+        if cells[0] in ("层 ID", "-----", "---") or set(cells[0]) <= set("-:"):
+            continue
+        if not re.match(r"^L\d+", cells[0]):
+            continue
+        # 跳过模板占位示例（深度列仍是枚举说明而非取值）
+        depth_raw = cells[2].strip().lower().replace(" ", "")
+        if depth_raw in ("deep/shallow/n/a", "deep/shallow/na"):
+            continue
+        if "<" in cells[1] and ">" in cells[1]:
+            continue
+        rows.append({
+            "id": cells[0],
+            "name": cells[1],
+            "depth": depth_raw,
+            "reason": cells[3],
+            "upgrade": cells[4],
+            "evidence": cells[5],
+            "mapping": cells[6],
+        })
+    return rows
+
+
+def check_constituent_depth(root, cfg, report):
+    """接线 + 活动 change 构成深度表形状（含 deep 证据占位拒绝）。"""
+    problems = []
+    lines = []
+    wf = os.path.join(root, "WORKFLOW.md")
+    ag = os.path.join(root, "AGENTS.md")
+    gl = os.path.join(root, "docs", "glossary.md")
+    wf_t = open(wf, encoding="utf-8").read() if os.path.isfile(wf) else ""
+    ag_t = open(ag, encoding="utf-8").read() if os.path.isfile(ag) else ""
+    gl_t = open(gl, encoding="utf-8").read() if os.path.isfile(gl) else ""
+
+    for term in DEPTH_GLOSSARY_TERMS:
+        entry = _glossary_entry(gl_t, term)
+        if entry is None:
+            problems.append(f"词汇表缺术语 {term!r}")
+        elif "_Avoid_" not in entry:
+            problems.append(f"词汇表术语 {term!r} 缺 `_Avoid_`")
+
+    tpl = os.path.join(root, "templates", "constituent-depth.md")
+    if not os.path.isfile(tpl):
+        problems.append("缺 templates/constituent-depth.md")
+    else:
+        lines.append("模板 constituent-depth.md: OK")
+
+    for item in DEPTH_FATAL_P2:
+        if item not in wf_t and item not in ag_t:
+            problems.append(f"Phase 2/规则文档未含 fatal 项 {item!r}")
+    for item in DEPTH_FATAL_P3:
+        if item not in wf_t and item not in ag_t:
+            problems.append(f"Phase 3/规则文档未含 fatal 项 {item!r}")
+
+    dirs = change_dirs(root)
+    if not dirs:
+        lines.append("无活动 change ⇒ 跳过表形状核")
+    for d in dirs:
+        name = os.path.basename(d)
+        design = os.path.join(d, "design.md")
+        if not os.path.isfile(design):
+            lines.append(f"活动 change {name}: 尚无 design → 暂不要求构成深度表")
+            continue
+        path = os.path.join(d, "constituent-depth.md")
+        if not os.path.isfile(path):
+            problems.append(f"{name} 缺 constituent-depth.md")
+            continue
+        text = open(path, encoding="utf-8").read()
+        checked, reason, trigger = _depth_whole_na(text)
+        if checked:
+            if not reason or not trigger:
+                problems.append(f"{name} 整表 N/A 缺理由或触发条件")
+            else:
+                lines.append(f"活动 change {name}: 合法整表 N/A")
+            continue
+        rows = _depth_parse_rows(text)
+        names = {r["name"] for r in rows}
+        for seed in DEPTH_SEED_LAYERS:
+            if seed not in names:
+                problems.append(f"{name} 缺种子层行 {seed!r}（不得删行）")
+        if not rows:
+            problems.append(f"{name} 构成深度表无有效层行且未整表 N/A")
+            continue
+        for r in rows:
+            depth = r["depth"]
+            # normalize chinese N/A
+            if depth in ("n/a", "na", "不适用"):
+                depth = "n/a"
+            if depth not in ("deep", "shallow", "n/a"):
+                if r["name"] == "架构加深（可选链接）" and not depth:
+                    depth = "n/a"
+                else:
+                    problems.append(
+                        f"{name} {r['id']} 深度取值非法: {r['depth']!r}")
+                    continue
+            if depth == "shallow":
+                up = r["upgrade"]
+                if DEPTH_PLACEHOLDER.match(up or "") or "upgrade" not in up.lower():
+                    # allow bare trigger text containing 时/当 without literal upgrade:
+                    if not up or DEPTH_PLACEHOLDER.match(up):
+                        problems.append(
+                            f"{name} {r['id']} shallow 缺 upgrade:/触发")
+                    elif "upgrade:" not in up.lower() and "upgrade：" not in up.lower():
+                        # Phase 0 Q8: must have upgrade: key — also accept column
+                        # content that starts with upgrade semantics via 触发
+                        if "时" not in up and "当" not in up:
+                            problems.append(
+                                f"{name} {r['id']} shallow 缺 upgrade: 触发")
+            if depth == "deep":
+                if DEPTH_PLACEHOLDER.match(r["mapping"] or ""):
+                    problems.append(f"{name} {r['id']} deep 缺 VM/DoD 映射")
+                if DEPTH_PLACEHOLDER.match(r["evidence"] or ""):
+                    problems.append(f"{name} {r['id']} deep 证据落点为空或占位")
+                ev = (r["evidence"] or "").strip()
+                if re.fullmatch(r"(TODO|TBD|占位|placeholder)", ev, re.I):
+                    problems.append(f"{name} {r['id']} deep 证据为纯占位词")
+        lines.append(f"活动 change {name} 构成深度表形状: 核 {len(rows)} 行")
+
+    lines += [f"✗ {p}" for p in problems]
+    report.add("constituent-depth", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：业务落地主路径（business-landing-depth）
+# ---------------------------------------------------------------------------
+
+BL_GLOSSARY_TERMS = (
+    "业务落地主路径",
+    "业务落地映射",
+    "业务落地主路径 N/A",
+)
+BL_FATAL_P2 = (
+    "业务落地映射表存在或合法主路径 N/A",
+    "业务结果与验收映射完备",
+    "选型候选两方案或合法 N/A",
+)
+BL_MAP_HEADING = re.compile(r"^##\s+.*业务落地映射", re.M)
+BL_PATH_NA = re.compile(r"-\s*\[x\]\s*本 change 适用业务落地主路径 N/A", re.I)
+BL_SUPPORT_HEADING = re.compile(r"^##\s+.*(机制如何支撑|业务落地支撑)", re.M)
+BL_DEEPEN_OK = re.compile(
+    r"(DEEPENING|design-it-twice|DESIGN-IT-TWICE|模块加深|架构加深)", re.I)
+
+
+def _bl_parse_map_rows(section_text):
+    rows = []
+    for ln in section_text.splitlines():
+        if not ln.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        if cells[0] in ("ID", "业务结果 ID", "结果 ID", "-----") or set(cells[0]) <= set("-:"):
+            continue
+        if cells[0].startswith("…") or cells[0] == "…":
+            continue
+        rows.append({
+            "id": cells[0],
+            "result": cells[1] if len(cells) > 1 else "",
+            "mechanism": cells[2] if len(cells) > 2 else "",
+            "vm": cells[3] if len(cells) > 3 else "",
+        })
+    return rows
+
+
+def check_business_landing(root, cfg, report):
+    """业务结果↔机制↔验收映射 + 两候选 + 与构成深度正交声明接线。"""
+    problems, lines = [], []
+    wf = open(os.path.join(root, "WORKFLOW.md"), encoding="utf-8").read() if os.path.isfile(
+        os.path.join(root, "WORKFLOW.md")) else ""
+    ag = open(os.path.join(root, "AGENTS.md"), encoding="utf-8").read() if os.path.isfile(
+        os.path.join(root, "AGENTS.md")) else ""
+    gl = open(os.path.join(root, "docs", "glossary.md"), encoding="utf-8").read() if os.path.isfile(
+        os.path.join(root, "docs", "glossary.md")) else ""
+
+    for term in BL_GLOSSARY_TERMS:
+        entry = _glossary_entry(gl, term)
+        if entry is None:
+            problems.append(f"词汇表缺术语 {term!r}")
+        elif "_Avoid_" not in entry:
+            problems.append(f"词汇表术语 {term!r} 缺 `_Avoid_`")
+
+    tpl = os.path.join(root, "templates", "requirements-decomposition.md")
+    if not os.path.isfile(tpl):
+        problems.append("缺 templates/requirements-decomposition.md")
+    else:
+        tt = open(tpl, encoding="utf-8").read()
+        if "业务落地映射" not in tt:
+            problems.append("拆解模板缺「业务落地映射」节")
+        else:
+            lines.append("拆解模板含业务落地映射: OK")
+        if "业务落地主路径 N/A" not in tt and "主路径 N/A" not in tt:
+            problems.append("拆解模板缺主路径 N/A 出口说明")
+
+    for item in BL_FATAL_P2:
+        if item not in wf and item not in ag:
+            problems.append(f"Phase 2/规则文档未含 fatal 项 {item!r}")
+
+    # 正交声明：不得把构成深度冒充业务落地
+    if "构成深度表" in (wf + ag) and "冒充" not in (wf + ag) and "正交" not in gl:
+        # soft: require explicit 禁止冒充 in AGENTS or WORKFLOW
+        if "禁止" not in (wf + ag) or "业务落地主路径" not in (wf + ag):
+            problems.append("规则/执行文档未声明业务落地主路径与构成深度表正交/禁止冒充")
+
+    dirs = change_dirs(root)
+    if not dirs:
+        lines.append("无活动 change ⇒ 跳过业务落地表形状核")
+    for d in dirs:
+        name = os.path.basename(d)
+        design = os.path.join(d, "design.md")
+        if not os.path.isfile(design):
+            lines.append(f"活动 change {name}: 尚无 design → 暂不要求业务落地映射")
+            continue
+        rd = os.path.join(d, "requirements-decomposition.md")
+        if not os.path.isfile(rd):
+            problems.append(f"{name} 缺 requirements-decomposition.md")
+            continue
+        rd_t = open(rd, encoding="utf-8").read()
+        design_t = open(design, encoding="utf-8").read()
+
+        if BL_PATH_NA.search(rd_t):
+            reason = re.search(r"\*\*理由\*\*[：:]\s*(\S.+)", rd_t)
+            trigger = re.search(r"\*\*触发条件\*\*[：:]\s*(\S.+)", rd_t)
+            r = reason.group(1).strip() if reason else ""
+            t = trigger.group(1).strip() if trigger else ""
+            if not r or r in ("—", "-", "…"):
+                problems.append(f"{name} 主路径 N/A 缺理由")
+            if not t or t in ("—", "-", "…"):
+                problems.append(f"{name} 主路径 N/A 缺触发条件")
+            if not problems or not any(name in p for p in problems):
+                lines.append(f"活动 change {name}: 合法业务落地主路径 N/A")
+            continue
+
+        sec = _section_after(BL_MAP_HEADING, rd_t)
+        if sec is None:
+            problems.append(f"{name} 拆解缺「业务落地映射」节")
+            continue
+        rows = _bl_parse_map_rows(sec)
+        if not rows:
+            problems.append(f"{name} 业务落地映射表无有效行")
+        for r in rows:
+            if DEPTH_PLACEHOLDER.match(r["result"] or "") or DEPTH_PLACEHOLDER.match(r["mechanism"] or ""):
+                problems.append(f"{name} 映射行 {r['id']} 结果/机制为空或占位")
+            if DEPTH_PLACEHOLDER.match(r["vm"] or ""):
+                problems.append(f"{name} 映射行 {r['id']} 缺 VM/样本映射")
+
+        if not BL_SUPPORT_HEADING.search(design_t):
+            problems.append(f"{name} design 缺「机制如何支撑/业务落地支撑」节")
+
+        # 两候选：复用 architecture 形状（章节+≥2 行）或显式 N/A
+        cand = _section_after(ARCH_CANDIDATE_RE, design_t)
+        if cand is None:
+            problems.append(f"{name} design 缺候选方案章节")
+        else:
+            if re.search(r"N/A\s*\+|整包 N/A|候选.*N/A", cand, re.I):
+                lines.append(f"{name}: 候选合法 N/A 声明")
+            else:
+                crows = _table_data_rows(cand)
+                if len(crows) < 2:
+                    problems.append(f"{name} 候选方案不足两个（{len(crows)} 行）")
+
+        # 条件加深：若 design 声明跨 seam/新基础设施且 W0 非 N/A，须有加深痕迹或 N/A
+        heavy = bool(re.search(r"跨\s*seam|跨进程|新基础设施|难回退", design_t, re.I))
+        w0_na = bool(re.search(r"W0.*N/A|N/A\+.*理由.*跨进程|无跨进程", design_t, re.I))
+        if heavy and not w0_na:
+            if not BL_DEEPEN_OK.search(design_t) and not re.search(
+                    r"加深.*N/A|DEEPENING.*N/A|探深.*N/A", design_t, re.I):
+                problems.append(
+                    f"{name} 命中架构探深触发但缺 DEEPENING/design-it-twice 痕迹或 N/A")
+
+        lines.append(f"活动 change {name} 业务落地映射: 核 {len(rows)} 行")
+
+    lines += [f"✗ {p}" for p in problems]
+    report.add("business-landing", FAIL if problems else PASS, lines)
+
+
 # 检查 11：完整性对账（completion-verification R3/R5）
 #
 # 对每个**活动 change**（不含归档）按其 `status` 推出必需产物集；缺失成员若未被
@@ -2423,6 +2759,8 @@ def main(argv=None):
         "skill-count": check_skill_count,
         "closed-loop": check_closed_loop,
         "human-brief": check_human_brief,
+        "constituent-depth": check_constituent_depth,
+        "business-landing": check_business_landing,
         "pinned-skills": check_pinned_skills,
         "specs": check_specs,
         "workpad": check_workpad,
@@ -2446,6 +2784,8 @@ def main(argv=None):
         check_skill_count(root, cfg, report)
         check_closed_loop(root, cfg, report)
         check_human_brief(root, cfg, report)
+        check_constituent_depth(root, cfg, report)
+        check_business_landing(root, cfg, report)
         check_pinned_skills(root, cfg, report)
         check_specs(root, cfg, report)
         check_workpad(root, cfg, report)
