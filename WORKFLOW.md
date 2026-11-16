@@ -200,6 +200,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py skills` | 技能库 vs `scripts/baselines/skills.sha256` 基线（**技能库字节级未改动**的跨 change 证据） |
 | `python3 scripts/verify.py experts` | 专家边界段不变量（并报告**措辞变体**，使漂移可见） |
 | `python3 scripts/verify.py delivery-chain` | 交付链：需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / 清单计数 |
+| `python3 scripts/verify.py closed-loop` | 业务闭环：活动 change 的 hop 证据表形状（WIRED/BROKEN/N/A；未处理 BROKEN ⇒ FAIL） |
+| `python3 scripts/verify.py pinned-skills` | 固定斜杠：`/sdd` 等源文件 + Agent 技能根挂载（gstack 式） |
 | `python3 scripts/verify.py skill-count` | 技能计数允许清单法 |
 | `python3 scripts/verify.py specs` | 规约的 Validation Matrix / DoD / R↔V 覆盖 / 无路径无代码片段 |
 | `python3 scripts/verify.py workpad` | 台账核对：字段齐备 / 基准哈希复算（drift）/ `mode` 与结论一致 / `attempt` 语义 / 时间戳单调不减 |
@@ -591,7 +593,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - **双输入开工**：ticket 无 `AS refs` 不得标 `in-progress`。
 - **干净交接**：结束时台账含证据指针、风险、下一步命令；宜含 `resume:` 三行（`phase` / `waiting-for` / `next-cmd`）。
 - **三层终止 DoD**：跨进程/MQ/UI 须声明 L1/L2/L3，禁止仅 L1 宣称完成。
-- **闭环门闩**：跨 seam change 须有主路径全链路验收项；G3 前过线。
+- **闭环门闩**：跨 seam change 须有主路径全链路验收项；G3 前过线。加载 `business-closed-loop-check`：对 IX/AS hop 用 CodeGraph 逐跳取证，写入 `evidence/closed-loop.md`（或 AS 等价表）；结论 ∈ {WIRED, BROKEN, N/A}；主路径未处理 `BROKEN` ⇒ 不得过线。跑 `python3 scripts/verify.py closed-loop` 作形状核对。
 - **失败信息前瞻**：新/改 verify 宜含 ERROR/WHY/FIX。
 - **Review 晋升**：Phase4 同类问题可晋升为可执行检查（另 change 落地）。
 - **G3 自检**：WIP / 基线 / 证据 / 双向·边界类 / 可证伪 / 独立判定 / 交接。
@@ -657,7 +659,7 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - [ ] **可证伪证据存在**（每条边界类测试附「命令 + 输出」）
 - [ ] 已提交
 - [ ] **Pass-state / WIP=1 / 交接**：每张 done 票有命令+输出；无多开 in-progress；台账含下一步
-- [ ] **闭环门闩**（跨 seam）：主路径全链路过线；或显式 N/A
+- [ ] **闭环门闩**（跨 seam）：主路径全链路过线 + hop 证据表无未处理 BROKEN；或显式 N/A + 理由；`verify.py closed-loop` PASS（适用时）
 - [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + **台账 workpad** + 实现产物集〔契约落地清单去重〕；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
 
 ---

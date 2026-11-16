@@ -58,12 +58,15 @@ phases:
       - acceptance-samples.md
       - design.md
       - specs/
+      - business-closed-loop-check 技能
+      - 目标仓 CodeGraph（闭环 hop 取证时）
     forbidden:
       - 评审者的草稿
       - 其他 ticket 的未完成产物
     writes:
       - 实现文件与测试
       - workpad 进度条目
+      - evidence/closed-loop.md（适用时）
     upstream: ["2"]
     budget_min: 180
 

@@ -30,7 +30,8 @@
 | CodeGraph 索引同步 | 机制术语 → 见词汇表；init 全量，日常增量 |
 | CodeGraph 接入 V1 范围 | Phase 1 + 架构体检；三触发强制；G2 advisory；openspec-init 默认接线 |
 | CodeGraph 接入 Non-Goals | 不 vendor 引擎；不新造 fatal 门禁；不改 P3/P4；图谱非状态源；不引入第二套图谱产品 |
-| 跨能力业务交互探测 | Phase 0 需求拆解强制 WHEN→THEN（或合法无联动声明），堵住「两能力并列无触发」；技能 `cross-capability-probe`；已归档 `2026-11-16-cross-capability-interaction-probe`；revision=`f8712fc8c033` |
+| 业务闭环检测 | Phase 3 跨 seam hop 表 WIRED/BROKEN + CodeGraph；技能 `business-closed-loop-check`；`verify.py closed-loop`；已归档 `2026-11-16-business-closed-loop-check` |
+| 跨能力业务交互探测 | Phase 0 需求拆解强制 WHEN→THEN（或合法无联动声明），堵住「两能力并列无触发」；技能 `cross-capability-probe`；已归档 `2026-11-16-cross-capability-interaction-probe` |
 | 验收完备度反偷懒 | 目标：堵住「每边界类 1 条即过门」的合法偷懒，逼近真人 QA 完备度；**不**采用「一律 ≥100 条」KPI；已归档 `2026-11-12-acceptance-coverage-anti-lazy`；revision=`e067b4839a01` |
 | 验收完备度 Non-Goals | ①无一律≥100 KPI ②无混沌/变异/压测运行时依赖 ③P4 不改为测试执行 ④不新增阶段（仍 6）⑤活库不绑云服务、只要仓内可版本管理（**用户明确选择** Q8=A） |
 | 清单作者纪律 | 等价类/组合清单由样本作者起草；对抗者可增补维度且须回写清单（**用户明确选择** Q7=C） |

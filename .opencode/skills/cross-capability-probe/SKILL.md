@@ -3,16 +3,23 @@ name: cross-capability-probe
 description: >-
   Phase 0 跨能力业务交互探针：从业务点抽出能力/系统集合，追问是否存在
   A 发生 ⇒ B 必须做什么（WHEN→THEN / Policy），写入需求拆解交互表。
+  适用于 /cross-capability-probe、SDD Phase 0 需求拆解、跨能力联动成文。
   不替换 grill-with-docs；不做完整 Event Storm 墙。
+disable-model-invocation: true
 ---
 
 # 跨能力业务交互探针（流水线薄技能）
 
 本技能是 OpenSpec 流水线**本仓自建**层，参考 Event Storm 的 **Policy** 记法（Command → Policy → Event → 外部系统）与「触发 → 规则 → 结果」追问深度。**不** vendor 外部 Event Storm / OKF 整包技能。
 
+## 斜杠入口
+
+用户可显式运行 **`/cross-capability-probe`**（与 `/grill-with-docs` 同级 User-invoked）。  
+流水线 Phase 0 需求拆解期间也可由主 Agent **Read 本文件**后执行（不必等模型自动调用）。
+
 ## 何时用
 
-由 `product-manager` 在 Phase 0 需求拆解期间加载，命中任一：
+由 `product-manager` 在 Phase 0 需求拆解期间加载，或用户直接 `/cross-capability-probe`，命中任一：
 
 1. 业务点表涉及 **≥2** 个能力/系统
 2. 用户话术含「然后 / 就 / 通知 / 触发 / 同步 / 告警 / 回调」等联动语义

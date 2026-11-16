@@ -2,7 +2,9 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
-**2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 强制「跨能力业务交互」WHEN→THEN；自建 skill `cross-capability-probe`；技能口径 31=24+5+2；`delivery-chain` 核对模板与活动拆解形状。派生 revision 见同步后 `sdd`/`openspec-workflow` 副本头部。
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop（WIRED/BROKEN）+ `business-closed-loop-check`；技能口径 32=24+5+3；`verify.py closed-loop`。
+
+**2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 强制「跨能力业务交互」WHEN→THEN；自建 skill `cross-capability-probe`；`delivery-chain` 核对模板与活动拆解形状。
 
 **2026-11-12 增量（acceptance-coverage-anti-lazy）**：验收完备度反偷懒——等价类清单先行 + `testing-acceptance-adversary` + 活库勾选 fatal；密度对照 advisory；专家 17；`verify.py acceptance-coverage`；派生 revision=`e067b4839a01`。已 rsync Cursor/ZCode。
 
@@ -43,18 +45,31 @@ Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/workflow-con
 
 上游将 QC 清单内嵌于 `project-manager-senior` 专家边界（不引用外部 `plan-qc` 技能名以防幻觉）。Cursor 保留 **`plan-qc`** skill 作为 Phase 2 的可执行入口（`/opsx-qc`），语义等价于该专家的「只审不修」质检，并跟进最新 fatal/advisory 机械核对项（含 `test-quality` R2/R3）。
 
+## 固定斜杠挂载（必做 · gstack 式）
+
+从仓库同步到本机后执行：
+
+```bash
+./scripts/install-agent-runtime.sh --host cursor   # 或 all
+python3 scripts/verify.py pinned-skills
+```
+
+必暴露：`/sdd` · `/workflow-conductor` · `/cross-capability-probe` · `/business-closed-loop-check`（见 `runtime-skills/PINNED.md`）。
+
 ## 斜杠命令速查
 
 | 命令 | 阶段 |
 |------|------|
-| `/workflow-conductor` / `/sdd` | 主入口（推荐） |
+| `/workflow-conductor` / `/sdd` | 主入口（推荐 · **固定挂载**） |
 | `/openspec-init` | 初始化项目 |
 | `/setup-matt-pocock-skills` | 配置 issue tracker |
 | `/grill-with-docs` | Phase 0 |
+| `/cross-capability-probe` | Phase 0 跨能力交互（**固定挂载**） |
 | `/opsx-explore` | 探索（可选） |
 | `/opsx-propose` | Phase 1 |
 | `/opsx-qc` | Phase 2 |
 | `/opsx-apply` | Phase 3 |
+| `/business-closed-loop-check` | Phase 3 闭环 hop 取证（**固定挂载**） |
 | `/code-review` | Phase 4 |
 | `/opsx-archive` | Phase 5 |
 | `/opsx-sync` | 规约同步 |

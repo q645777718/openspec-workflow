@@ -169,8 +169,20 @@ ticket `done` / AC 勾选前须有验证「命令+输出」入台账；无证据
 _Avoid_: 口头完成
 
 **闭环门闩**:
-跨 seam 的主路径全链路验收项；G3 前必过；局部单测绿 ≠ 产品交付。
-_Avoid_: 仅单元绿即交付
+跨 seam 的主路径全链路验收项；G3 前必过；须附 **闭环 hop 证据**（WIRED/BROKEN/N/A）；局部单测绿 ≠ 产品交付。
+_Avoid_: 仅单元绿即交付、只写一句话无 hop 表、两边模块存在即宣称闭环
+
+**业务闭环检测**:
+Phase 3 对已声明业务边（IX/AS hop）用 CodeGraph 逐跳取证，判定 WIRED/BROKEN/N/A 的纪律与技能；心智为 Existence ≠ Integration。
+_Avoid_: 全仓自动发现业务流、用 grep 冒充结构问答、实现者自判 WIRED 充 verified
+
+**WIRED**:
+闭环 hop 结论：已用可复跑 CodeGraph（或合法降级 CLI）证据证明声明边存在调用/触发关系。
+_Avoid_: 已接线、模块都在、推测可达
+
+**BROKEN**:
+闭环 hop 结论：声明边在结构证据上不成立或不可证明；未 `ACCEPT_WITH_RISKS` 前不得过闭环门闩。
+_Avoid_: 失败、缺口（无 hop 结论语义）
 
 **三层终止 DoD**:
 L1 静态 → L2 集成/启动 → L3 跨组件全链路；跨组件以声明最高层为准。

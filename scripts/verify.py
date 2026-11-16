@@ -13,6 +13,8 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py skills         # 技能库 vs 基线
     python3 scripts/verify.py experts        # 专家边界段不变量（清单与文件数一致）
     python3 scripts/verify.py delivery-chain # 交付链：拆解模板/契约条件/联调槽/三新专家
+    python3 scripts/verify.py closed-loop    # 业务闭环：活动 change hop 证据表形状
+    python3 scripts/verify.py pinned-skills  # 固定斜杠：/sdd 等源文件+挂载点
     python3 scripts/verify.py skill-count    # 允许清单法（技能计数漂移扫描）
     python3 scripts/verify.py specs          # 规约的 Validation Matrix / DoD / R↔V / 无路径无代码片段
     python3 scripts/verify.py workpad        # 台账核对：字段齐备 / 基准哈希复算（drift）/ mode / attempt / 时间戳
@@ -514,6 +516,248 @@ def check_delivery_chain(root, cfg, report):
 
     lines += problems
     report.add("delivery-chain", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：业务闭环 hop 证据形状（closed-loop）
+# ---------------------------------------------------------------------------
+
+
+_HOP_ROW = re.compile(
+    r"^\|\s*(H\d+)\s*\|\s*([^|]+)\|\s*([^|]*)\|\s*([^|]*)\|\s*(WIRED|BROKEN|N/A)\s*\|",
+    re.M | re.I,
+)
+
+
+def _closed_loop_na(text: str) -> bool:
+    """合法 N/A：含闭环 N/A 或整节不适用声明。"""
+    if re.search(r"闭环\s*N/A|闭环门闩[^\n]*N/A|业务闭环[^\n]*N/A", text, re.I):
+        return True
+    if re.search(r"N/A\s*\+\s*理由[^\n]{0,80}非跨\s*seam", text, re.I):
+        return True
+    return False
+
+
+def _parse_closed_loop_blob(text: str):
+    """返回 (hops: list[dict], has_broken_unhandled: bool)。"""
+    hops = []
+    for m in _HOP_ROW.finditer(text):
+        hops.append({
+            "id": m.group(1),
+            "edge": m.group(2).strip(),
+            "verdict": m.group(5).upper().replace("N/A", "N/A"),
+        })
+    # normalize N/A casing
+    for h in hops:
+        if h["verdict"].upper() == "N/A":
+            h["verdict"] = "N/A"
+        else:
+            h["verdict"] = h["verdict"].upper()
+    has_broken = any(h["verdict"] == "BROKEN" for h in hops)
+    accepted = "ACCEPT_WITH_RISKS" in text
+    return hops, has_broken and not accepted
+
+
+def check_closed_loop(root, cfg, report):
+    """活动 change 闭环 hop 证据形状；模板须含 hop 节。不做 CodeGraph 语义真值。"""
+    problems = []
+    lines = []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    # 模板形状
+    as_tpl = os.path.join(root, "templates", "acceptance-samples.md")
+    if not os.path.isfile(as_tpl):
+        fail("缺少 acceptance-samples 模板", "闭环 hop 节无处复制",
+             "恢复 templates/acceptance-samples.md")
+    else:
+        with open(as_tpl, encoding="utf-8") as fh:
+            t = fh.read()
+        need = ["闭环 hop 证据", "hop-id", "WIRED", "BROKEN", "business-closed-loop-check"]
+        missing = [k for k in need if k not in t]
+        if missing:
+            fail(f"AS 模板缺闭环字段 {missing}",
+                 "G3 闭环门闩须可判定 Existence≠Integration",
+                 "按 templates/acceptance-samples.md 闭环 hop 证据节补齐")
+        else:
+            lines.append("AS 模板闭环 hop 节: OK")
+
+    skill = os.path.join(root, ".opencode", "skills", "business-closed-loop-check", "SKILL.md")
+    if not os.path.isfile(skill):
+        fail("缺技能 business-closed-loop-check", "闭环取证无技能可挂载",
+             "创建 .opencode/skills/business-closed-loop-check/SKILL.md")
+    else:
+        lines.append("技能 business-closed-loop-check: OK")
+
+    changes_root = os.path.join(root, "openspec", "changes")
+    checked_any = False
+    if os.path.isdir(changes_root):
+        for name in sorted(os.listdir(changes_root)):
+            if name == "archive" or name.startswith("."):
+                continue
+            change_dir = os.path.join(changes_root, name)
+            if not os.path.isdir(change_dir):
+                continue
+            contract = os.path.join(change_dir, "execution-contract.md")
+            as_path = os.path.join(change_dir, "acceptance-samples.md")
+            ev_path = os.path.join(change_dir, "evidence", "closed-loop.md")
+            blobs = []
+            for p in (contract, as_path, ev_path):
+                if os.path.isfile(p):
+                    with open(p, encoding="utf-8") as fh:
+                        blobs.append(fh.read())
+            if not blobs:
+                continue
+            joined = "\n".join(blobs)
+            if _closed_loop_na(joined):
+                lines.append(f"活动 change {name}: 闭环 N/A — OK")
+                continue
+            # 适用：证据含 hop 数据、或 AS/契约声明闭环且非 N/A
+            applicable = (
+                ("| H" in joined and "WIRED" in joined.upper().replace("wired", "WIRED"))
+                or ("闭环 hop 证据" in joined)
+                or (
+                    "闭环门闩" in joined
+                    and ("跨 seam" in joined or "跨进程" in joined)
+                )
+            )
+            # 证据文件存在且含 hop 表头也适用
+            if os.path.isfile(ev_path):
+                with open(ev_path, encoding="utf-8") as fh:
+                    ev_preview = fh.read()
+                if _HOP_ROW.search(ev_preview) or "hop-id" in ev_preview:
+                    applicable = True
+            if not applicable:
+                lines.append(f"活动 change {name}: 未适用闭环形状核对 — OK")
+                continue
+            checked_any = True
+            if not os.path.isfile(ev_path) and "闭环 hop 证据" not in joined:
+                fail(f"{name} 缺闭环 hop 证据",
+                     "跨 seam/适用闭环须有 evidence/closed-loop.md 或 AS hop 表",
+                     "运行 business-closed-loop-check 写入 hop 表")
+                continue
+            hops, broken_bad = _parse_closed_loop_blob(joined)
+            # also parse evidence file alone for clearer rows
+            if os.path.isfile(ev_path):
+                with open(ev_path, encoding="utf-8") as fh:
+                    ev = fh.read()
+                hops_e, broken_e = _parse_closed_loop_blob(ev)
+                if hops_e:
+                    hops = hops_e
+                    broken_bad = broken_e
+            if not hops:
+                fail(f"{name} hop 表无有效数据行",
+                     "须有 H* 行且结论 ∈ {WIRED,BROKEN,N/A}",
+                     "补全 evidence/closed-loop.md 数据行（非占位）")
+                continue
+            if broken_bad:
+                fail(f"{name} 存在未处理 BROKEN hop",
+                     "主路径 BROKEN 未 ACCEPT_WITH_RISKS",
+                     "回流修复标 WIRED，或写入 ACCEPT_WITH_RISKS 并登记风险")
+            else:
+                ids = ", ".join(h["id"] for h in hops)
+                lines.append(f"活动 change {name} 闭环 hop: OK ({ids})")
+
+    if not checked_any:
+        lines.append("无适用的活动闭环证据（仅模板/技能核对）")
+
+    lines += problems
+    report.add("closed-loop", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：固定斜杠技能（pinned-skills · gstack 式）
+# ---------------------------------------------------------------------------
+
+
+def _expand_home(path: str) -> str:
+    return os.path.expanduser(path)
+
+
+def check_pinned_skills(root, cfg, report):
+    """固定斜杠源文件形状 +（若存在）Agent 技能根挂载点。"""
+    problems = []
+    lines = []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    pinned = cfg.get("pinned_slash_skills") or []
+    if not pinned:
+        fail("invariants 缺 pinned_slash_skills",
+             "安装后必须暴露的固定斜杠无机器可读清单",
+             "在 scripts/invariants.json 写入 pinned_slash_skills")
+        report.add("pinned-skills", FAIL, lines + problems)
+        return
+
+    pin_doc = os.path.join(root, "runtime-skills", "PINNED.md")
+    if not os.path.isfile(pin_doc):
+        fail("缺 runtime-skills/PINNED.md", "人读固定斜杠清单缺失",
+             "恢复 runtime-skills/PINNED.md")
+    else:
+        lines.append("PINNED.md: OK")
+
+    install = os.path.join(root, "scripts", "install-agent-runtime.sh")
+    if not os.path.isfile(install):
+        fail("缺 install-agent-runtime.sh", "无法把固定斜杠挂到 Agent 工具",
+             "恢复 scripts/install-agent-runtime.sh")
+    else:
+        lines.append("install-agent-runtime.sh: OK")
+
+    for row in pinned:
+        slash = row.get("slash", "")
+        slug = row.get("slug", "")
+        src = row.get("source", "")
+        skill_md = os.path.join(root, src, "SKILL.md")
+        if not os.path.isfile(skill_md):
+            fail(f"缺源技能 {src}/SKILL.md", f"{slash} 无法安装",
+                 f"创建 {src}/SKILL.md 且含 disable-model-invocation: true")
+            continue
+        with open(skill_md, encoding="utf-8") as fh:
+            text = fh.read()
+        if "disable-model-invocation: true" not in text.replace("'", ""):
+            # allow YAML true with spaces
+            if not re.search(r"disable-model-invocation:\s*true", text):
+                fail(f"{slash} 源缺 disable-model-invocation",
+                     "无此标记则斜杠菜单不稳定（对照 gstack / grill-with-docs）",
+                     f"在 {src}/SKILL.md frontmatter 加 disable-model-invocation: true")
+                continue
+        if slash and slash.lstrip("/") not in text and slash not in text:
+            # description should mention slash for discoverability
+            if f"`{slash}`" not in text and slash not in text:
+                fail(f"{slash} 源正文未提及斜杠名",
+                     "用户无法从技能描述确认入口",
+                     f"在 description 或正文写明 {slash}")
+                continue
+        lines.append(f"源 {slash} ({slug}): OK")
+
+    # 挂载点：存在则必须齐；全不存在则 SKIP 提示跑安装脚本
+    roots = [_expand_home(p) for p in (cfg.get("pinned_skill_roots") or [])]
+    existing_roots = [p for p in roots if os.path.isdir(p)]
+    if not existing_roots:
+        lines.append("挂载点：本机无 Cursor/ZCode 技能根 ⇒ SKIP 挂载核对"
+                     "（跑 ./scripts/install-agent-runtime.sh）")
+    else:
+        for root_skills in existing_roots:
+            for row in pinned:
+                slug = row["slug"]
+                path = os.path.join(root_skills, slug, "SKILL.md")
+                if not os.path.isfile(path):
+                    fail(f"未挂载 {slug} @ {root_skills}",
+                         "工作流已拉到本机但固定斜杠未暴露",
+                         "运行 ./scripts/install-agent-runtime.sh")
+                else:
+                    with open(path, encoding="utf-8") as fh:
+                        mt = fh.read()
+                    if not re.search(r"disable-model-invocation:\s*true", mt):
+                        fail(f"挂载副本 {slug} 缺 disable-model-invocation",
+                             path, "重跑 install-agent-runtime.sh")
+                    else:
+                        lines.append(f"挂载 {slug} @ {root_skills}: OK")
+
+    lines += problems
+    report.add("pinned-skills", FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1298,7 +1542,7 @@ def check_metrics(root, cfg, report):
 
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
-               "skill-count",
+               "skill-count", "closed-loop", "pinned-skills",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
                "metrics", "commands", "dispatch", "test-quality", "acceptance-coverage",
                "completion",
@@ -2053,6 +2297,8 @@ def main(argv=None):
         "experts": check_experts,
         "delivery-chain": check_delivery_chain,
         "skill-count": check_skill_count,
+        "closed-loop": check_closed_loop,
+        "pinned-skills": check_pinned_skills,
         "specs": check_specs,
         "workpad": check_workpad,
         "reports": check_reports,
@@ -2073,6 +2319,8 @@ def main(argv=None):
         check_experts(root, cfg, report)
         check_delivery_chain(root, cfg, report)
         check_skill_count(root, cfg, report)
+        check_closed_loop(root, cfg, report)
+        check_pinned_skills(root, cfg, report)
         check_specs(root, cfg, report)
         check_workpad(root, cfg, report)
         check_reports(root, cfg, report)

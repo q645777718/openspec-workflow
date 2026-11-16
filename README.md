@@ -10,15 +10,26 @@
 
 ## 最近变更
 
-### 2026-11-16 · `cross-capability-interaction-probe`
+### 2026-11-16 · 固定斜杠挂载（gstack 式）+ 业务闭环 / 跨能力探测
 
-堵住「两能力并列、无业务触发」类需求漂移（例：Agent 审核与消息中台各自落地却无 WHEN→THEN）：
+拉仓到 Cursor / ZCode 后**必须**安装固定斜杠（禁止只拷规则集）：
 
-- Phase 0 需求拆解**强制**「跨能力业务交互」表（WHEN / THEN / 源能力 / 目标能力 / 失败策略），或合法「无跨能力联动」声明（含理由）
-- 本仓自建技能 `cross-capability-probe`（挂 `product-manager`；**不**替换 `grill-with-docs`，**不**做完整 Event Storm 墙）
-- `python3 scripts/verify.py delivery-chain` 核对模板字段与**活动**拆解形状（空表且无声明 → FAIL）
-- 技能口径与清单权威见 [`AGENTS.md` §技能清单](AGENTS.md)；派生 revision=`f8712fc8c033`
-- 归档：[`openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/`](openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/)
+```bash
+./scripts/install-agent-runtime.sh
+python3 scripts/verify.py pinned-skills
+```
+
+必暴露：`/sdd` · `/workflow-conductor` · `/cross-capability-probe` · `/business-closed-loop-check`  
+清单：[runtime-skills/PINNED.md](runtime-skills/PINNED.md)
+
+同日落地并归档：
+
+- **业务闭环检测**：Phase 3 hop 证据表（WIRED/BROKEN）+ `verify.py closed-loop`  
+  归档：[2026-11-16-business-closed-loop-check](openspec/changes/archive/2026-11-16-business-closed-loop-check/)
+- **跨能力交互探测**：Phase 0 WHEN→THEN 成文 + `delivery-chain` 形状核对  
+  归档：[2026-11-16-cross-capability-interaction-probe](openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/)
+
+技能口径见 [`AGENTS.md` §技能清单](AGENTS.md)（流水线 **32** = 24+5+3；`/sdd` 为运行时前台，不计入该口径）。
 
 ### 2026-11-12 · `test-quality-depth-ladder` + `acceptance-coverage-anti-lazy`
 
@@ -81,11 +92,22 @@ git clone https://gitee.com/October123123/openspec-workflow.git
 cd openspec-workflow
 ```
 
-### 2. 技能（已内置，无需安装）
+### 2. 技能（已内置）+ 固定斜杠挂载（必做）
 
 上游 Matt Pocock 方法论技能（中文版）已内置于 `.opencode/skills/`。**数量口径与内嵌清单见 [`AGENTS.md` §技能清单](AGENTS.md)**（含上游快照标识与技能库同步记录的位置）。
 
-如改用在线安装，与内置**二选一**（双装会导致每个技能装两遍）：
+**像 gstack 一样**：拉仓到 Cursor / ZCode 后，必须跑安装脚本，才能在 Agent 输入 `/` 时稳定看到固定斜杠：
+
+```bash
+./scripts/install-agent-runtime.sh          # 默认挂 Cursor + ZCode
+# 或：./scripts/install-agent-runtime.sh --host cursor
+python3 scripts/verify.py pinned-skills     # 源文件 + 挂载点自检
+```
+
+固定斜杠（必暴露）：`/sdd` · `/workflow-conductor` · `/cross-capability-probe` · `/business-closed-loop-check`  
+清单见 [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md)。
+
+如改用在线安装上游技能，与内置**二选一**（双装会导致每个技能装两遍）：
 
 ```bash
 npx skills@latest add vinvcn/mattpocock-skills-zh-CN
@@ -166,10 +188,12 @@ cd agency-agents-zh
 
 ```bash
 /grill-with-docs "我想要实现..."      # Phase 0 需求对齐 + 需求拆解（@product-manager）
+/cross-capability-probe             # Phase 0 跨能力 WHEN→THEN（可单独补跑）
 opsx-propose "my-change"            # Phase 1 设计与规约（@engineering-software-architect）
 # Phase 2 方案质检（@project-manager-senior，只审不修）
 opsx-apply "my-change"              # Phase 3 实现（@engineering-frontend-developer / @engineering-backend-architect）
 #   ├─ 测试一体化（@testing-integration：L2/L3，不自填 verified）
+#   ├─ /business-closed-loop-check  # 跨 seam 闭环 hop 取证（可单独跑）
 #   ├─ 联调失败 → @integration-diagnosis 回流（默认 ≤3 轮）
 #   └─ 声明发版 → @release-verification（否则 N/A）
 /code-review                        # Phase 4 三轴审查（@engineering-code-reviewer，只审不修）
@@ -207,6 +231,8 @@ opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineeri
 ```bash
 python3 scripts/verify.py all                  # 全部门禁；任一 FAIL 退出码 1
 python3 scripts/verify.py delivery-chain       # 需求拆解模板（含跨能力交互节）/ 活动拆解形状 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
+python3 scripts/verify.py closed-loop          # 业务闭环 hop 证据表形状（WIRED/BROKEN；未处理 BROKEN ⇒ FAIL）
+python3 scripts/verify.py pinned-skills        # 固定斜杠 /sdd 等源文件 + 挂载点
 python3 scripts/verify.py architecture         # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
 python3 scripts/verify.py guard                # WIP=1 / 契约字段 / W0 L3 / context manifest
 python3 scripts/verify.py metrics              # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
@@ -216,7 +242,7 @@ python3 scripts/verify.py acceptance-coverage  # 完备度接线：对抗者 / �
 python3 scripts/verify.py selftest             # 量具自证：好样本必过、坏样本必被抓
 ```
 
-> 完整子命令共 **21 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `specs` / `scope` / `commands` / `dispatch` / `test-quality` / `acceptance-coverage` / `completion` / `record-skills` 等。
+> 完整子命令共 **23 个**（`--help` 可列全），含 `revision` / `copies` / `skills` / `experts` / `skill-count` / `closed-loop` / `pinned-skills` / `specs` / `scope` / `commands` / `dispatch` / `test-quality` / `acceptance-coverage` / `completion` / `record-skills` 等。
 
 目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
 

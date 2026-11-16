@@ -114,6 +114,8 @@
 - **Phase 2 质检清单**中的既有七项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段；⑤ **双向样本齐备且既有缺口已登记**（依据 `gate-quality` R7：本次**新增或被修改**的验证项须成对给出必过 `G-` / 必失败 `B-` 样本；既有验证项**不追溯**，但须显式登记并附「触发条件 = 其下次被修改」）。⑥ **边界类覆盖差集为空**（依据 `test-quality` R2）；⑦ **可证伪证据存在**（依据 `test-quality` R3）。**完备度增列 fatal**（依据 `acceptance-coverage-completeness` / `gate-quality` R5 增列）：⑧ **等价类清单与样本映射完备**；⑨ **验收对抗攻击清单存在且角色分离**；⑩ **对抗项均已分级且关闭合法**；⑪ **漏测探针活库勾选纪律**。同清单中的「术语入表复核」「样本密度对照」「对抗严重度分级质量」为 **advisory**（必须记录结论）。
 - **Phase 3 出口**的 `fatal` 项由 **3** 项扩为 **5** 项（新增「边界类覆盖差集为空」与「可证伪证据存在」；依据 `test-quality` R2/R3）。
 - **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
+- **Phase 3 业务闭环检测（跨 seam · G3 fatal 形状）**：`testing-integration` 主责加载 `business-closed-loop-check`，对 IX/AS 声明 hop 用 CodeGraph 逐跳取证，产出 WIRED/BROKEN/N/A 表；主路径未处理 `BROKEN` ⇒ **不得**过闭环门闩 / G3。实现者可草拟 hop，**不得**自判 WIRED 充 `verified`。机械形状由 `verify.py closed-loop` 核对；操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
+- **固定斜杠技能（gstack 式）**：从本仓库拉到 Agent 工具时，**必须**经 [`scripts/install-agent-runtime.sh`](scripts/install-agent-runtime.sh) 挂载 `/sdd`、`/workflow-conductor`、`/cross-capability-probe`、`/business-closed-loop-check`（清单 = [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md) / `invariants.json` `pinned_slash_skills`）；禁止只拷规则集而漏挂。机械核对 = `verify.py pinned-skills`。
 - **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
 - **Phase 0 跨能力业务交互（fatal 形状）**：`product-manager` 主责；需求拆解 **必须**含「跨能力业务交互」表（WHEN→THEN）**或**合法「无跨能力联动」声明（含理由）；多能力却两者皆无 ⇒ **不得**宣称 G0 对齐结束、不得进 Phase 1。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0；机械形状由 `verify.py delivery-chain` 核对。
 - **Phase 1 分步**：设计会话遵守 `templates/design.md` §0 S1–S5；AS 与 design 同轮出口。
@@ -411,7 +413,7 @@
 
 **旧「按需」触发表**：已并入 `dispatch_table`，**不再**在本文件维护第二份正文。
 
-### 技能清单（31 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 2 个本仓自建技能）
+### 技能清单（32 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 3 个本仓自建技能）
 
 **口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
 技能库正文保持上游快照原样，本流水线**不改写上游技能正文**（新字段与本仓自建技能只定义在规则层 / `.opencode/skills/<自建>/`）。
@@ -457,12 +459,13 @@
 
 **5 个 OpenSpec 自带技能**：`openspec-explore` / `openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`（命令入口见下方命令表）。
 
-**2 个本仓自建技能**：
+**3 个本仓自建技能**：
 
 | 技能 | 使用方 | 说明 |
 |------|--------|------|
 | `codegraph-impact` | `engineering-software-architect`（Phase 1 / 架构体检） | 结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码） |
-| `cross-capability-probe` | `product-manager`（Phase 0） | 跨能力业务交互探针（WHEN→THEN / Policy；**不**替换 grill-with-docs；**不**做完整 Event Storm 墙） |
+| `cross-capability-probe` | `product-manager`（Phase 0） | **User-invoked** `/cross-capability-probe`；跨能力业务交互探针（WHEN→THEN / Policy；**不**替换 grill-with-docs） |
+| `business-closed-loop-check` | `testing-integration`（Phase 3 闭环门闩） | **User-invoked** `/business-closed-loop-check`；业务闭环 hop 取证（WIRED/BROKEN；CodeGraph；Existence≠Integration） |
 
 ### OpenSpec Commands
 
@@ -507,7 +510,7 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
          │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
          ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
-         └── .opencode/skills/*（31 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 2 本仓自建）
+         └── .opencode/skills/*（32 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 3 本仓自建）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```

@@ -62,15 +62,20 @@
 
 ## 4. 闭环门闩 ticket（跨 seam / 跨进程必填；可与末张票合并）
 
-- **Title**: 主路径全链路签字
-- **What it delivers**: 契约/AS 声明的闭环过线；证据入台账
+- **Title**: 主路径全链路签字 + 业务闭环 hop 取证
+- **What it delivers**: 契约/AS 声明的闭环过线；`evidence/closed-loop.md` hop 表（WIRED/BROKEN）入台账
 - **Blocked by**: 前置实现票
 - **Status**: ready-for-agent
-- **执行者**: …
+- **执行者**: `testing-integration`（闭环 hop 取证主责；实现者可草拟 hop，不得自判 WIRED 充 verified）
 - **attempt**: 0
 - **DoD 层**: L3（典型）
+- **落地文件集**:
+  - `openspec/changes/<name>/evidence/closed-loop.md`
+- **Skills**: `business-closed-loop-check`（+ CodeGraph ensure/explore）
 - **Acceptance criteria**:
   - [ ] AS「闭环门闩」verify 全绿
+  - [ ] hop 证据表存在；结论 ∈ {WIRED, BROKEN, N/A}；主路径无未处理 BROKEN
+  - [ ] `python3 scripts/verify.py closed-loop` PASS（或本票 N/A + 理由）
   - [ ] 可证伪证据（命令+输出）
   - [ ] Non-Goals 未误完成
 
