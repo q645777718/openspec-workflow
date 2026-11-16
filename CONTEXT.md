@@ -43,6 +43,9 @@
 | 漏测探针活库（V1 fatal） | 业务仓须维护「曾漏测/探针」活库；新 change 的清单或对抗须勾选相关条目或 N/A+理由，缺勾选纪律 = G2 fatal（**用户明确选择** Q5=A） |
 | （待定）活库落点 | 路径/文件名属 Phase 1 设计；Phase 0 只钉「必须有 + 勾选 fatal」 |
 | 对抗严重度规则（hard） | high 触发条件写死在规约（例：资金/权限/数据丢失/跨租户/对外 API 契约）；其余默认 low；分级对错不作二审 fatal（**用户明确选择** Q6=B） |
+| 人读层（human-brief） | change 级 Markdown 扫读视图：问题→决策→不做→验收一句话→任务依赖概览；**非**行为权威（权威仍在 spec/tasks）；Phase 1 与 design 同轮出口；形状 G2 fatal、文笔不 fatal |
+| 模板扫读节 | proposal/design/tasks 模板开头的轻量摘要/决策/不做节，使人在打开权威稿时也能基本读懂 |
+| 人读层 Non-Goals | 不产 HTML；不追溯归档；不替换 spec/tasks；不把「写得好不好」设为 fatal；不新增斜杠技能；不改写 writing-for-agents 为人读技能 |
 
 ## 技术词汇表（codebase-design 约定）
 

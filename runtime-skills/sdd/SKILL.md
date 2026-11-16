@@ -1,4 +1,4 @@
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`07b74a6ec903`。
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`162a8a67b73a`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 跨能力业务交互；技能 31=24+5+2；`delivery-chain` 形状核对。
 
@@ -8,7 +8,7 @@
 
 **2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据；CodeGraph 钉版本 bootstrap；技能 31=24+5+2。
 
-**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`e067b4839a01`。
+**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`162a8a67b73a`。
 
 ---
 name: sdd
@@ -31,7 +31,7 @@ color: blue
 
 > **2026-11-05 增量（command-style-dynamic-dispatch）**：Command 式动态派发；`dispatch_table`；`verify.py dispatch`；ADR-0005。
 
-> **派生副本（derived）**：派生自 `revision` = `07b74a6ec903`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `162a8a67b73a`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

@@ -37,6 +37,9 @@ artifacts:
   acceptance-attack-list:
     required: true
     path: openspec/changes/{name}/acceptance-attack-list.md  # 缺口攻击清单（验收对抗者；G2 fatal）
+  human-brief:
+    required: true
+    path: openspec/changes/{name}/human-brief.md  # 人读摘要（Phase 1 与 design 同轮；G2 形状 fatal；非行为权威）
   shared-spec:
     required: false
     path: openspec/specs/                       # 共享规约目录（Phase 5 同步目标，与上一条是两个不同落点）
@@ -122,7 +125,7 @@ gates:
   G2:
     stage: Phase 2 质检
     grade: fatal
-    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单
+    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief）
     paths:
       - openspec/changes/{name}/specs/**/spec.md
       - openspec/changes/{name}/execution-contract.md
@@ -130,6 +133,7 @@ gates:
       - openspec/changes/{name}/acceptance-samples.md
       - openspec/changes/{name}/equivalence-inventory.md
       - openspec/changes/{name}/acceptance-attack-list.md
+      - openspec/changes/{name}/human-brief.md
     phase_timeout: 30
   G3:
     stage: Phase 3 出口

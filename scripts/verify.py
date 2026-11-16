@@ -14,6 +14,7 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py experts        # 专家边界段不变量（清单与文件数一致）
     python3 scripts/verify.py delivery-chain # 交付链：拆解模板/契约条件/联调槽/三新专家
     python3 scripts/verify.py closed-loop    # 业务闭环：活动 change hop 证据表形状
+    python3 scripts/verify.py human-brief    # 人读层：模板扫读节 + 活动 human-brief 形状
     python3 scripts/verify.py pinned-skills  # 固定斜杠：/sdd 等源文件+挂载点
     python3 scripts/verify.py skill-count    # 允许清单法（技能计数漂移扫描）
     python3 scripts/verify.py specs          # 规约的 Validation Matrix / DoD / R↔V / 无路径无代码片段
@@ -664,6 +665,129 @@ def check_closed_loop(root, cfg, report):
 
     lines += problems
     report.add("closed-loop", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：人读层（human-brief · 形状 fatal，文笔不判）
+# ---------------------------------------------------------------------------
+
+_HB_REQUIRED_HEADINGS = (
+    "一句话问题",
+    "关键决策",
+    "不做",
+    "验收一句话",
+    "任务依赖概览",
+)
+
+
+def _hb_section_body(text: str, heading: str) -> str:
+    """取 `## …heading…` 到下一 `##` 之间的正文（去空白）。"""
+    pat = re.compile(rf"^##[^\n]*{re.escape(heading)}[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.S)
+    m = pat.search(text)
+    return (m.group(1) if m else "").strip()
+
+
+def _hb_body_empty(body: str) -> bool:
+    if not body:
+        return True
+    # 去掉引用说明；代码围栏保留内侧文本再并入
+    cleaned = re.sub(r"^>\s.*$", "", body, flags=re.M)
+    fences = re.findall(r"```(?:\w+)?\n?(.*?)```", cleaned, flags=re.S)
+    cleaned = re.sub(r"```.*?```", "", cleaned, flags=re.S)
+    cleaned = (cleaned + "\n" + "\n".join(fences)).strip()
+    if not cleaned:
+        return True
+    # 去掉表格线后看是否只剩占位符
+    compact = re.sub(r"[\s\|\-:`]+", "", cleaned)
+    if not compact:
+        return True
+    if re.fullmatch(r"[<\u2026.…]+", compact):
+        return True
+    # 典型模板占位整段
+    if "<" in cleaned and ">" in cleaned:
+        without = re.sub(r"<[^>]+>", "", cleaned).strip()
+        if len(re.sub(r"[\s\|\-]+", "", without)) < 4:
+            return True
+    return False
+
+
+def check_human_brief(root, cfg, report):
+    """模板扫读节 + 活动 change（已有 design）的 human-brief 必填节形状。"""
+    problems = []
+    lines = []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    hb_tpl = os.path.join(root, "templates", "human-brief.md")
+    if not os.path.isfile(hb_tpl):
+        fail("缺 templates/human-brief.md", "人读摘要无权威形状",
+             "恢复 templates/human-brief.md")
+    else:
+        with open(hb_tpl, encoding="utf-8") as fh:
+            t = fh.read()
+        miss = [h for h in _HB_REQUIRED_HEADINGS if h not in t]
+        if miss:
+            fail(f"human-brief 模板缺必填节 {miss}",
+                 "G2 形状核对依赖固定节名",
+                 "按 templates/human-brief.md 补齐五节")
+        else:
+            lines.append("human-brief 模板: OK")
+
+    for rel, needle in (
+        ("templates/proposal.md", "扫读摘要"),
+        ("templates/design.md", "扫读摘要"),
+        ("templates/tasks.md", "扫读摘要"),
+    ):
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            fail(f"缺 {rel}", "模板扫读节无处复制", f"恢复 {rel}")
+            continue
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
+        if needle not in body:
+            fail(f"{rel} 缺「{needle}」节",
+                 "源头文档须可扫读",
+                 f"在 {rel} 增加扫读摘要节")
+        else:
+            lines.append(f"{rel} 扫读节: OK")
+
+    checked = 0
+    for change_dir in change_dirs(root):
+        name = os.path.basename(change_dir)
+        design = os.path.join(change_dir, "design.md")
+        if not os.path.isfile(design):
+            lines.append(f"活动 change {name}: 尚无 design → 暂不要求 human-brief")
+            continue
+        checked += 1
+        hb = os.path.join(change_dir, "human-brief.md")
+        if not os.path.isfile(hb):
+            fail(f"{name} 缺 human-brief.md",
+                 "Phase 1 与 design 同轮须产人读摘要",
+                 "按 templates/human-brief.md 填写 change 根 human-brief.md")
+            continue
+        with open(hb, encoding="utf-8") as fh:
+            text = fh.read()
+        before = len(problems)
+        for h in _HB_REQUIRED_HEADINGS:
+            if h not in text:
+                fail(f"{name} human-brief 缺节「{h}」",
+                     "形状 fatal：五节齐备",
+                     f"补齐「{h}」节")
+                continue
+            body = _hb_section_body(text, h)
+            if _hb_body_empty(body):
+                fail(f"{name} human-brief「{h}」为空或仍是占位",
+                     "格式上人须能基本读懂（非空实质内容）",
+                     f"用非占位短句填写「{h}」")
+        if len(problems) == before:
+            lines.append(f"活动 change {name} human-brief 形状: OK")
+
+    if checked == 0:
+        lines.append("无已进入 design 的活动 change（仅模板核对）")
+
+    lines += problems
+    report.add("human-brief", FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1542,7 +1666,7 @@ def check_metrics(root, cfg, report):
 
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
-               "skill-count", "closed-loop", "pinned-skills",
+               "skill-count", "closed-loop", "human-brief", "pinned-skills",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
                "metrics", "commands", "dispatch", "test-quality", "acceptance-coverage",
                "completion",
@@ -2298,6 +2422,7 @@ def main(argv=None):
         "delivery-chain": check_delivery_chain,
         "skill-count": check_skill_count,
         "closed-loop": check_closed_loop,
+        "human-brief": check_human_brief,
         "pinned-skills": check_pinned_skills,
         "specs": check_specs,
         "workpad": check_workpad,
@@ -2320,6 +2445,7 @@ def main(argv=None):
         check_delivery_chain(root, cfg, report)
         check_skill_count(root, cfg, report)
         check_closed_loop(root, cfg, report)
+        check_human_brief(root, cfg, report)
         check_pinned_skills(root, cfg, report)
         check_specs(root, cfg, report)
         check_workpad(root, cfg, report)

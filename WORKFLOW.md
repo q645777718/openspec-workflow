@@ -167,7 +167,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | gate-id | 阶段 | 被审产物集（基准哈希覆盖范围） | phase timeout | per-ticket timeout |
 |---------|------|-------------------------------|---------------|--------------------|
 | G0 | Phase 0 出口 | 变更清单 + 提案 + 领域模板 + 本次新增决策记录 | 45 min | — |
-| G2 | Phase 2 质检 | 规约集 + 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 | 30 min | — |
+| G2 | Phase 2 质检 | 规约集 + 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief） | 30 min | — |
 | G3 | Phase 3 出口 | 规约集 + 契约 + **台账 workpad**（静态可复算）+ 实现产物集（= 契约落地清单去重；仍不可用假 glob 冒充全量可复算） | 180 min | 30 min（**可按 ticket 覆盖**） |
 | G4 | Phase 4 审查 | 实现产物集 + 规约集 | 60 min | — |
 | G5 | Phase 5 归档 | 归档目录内容清单 + 同步结果 | 20 min | — |
@@ -201,6 +201,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py experts` | 专家边界段不变量（并报告**措辞变体**，使漂移可见） |
 | `python3 scripts/verify.py delivery-chain` | 交付链：需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / 清单计数 |
 | `python3 scripts/verify.py closed-loop` | 业务闭环：活动 change 的 hop 证据表形状（WIRED/BROKEN/N/A；未处理 BROKEN ⇒ FAIL） |
+| `python3 scripts/verify.py human-brief` | 人读层：模板扫读节 + 活动 change 的 `human-brief.md` 必填节形状（缺节/空节 ⇒ FAIL） |
 | `python3 scripts/verify.py pinned-skills` | 固定斜杠：`/sdd` 等源文件 + Agent 技能根挂载（gstack 式） |
 | `python3 scripts/verify.py skill-count` | 技能计数允许清单法 |
 | `python3 scripts/verify.py specs` | 规约的 Validation Matrix / DoD / R↔V 覆盖 / 无路径无代码片段 |
@@ -405,10 +406,12 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - **边界类覆盖义务**：验收样本集须**按适用边界类成组覆盖**（每个本 change 新增/修改的 seam；不适用类须声明理由；清单与判据见 `test-quality` R1/R2）
 - **完备度义务**：清单映射 + 对抗关闭 + 活库勾选（见 `acceptance-coverage-completeness`）；密度对照为 advisory
 - `openspec/changes/{name}/execution-contract.md` — 契约（tickets 形式，Phase 3 按依赖序执行）
+- `openspec/changes/{name}/human-brief.md` — **人读摘要**（与 design/spec **同轮出口**；主写 = `engineering-software-architect`）。**是 `G2` 被审产物集成员**；形状见 `templates/human-brief.md`；**非**行为权威
+- 模板扫读节：填写 `proposal` / `design` / `tasks` 时须保留模板「扫读摘要」节（不得删节）
 
 ### 边界
-- ✅ 只定义问题域、Seam、spec、contract；全文使用 CONTEXT.md 词汇
-- ❌ 不写实现代码；spec 不含具体文件路径或代码片段；不改变 Phase 0 确认的需求范围
+- ✅ 只定义问题域、Seam、spec、contract；全文使用 CONTEXT.md 词汇；人读层与 Agent 向规约**双受众并存**
+- ❌ 不写实现代码；spec 不含具体文件路径或代码片段；不改变 Phase 0 确认的需求范围；不以 `human-brief` 偷换 spec 权威
 
 ### 质量要求
 - **领域术语**使用 `CONTEXT.md`；**机制术语**使用 [`docs/glossary.md`](docs/glossary.md)（唯一权威定义点，不造同义词）
@@ -500,8 +503,14 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 □ **验收对抗攻击清单存在且角色分离** —— 分级 **fatal**（依据 R2）
 □ **对抗项均已分级且关闭合法** —— 分级 **fatal**（依据 R3）
 □ **漏测探针活库勾选纪律** —— 分级 **fatal**（依据 R4）
+□ **人读摘要形状** —— 分级 **fatal**（依据 `human-readable-layer`）
+   ├─ 运行 `python3 scripts/verify.py human-brief`，取**命令 + 实际输出**为证据
+   ├─ 活动 change 必须有 `human-brief.md`，且含必填节：一句话问题 / 关键决策 / 不做 / 验收一句话 / 任务依赖概览（空节 ⇒ FAIL）
+   ├─ 模板：`templates/human-brief.md` 存在；`proposal`/`design`/`tasks` 模板含扫读摘要节
+   └─ **不**把文笔好坏设为 fatal（文笔/六维可读性最多 **advisory**）
 □ **样本密度对照结论已记录** —— 分级 **advisory**（依据 R5；必须记录）
 □ **对抗严重度分级质量复核** —— 分级 **advisory**（必须记录）
+□ **人读文笔复核** —— 分级 **advisory**（必须记录结论；不单独阻断）
 □ **完成判定五门合取** —— 分级 **fatal**（依据 `completion-verification` R1/R2）
    └─ 结论为 `pass` 的每个门禁：五门（证据/独立/自洽/完整/对齐）同时成立；台账该行 `verified = true`；被审产物集无未申报的删除/改名（否则判 `drift`）
    └─ 无以 `/` 起始的路径、无带扩展名的文件名（frontmatter 的 `capability` / `change` / `status` 除外）、无代码块中的实现片段

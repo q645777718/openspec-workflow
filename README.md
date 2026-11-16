@@ -10,6 +10,12 @@
 
 ## 最近变更
 
+### 2026-11-16 · `human-readable-spec-layer`
+
+人读层：change 根 `human-brief.md` + proposal/design/tasks 扫读节；G2 **形状 fatal**（`verify.py human-brief`），文笔仅 advisory；不新增斜杠技能。
+
+- 归档：[`openspec/changes/archive/2026-11-16-human-readable-spec-layer/`](openspec/changes/archive/2026-11-16-human-readable-spec-layer/)
+
 ### 2026-11-16 · 固定斜杠挂载（gstack 式）+ 业务闭环 / 跨能力探测
 
 拉仓到 Cursor / ZCode 后**必须**安装固定斜杠（禁止只拷规则集）：
