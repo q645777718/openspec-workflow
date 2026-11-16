@@ -10,6 +10,13 @@
 
 ## 最近变更
 
+### 2026-11-16 · 人读层狗粮示例 `audit-pass-inbox-notify`
+
+真实需求「审核通过后站内信通知申请人」的 Phase 0–1 文档包（含 `human-brief` 与扫读节），供审阅人读形状；**实现票留给目标业务仓**。
+
+- 活动 change：[`openspec/changes/audit-pass-inbox-notify/`](openspec/changes/audit-pass-inbox-notify/)（先读 [`human-brief.md`](openspec/changes/audit-pass-inbox-notify/human-brief.md)）
+- 自检：`python3 scripts/verify.py human-brief`
+
 ### 2026-11-16 · `human-readable-spec-layer`
 
 人读层：change 根 `human-brief.md` + proposal/design/tasks 扫读节；G2 **形状 fatal**（`verify.py human-brief`），文笔仅 advisory；不新增斜杠技能。
@@ -196,7 +203,9 @@ cd agency-agents-zh
 /grill-with-docs "我想要实现..."      # Phase 0 需求对齐 + 需求拆解（@product-manager）
 /cross-capability-probe             # Phase 0 跨能力 WHEN→THEN（可单独补跑）
 opsx-propose "my-change"            # Phase 1 设计与规约（@engineering-software-architect）
-# Phase 2 方案质检（@project-manager-senior，只审不修）
+# 人读审阅（推荐）：先打开 openspec/changes/<name>/human-brief.md，再扫 proposal/design/tasks 开头「扫读摘要」
+python3 scripts/verify.py human-brief   # G2 形状：五节非空 + 模板扫读节
+# Phase 2 方案质检（@project-manager-senior，只审不修；含 human-brief 形状 fatal）
 opsx-apply "my-change"              # Phase 3 实现（@engineering-frontend-developer / @engineering-backend-architect）
 #   ├─ 测试一体化（@testing-integration：L2/L3，不自填 verified）
 #   ├─ /business-closed-loop-check  # 跨 seam 闭环 hop 取证（可单独跑）
@@ -206,6 +215,7 @@ opsx-apply "my-change"              # Phase 3 实现（@engineering-frontend-dev
 opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineering-technical-writer）
 ```
 
+人读层示例见 [`openspec/changes/audit-pass-inbox-notify/human-brief.md`](openspec/changes/audit-pass-inbox-notify/human-brief.md)。  
 每步的具体步骤、产物与出口条件见 [`WORKFLOW.md`](WORKFLOW.md)；路由判定见 [`AGENTS.md` §Routing Rules](AGENTS.md)。
 
 **独立流程（按需）**：
