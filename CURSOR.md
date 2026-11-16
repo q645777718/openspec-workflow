@@ -2,9 +2,9 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop（WIRED/BROKEN）+ `business-closed-loop-check`；技能口径 32=24+5+3；`verify.py closed-loop`。
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop（WIRED/BROKEN）+ `business-closed-loop-check`；技能口径 32=24+5+3；`verify.py closed-loop`。已 rsync Cursor/ZCode；`install-agent-runtime.sh` 挂载固定斜杠；派生 revision=`07b74a6ec903`。
 
-**2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 强制「跨能力业务交互」WHEN→THEN；自建 skill `cross-capability-probe`；`delivery-chain` 核对模板与活动拆解形状。
+**2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 强制「跨能力业务交互」WHEN→THEN；自建 skill `cross-capability-probe`；`delivery-chain` 核对模板与活动拆解形状。已随上条同步。
 
 **2026-11-12 增量（acceptance-coverage-anti-lazy）**：验收完备度反偷懒——等价类清单先行 + `testing-acceptance-adversary` + 活库勾选 fatal；密度对照 advisory；专家 17；`verify.py acceptance-coverage`；派生 revision=`e067b4839a01`。已 rsync Cursor/ZCode。
 

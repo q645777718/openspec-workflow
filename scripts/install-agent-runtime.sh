@@ -59,6 +59,9 @@ sync_workflow_copy() {
     --exclude 'node_modules' \
     --exclude '.DS_Store' \
     "$ROOT/" "$dest/"
+  # Cursor/ZCode 布局使用顶层 agents/；权威源仍是 .opencode/agents/
+  mkdir -p "$dest/agents"
+  rsync -a --delete "$ROOT/.opencode/agents/" "$dest/agents/"
   echo "  workflow → $dest"
 }
 
