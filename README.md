@@ -10,6 +10,16 @@
 
 ## 最近变更
 
+### 2026-11-16 · `cross-capability-interaction-probe`
+
+堵住「两能力并列、无业务触发」类需求漂移（例：Agent 审核与消息中台各自落地却无 WHEN→THEN）：
+
+- Phase 0 需求拆解**强制**「跨能力业务交互」表（WHEN / THEN / 源能力 / 目标能力 / 失败策略），或合法「无跨能力联动」声明（含理由）
+- 本仓自建技能 `cross-capability-probe`（挂 `product-manager`；**不**替换 `grill-with-docs`，**不**做完整 Event Storm 墙）
+- `python3 scripts/verify.py delivery-chain` 核对模板字段与**活动**拆解形状（空表且无声明 → FAIL）
+- 技能口径与清单权威见 [`AGENTS.md` §技能清单](AGENTS.md)；派生 revision=`f8712fc8c033`
+- 归档：[`openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/`](openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/)
+
 ### 2026-11-12 · `test-quality-depth-ladder` + `acceptance-coverage-anti-lazy`
 
 两刀正交、均已归档并同步 Cursor / ZCode：
@@ -139,7 +149,7 @@ cd agency-agents-zh
 
 在六阶段 + 架构控制面之上，把「需求拆解 → 契约左移 → 测试一体化 → 联调诊断 → 发布校验」补成一条**可机械核对的端到端交付链**。**不新增编排 Phase，不引入外部 runtime。**
 
-- **Phase 0 需求拆解流水线**：`product-manager` 须读取需求源（多模输入 A/B/C）+ 项目知识库，产出独立「需求拆解文档」（业务点 / 接口清单 / 业务约束 / 风险点）；无成文不得进 Phase 1。
+- **Phase 0 需求拆解流水线**：`product-manager` 须读取需求源（多模输入 A/B/C）+ 项目知识库，产出独立「需求拆解文档」（业务点 / **跨能力业务交互**或合法无联动声明 / 接口清单 / 业务约束 / 风险点）；无成文不得进 Phase 1。交互探测见技能 `cross-capability-probe` 与 2026-11-16 最近变更。
 - **Phase 1 契约条件强制**：跨 FE·BE / HTTP·MQ / 事件 ⇒ design 必须含接口契约；触及持久化模型 ⇒ 必须含 DDL/迁移草案。单模块无跨端可 `N/A` + 理由，G2 对适用项缺失判 `fatal`。
 - **Phase 3 测试一体化**：实现票完成后派发 `testing-integration`，生成并执行 L2/L3（适用时 UI）用例、出测试报告与缺陷清单、识别联调阻塞点；**不得自填 `verified` / 自称 G3 `pass`**（L1 主路径仍归实现者 TDD）。
 - **Phase 3 联调回修环**：L2/L3 失败派发 `integration-diagnosis`，workpad 须记诊断摘要（契约 / 后端 / 前端 / 环境）与迭代计数；默认最大迭代 **3** 次，达上限 ⇒ `blocked` 或人工 `ACCEPT_WITH_RISKS`，**禁止无限空转或静默标绿**。
@@ -196,7 +206,7 @@ opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineeri
 
 ```bash
 python3 scripts/verify.py all                  # 全部门禁；任一 FAIL 退出码 1
-python3 scripts/verify.py delivery-chain       # 需求拆解模板 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
+python3 scripts/verify.py delivery-chain       # 需求拆解模板（含跨能力交互节）/ 活动拆解形状 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
 python3 scripts/verify.py architecture         # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
 python3 scripts/verify.py guard                # WIP=1 / 契约字段 / W0 L3 / context manifest
 python3 scripts/verify.py metrics              # 台账派生聚合：耗时 / attempt / 门禁失败 / findings

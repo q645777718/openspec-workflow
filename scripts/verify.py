@@ -327,6 +327,49 @@ def check_experts(root, cfg, report):
 # ---------------------------------------------------------------------------
 
 
+def _cross_capability_shape_ok(text: str):
+    """活动需求拆解：交互表 ≥1 非占位数据行，或勾选「无跨能力联动」且含理由。
+
+    返回 (ok: bool, detail: str)。
+    """
+    # 勾选无联动：`- [x]` / `- [X]` 且同行或邻近含「无跨能力联动」与「理由」
+    no_link = re.search(
+        r"^[\t ]*[-*][\t ]*\[[xX]\][^\n]*无跨能力联动[^\n]*理由[^\n]*\S",
+        text, re.M,
+    )
+    if no_link:
+        # 理由不得只是占位省略号
+        line = no_link.group(0)
+        reason = re.search(r"理由[：:]\s*(.+)$", line)
+        if reason and reason.group(1).strip() not in ("…", "...", "", "—", "-"):
+            return True, "无跨能力联动已声明"
+
+    # 交互数据行：| IX… | 非占位 WHEN/THEN |
+    data_rows = []
+    for m in re.finditer(r"^\|\s*(IX\d+)\s*\|(.+)\|\s*$", text, re.M):
+        body = m.group(2)
+        cells = [c.strip() for c in body.split("|")]
+        if not cells:
+            continue
+        # 跳过表头分隔行（---）
+        if all(re.fullmatch(r":?-{3,}:?", c or "") for c in cells if c):
+            continue
+        # 占位：全是 … / ... / 空
+        placeholders = {"…", "...", "", "—", "-", "<…>", "… "}
+        if all(c in placeholders for c in cells):
+            continue
+        # 至少 WHEN 与 THEN 两格非占位
+        if len(cells) >= 2 and cells[0] not in placeholders and cells[1] not in placeholders:
+            data_rows.append(m.group(1))
+
+    if data_rows:
+        return True, f"交互行 {', '.join(data_rows)}"
+
+    if "跨能力业务交互" not in text:
+        return False, "缺「跨能力业务交互」节"
+    return False, "无 IX 数据行，且未勾选「无跨能力联动」并写非空理由"
+
+
 def check_delivery_chain(root, cfg, report):
     """需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / AGENTS 清单计数。
 
@@ -338,7 +381,7 @@ def check_delivery_chain(root, cfg, report):
     def fail(err, why, fix):
         problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
 
-    # 1) 需求拆解模板
+    # 1) 需求拆解模板（含跨能力业务交互强制节）
     rd = os.path.join(root, "templates", "requirements-decomposition.md")
     if not os.path.isfile(rd):
         fail("缺少需求拆解模板", "Phase0 出口强制产物无模板可复制",
@@ -351,6 +394,38 @@ def check_delivery_chain(root, cfg, report):
                  "按 templates/requirements-decomposition.md 形状补齐")
         else:
             lines.append("需求拆解模板: OK")
+        ix_need = ["跨能力业务交互", "WHEN", "THEN", "源能力", "目标能力", "失败策略",
+                   "无跨能力联动"]
+        ix_missing = [k for k in ix_need if k not in text]
+        if ix_missing:
+            fail(f"需求拆解模板缺跨能力交互字段 {ix_missing}",
+                 "G0 须强制 WHEN→THEN 或合法无联动声明，否则两能力易并列无触发",
+                 "在 templates/requirements-decomposition.md 增加「跨能力业务交互」节"
+                 "（含 WHEN/THEN/源能力/目标能力/失败策略 与「无跨能力联动」）")
+        else:
+            lines.append("需求拆解跨能力交互节: OK")
+
+    # 1b) 活动 change 的需求拆解：交互表 ≥1 数据行 或「无跨能力联动」+ 理由
+    changes_root = os.path.join(root, "openspec", "changes")
+    if os.path.isdir(changes_root):
+        for name in sorted(os.listdir(changes_root)):
+            if name == "archive" or name.startswith("."):
+                continue
+            change_dir = os.path.join(changes_root, name)
+            if not os.path.isdir(change_dir):
+                continue
+            rd_active = os.path.join(change_dir, "requirements-decomposition.md")
+            if not os.path.isfile(rd_active):
+                continue
+            with open(rd_active, encoding="utf-8") as fh:
+                atext = fh.read()
+            ok_ix, detail = _cross_capability_shape_ok(atext)
+            if ok_ix:
+                lines.append(f"活动拆解 {name} 跨能力交互形状: OK ({detail})")
+            else:
+                fail(f"活动拆解 {name} 跨能力交互形状不成立",
+                     detail,
+                     "补 IX 数据行（WHEN→THEN），或勾选「无跨能力联动」并写理由")
 
     # 2) design 条件强制
     design = os.path.join(root, "templates", "design.md")

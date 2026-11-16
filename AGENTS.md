@@ -115,6 +115,7 @@
 - **Phase 3 出口**的 `fatal` 项由 **3** 项扩为 **5** 项（新增「边界类覆盖差集为空」与「可证伪证据存在」；依据 `test-quality` R2/R3）。
 - **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
 - **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
+- **Phase 0 跨能力业务交互（fatal 形状）**：`product-manager` 主责；需求拆解 **必须**含「跨能力业务交互」表（WHEN→THEN）**或**合法「无跨能力联动」声明（含理由）；多能力却两者皆无 ⇒ **不得**宣称 G0 对齐结束、不得进 Phase 1。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0；机械形状由 `verify.py delivery-chain` 核对。
 - **Phase 1 分步**：设计会话遵守 `templates/design.md` §0 S1–S5；AS 与 design 同轮出口。
 - **端到端宽度（参考蜂群交付链，不换底座）**：契约左移、联调回修上限、可选发布校验票见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3；**不得**削弱 G2/可证伪/Maker≠Checker；**不**引入 ACP/Codex 蜂群 runtime。
 - **Phase 4 审查意见表态**：未表态的意见视为**未处理** ⇒ 复审不得判 `pass`（回流 Phase 3）。
@@ -410,7 +411,7 @@
 
 **旧「按需」触发表**：已并入 `dispatch_table`，**不再**在本文件维护第二份正文。
 
-### 技能清单（30 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 1 个本仓自建技能）
+### 技能清单（31 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 2 个本仓自建技能）
 
 **口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
 技能库正文保持上游快照原样，本流水线**不改写上游技能正文**（新字段与本仓自建技能只定义在规则层 / `.opencode/skills/<自建>/`）。
@@ -456,7 +457,12 @@
 
 **5 个 OpenSpec 自带技能**：`openspec-explore` / `openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`（命令入口见下方命令表）。
 
-**1 个本仓自建技能**：`codegraph-impact` — Phase 1 / 架构体检结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码）。
+**2 个本仓自建技能**：
+
+| 技能 | 使用方 | 说明 |
+|------|--------|------|
+| `codegraph-impact` | `engineering-software-architect`（Phase 1 / 架构体检） | 结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码） |
+| `cross-capability-probe` | `product-manager`（Phase 0） | 跨能力业务交互探针（WHEN→THEN / Policy；**不**替换 grill-with-docs；**不**做完整 Event Storm 墙） |
 
 ### OpenSpec Commands
 
@@ -501,7 +507,7 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
          │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
          ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
-         └── .opencode/skills/*（30 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 1 本仓自建）
+         └── .opencode/skills/*（31 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 2 本仓自建）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```

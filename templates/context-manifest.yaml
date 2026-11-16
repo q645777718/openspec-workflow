@@ -9,12 +9,14 @@ phases:
       - CONTEXT.md
       - docs/adr/
       - 现有代码的只读探索（按模块/目录收窄）
+      - cross-capability-probe 技能
     forbidden:
       - 实现代码的修改
       - 其他 change 的执行契约
     writes:
       - CONTEXT.md
       - docs/adr/
+      - 需求拆解（含跨能力业务交互）
     upstream: []
     budget_min: 45
 

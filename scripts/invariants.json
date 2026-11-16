@@ -19,7 +19,7 @@
 
   "allowlist": {
     "_note": "技能计数的允许清单（唯一定义点 = AGENTS.md §技能清单；片段提取规则 = doc-config-governance R2）。",
-    "skill_counts": ["30 个技能", "24 个上游内嵌技能", "5 个 OpenSpec 自带技能", "1 个本仓自建技能"],
+    "skill_counts": ["31 个技能", "24 个上游内嵌技能", "5 个 OpenSpec 自带技能", "2 个本仓自建技能"],
     "scan_targets": ["AGENTS.md", "WORKFLOW.md", "README.md"],
     "scan_runtime_copies": true
   },
