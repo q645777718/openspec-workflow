@@ -1,4 +1,4 @@
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`9922293785ec`。
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`07b74a6ec903`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 跨能力业务交互；技能 31=24+5+2；`delivery-chain` 形状核对。
 
@@ -29,9 +29,9 @@ color: blue
 
 **2026-10-22 增量（sdd-spec-acceleration）**：Spec 加速规程 — Phase0 需求对抗/HITL 载荷/Scratch→Promote；Phase1 S1–S5+逻辑流；Phase2 qc-report 对抗+isolation；Phase3 自愈环/AS refs/角色锁/resume。细则见对应 openspec-workflow 副本 WORKFLOW.md。
 
-> ****2026-11-05 增量（command-style-dynamic-dispatch）**：Command 式动态派发；`dispatch_table`；`verify.py dispatch`；ADR-0005。
+> **2026-11-05 增量（command-style-dynamic-dispatch）**：Command 式动态派发；`dispatch_table`；`verify.py dispatch`；ADR-0005。
 
-派生副本（derived）**：派生自 `revision` = `07b74a6ec903`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `07b74a6ec903`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

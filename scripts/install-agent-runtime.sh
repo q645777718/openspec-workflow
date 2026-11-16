@@ -65,6 +65,26 @@ sync_workflow_copy() {
   echo "  workflow → $dest"
 }
 
+# 仓库源技能默认写 ~/.cursor/…；ZCode 挂载后改写为本机路径，避免跨运行时隐式依赖
+rewrite_skill_paths() {
+  local skill_root="$1"
+  local from_home="$2"   # e.g. ~/.cursor
+  local to_home="$3"     # e.g. ~/.zcode
+  local f
+  shopt -s nullglob
+  for f in "$skill_root"/*/SKILL.md; do
+    # 仅改路径前缀；不碰 revision 标记
+    if grep -q "$from_home" "$f" 2>/dev/null; then
+      sed -i.bak \
+        -e "s|${from_home}/openspec-workflow|${to_home}/openspec-workflow|g" \
+        -e "s|${from_home}/skills/|${to_home}/skills/|g" \
+        "$f"
+      rm -f "${f}.bak"
+    fi
+  done
+  shopt -u nullglob
+}
+
 do_cursor() {
   echo "== Cursor =="
   sync_workflow_copy "${HOME}/.cursor/openspec-workflow"
@@ -77,10 +97,11 @@ do_zcode() {
   echo "== ZCode =="
   sync_workflow_copy "${HOME}/.zcode/openspec-workflow"
   install_one_root "${HOME}/.zcode/skills"
-  # 兼容旧 openspec-sdd 入口：与 sdd 同内容（派生标记由规则集 revision 管）
+  rewrite_skill_paths "${HOME}/.zcode/skills" "~/.cursor" "~/.zcode"
+  # 兼容旧 openspec-sdd 入口：与改写后的 sdd 同内容（派生标记由规则集 revision 管）
   mkdir -p "${HOME}/.zcode/skills/openspec-sdd"
   rsync -a --delete "${HOME}/.zcode/skills/sdd/" "${HOME}/.zcode/skills/openspec-sdd/"
-  echo "  alias openspec-sdd ← sdd"
+  echo "  alias openspec-sdd ← sdd（路径已改写为 ~/.zcode）"
 }
 
 case "$HOST" in

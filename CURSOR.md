@@ -100,12 +100,11 @@ python3 scripts/verify.py pinned-skills
 
 | 项 | 仓库 | 本安装（Cursor） | 处置 |
 |---|---|---|---|
-| 专家定义位置 | `.opencode/agents/` | `agents/` | 已据此设 `invariants.json` 的 `expert_boundary.dir` |
-| 技能位置 | `.opencode/skills/`（内置 24 个） | 全局 `~/.cursor/skills/`（本安装不内置） | `skills_dir` 指向全局根；**其基线与仓库内置技能不对应 ⇒ 本布局下 `skills` 检查不可比**（如实报出，不隐藏） |
+| 专家定义位置 | `.opencode/agents/` | `agents/`（安装脚本从 `.opencode/agents` 展平） | 顶层 `agents/` 为布局镜像；权威仍 `.opencode/agents/` |
+| 技能位置 | `.opencode/skills/`（内置）+ `runtime-skills/`（固定斜杠） | 全局 `~/.cursor/skills/` | 必须跑 `install-agent-runtime.sh`；`pinned-skills` 核对挂载 |
 | `grill-with-docs` | 上游 stub（委派 grilling + domain-modeling） | Cursor 增强版（Intent Pre-Pass + Phase 0 流程） | **有意保留**本机增强；不同步上游 stub |
 | 台账/简报模板 | `.superpowers/` | `templates/superpowers/` | 已同步模板 |
-| 运行时副本 | 用户作用域的多处副本 | 本机仅 1 处：`~/.cursor/skills/sdd/SKILL.md` | `copies` 按"可用副本 < 2" SKIP；`revision` **如实报 FAIL** —— 该副本**无派生标记**，故"规则集 ↔ 运行时"的防漂移比对**在本机无法成立**。这是遗留项 L-1 的真实形态，**不得**以"已适配"掩盖 |
+| 运行时副本 | 用户作用域多处 | 正式比对点 = `~/.zcode/skills/openspec-sdd/SKILL.md`（见 `invariants.json`）；Cursor `sdd` 亦含派生标记 | `revision` 与规则集比对 **PASS**；`copies` 因 ZCode 路径改写与 Cursor 字节不同而常 **SKIP**（有意，非漏同步） |
 
-> **机械核对现状**（2026-10-10）：`python3 scripts/verify.py all` = **9/11 通过**；  
-> 未过两项（`revision` / `skills`）**全部源于上表的布局与标记差异**，非规则内容缺陷。  
-> 规则内容侧（`experts` 13/13、`specs` 10 份、`scope`、`commands` 14/14、`skill-count`、`test-quality`）**全部通过**。
+> **机械核对现状**（2026-11-16）：在规则集仓库根跑 `python3 scripts/verify.py all` → **17/17 通过**（含 `revision` / `pinned-skills` / `closed-loop`）。  
+> Cursor 本机若只扫全局 skills 基线，`skills` 子命令可能因布局不可比而 SKIP/FAIL —— 以**仓库根**核对为准。
