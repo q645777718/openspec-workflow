@@ -159,6 +159,10 @@ Phase 2 质检核对清单**必须**增列下列 **fatal** 项（定义见 `busi
 
 本条与构成深度核对（R10）**正交**：**禁止**以构成深度表通过冒充本条满足。
 
+### R12 Phase 3 出口增列 Refactor 收口行形状（fatal）
+
+Phase 3 出口检查项**必须**含「Refactor 收口行形状」且标 **fatal**：已完成实现票的台账收口行合规；由收口行核对子命令判定。构造参数软预算**不得**写入本项为 fatal。定义见 `tdd-loop-readability`。
+
 ## Acceptance Criteria
 
 - **AC1**：执行文档每个阶段以 preflight 三项校验开始，且写明"任一不过 ⇒ 拦截并停在当前阶段"。
@@ -209,6 +213,8 @@ Phase 2 质检核对清单**必须**增列下列 **fatal** 项（定义见 `busi
 - **`B-V2-R10-1`（必失败）** —— 构造：删去「构成深度表存在或合法整表 N/A」⇒ 必须判**不通过**。
 - **`G-V2-R11-1`（必过）** —— 构造：Phase 2/规则文档可检索到业务落地 fatal 关键词 ⇒ 必须判**通过**。
 - **`B-V2-R11-1`（必失败）** —— 构造：删去「业务落地映射表存在或合法主路径 N/A」⇒ 必须判**不通过**。
+- **`G-V2-R12-1`（必过）** —— 构造：Phase 3 出口含「Refactor 收口」fatal 与收口行核对子命令 ⇒ 必须判**通过**。
+- **`B-V2-R12-1`（必失败）** —— 构造：将该项标为 advisory 或删除 ⇒ 必须判**不通过**。
 
 
 **本 change 修改的验证项的双向样本**（双向样本纪律：本次**被修改**的验证项须补齐成对样本）：
@@ -237,6 +243,7 @@ Phase 2 质检核对清单**必须**增列下列 **fatal** 项（定义见 `busi
 | V2-R8-1 | Phase 2 清单承接 `test-quality` 的两项 fatal 核对项 | 文档核对：执行文档 Phase 2 检查项段 **+** 本 capability 的 R8 | 可检索到「边界类覆盖差集为空」与「可证伪证据存在」两项且**均标 `fatal`**；清单内**未**出现边界类类名列举（不复制类目） | Phase 2 / `project-manager-senior` | fatal |
 | V2-R10-1 | 构成深度接线入清单 | 文档核对 | 关键词存在且 fatal | Phase 2 / `project-manager-senior` | fatal |
 | V2-R11-1 | 业务落地主路径接线入清单 | 文档核对 | 关键词存在且 fatal；与构成深度正交 | Phase 2 / `project-manager-senior` | fatal |
+| V2-R12-1 | G3 含 Refactor 收口行 fatal | 检索核对 | Phase 3 出口可检索「Refactor 收口」或收口行核对子命令名且标 fatal | Phase 2 / `project-manager-senior` | fatal |
 | V2-R9-1 | Phase 2 清单承接验收完备度 fatal/advisory 项 | 文档核对：执行文档/规则文档 + R9 | 四项完备度 fatal 与两项 advisory 关键词可检索 | Phase 2 / `project-manager-senior` | fatal |
 | V2-X-1 | 门禁术语已入词汇表并有反例（跨能力核对项，不参与 R↔V 覆盖计数） | 术语提取 → 词汇表检索 | 8 条目录级术语 100% 命中且含 `_Avoid_` | Phase 1（自查）+ Phase 2（复核） | advisory |
 

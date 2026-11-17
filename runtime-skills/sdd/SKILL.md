@@ -1,3 +1,5 @@
+**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`d5527198d16d`。
+
 **2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`3000f3d0875d`。
 
 **2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`3000f3d0875d`。
@@ -35,7 +37,7 @@ color: blue
 
 > **2026-11-05 增量（command-style-dynamic-dispatch）**：Command 式动态派发；`dispatch_table`；`verify.py dispatch`；ADR-0005。
 
-> **派生副本（derived）**：派生自 `revision` = `3000f3d0875d`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `d5527198d16d`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

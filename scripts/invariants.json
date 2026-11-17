@@ -19,7 +19,7 @@
 
   "allowlist": {
     "_note": "技能计数的允许清单（唯一定义点 = AGENTS.md §技能清单；片段提取规则 = doc-config-governance R2）。",
-    "skill_counts": ["32 个技能", "24 个上游内嵌技能", "5 个 OpenSpec 自带技能", "3 个本仓自建技能"],
+    "skill_counts": ["33 个技能", "24 个上游内嵌技能", "5 个 OpenSpec 自带技能", "4 个本仓自建技能"],
     "scan_targets": ["AGENTS.md", "WORKFLOW.md", "README.md"],
     "scan_runtime_copies": true
   },
@@ -27,7 +27,8 @@
   "_pinned_slash_note": [
     "固定斜杠技能（gstack 式）：安装到 Agent 工具后必须始终可见。",
     "人读清单 = runtime-skills/PINNED.md；安装 = scripts/install-agent-runtime.sh；核对 = verify.py pinned-skills。",
-    "sdd / workflow-conductor 是运行时前台适配器，不计入流水线 32 技能口径。"
+    "sdd / workflow-conductor 是运行时前台适配器，不计入流水线 33 技能口径。",
+    "tdd-readability 为本仓自建 companion，故意不入 pinned。"
   ],
   "pinned_slash_skills": [
     {

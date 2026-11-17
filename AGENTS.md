@@ -116,7 +116,8 @@
 - **业务落地主路径（与构成深度正交）**：缺「业务结果↔机制↔验收」映射或未做选型/条件架构探深 ⇒ **不得**进实现；机械核 = `verify.py business-landing`。操作步骤权威落点 = [`WORKFLOW.md`](WORKFLOW.md)。
 - **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
 - **Phase 3 业务闭环检测（跨 seam · G3 fatal 形状）**：`testing-integration` 主责加载 `business-closed-loop-check`，对 IX/AS 声明 hop 用 CodeGraph 逐跳取证，产出 WIRED/BROKEN/N/A 表；主路径未处理 `BROKEN` ⇒ **不得**过闭环门闩 / G3。实现者可草拟 hop，**不得**自判 WIRED 充 `verified`。机械形状由 `verify.py closed-loop` 核对；操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
-- **固定斜杠技能（gstack 式）**：从本仓库拉到 Agent 工具时，**必须**经 [`scripts/install-agent-runtime.sh`](scripts/install-agent-runtime.sh) 挂载 `/sdd`、`/workflow-conductor`、`/cross-capability-probe`、`/business-closed-loop-check`（清单 = [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md) / `invariants.json` `pinned_slash_skills`）；禁止只拷规则集而漏挂。机械核对 = `verify.py pinned-skills`。
+- **TDD 循环可读性（有意覆盖上游 `tdd`）**：本流水线 Phase 3 **必须**走完整 Red→Green→**Refactor**。上游内嵌 `tdd` 技能正文中「Refactoring is not part of the loop」类表述被**本条有意覆盖**（**不改**该技能文件任何字节；`verify.py skills` 基线仍须绿）。每个已完成实现 ticket 须在台账「Refactor 收口」节留 `done(<自述>)` 或 `N/A(<理由>)` —— **G3 fatal 形状**；机械核 = `verify.py refactor-log`。构造参数 ≥8 / 测试 arrange ≥3 同域裸构造 → **advisory** 记录（不单独挡 G3）。实现开场**必须**加载本仓自建 companion `tdd-readability`（非 pinned）；操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
+- **固定斜杠技能（gstack 式）**：从本仓库拉到 Agent 工具时，**必须**经 [`scripts/install-agent-runtime.sh`](scripts/install-agent-runtime.sh) 挂载 `/sdd`、`/workflow-conductor`、`/cross-capability-probe`、`/business-closed-loop-check`（清单 = [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md) / `invariants.json` `pinned_slash_skills`）；禁止只拷规则集而漏挂。机械核对 = `verify.py pinned-skills`。**不**把 `tdd-readability` 列入 pinned。
 - **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
 - **Phase 0 跨能力业务交互（fatal 形状）**：`product-manager` 主责；需求拆解 **必须**含「跨能力业务交互」表（WHEN→THEN）**或**合法「无跨能力联动」声明（含理由）；多能力却两者皆无 ⇒ **不得**宣称 G0 对齐结束、不得进 Phase 1。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0；机械形状由 `verify.py delivery-chain` 核对。
 - **Phase 1 分步**：设计会话遵守 `templates/design.md` §0 S1–S5；AS 与 design 同轮出口。
@@ -414,7 +415,7 @@
 
 **旧「按需」触发表**：已并入 `dispatch_table`，**不再**在本文件维护第二份正文。
 
-### 技能清单（32 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 3 个本仓自建技能）
+### 技能清单（33 个技能 = 24 个上游内嵌技能 + 5 个 OpenSpec 自带技能 + 4 个本仓自建技能）
 
 **口径**：技能 = `.opencode/skills/` 下的**技能目录**；`.opencode/skills/UPSTREAM.md`（技能库同步记录）是清单文件，**不是技能，不计入数量**。
 技能库正文保持上游快照原样，本流水线**不改写上游技能正文**（新字段与本仓自建技能只定义在规则层 / `.opencode/skills/<自建>/`）。
@@ -460,13 +461,14 @@
 
 **5 个 OpenSpec 自带技能**：`openspec-explore` / `openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`（命令入口见下方命令表）。
 
-**3 个本仓自建技能**：
+**4 个本仓自建技能**：
 
 | 技能 | 使用方 | 说明 |
 |------|--------|------|
 | `codegraph-impact` | `engineering-software-architect`（Phase 1 / 架构体检） | 结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码） |
 | `cross-capability-probe` | `product-manager`（Phase 0） | **User-invoked** `/cross-capability-probe`；跨能力业务交互探针（WHEN→THEN / Policy；**不**替换 grill-with-docs） |
 | `business-closed-loop-check` | `testing-integration`（Phase 3 闭环门闩） | **User-invoked** `/business-closed-loop-check`；业务闭环 hop 取证（WIRED/BROKEN；CodeGraph；Existence≠Integration） |
+| `tdd-readability` | 实现专家（Phase 3，与 `tdd` 并联必读） | RGR 重申 + 构造/Fixture 软预算与正反例；挂钩 `codebase-design`；**非** pinned |
 
 ### OpenSpec Commands
 
@@ -511,7 +513,7 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
          │  按 Routing Rules 调度；各阶段执行细节见 WORKFLOW.md（唯一权威）
          ├── @agents-orchestrator（路由顾问）
          ├── @product-manager … @engineering-technical-writer（subagent 专家，清单见「专家与技能清单」）
-         └── .opencode/skills/*（32 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 3 本仓自建）
+         └── .opencode/skills/*（33 个技能：24 上游内嵌 + 5 OpenSpec 自带 + 4 本仓自建）
          │
          └── 所有产物回流主 Agent，由主 Agent 统一汇总交付
 ```

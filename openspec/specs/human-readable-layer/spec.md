@@ -34,7 +34,7 @@
 | HB-R1-2 | 缺摘要或空占位 | 校验器 human-brief | FAIL | Phase 2 | fatal |
 | HB-R2-1 | 三类模板含扫读摘要 | 校验器 human-brief | 模板核对 PASS | Phase 2 | fatal |
 | HB-R3-1 | 文笔非 fatal | 规则文档声明 + QC 记录 | 文笔仅 advisory | Phase 2 | advisory |
-| HB-R4-1 | 无新增斜杠技能 | 技能计数允许清单 | 口径仍为既有 32 | Phase 2 | fatal |
+| HB-R4-1 | 无新增斜杠技能 | 技能计数允许清单 + pinned | 口径 33/4；pinned 不含非斜杠 companion `tdd-readability` | Phase 2 | fatal |
 
 ## Definition of Done
 

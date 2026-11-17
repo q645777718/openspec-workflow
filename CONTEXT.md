@@ -56,6 +56,9 @@
 | 业务落地主路径 | 强制：业务结果↔方案机制↔可证伪验收成文，且选型/架构按触发探深，才允许实现；与构成深度表正交；**禁止**互相冒充；活动 change：`constituent-depth-exploration-loop`（推倒重来） |
 | 业务落地映射 | 拆解表 + design「机制如何支撑」；`verify.py business-landing` |
 | 业务落地 Non-Goals | 不新阶段；不废构成深度表；不另造第三套架构方法论；不核文笔；不追溯 |
+| TDD 可读性硬化 | 规则层覆盖上游 `tdd` 的「loop 内不做 Refactor」；每实现 slice 必做 RGR 之 Refactor；companion=`tdd-readability`；活动 change：`tdd-readability-hardening` |
+| Refactor 收口行 | 台账进度：实现 ticket done 前须 `refactor: done(<自述>)` 或 `N/A(<理由>)`；G3 fatal 形状；空 done 非法 |
+| TDD 可读性 Non-Goals | 不改上游 tdd 字节；不 pinned `tdd-readability`；构造/Builder 非 fatal；不回溯；不新阶段；不强制 DI 框架 |
 
 ## 技术词汇表（codebase-design 约定）
 

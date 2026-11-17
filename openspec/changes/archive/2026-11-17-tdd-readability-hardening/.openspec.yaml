@@ -1,0 +1,13 @@
+schema: spec-driven
+name: tdd-readability-hardening
+created: "2026-11-17"
+status: archived
+capabilities:
+  - name: tdd-loop-readability
+    description: RGR 规则层覆盖、Refactor 收口行、tdd-readability companion、G3 形状与 advisory 软预算
+  - name: doc-config-governance
+    description: 技能口径 33=24+5+4；本仓自建含 tdd-readability
+  - name: criterion-reachability
+    description: 新 verify 子命令双入口（命令表 + Phase 3 检查项）
+  - name: gate-quality
+    description: G3 增列 Refactor 收口行 fatal 形状；构造侧 advisory

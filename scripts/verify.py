@@ -14,6 +14,7 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py experts        # 专家边界段不变量（清单与文件数一致）
     python3 scripts/verify.py delivery-chain # 交付链：拆解模板/契约条件/联调槽/三新专家
     python3 scripts/verify.py closed-loop    # 业务闭环：活动 change hop 证据表形状
+    python3 scripts/verify.py refactor-log   # TDD 可读性：companion + RGR 覆盖 + 收口行形状
     python3 scripts/verify.py human-brief    # 人读层：模板扫读节 + 活动 human-brief 形状
     python3 scripts/verify.py constituent-depth  # 构成深度：表/N/A/种子/deep·shallow/证据形状
     python3 scripts/verify.py business-landing   # 业务落地：映射表/候选/条件架构探深（与构成深度正交）
@@ -667,6 +668,125 @@ def check_closed_loop(root, cfg, report):
 
     lines += problems
     report.add("closed-loop", FAIL if problems else PASS, lines)
+
+
+# ---------------------------------------------------------------------------
+# 检查：TDD Refactor 收口行（refactor-log）
+# ---------------------------------------------------------------------------
+
+_REFACTOR_SECTION = re.compile(
+    r"^###\s*Refactor 收口\s*\n(.*?)(?=^### |\Z)", re.M | re.S
+)
+_REFACTOR_ROW = re.compile(
+    r"^\|\s*(T\d+)\s*\|\s*(done|N/A)\s*\|\s*([^|]*)\|",
+    re.M | re.I,
+)
+_TASK_DONE = re.compile(r"^- \[[xX]\]\s+(T\d+)\b", re.M)
+
+
+def check_refactor_log(root, cfg, report):
+    """companion 存在 + 规则层覆盖句 + 已完成实现票的收口行形状。"""
+    problems = []
+    lines = []
+
+    def fail(err, why, fix):
+        problems.append(f"ERROR: {err}\nWHY: {why}\nFIX: {fix}")
+
+    skill = os.path.join(root, ".opencode", "skills", "tdd-readability", "SKILL.md")
+    if not os.path.isfile(skill):
+        fail("缺技能 tdd-readability", "Phase 3 可读性 companion 无法加载",
+             "创建 .opencode/skills/tdd-readability/SKILL.md")
+    else:
+        lines.append("技能 tdd-readability: OK")
+
+    agents = os.path.join(root, "AGENTS.md")
+    if os.path.isfile(agents):
+        with open(agents, encoding="utf-8") as fh:
+            am = fh.read()
+        need = ["Refactoring is not part of the loop", "有意覆盖", "Refactor 收口", "tdd-readability"]
+        missing = [k for k in need if k not in am]
+        if missing:
+            fail(f"AGENTS.md 缺 RGR 覆盖要件 {missing}",
+                 "上游 no-refactor 句与流水线指令会打架",
+                 "在门禁分级节写入 TDD 循环可读性覆盖声明")
+        else:
+            lines.append("AGENTS.md RGR 覆盖声明: OK")
+    else:
+        fail("缺少 AGENTS.md", "覆盖声明无处落地", "恢复 AGENTS.md")
+
+    wf = os.path.join(root, "WORKFLOW.md")
+    if os.path.isfile(wf):
+        with open(wf, encoding="utf-8") as fh:
+            wt = fh.read()
+        if "refactor-log" not in wt:
+            fail("WORKFLOW.md 命令表/检查项未含 refactor-log",
+                 "判据不可达", "命令表与 Phase 3 出口检查项均写入 refactor-log")
+        else:
+            lines.append("WORKFLOW.md 含 refactor-log: OK")
+        if "### Refactor 收口" not in wt and "Refactor 收口" not in wt:
+            fail("WORKFLOW.md 未提及 Refactor 收口",
+                 "执行者不知台账形状", "Phase 3 规程写明收口节")
+    else:
+        fail("缺少 WORKFLOW.md", "操作步骤权威缺失", "恢复 WORKFLOW.md")
+
+    # pinned 不得含 tdd-readability
+    pinned = cfg.get("pinned_slash_skills") or []
+    for row in pinned:
+        if row.get("slug") == "tdd-readability" or row.get("slash") == "/tdd-readability":
+            fail("tdd-readability 误入 pinned", "违反 Non-Goals / 扩大安装面",
+                 "从 invariants.json pinned_slash_skills 移除")
+            break
+    else:
+        lines.append("pinned 不含 tdd-readability: OK")
+
+    changes_root = os.path.join(root, "openspec", "changes")
+    checked_any = False
+    if os.path.isdir(changes_root):
+        for name in sorted(os.listdir(changes_root)):
+            if name == "archive" or name.startswith("."):
+                continue
+            change_dir = os.path.join(changes_root, name)
+            if not os.path.isdir(change_dir):
+                continue
+            tasks_path = os.path.join(change_dir, "tasks.md")
+            workpad_path = os.path.join(change_dir, "workpad.md")
+            done_ids = []
+            if os.path.isfile(tasks_path):
+                with open(tasks_path, encoding="utf-8") as fh:
+                    done_ids = _TASK_DONE.findall(fh.read())
+            if not done_ids:
+                lines.append(f"活动 change {name}: 无已完成实现票，跳过收口行核")
+                continue
+            checked_any = True
+            if not os.path.isfile(workpad_path):
+                fail(f"{name}: 缺 workpad", "收口行无处落地", "创建 workpad 并写 Refactor 收口节")
+                continue
+            with open(workpad_path, encoding="utf-8") as fh:
+                wp = fh.read()
+            sec = _REFACTOR_SECTION.search(wp)
+            if not sec:
+                fail(f"{name}: 缺「### Refactor 收口」节",
+                     "已完成票无收口证据", "在 workpad 增加该节与数据行")
+                continue
+            rows = {m.group(1): (m.group(2).lower(), m.group(3).strip())
+                    for m in _REFACTOR_ROW.finditer(sec.group(1))}
+            for tid in done_ids:
+                if tid not in rows:
+                    fail(f"{name}: {tid} 已完成但无收口行",
+                         "G3 fatal 形状不成立", f"为 {tid} 写 done(自述) 或 N/A(理由)")
+                    continue
+                kind, note = rows[tid]
+                if not note or note in ("—", "-", "…", "..."):
+                    fail(f"{name}: {tid} 收口行为空自述/空理由",
+                         "禁止空 done / 空 N/A", "填写最短自述或 N/A 理由")
+                else:
+                    lines.append(f"{name} {tid} refactor={kind}: OK")
+
+    if not checked_any:
+        lines.append("无已完成实现票的活动 change（仅技能/规则层核对）")
+
+    lines += problems
+    report.add("refactor-log", FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1668,7 +1788,7 @@ def check_metrics(root, cfg, report):
 
 
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
-               "skill-count", "closed-loop", "human-brief", "constituent-depth",
+               "skill-count", "closed-loop", "refactor-log", "human-brief", "constituent-depth",
                "business-landing", "pinned-skills",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
                "metrics", "commands", "dispatch", "test-quality", "acceptance-coverage",
@@ -2758,6 +2878,7 @@ def main(argv=None):
         "delivery-chain": check_delivery_chain,
         "skill-count": check_skill_count,
         "closed-loop": check_closed_loop,
+        "refactor-log": check_refactor_log,
         "human-brief": check_human_brief,
         "constituent-depth": check_constituent_depth,
         "business-landing": check_business_landing,
@@ -2783,6 +2904,7 @@ def main(argv=None):
         check_delivery_chain(root, cfg, report)
         check_skill_count(root, cfg, report)
         check_closed_loop(root, cfg, report)
+        check_refactor_log(root, cfg, report)
         check_human_brief(root, cfg, report)
         check_constituent_depth(root, cfg, report)
         check_business_landing(root, cfg, report)

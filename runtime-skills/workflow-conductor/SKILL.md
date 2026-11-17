@@ -17,7 +17,7 @@ color: blue
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；handoff≠workpad；retro/pr/wizard；implement-spec 非默认。
 
-> **派生副本（derived）**：派生自 `revision` = `3000f3d0875d`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `d5527198d16d`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 # Workflow Conductor（主 Agent · v2.1.0 · 2026-10-10）
 

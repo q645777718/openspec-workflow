@@ -55,7 +55,7 @@ python3 scripts/verify.py pinned-skills
 - **跨能力交互探测**：Phase 0 WHEN→THEN 成文 + `delivery-chain` 形状核对  
   归档：[2026-11-16-cross-capability-interaction-probe](openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/)
 
-技能口径见 [`AGENTS.md` §技能清单](AGENTS.md)（流水线 **32** = 24+5+3；`/sdd` 为运行时前台，不计入该口径）。
+技能口径见 [`AGENTS.md` §技能清单](AGENTS.md)（流水线 **33** = 24+5+4；`/sdd` 为运行时前台，不计入该口径）。
 
 ### 2026-11-12 · `test-quality-depth-ladder` + `acceptance-coverage-anti-lazy`
 

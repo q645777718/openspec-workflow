@@ -45,6 +45,7 @@
 本次为**首个 change**（主规约目录此前不存在）⇒ 5 个 capability 全部按「**新增能力 → 追加**」写入，无 diff 合并、无废弃标注。
 
 | `constituent-depth-exploration-loop` | `openspec/changes/archive/2026-11-16-constituent-depth-exploration-loop/` | 2026-11-16 | **1**（`business-landing-depth`） | **1**（`gate-quality` R11） | 0 | **无** | 已同步 |
+| `tdd-readability-hardening` | `openspec/changes/archive/2026-11-17-tdd-readability-hardening/` | 2026-11-17 | **1**（`tdd-loop-readability`） | **4**（`doc-config-governance` R2 / `gate-quality` R12 / `criterion-reachability` R4 / `human-readable-layer` HB-R4-1） | 0 | **无** | 已同步 |
 
 ## capability 清单
 
@@ -66,6 +67,9 @@
 | 14 | `implementation-depth` | `openspec/specs/implementation-depth/spec.md` | `synced` | `implementation-depth-adjudication` | `4ed481e43325` |
 
 | 15 | `business-landing-depth` | `openspec/specs/business-landing-depth/spec.md` | `synced` | `constituent-depth-exploration-loop` | `e8044a61b41a` |
+| 16 | `tdd-loop-readability` | `openspec/specs/tdd-loop-readability/spec.md` | `synced` | `tdd-readability-hardening` | `c0c4d191ea7b` |
+
+> 同步后指纹更新：`doc-config-governance`=`f9d761715503` · `gate-quality`=`add7352f7a34` · `criterion-reachability`=`6ebae886caa7` · `human-readable-layer`=`640e6a56ab26`（以本表登记时为准）。
 
 ## 说明
 

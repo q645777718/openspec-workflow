@@ -206,6 +206,18 @@ _Avoid_: 与产品 Agent harness 混称、平行 feature_list 真相源
 ticket `done` / AC 勾选前须有验证「命令+输出」入台账；无证据不得改完成态。
 _Avoid_: 口头完成
 
+**RGR（本流水线）**:
+Phase 3 测试驱动循环 = Red → Green → **Refactor**；规则层有意覆盖上游 `tdd` 技能「Refactoring is not part of the loop」类表述；**不**改该技能文件字节。
+_Avoid_: 把 Refactor 推迟到只审不修的 Phase 4、改上游技能正文消冲突
+
+**Refactor 收口行**:
+台账固定节「Refactor 收口」中，每个已完成实现 ticket 的一行：`done(<最短自述>)` 或 `N/A(<理由>)`；空自述非法；G3 fatal 形状；机械核 = 校验器 `refactor-log`。
+_Avoid_: 口头说做过重构、空 `done`、用构造参数个数冒充本行
+
+**TDD 可读性 companion**:
+本仓自建技能 `tdd-readability`：重申 RGR、构造/Fixture 软预算与正反例、查阅 `codebase-design`；Phase 3 与 `tdd` 并联必读；**非** pinned 斜杠。
+_Avoid_: 替代 `tdd`、挂入 pinned 清单
+
 **闭环门闩**:
 跨 seam 的主路径全链路验收项；G3 前必过；须附 **闭环 hop 证据**（WIRED/BROKEN/N/A）；局部单测绿 ≠ 产品交付。
 _Avoid_: 仅单元绿即交付、只写一句话无 hop 表、两边模块存在即宣称闭环

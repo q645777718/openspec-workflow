@@ -201,6 +201,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py experts` | 专家边界段不变量（并报告**措辞变体**，使漂移可见） |
 | `python3 scripts/verify.py delivery-chain` | 交付链：需求拆解模板 / 契约条件强制 / 联调槽 / 三新专家 / 清单计数 |
 | `python3 scripts/verify.py closed-loop` | 业务闭环：活动 change 的 hop 证据表形状（WIRED/BROKEN/N/A；未处理 BROKEN ⇒ FAIL） |
+| `python3 scripts/verify.py refactor-log` | TDD 可读性：companion 存在性 + 规则层 RGR 覆盖句 + 台账「Refactor 收口」行形状（空自述/缺行 ⇒ FAIL） |
 | `python3 scripts/verify.py human-brief` | 人读层：模板扫读节 + 活动 change 的 `human-brief.md` 必填节形状（缺节/空节 ⇒ FAIL） |
 | `python3 scripts/verify.py constituent-depth` | 构成深度：模板 + 词汇表术语 + 活动 change 表/合法整表 N/A / 种子层 / deep 映射 / shallow upgrade / deep 证据占位拒绝 |
 | `python3 scripts/verify.py business-landing` | 业务落地主路径：拆解映射表/主路径 N/A、design 机制支撑节、两候选或 N/A、条件架构探深痕迹；与构成深度正交 |
@@ -597,12 +598,14 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 - **WIP=1**：任意时刻至多一张 ticket `in-progress`；基线红禁止开新票。
 - **开场基线**：派发前跑约定 verify；红则先修基线。
+- **TDD RGR（有意覆盖上游 `tdd`）**：循环为 Red→Green→**Refactor**。上游技能「Refactoring is not part of the loop」被规则层覆盖（**不改**该文件字节）。实现开场**必须** Read `tdd` **与** companion `tdd-readability`（preflight 查后者存在）。构造参 ≥8 或测试 arrange ≥3 同域裸构造 → 台账 **advisory** 记录（不单独挡 G3）。
 - **自愈门禁环**（每张 ticket，禁止跳步宣称 done）：
   1. 开场基线 verify
   2. 先写/改测试 → 预期红（测试名宜可追溯 `AS-<id>`）
   3. 写最小实现 → 预期绿
-  4. 跑契约 verify；失败则读输出（宜含 ERROR/WHY/FIX）→ 自修 → 再跑，直至绿；连续失败达阈值 → `blocked` 升级人工（**禁止**静默放弃门禁）
-  5. 「命令+输出」入 workpad 后才可将票标 `done`
+  4. **Refactor**：在测试保持绿时收口结构（合并参数、命名工厂、加深模块等）；禁止跳过本步宣称 done
+  5. 跑契约 verify；失败则读输出（宜含 ERROR/WHY/FIX）→ 自修 → 再跑，直至绿；连续失败达预算 → `blocked` 升级人工（**禁止**静默放弃门禁）
+  6. 「命令+输出」入 workpad，**并**在 `### Refactor 收口` 写入本票 `done(<自述>)` 或 `N/A(<理由>)` 后才可将票标 `done`
 - **契约左移（端到端宽度 · 保留门禁深度）**：跨 FE·BE、HTTP/MQ/事件契约的 change，契约草案（design 契约节或等价）与 AS **同轮 human-ok** 之前，不得开实现票；测试压力（AS）可先于实现生成。单模块无跨端契约可 N/A + 理由。**条件强制**：跨端须接口契约；触及持久化须 DDL/迁移草案。
 - **测试一体化**：实现票之后派发 `testing-integration`——生成并执行 L2/L3（适用时 UI）、报告与缺陷清单、识别联调阻塞点；**不得**自填 `verified`。L1 主路径仍归实现者 TDD。
 - **联调回修环**：L2/L3 verify 失败时，派发 `integration-diagnosis`（与 `testing-reality-checker` 分流）；workpad 须写诊断摘要（疑似端：契约 / 后端 / 前端 / 环境）与**迭代计数**；回流对应票修复；**默认最大迭代 3**（可在契约声明覆盖）；达上限 → `blocked` 或人工 `ACCEPT_WITH_RISKS`（风险入台账），**禁止**无限空转或静默标绿。
@@ -625,10 +628,11 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 ⓪ **取测试来源**：加载本 change 的 **验收样本集** —— 它是测试的**来源**（每条样本含具体输入、预期与所对应的判据 ID；宜含 **verify** 命令列）。实现者**据此**写测试代码，**不自行发明断言**；样本未覆盖的判据 ⇒ 走 `blocked` 上报或按契约的 `returned` 回流，**不得**自行补造。
    ├─ **按边界类覆盖**：对每个**适用**的边界类产出样本与测试（清单与义务见 `test-quality` R1/R2；不适用类须声明理由）
    └─ **可证伪证据**：每条边界类测试须「种入缺陷 → 变红 → 回滚」并留「命令 + 输出」（见 `test-quality` R3；单侧证据不算满足）
-① 加载 tdd skill — seam-first 方法：
+① 加载 `tdd` **与** `tdd-readability` — seam-first + 可读性纪律：
    ├─ 确认 seam 位置（与 Phase 1 一致）
    ├─ 先写失败测试（red）
    ├─ 写刚好够的代码让它通过（green）
+   ├─ **Refactor**（必做；覆盖上游「loop 内不做 Refactor」）
    └─ 一次一个垂直切片（非水平切片）
 
    测试纪律：
@@ -636,7 +640,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 禁止水平切片（先写所有测试再实现）
    ├─ 禁止测试私有方法
    ├─ 禁止测实现细节
-   └─ 通过 seam（public interface）测试
+   ├─ 通过 seam（public interface）测试
+   └─ 测试数据优先 Factory / Builder / Object Mother（见 `tdd-readability`）
 
 ② implement — 按 tickets 依赖序集成构建（tracer-bullet 逐张推进）
 ③ 定期跑 typecheck，最后跑全量测试
@@ -650,10 +655,11 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - 实现代码
 - 测试代码
 - 提交记录
+- 台账 `### Refactor 收口` 行
 
 ### 边界
-- ✅ 只按 contract 实现；TDD red→green 不可跳步
-- ❌ 不扩大 scope；不测私有方法；不做审查（那是 Phase 4 的事）
+- ✅ 只按 contract 实现；TDD red→green→**refactor** 不可跳步
+- ❌ 不扩大 scope；不测私有方法；不做审查（那是 Phase 4 的事）；**不改**上游 `tdd` 技能字节
 
 ### 刻意简化的标记（实现时必做）
 
@@ -681,6 +687,7 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - [ ] 已提交
 - [ ] **Pass-state / WIP=1 / 交接**：每张 done 票有命令+输出；无多开 in-progress；台账含下一步
 - [ ] **闭环门闩**（跨 seam）：主路径全链路过线 + hop 证据表无未处理 BROKEN；或显式 N/A + 理由；`verify.py closed-loop` PASS（适用时）
+- [ ] **Refactor 收口行形状** —— 分级 **fatal**（依据 `tdd-loop-readability` / `gate-quality`）：每个已完成实现票有合规 `done(自述)` 或 `N/A(理由)`；`python3 scripts/verify.py refactor-log` PASS
 - [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + **台账 workpad** + 实现产物集〔契约落地清单去重〕；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
 
 ---
