@@ -1,0 +1,5 @@
+templates/test-strategy.md:49:`<job 名、产物、通过状态如何取证；与 evidence/test-results 汇总字段对齐>`
+templates/review-report.md:68:> **必须**引用同 change 的 `evidence/quality-metrics`（或根级 `quality-metrics`）命令与结果；无文件或整表 N/A 时写 **N/A + 理由**。
+templates/evidence/quality-metrics.md:7:> **禁止代理指标**：复杂度 ≠ `wc -l`；重复率 ≠ `rg`/`grep`；依赖/安全 ≠ `python3 -V`；API 文档 ≠ 仅检索命令名是否出现在文档。
+templates/evidence/test-results.md:7:> `static-check`（如 `rg`/`grep` 模板检索）**不得**标为 coverage `passing`。
+templates/evidence/test-results.md:31:| `<CHK-001>` | pass | static-check | `<rg/静态核对；不得计入 coverage passing>` |

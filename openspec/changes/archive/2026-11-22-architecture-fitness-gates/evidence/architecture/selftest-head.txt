@@ -1,0 +1,8 @@
+量具自证（root=/Users/amireux/Documents/project/openspec-workflow）
+✅ selftest 能力补全正样本：clarify/assumptions/selection/coverage/standards/presence/intake/trace/architecture-fitness 全 PASS
+✅ selftest 抓住：高优 QAS 人工对照 → architecture-fitness strict FAIL
+✅ selftest 抓住：Seam 无输出摘要 → architecture-fitness strict FAIL
+✅ selftest 抓住：print 占位证据 → architecture-fitness strict FAIL
+✅ selftest 抓住：QAS 自指 architecture-fitness → strict FAIL
+✅ selftest architecture-fitness 非 strict：PASS + ADVISORY 行
+✅ selftest architecture-fitness 好样本 strict PASS

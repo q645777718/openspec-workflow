@@ -1,0 +1,40 @@
+WORKFLOW.md:230:| `python3 scripts/verify.py test-evidence` | 测试执行证据：test-results 汇总必填；coverage passing↔测试 ID；G3 下 P0 不得全 planned；gap 须 owner+处置（默认 advisory；`--strict` 升 FAIL） |
+WORKFLOW.md:231:| `python3 scripts/verify.py quality-metrics` | 质量度量：lint/复杂度/重复率/公共 API 文档/依赖安全固定行；命令+频率+结果或 N/A:理由（默认 advisory；`--strict` 升 FAIL） |
+WORKFLOW.md:709:- [ ] **测试执行证据 · test-evidence（advisory）**：运行 `python3 scripts/verify.py test-evidence`（可选 `--strict`）；核对 test-results 汇总、passing↔明细、G3 下 P0 非全 planned、gap 的 owner+处置。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `test-effectiveness-and-readability`。
+WORKFLOW.md:710:- [ ] **质量度量 · quality-metrics（advisory）**：运行 `python3 scripts/verify.py quality-metrics`（可选 `--strict`）；核对固定度量行与命令/频率/结果或 N/A。默认 ADVISORY；`--strict` 升 FAIL。审查报告须引用质量度量节。依据 `test-effectiveness-and-readability`。
+scripts/verify.py:31:    python3 scripts/verify.py test-evidence  # 测试执行证据：test-results ↔ coverage passing（advisory；--strict）
+scripts/verify.py:32:    python3 scripts/verify.py quality-metrics  # 质量度量：lint/复杂度等行（advisory；--strict）
+scripts/verify.py:44:    --strict             ADVISORY_CHECKS（intake/trace/architecture-fitness/test-evidence/quality-metrics 等）有缺口时升 FAIL；默认仅 ADVISORY: 行 + PASS
+scripts/verify.py:107:    "test-evidence",
+scripts/verify.py:108:    "quality-metrics",
+scripts/verify.py:149:    "test-evidence", "quality-metrics",
+scripts/verify.py:2245:               "test-evidence", "quality-metrics",
+scripts/verify.py:3995:    with open(os.path.join(ev, "quality-metrics.md"), "w", encoding="utf-8") as fh:
+scripts/verify.py:4240:# 检查：测试执行证据（test-evidence · advisory）
+scripts/verify.py:4244:_TE_SELF_REF_RE = re.compile(r"verify\.py\s+test-evidence\b", re.I)
+scripts/verify.py:4329:                problems.append(f"{label}：禁止自指 verify.py test-evidence 充当执行证据")
+scripts/verify.py:4378:        report.add("test-evidence", SKIP, ["未找到活动 change 的 test-results / coverage-matrix"])
+scripts/verify.py:4380:    st = _advisory_status("test-evidence", problems)
+scripts/verify.py:4382:    report.add("test-evidence", st, lines)
+scripts/verify.py:4386:# 检查：代码质量度量（quality-metrics · advisory）
+scripts/verify.py:4389:_QM_SELF_REF_RE = re.compile(r"verify\.py\s+quality-metrics\b", re.I)
+scripts/verify.py:4396:        report.add("quality-metrics", SKIP, ["未找到活动 change"])
+scripts/verify.py:4403:                os.path.join(d, "evidence", "quality-metrics.md"),
+scripts/verify.py:4404:                os.path.join(d, "quality-metrics.md"),
+scripts/verify.py:4409:            problems.append(f"{name}: 缺 evidence/quality-metrics.md")
+scripts/verify.py:4415:            problems.append(f"{label}: 禁止自指 verify.py quality-metrics")
+scripts/verify.py:4464:    st = _advisory_status("quality-metrics", problems)
+scripts/verify.py:4466:    report.add("quality-metrics", st, lines)
+scripts/verify.py:4491:    ("test-evidence", check_test_evidence),
+scripts/verify.py:4492:    ("quality-metrics", check_quality_metrics),
+scripts/verify.py:4835:                ("test-evidence", check_test_evidence),
+scripts/verify.py:4836:                ("quality-metrics", check_quality_metrics),
+scripts/verify.py:4851:                  "architecture-fitness/test-evidence/quality-metrics 全 PASS")
+scripts/verify.py:4872:                "test-evidence": check_test_evidence,
+scripts/verify.py:4873:                "quality-metrics": check_quality_metrics,
+scripts/verify.py:5184:            p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "quality-metrics.md")
+scripts/verify.py:5207:                ("passing 无匹配 test-results → test-evidence strict FAIL",
+scripts/verify.py:5208:                 "test-evidence", _te_passing_no_result),
+scripts/verify.py:5209:                ("G3 下 P0 全 planned → test-evidence strict FAIL",
+scripts/verify.py:5210:                 "test-evidence", _te_all_planned_g3),
+scripts/verify.py:5211:                ("缺 lint 度量行 → quality-metrics strict FAIL",

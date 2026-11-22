@@ -1,0 +1,5 @@
+name: cross-capability-interaction-probe
+created: 2026-11-16
+status: archived
+archived: 2026-11-16
+summary: Phase 0 强制跨能力业务交互（WHEN→THEN）探测，堵住两能力并列无触发的需求漂移

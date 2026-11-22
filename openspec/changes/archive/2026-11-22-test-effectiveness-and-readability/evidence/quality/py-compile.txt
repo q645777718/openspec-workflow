@@ -1,0 +1,3 @@
+command: python3 -m py_compile scripts/verify.py
+exit=0
+OK: scripts/verify.py compiles

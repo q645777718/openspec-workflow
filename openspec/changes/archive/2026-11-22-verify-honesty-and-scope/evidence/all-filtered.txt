@@ -1,0 +1,111 @@
+  ❌ revision: FAIL
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 9a1ff4726782
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → d5527198d16d
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: 派生标记 d5527198d16d ≠ 复算值 9a1ff4726782
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 verify-honesty-and-scope 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change verify-honesty-and-scope: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       verify-honesty-and-scope T01 refactor=done: OK
+       verify-honesty-and-scope T02 refactor=done: OK
+       verify-honesty-and-scope T03 refactor=done: OK
+       verify-honesty-and-scope T04 refactor=done: OK
+       verify-honesty-and-scope T05 refactor=done: OK
+       verify-honesty-and-scope T06 refactor=n/a: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change verify-honesty-and-scope human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change verify-honesty-and-scope 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change verify-honesty-and-scope 业务落地映射: 核 5 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 20 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 0 行门禁记录（1 份台账）
+       openspec/changes/verify-honesty-and-scope/workpad.md：无门禁记录行（尚未过门禁）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+  ✅ scope: PASS
+       核对 1 份提案的闭包（跨 27 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ guard: PASS
+       核对 1 个活动 change
+       openspec/changes/verify-honesty-and-scope：W0 声明 N/A（需在验收时核对理由）
+  ✅ metrics: PASS
+       openspec/changes/verify-honesty-and-scope/workpad.md：进度 0 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 27 个 / 命令表列出 27 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       verify-honesty-and-scope: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+
+PASS=22 FAIL=1 SKIP=1
+「OpenSpec 产物齐全」: fail（失败：['revision']）
+「业务门禁通过」: pass

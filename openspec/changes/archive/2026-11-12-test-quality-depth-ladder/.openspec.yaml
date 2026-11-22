@@ -1,0 +1,8 @@
+schema: spec-driven
+name: test-quality-depth-ladder
+status: archived
+created: 2026-11-12
+summary: Extend test-quality boundary classes 7→10 (clean context, coupled chain, scale ladder)
+capabilities:
+  - name: test-quality
+    description: R1 boundary classes 7→10

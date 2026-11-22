@@ -1,0 +1,120 @@
+# 阶段上下文清单模板（复制到目标项目或 change 的 `.superpowers/sdd/context-manifest.yaml` 后改写）
+
+> 目的：让每个阶段只读必要产物、禁读不该看的中间推理，并使“评审者独立”可审计。
+> 本清单是**输入声明**，不是状态载体；状态仍只在 workpad。
+
+phases:
+  "0":
+    reads:
+      - CONTEXT.md
+      - docs/adr/
+      - 现有代码的只读探索（按模块/目录收窄）
+      - cross-capability-probe 技能
+      - clarify.md
+      - assumptions.md
+      - open-questions.md
+    forbidden:
+      - 实现代码的修改
+      - 其他 change 的执行契约
+    writes:
+      - CONTEXT.md
+      - docs/adr/
+      - 需求拆解（含跨能力业务交互）
+      - clarify.md
+      - assumptions.md
+      - open-questions.md
+    upstream: []
+    budget_min: 45
+
+  "1":
+    reads:
+      - CONTEXT.md
+      - docs/adr/
+      - Phase 0 质量属性场景清单
+      - 目标仓 CodeGraph 索引与 explore 输出（只读；命中结构影响面触发时）
+      - codegraph-impact 技能
+    forbidden:
+      - 实现代码的修改
+      - 实现者的中间推理
+    writes:
+      - design.md
+      - specs/
+      - acceptance-samples.md
+      - execution-contract.md
+    upstream: ["0"]
+    budget_min: 60
+
+  "2":
+    reads:
+      - specs/
+      - design.md
+      - acceptance-samples.md
+      - execution-contract.md
+      - selection-matrix.md
+      - architecture.md
+      - test-strategy.md
+    forbidden:
+      - 实现代码
+      - 实现者的中间推理
+    writes:
+      - qc-report.md
+    upstream: ["1"]
+    budget_min: 30
+
+  "3":
+    reads:
+      - execution-contract.md
+      - acceptance-samples.md
+      - design.md
+      - specs/
+      - business-closed-loop-check 技能
+      - 目标仓 CodeGraph（闭环 hop 取证时）
+      - coverage-matrix.md
+      - evidence/coverage-matrix.md
+    forbidden:
+      - 评审者的草稿
+      - 其他 ticket 的未完成产物
+    writes:
+      - 实现文件与测试
+      - workpad 进度条目
+      - evidence/closed-loop.md（适用时）
+    upstream: ["2"]
+    budget_min: 180
+
+  "4":
+    reads:
+      - 固定点与 HEAD 的 diff
+      - specs/
+      - design.md
+      - docs/adr/
+      - acceptance-samples.md
+      - workpad 证据槽
+      - standards/
+      - review-checklist-java.md
+    forbidden:
+      - 实现者的中间推理
+      - 其他审查轴的草稿
+    writes:
+      - review-report.md
+    upstream: ["3"]
+    budget_min: 60
+
+  "5":
+    reads:
+      - review-report.md
+      - specs/
+      - workpad
+      - 归档清单
+    forbidden:
+      - 改写已归档 spec 的语义
+    writes:
+      - 归档目录
+      - 共享规约
+      - workpad
+    upstream: ["4"]
+    budget_min: 20
+
+# 使用规则
+# - “禁读”是硬约束；无法遵守时必须在报告中显式声明降级，不得宣称独立。
+# - Architecture & Risk 审查轴默认只读工具（Read/Grep/Glob），不读实现者的中间推理。
+# - W0 / spike 使用独立 worktree；spike 代码可丢弃或带证据晋升。

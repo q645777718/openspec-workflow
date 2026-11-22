@@ -1,0 +1,9 @@
+schema: spec-driven
+name: constituent-depth-exploration-loop
+created: "2026-11-16"
+status: archived
+capabilities:
+  - name: business-landing-depth
+    description: 业务落地主路径（映射+候选+条件探深）
+  - name: gate-quality
+    description: R11 业务落地接线

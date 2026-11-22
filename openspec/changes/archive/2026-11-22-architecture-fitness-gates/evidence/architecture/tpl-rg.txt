@@ -1,0 +1,8 @@
+templates/review-report.md:31:> **必须**引用同 change 的 `architecture-fitness` 证据（约束 / QAS fitness / Seam 影响面 / ADR 一致性）；若无该文件或本轴不适用，写 **N/A + 理由**（不得省略）。
+templates/review-report.md:33:### architecture-fitness 引用
+templates/review-report.md:37:| 适应度表存在或合法 N/A | … | `architecture-fitness` / N/A: … |
+templates/review-report.md:44:| # | 类别 | 位置 | 发现 | 依据（ADR/design/QAS/architecture-fitness） | 建议 |
+templates/design.md:46:> **高优先级 QAS 的 fitness check 必须是「命令 + 阈值/断言」**（反引号命令或已声明工具）；**禁止**写「人工对照 / 人工检查」冒充可执行核对。细节与证据落点见本 change 的 `architecture-fitness`（QAS fitness 节）。
+templates/design.md:75:> 影响面证据（CodeGraph 或兜底命令 + 实际输出）**指向**同 change 的 `architecture-fitness` §3；本节只定 seam 形状，不把证据散文留在此处了事。
+templates/design.md:77:| Seam | 位置 | Interface 要点 | 删除测试 | 影响面证据（→ architecture-fitness） |
+templates/architecture-fitness.md:5:**分级**: 默认 advisory；`verify.py architecture-fitness --strict` 升 FAIL。

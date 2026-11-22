@@ -1,0 +1,192 @@
+{
+  "_note": [
+    "⚠️ 本文件只承载【已落成的措辞】，不定义『应该有哪些类』。",
+    "类目的权威落点：四类句 = doc-config-governance R4；第五类（审查意见表态）= gate-quality AC8/R6。",
+    "因此：改类目 → 改规约集；改措辞 → 才动本文件。本文件不是第二定义点。",
+    "本文件被 scripts/verify.py 读取；校验器只做『存在性与形态核对』，不做语义判断。"
+  ],
+  "revision_set": [
+    "AGENTS.md",
+    "WORKFLOW.md",
+    "docs/glossary.md"
+  ],
+  "_runtime_copies_note": [
+    "运行时副本位于用户作用域（仓库之外），是派生副本。",
+    "路径缺失时校验器报 SKIP（不判失败）—— 因为模板被他人克隆时这些路径不存在。",
+    "可用环境变量 OPENSPEC_RUNTIME_COPIES 覆盖（路径分隔符分隔，macOS/Linux 用 ':'）。"
+  ],
+  "runtime_copies": [
+    "/Users/amireux/.zcode/skills/sdd/SKILL.md"
+  ],
+  "allowlist": {
+    "_note": "技能计数的允许清单（唯一定义点 = AGENTS.md §技能清单；片段提取规则 = doc-config-governance R2）。",
+    "skill_counts": [
+      "33 个技能",
+      "24 个上游内嵌技能",
+      "5 个 OpenSpec 自带技能",
+      "4 个本仓自建技能"
+    ],
+    "scan_targets": [
+      "AGENTS.md",
+      "WORKFLOW.md",
+      "README.md"
+    ],
+    "scan_runtime_copies": true
+  },
+  "_pinned_slash_note": [
+    "固定斜杠技能（gstack 式）：安装到 Agent 工具后必须始终可见。",
+    "人读清单 = runtime-skills/PINNED.md；安装 = scripts/install-agent-runtime.sh；核对 = verify.py pinned-skills。",
+    "sdd / workflow-conductor 是运行时前台适配器，不计入流水线 33 技能口径。",
+    "tdd-readability 为本仓自建 companion，故意不入 pinned。"
+  ],
+  "pinned_slash_skills": [
+    {
+      "slash": "/sdd",
+      "slug": "sdd",
+      "source": "runtime-skills/sdd"
+    },
+    {
+      "slash": "/workflow-conductor",
+      "slug": "workflow-conductor",
+      "source": "runtime-skills/workflow-conductor"
+    },
+    {
+      "slash": "/cross-capability-probe",
+      "slug": "cross-capability-probe",
+      "source": ".opencode/skills/cross-capability-probe"
+    },
+    {
+      "slash": "/business-closed-loop-check",
+      "slug": "business-closed-loop-check",
+      "source": ".opencode/skills/business-closed-loop-check"
+    }
+  ],
+  "pinned_skill_roots": [
+    "~/.cursor/skills",
+    "~/.agents/skills",
+    "~/.zcode/skills"
+  ],
+  "expert_boundary": {
+    "dir": ".opencode/agents",
+    "_note": "16 个专家定义文件的边界段不变量。section_marker 之后为边界段。",
+    "section_marker": "🚧 OpenSpec Workflow 职责边界",
+    "structural": [
+      "**流水线角色**",
+      "**输入**",
+      "**输出**"
+    ],
+    "_compare_kinds": {
+      "byte-identical": "该行必须在每个文件中逐字节出现（措辞完全一致）",
+      "canary": "all_of 全部命中 + any_of 中至少 min_any 个命中（措辞按角色分叉，只做存在性核对）"
+    },
+    "classes": [
+      {
+        "id": "gate-grade",
+        "desc": "本阶段门禁的分级（fatal/advisory）与缺基准哈希义务",
+        "kind": "canary",
+        "label": "**门禁分级**",
+        "all_of": [
+          "**门禁分级**"
+        ],
+        "any_of": [
+          "缺基准哈希即门禁不成立",
+          "不承担门禁结论",
+          "分级路由"
+        ],
+        "min_any": 1
+      },
+      {
+        "id": "blocked-brief",
+        "desc": "blocked 出口的三段式 brief 义务与禁止条款",
+        "kind": "canary",
+        "all_of": [
+          "blocked",
+          "三段式 brief（缺什么 / 为什么阻塞验收 / 需要人做什么具体动作）"
+        ],
+        "any_of": [],
+        "min_any": 0
+      },
+      {
+        "id": "rework-mode",
+        "desc": "返工模式声明义务（裁判角色）/ 无权改判义务（接收方角色）",
+        "kind": "canary",
+        "all_of": [
+          "返工模式（**微调回流** / **推倒重来**）"
+        ],
+        "any_of": [
+          "无权改判",
+          "声明义务"
+        ],
+        "min_any": 1
+      },
+      {
+        "id": "ledger-write-scope",
+        "desc": "台账写入权范围（12 份措辞逐字一致）",
+        "kind": "byte-identical",
+        "line": "- **台账写入权范围**：本专家**仅可写自身被派发 ticket 的进度条目与 `Confusions` 区段**，其余区段不可写；**门禁记录行不可写**（仅主 Agent 为唯一写者）"
+      },
+      {
+        "id": "review-response",
+        "desc": "审查意见逐条表态纪律（含『显式不适用 + 理由 + 义务归属』形态）",
+        "kind": "canary",
+        "all_of": [
+          "审查意见",
+          "justified pushback"
+        ],
+        "any_of": [],
+        "min_any": 0,
+        "conditional": {
+          "_desc": "若该文件声明『不适用』，则必须同时含义务归属句（防『留空/硬套』）",
+          "when_contains": "不适用",
+          "require": [
+            "不适用",
+            "由 Phase 3 的接收方承担"
+          ]
+        }
+      },
+      {
+        "id": "review-scope-declaration",
+        "_desc": "按文件限定作用域（files）：只有出审查报告的角色承担该义务，其余文件不设义务",
+        "desc": "审查范围的排他声明（声明哪些问题类别不由本轴判定，防 pass 被读成「代码没问题」）",
+        "kind": "canary",
+        "files": [
+          "engineering-code-reviewer.md"
+        ],
+        "all_of": [
+          "本轴未覆盖"
+        ],
+        "any_of": [
+          "正确性缺陷",
+          "安全漏洞",
+          "性能退化"
+        ],
+        "min_any": 1
+      },
+      {
+        "id": "simplification-marker",
+        "_desc": "按文件限定作用域（files）：只有 Phase 3 的实现角色承担该义务",
+        "desc": "刻意简化的可收割标记（ceiling + upgrade 成对；缺 upgrade 视为腐烂）",
+        "kind": "canary",
+        "files": [
+          "engineering-backend-architect.md",
+          "engineering-frontend-developer.md"
+        ],
+        "all_of": [
+          "ceiling:",
+          "upgrade:"
+        ],
+        "any_of": [
+          "视为腐烂"
+        ],
+        "min_any": 1
+      }
+    ]
+  },
+  "skills_dir": ".opencode/skills",
+  "baseline_file": "scripts/baselines/skills.sha256",
+  "_test_quality_note": [
+    "本文件**不承载**边界类清单（清单的唯一权威落点 = test-quality 规约）。",
+    "本文件**不承载** test-quality 的接线（接线落点 = 执行文档 Phase 2/3 与规则文档门禁分级段）。",
+    "故本 change 对该文件**只做此措辞登记**，未新增任何类目（避免造第二定义点）。"
+  ]
+}

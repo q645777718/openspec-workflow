@@ -1,0 +1,12 @@
+schema: spec-driven
+name: sdd-spec-acceleration
+status: archived
+created: 2026-10-21
+summary: >
+  将「人工审 + AI 写详细 Spec」参考点全量落入规则集模板与规程
+  （N1–N16 / T1–T7 / S1–S4），并单向同步到 Cursor / ZCode 派生副本。
+phase0_decisions:
+  - D-SCOPE: 全量（用户确认 3）
+  - D-PROCESS: 完整 SDD P（用户确认）
+  - D-NO-LANGGRAPH: 不引入 LangGraph / DevState 第二状态源
+  - D-NO-N17: N17–N21 不纳入

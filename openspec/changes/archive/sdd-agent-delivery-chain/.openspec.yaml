@@ -1,0 +1,23 @@
+schema: spec-driven
+name: sdd-agent-delivery-chain
+status: archived
+created: 2026-10-22
+summary: >
+  在现有六阶段上补齐交付链 Agent 职责与强制产物（需求拆解、条件契约/DDL、
+  FE/BE 对等、测试一体化、联调诊断、发布校验），并增加可机械核对的 verify 门禁；
+  同步 Cursor / ZCode 派生副本。不引入第二编排运行时。
+capabilities:
+  - name: agent-delivery-chain
+    description: 交付链专家职责、产物、路由与机械验收
+phase0_decisions:
+  - D-MAP-SIX: 映射现有六阶段，不新增编排 Phase（用户选 R）
+  - D-ROSTER-A: 扩写现有 + 新建三专家（用户选 A）
+  - D-CONTRACT-COND: Phase1 契约/DDL 条件强制（接受推荐 A）
+  - D-DECOMP-C: Phase0 完整需求拆解流水线（用户选 C）
+  - D-INPUT-MULTI: 需求源 A+B+C 多模可选可组合（用户明确）
+  - D-UI-COND: UI 脚本条件强制（用户选 A）
+  - D-RELEASE-DECL: 发布校验声明触发（用户选 A）
+  - D-DIAG-SPLIT: 联调 vs bug 诊断分流（用户选 A）
+  - D-V1-B: Non-Goals 底线 + verify 机械门禁（用户选 B）
+  - D-L1-TDD: L1 归实现者 TDD；测试一体化主责 L2/L3（用户选 A）
+  - D-NO-RUNTIME: 无 LangGraph/ACP/Codex；无内置飞书/Notion SDK

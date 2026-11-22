@@ -1,0 +1,4 @@
+docs/adr/0006-verify-json-summary.md:31:## Consequences
+docs/adr/0006-verify-json-summary.md:37:## Revisit Triggers
+docs/adr/0005-command-style-dispatch-not-graph-runtime.md:12:**后果**
+docs/adr/0005-command-style-dispatch-not-graph-runtime.md:25:**Revisit Triggers**

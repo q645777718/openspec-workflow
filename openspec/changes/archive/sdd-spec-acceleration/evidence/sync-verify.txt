@@ -1,0 +1,29 @@
+# R9 / W0 evidence — 2026-10-22
+
+## Commands + output (three copies)
+
+```
+for D in work-copy cursor zcode-workspace; do
+  grep -n "填写顺序" $D/templates/design.md
+  test -f $D/templates/qc-report.md && echo qc-report:OK
+  grep -n "自愈门禁环" $D/WORKFLOW.md
+done
+```
+
+Result (all three):
+- design.md: hit `## 0. 填写顺序`
+- qc-report.md: OK
+- WORKFLOW.md: hit 自愈门禁环
+
+Synced paths:
+- /Users/mjl/Documents/project/openspec-workflow-work/openspec-workflow-master
+- /Users/mjl/.cursor/openspec-workflow
+- /Users/mjl/.zcode/workspace/default/openspec-workflow
+- /Users/mjl/.zcode/workspace/default/openspec-workflow-master (mirror)
+
+Skill headers updated:
+- ~/.cursor/skills/sdd/SKILL.md
+- ~/.zcode/skills/openspec-sdd/SKILL.md
+
+Zip artifact:
+- /Users/mjl/Downloads/openspec-workflow-master-sdd-spec-acceleration.zip

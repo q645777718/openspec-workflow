@@ -1,0 +1,222 @@
+# OpenSpec Configuration (Enhanced Pipeline)
+# Spec-Driven Development (SDD) workflow + Matt Pocock Skills
+
+schema: spec-driven
+
+project:
+  name: openspec-workflow
+  description: Enhanced OpenSpec workflow with Matt Pocock Skills pipeline
+
+phases:
+  - alignment       # Phase 0: grill-with-docs + domain-modeling
+  - design          # Phase 1: research + codebase-design + to-spec + to-tickets
+  - qc              # Phase 2: 无外部技能依赖（QC 检查清单内嵌于该专家的职责边界）
+  - implementation  # Phase 3: tdd + implement
+  - review          # Phase 4: code-review + diagnosing-bugs
+  - archive         # Phase 5: openspec-archive-change + openspec-sync-specs
+
+artifacts:
+  context:
+    required: true
+    path: CONTEXT.md
+  adr:
+    required: false
+    path: docs/adr/
+  spec:
+    required: true
+    path: openspec/changes/{name}/specs/        # 变更局部规约目录（Phase 1 产物）
+  design:
+    required: true
+    path: openspec/changes/{name}/design.md     # 设计说明（Phase 1 产物；Seam / 裁决记录 / 落地顺序；G2 被审产物集成员）
+  acceptance-samples:
+    required: true
+    path: openspec/changes/{name}/acceptance-samples.md   # 验收样本集（Phase 1 协同产物：把每条「通过判据」展开成具体输入与预期；供 Phase 3 落成测试代码；G2 被审产物集成员）
+  shared-spec:
+    required: false
+    path: openspec/specs/                       # 共享规约目录（Phase 5 同步目标，与上一条是两个不同落点）
+  contract:
+    required: true
+    path: openspec/changes/{name}/execution-contract.md
+  qc-report:
+    required: true
+    path: openspec/changes/{name}/qc-report.md
+  review-report:
+    required: true
+    path: openspec/changes/{name}/review-report.md
+  clarify:
+    required: false
+    path: openspec/changes/{name}/clarify.md
+  assumptions:
+    required: false
+    path: openspec/changes/{name}/assumptions.md
+  open-questions:
+    required: false
+    path: openspec/changes/{name}/open-questions.md
+  selection-matrix:
+    required: false
+    path: openspec/changes/{name}/selection-matrix.md
+  architecture:
+    required: false
+    path: openspec/changes/{name}/architecture.md
+  test-strategy:
+    required: false
+    path: openspec/changes/{name}/test-strategy.md
+  coverage-matrix:
+    required: false
+    path: openspec/changes/{name}/evidence/coverage-matrix.md  # 亦可落 change 根；不进 G3 paths
+
+change_lifecycle:
+  - aligned
+  - designed
+  - approved
+  - in-progress
+  - reviewed
+  - archived
+
+contract:
+  # 执行契约（execution-contract）的字段声明；语义权威见 docs/glossary.md
+  ticket_fields:
+    required:            # 每张 ticket 必填
+      - Title
+      - What it delivers
+      - 执行者             # 实现专家 slug，或 —（非代码类 ticket，由主 Agent 自身执行）；判定锚 = 落点文件集
+      - Blocked by
+      - Status
+      - attempt
+      - implementation notes
+      - Acceptance criteria
+  status_values:
+    - ready-for-agent
+    - in-progress
+    - done
+    - blocked            # 必须附三段式 brief（缺什么 / 为什么阻塞验收 / 需要人做什么）
+    - returned
+  attempt:
+    initial: 0           # 契约初版一律为 0
+    first_dispatch: 1    # Phase 3 首次派发注入 1
+    retry_rule: 微调回流递增 / 推倒重来归 1
+
+archive:
+  path: openspec/changes/archive/
+
+gates:
+  # 门禁清单。分级判定规则（谁该 fatal）见 AGENTS.md「门禁分级」段；
+  # 被审产物集的语义与超时值的权威落点 = WORKFLOW.md「门禁质量」节（同一事实不得有两个不同值）。
+  # grade ∈ {fatal, advisory}；不允许未分级项；不允许被审产物集为空。
+  #
+  # `artifacts` = 被审产物集的**语义描述**（人读；与 WORKFLOW.md 门禁表同值）。
+  # `paths`     = 被审产物集的**机器可读文件集合**（glob，相对仓库根；{name} = change 名）。
+  #              它是"复算基准哈希"得以成立的**前提** —— 无 `paths` 的门禁无法复算（校验器报不可复算）。
+  #              校验器 scripts/verify.py 的 workpad 子命令据此逐行复算台账的门禁记录。
+  G0:
+    stage: Phase 0 出口
+    grade: fatal
+    artifacts: 领域模板 + 本次新增/修改决策记录 + 对齐记录 + 澄清工作纸（clarify）+ 假设台账 + 未决问题台账
+    paths:
+      - CONTEXT.md
+      - docs/adr/*.md
+      - openspec/changes/{name}/clarify.md
+      - openspec/changes/{name}/assumptions.md
+      - openspec/changes/{name}/open-questions.md
+    phase_timeout: 45            # min
+  G2:
+    stage: Phase 2 质检
+    grade: fatal
+    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief）+ 构成深度表（constituent-depth）+ 选型矩阵 + 架构说明 + 测试策略
+    paths:
+      - openspec/changes/{name}/specs/**/spec.md
+      - openspec/changes/{name}/execution-contract.md
+      - openspec/changes/{name}/design.md
+      - openspec/changes/{name}/acceptance-samples.md
+      - openspec/changes/{name}/equivalence-inventory.md
+      - openspec/changes/{name}/acceptance-attack-list.md
+      - openspec/changes/{name}/human-brief.md
+      - openspec/changes/{name}/constituent-depth.md
+      - openspec/changes/{name}/selection-matrix.md
+      - openspec/changes/{name}/architecture.md
+      - openspec/changes/{name}/test-strategy.md
+    phase_timeout: 30
+  G3:
+    stage: Phase 3 出口
+    grade: fatal
+    artifacts: 规约集 + 契约 + 实现产物集（契约落地清单去重）+ 证据角色目录（evidence）；不含整份台账 workpad
+    # 静态可复算：specs + 契约 + evidence/**；实现产物集仍依赖契约落地声明并入复算并集。
+    # 台账仍是单一权威状态与门禁记录落点，但不进入 G3 内容哈希覆盖集（verify-honesty R4/R5）。
+    paths:
+      - openspec/changes/{name}/specs/**/spec.md
+      - openspec/changes/{name}/execution-contract.md
+      - openspec/changes/{name}/evidence/**
+    phase_timeout: 180
+    per_ticket_timeout: 30       # 仅逐 ticket 推进的阶段；可按 ticket 覆盖（声明位置 = 契约的 implementation notes）
+  G4:
+    stage: Phase 4 审查
+    grade: fatal
+    artifacts: 实现产物集 + 规约集
+    # 无 `paths`：同 G3 —— 被审产物集含契约声明的实现产物集，不可静态声明（如实报不可复算）。
+    phase_timeout: 60
+  G5:
+    stage: Phase 5 归档
+    grade: fatal
+    artifacts: 归档目录内容清单 + 同步结果
+    phase_timeout: 20
+  GA:
+    stage: 架构体检（独立流程）
+    grade: advisory
+    artifacts: 体检报告
+    phase_timeout: 无硬超时        # 仅记录
+  GB:
+    stage: 台账 Confusions 段的内容质量
+    grade: advisory
+    artifacts: 台账 Confusions 段
+    paths:
+      - openspec/changes/{name}/workpad.md
+    phase_timeout: 无硬超时
+  GC:
+    stage: 新术语入词汇表
+    grade: advisory
+    artifacts: 规约集 + 契约 + 词汇表
+    paths:
+      - openspec/changes/{name}/specs/**/spec.md
+      - openspec/changes/{name}/execution-contract.md
+      - docs/glossary.md
+    phase_timeout: 无硬超时
+  # Phase 1 不单设门禁：其验收由 G2 承担；Phase 1 只有阶段预算（60 min，不是门禁条目）。
+  # 无 `paths` 的门禁（G4 / G5 / GA）⇒ **不可复算**：G4 依赖契约落地实现集；G5 按归档动作生成；
+  #   GA 路径不固定。G3 已声明 paths（+ 落地并集），可复算。校验器对无 paths 者报"不可复算"，**不判失败**。
+
+skills:
+  # 本段只声明「各阶段引用的技能目录名」；名字必须与技能库目录一致，由 preflight 在派发前核对。
+  alignment:
+    - grill-with-docs
+    - domain-modeling
+  design:
+    - research
+    - codebase-design
+    - to-spec
+    - to-tickets
+  qc: []                  # Phase 2 无外部技能依赖 —— QC 检查清单内嵌于该专家的职责边界
+  implementation:
+    - tdd
+    - implement
+  review:
+    - code-review
+    - diagnosing-bugs
+  archive:
+    - openspec-archive-change
+    - openspec-sync-specs
+  independent:
+    - improve-codebase-architecture
+
+# 派发表（机器可读行）。语义权威 = AGENTS.md「Command 式动态派发」；操作 = WORKFLOW.md。
+# 形状：每行 flow mapping，字段 id/event/expert/priority/kind/trigger 齐全；id 全局唯一。
+# kind ∈ {support, cross_phase_return}；priority 越小越高（先派）。
+dispatch_table:
+  - {id: DT-G2-RETURN, event: gate_g2_return, expert: engineering-software-architect, priority: 10, kind: cross_phase_return, trigger: "G2 结论 return → 退回 Phase 1 主责重做被审产物"}
+  - {id: DT-G4-RETURN, event: gate_g4_return, expert: engineering-frontend-developer, priority: 10, kind: cross_phase_return, trigger: "G4 return-to-phase-3 → 实现主责回流（落点文件集再判 FE/BE）"}
+  - {id: DT-INT-FAIL, event: l2_l3_integration_failure, expert: integration-diagnosis, priority: 20, kind: support, trigger: "L2/L3 联调失败（契约错配/参数/环境）；计入联调迭代"}
+  - {id: DT-BUG-DIAG, event: implemented_behavior_bug, expert: testing-reality-checker, priority: 20, kind: support, trigger: "Phase4 或生产报告的已实现行为缺陷；诊断后回流 Phase3 修复"}
+  - {id: DT-TEST-INTEG, event: impl_tickets_done_need_l2l3, expert: testing-integration, priority: 30, kind: support, trigger: "实现票完成后且契约含测试一体化票 → L2/L3"}
+  - {id: DT-RELEASE, event: release_declared, expert: release-verification, priority: 30, kind: support, trigger: "change/拆解/契约显式声明需要上线或发版；否则 N/A"}
+  - {id: DT-API-EVID, event: phase4_needs_api_evidence, expert: testing-api-tester, priority: 40, kind: support, trigger: "Phase4 Spec 轴需要对外接口可观察行为证据"}
+  - {id: DT-PERF-EVID, event: phase4_needs_perf_evidence, expert: testing-performance-benchmarker, priority: 40, kind: support, trigger: "变更触及规约或契约声明的性能验证项"}
+  - {id: DT-GIT, event: git_workflow_exception, expert: engineering-git-workflow-master, priority: 50, kind: support, trigger: "非约定式提交例外 / 分支策略分歧 / 提交历史重整"}

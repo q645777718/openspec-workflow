@@ -1,0 +1,36 @@
+[
+  {
+    "cmd": "python3 scripts/verify.py revision",
+    "exit": 0,
+    "counts": "PASS=1 FAIL=0 SKIP=0"
+  },
+  {
+    "cmd": "python3 scripts/verify.py copies",
+    "exit": 0,
+    "counts": "PASS=0 FAIL=0 SKIP=1"
+  },
+  {
+    "cmd": "python3 scripts/verify.py selftest",
+    "exit": 0
+  },
+  {
+    "cmd": "python3 scripts/verify.py all --change intent-adaptive-intake",
+    "exit": 0,
+    "counts": "PASS=31 FAIL=0 SKIP=1"
+  },
+  {
+    "cmd": "python3 scripts/verify.py all --strict --change intent-adaptive-intake",
+    "exit": 0,
+    "counts": "PASS=31 FAIL=0 SKIP=1"
+  },
+  {
+    "cmd": "python3 scripts/verify.py all --json --change intent-adaptive-intake",
+    "exit": 0,
+    "json": {
+      "pass": 31,
+      "fail": 0,
+      "skip": 1,
+      "change_filter": "intent-adaptive-intake"
+    }
+  }
+]

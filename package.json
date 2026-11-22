@@ -1,0 +1,23 @@
+{
+  "name": "openspec-workflow",
+  "version": "2.1.0",
+  "description": "Expert-paired OpenSpec workflow — integrates Matt Pocock's engineering skills (tdd, code-review, grill-with-docs, codebase-design, diagnosing-bugs, improve-codebase-architecture) with 12 curated experts from agency-agents-zh into the standard OpenSpec pipeline for multi-agent spec-driven development",
+  "keywords": [
+    "opencode",
+    "openspec",
+    "sdd",
+    "spec-driven-development",
+    "tdd",
+    "code-review",
+    "grilling",
+    "multi-agent",
+    "deep-module",
+    "pipeline"
+  ],
+  "scripts": {
+    "verify": "python3 scripts/verify.py all",
+    "verify:selftest": "python3 scripts/verify.py selftest",
+    "verify:record-skills": "python3 scripts/verify.py record-skills"
+  },
+  "license": "MIT"
+}

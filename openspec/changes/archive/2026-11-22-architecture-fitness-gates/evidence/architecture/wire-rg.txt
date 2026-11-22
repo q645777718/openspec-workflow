@@ -1,0 +1,10 @@
+openspec/config.yaml:155:    artifacts: 规约集（本 change 全部 spec）+ 契约 + 设计说明 + 验收样本集 + 等价类/组合清单 + 缺口攻击清单 + 人读摘要（human-brief）+ 构成深度表（constituent-depth）+ 选型矩阵 + 架构说明 + 测试策略 + REQ 追溯（requirement-trace）+ 架构适应度（architecture-fitness）
+openspec/config.yaml:169:      - openspec/changes/{name}/architecture-fitness.md
+openspec/config.yaml:178:    # evidence/architecture/** 由 architecture-fitness-gates 引入，与根级 architecture-fitness.md 分落点。
+AGENTS.md:111:| **advisory —— 6 类** | `GA` 架构体检（独立流程）、`GB` 台账 `Confusions` 段的内容质量、`GC` 新术语是否已入词汇表、`intake` 需求画像/REQ 条目与类型驱动必答维度（`verify.py intake`；默认 ADVISORY，`--strict` 升 FAIL）、`trace` REQ→设计/任务/AS/测试/证据追溯（`verify.py trace`；默认 ADVISORY，`--strict` 升 FAIL）、`architecture-fitness` 高优 QAS fitness / Seam 影响面 / ADR 一致性（`verify.py architecture-fitness`；默认 ADVISORY，`--strict` 升 FAIL） |
+AGENTS.md:304:- **不可用**：未 bootstrap → preflight/blocked；未 init → blocked；MCP 挂 CLI 可用 → CLI 降级；拒装 → **通用兜底命令**（依赖分析 / 契约测试等）+ **实际输出** 写入 `architecture-fitness` §3，并登记遗留风险；兜底与 CodeGraph **皆无** ⇒ `architecture-fitness` 记 ADVISORY（`--strict` FAIL）；**禁止静默伪造成已评估**。
+AGENTS.md:305:- **G2**：对证据节存在或合法出口的核对为 **advisory**（必须记录，不单独据此判不通过）；机械形状 = `verify.py architecture-fitness`。
+WORKFLOW.md:229:| `python3 scripts/verify.py architecture-fitness` | 架构适应度：高优 QAS 命令+阈值 / Seam CodeGraph|兜底输出 / ADR 可解析+Consequences|Revisit（默认 advisory；`--strict` 升 FAIL） |
+WORKFLOW.md:340:- [ ] **架构适应度 · architecture-fitness（advisory）**：运行 `python3 scripts/verify.py architecture-fitness`（可选 `--strict`）；核对高优 QAS 命令+阈值、Seam 影响面证据、ADR 一致性。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `architecture-fitness-gates`。
+WORKFLOW.md:392:   ├─ 命令 + 实际输出摘要 → design「结构影响面证据」**并**写入 `architecture-fitness` §3（Seam 行）；proposal 可引用模块级结论；**路径/源码不得进 specs**
+WORKFLOW.md:393:   ├─ CodeGraph 不可用 → 通用兜底命令 + **实际输出** 写入 §3；双无 ⇒ `architecture-fitness` ADVISORY（`--strict` FAIL）

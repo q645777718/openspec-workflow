@@ -1,0 +1,9 @@
+schema: spec-driven
+name: implementation-depth-adjudication
+created: "2026-11-16"
+status: archived
+capabilities:
+  - name: implementation-depth
+    description: 构成深度裁决（表 + G2/G3 形状核对）
+  - name: gate-quality
+    description: Phase 2/3 清单承接构成深度 fatal 项

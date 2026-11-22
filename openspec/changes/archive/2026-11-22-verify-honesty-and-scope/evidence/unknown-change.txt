@@ -1,0 +1,6 @@
+  ❌ change-filter: FAIL
+       未知活动 change：'no-such'（openspec/changes/ 下无此目录）
+
+PASS=0 FAIL=1 SKIP=0
+「OpenSpec 产物齐全」: fail（失败：['change-filter']）
+「业务门禁通过」: pass

@@ -1,0 +1,12 @@
+schema: spec-driven
+name: acceptance-coverage-anti-lazy
+status: archived
+created: 2026-11-12
+summary: Anti-laziness for acceptance coverage — inventory + adversarial expert + probe library
+capabilities:
+  - name: acceptance-coverage-completeness
+    description: Inventory-first + adversarial AS completeness gates
+  - name: criterion-authorship
+    description: Delta R6 inventory duty for acceptance author
+  - name: gate-quality
+    description: Delta R9 Phase 2 completeness checklist wiring

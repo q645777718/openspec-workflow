@@ -1,0 +1,654 @@
+# verify evidence — 2026-11-22T20:22+0800 (post intake parse fix)
+# cwd=/Users/amireux/Documents/project/openspec-workflow
+
+========================================================================
+$ python3 scripts/verify.py revision
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 54d77f713788
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 54d77f713788
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py copies
+exit=0
+--- stdout ---
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+
+PASS=0 FAIL=0 SKIP=1
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py selftest
+exit=0
+--- stdout ---
+量具自证（root=/Users/amireux/Documents/project/openspec-workflow）
+✅ selftest 好样本全过（32 项检查）
+✅ selftest 模板报告字段可解析：qc-report
+✅ selftest 模板报告字段可解析：review-report
+✅ selftest _field 可选括号说明可解析
+✅ selftest seed 夹具进度计数为 1
+✅ selftest 抓住：移除活动 change 的 design.md（未申报）→ completion 必须失败
+✅ selftest 抓住：申报段未覆盖被删成员 → completion 仍必须失败
+✅ selftest 抓住：台账 pass 行 verified=false → workpad 必须失败
+✅ selftest 抓住：删去台账 verified 列 → workpad 必须失败
+✅ selftest 抓住：从 Phase 2 清单删去『边界类覆盖差集为空』→ test-quality 必须失败
+✅ selftest 抓住：删去词汇表『可证伪证据（测试）』条目 → test-quality 必须失败
+✅ selftest 抓住：破坏台账写入权整行 → experts 必须失败
+✅ selftest 抓住：移除『不适用』文件的义务归属句 → experts 必须失败
+✅ selftest 抓住：插入清单外技能计数 → skill-count 必须失败
+✅ selftest 抓住：改动技能库一个字节 → skills 必须失败
+✅ selftest 抓住：篡改副本派生标记 → revision 必须失败
+✅ selftest 抓住：抹掉副本标记的反引号（格式不符）→ revision 必须失败
+✅ selftest 抓住：让两份副本不一致 → copies 必须失败
+✅ selftest 抓住：让某 Requirement 失去唯一验证行 → specs 必须失败
+✅ selftest 抓住：破坏章节行首锚定 → specs 必须失败
+✅ selftest 抓住：删掉审查员的排他声明 → experts 必须失败
+✅ selftest 抓住：删掉实现专家的 upgrade 键（标记腐烂）→ experts 必须失败
+✅ selftest 抓住：删掉作用域内专家的简化标记整句 → experts 必须失败
+✅ selftest 抓住：改动被审产物集成员一个字符 → workpad 必须失败（drift）
+✅ selftest 抓住：QAS 的 fitness check 不可执行 → architecture 必须失败
+✅ selftest 抓住：架构关键 ADR 缺 Revisit Triggers → architecture 必须失败
+✅ selftest 抓住：W0 DoD 层不是 L3 → guard 必须失败
+✅ selftest 抓住：删掉 context manifest → guard 必须失败
+✅ selftest 抓住：门禁记录结论置为 return 却不给返工模式 → workpad 必须失败
+✅ selftest 抓住：门禁记录时间戳不可解析 → workpad 必须失败
+✅ selftest 抓住：把报告的结论改为枚举外取值 → reports 必须失败
+✅ selftest 抓住：从命令表删去一行 → commands 必须失败（判据不可达）
+✅ selftest 抓住：从范围表删去一条源条目 → scope 必须失败（静默丢失）
+✅ selftest 抓住：已交付行缺交付落点 → scope 必须失败
+✅ selftest 抓住：删掉报告的『被审产物集』字段 → reports 必须失败
+✅ selftest 抓住：台账写入表外 row-id 的下一跳 Command → dispatch 必须失败
+✅ selftest 抓住：有 design 却删掉质检报告 → reports 必须失败（R3）
+✅ selftest：共用清单 all_check_names ≡ ALL_CHECKS
+✅ selftest 抓住：--change 隔离（A 过 / 全扫 reports 失败）
+✅ selftest 抓住：G3 进度无关哈希 / 证据变更漂移
+✅ selftest 抓住：汇总三分计 + 双结论 + SKIP 不计通过
+✅ selftest 抓住：落地 glob 展开后 G3 哈希可算
+✅ selftest 能力补全正样本：clarify/assumptions/selection/coverage/standards/presence/intake/trace 全 PASS
+✅ selftest 抓住：删网格一行 → clarify FAIL
+✅ selftest 抓住：Missing 不写处置 → clarify FAIL
+✅ selftest 抓住：问题卡缺选 A/B 后果 → clarify FAIL
+✅ selftest 抓住：删除一个候选 → selection FAIL
+✅ selftest 抓住：改加权分数字 → selection FAIL
+✅ selftest 抓住：删除 ADR 的 Revisit Triggers → selection FAIL
+✅ selftest 抓住：高风险需求无负样本 → coverage FAIL
+✅ selftest 抓住：删除 standards/java.md 一节 → standards FAIL
+✅ selftest 抓住：网格维度名改错 → clarify FAIL
+✅ selftest 抓住：类型必答维度 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：API 面必答维 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：画像必答维度 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：trace 缺 REQ 行 → trace strict FAIL
+✅ selftest intake 非 strict：PASS + ADVISORY 行
+✅ selftest 抓住：presence designed 缺 selection → FAIL
+✅ selftest 抓住：presence in-progress 缺 coverage → FAIL
+✅ selftest 抓住：presence status 缺失 → FAIL
+✅ selftest 抓住：presence+selection N/A 双 PASS
+✅ selftest 抓住：presence+coverage N/A 双 PASS
+✅ selftest 抓住：selection 空 N/A 理由 → FAIL
+✅ selftest 抓住：coverage 空 N/A 理由 → FAIL
+
+========================================================================
+$ python3 scripts/verify.py all --change intent-adaptive-intake
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 54d77f713788
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 54d77f713788
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 intent-adaptive-intake 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change intent-adaptive-intake: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       intent-adaptive-intake T00 refactor=done: OK
+       intent-adaptive-intake T01 refactor=done: OK
+       intent-adaptive-intake T02 refactor=done: OK
+       intent-adaptive-intake T03 refactor=done: OK
+       intent-adaptive-intake T04 refactor=done: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change intent-adaptive-intake human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change intent-adaptive-intake 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change intent-adaptive-intake 业务落地映射: 核 5 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 24 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 0 行门禁记录（1 份台账）
+       openspec/changes/intent-adaptive-intake/workpad.md：无门禁记录行（尚未过门禁）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+  ✅ scope: PASS
+       核对 3 份提案的闭包（跨 29 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ guard: PASS
+       核对 1 个活动 change
+  ✅ metrics: PASS
+       openspec/changes/intent-adaptive-intake/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 1 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 35 个 / 命令表列出 35 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       intent-adaptive-intake: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       intent-adaptive-intake/clarify.md: checked
+  ✅ assumptions: PASS
+       intent-adaptive-intake/assumptions.md: 4 行
+  ✅ selection: PASS
+       N/A: 无架构选型；沿用既有 verify.py 标准库实现
+  ✅ coverage: PASS
+       openspec/changes/intent-adaptive-intake/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-PROFILE', 'REQ-TRACE', 'REQ-WIRE', 'REQ-AT00', 'REQ-EXAMPLE']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       intent-adaptive-intake: status=in-progress 必需文件齐全
+  ✅ intake: PASS
+       intent-adaptive-intake/clarify.md: profile=ok reqs=5
+  ✅ trace: PASS
+       openspec/changes/intent-adaptive-intake/requirement-trace.md (G2): 5 行
+       openspec/changes/intent-adaptive-intake/evidence/requirement-trace.md (G3): 5 行
+
+PASS=31 FAIL=0 SKIP=1
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py all --strict --change intent-adaptive-intake
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 54d77f713788
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 54d77f713788
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 intent-adaptive-intake 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change intent-adaptive-intake: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       intent-adaptive-intake T00 refactor=done: OK
+       intent-adaptive-intake T01 refactor=done: OK
+       intent-adaptive-intake T02 refactor=done: OK
+       intent-adaptive-intake T03 refactor=done: OK
+       intent-adaptive-intake T04 refactor=done: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change intent-adaptive-intake human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change intent-adaptive-intake 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change intent-adaptive-intake 业务落地映射: 核 5 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 24 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 0 行门禁记录（1 份台账）
+       openspec/changes/intent-adaptive-intake/workpad.md：无门禁记录行（尚未过门禁）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+  ✅ scope: PASS
+       核对 3 份提案的闭包（跨 29 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ guard: PASS
+       核对 1 个活动 change
+  ✅ metrics: PASS
+       openspec/changes/intent-adaptive-intake/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 1 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 35 个 / 命令表列出 35 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       intent-adaptive-intake: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       intent-adaptive-intake/clarify.md: checked
+  ✅ assumptions: PASS
+       intent-adaptive-intake/assumptions.md: 4 行
+  ✅ selection: PASS
+       N/A: 无架构选型；沿用既有 verify.py 标准库实现
+  ✅ coverage: PASS
+       openspec/changes/intent-adaptive-intake/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-PROFILE', 'REQ-TRACE', 'REQ-WIRE', 'REQ-AT00', 'REQ-EXAMPLE']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       intent-adaptive-intake: status=in-progress 必需文件齐全
+  ✅ intake: PASS
+       intent-adaptive-intake/clarify.md: profile=ok reqs=5
+  ✅ trace: PASS
+       openspec/changes/intent-adaptive-intake/requirement-trace.md (G2): 5 行
+       openspec/changes/intent-adaptive-intake/evidence/requirement-trace.md (G3): 5 行
+
+PASS=31 FAIL=0 SKIP=1
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py all --json --change intent-adaptive-intake
+exit=0
+--- stdout ---
+{
+  "change_filter": "intent-adaptive-intake",
+  "pass": 31,
+  "fail": 0,
+  "skip": 1,
+  "rows": [
+    {
+      "check": "revision",
+      "status": "PASS",
+      "lines": [
+        "关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md",
+        "复算 revision = 54d77f713788",
+        "/Users/amireux/.zcode/skills/sdd/SKILL.md → 54d77f713788"
+      ]
+    },
+    {
+      "check": "copies",
+      "status": "SKIP",
+      "lines": [
+        "可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对"
+      ]
+    },
+    {
+      "check": "skills",
+      "status": "PASS",
+      "lines": [
+        "基线文件数 = 80，当前 = 80"
+      ]
+    },
+    {
+      "check": "experts",
+      "status": "PASS",
+      "lines": [
+        "专家文件数 = 17",
+        "类 gate-grade: 17/17 命中（措辞变体 4 种）",
+        "类 blocked-brief: 17/17 命中（措辞变体 1 种）",
+        "类 rework-mode: 17/17 命中（措辞变体 2 种）",
+        "类 ledger-write-scope: 17/17 命中（措辞变体 1 种）",
+        "类 review-response: 17/17 命中（措辞变体 2 种）",
+        "类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）",
+        "类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）"
+      ]
+    },
+    {
+      "check": "delivery-chain",
+      "status": "PASS",
+      "lines": [
+        "需求拆解模板: OK",
+        "需求拆解跨能力交互节: OK",
+        "活动拆解 intent-adaptive-intake 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)",
+        "design 条件强制: OK",
+        "契约联调样板: OK",
+        "契约测试一体化样板: OK",
+        "契约发布校验样板: OK",
+        "专家 testing-integration.md: OK",
+        "专家 integration-diagnosis.md: OK",
+        "专家 release-verification.md: OK",
+        "专家清单计数=17 与文件数一致: OK"
+      ]
+    },
+    {
+      "check": "skill-count",
+      "status": "PASS",
+      "lines": [
+        "扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']"
+      ]
+    },
+    {
+      "check": "closed-loop",
+      "status": "PASS",
+      "lines": [
+        "AS 模板闭环 hop 节: OK",
+        "技能 business-closed-loop-check: OK",
+        "活动 change intent-adaptive-intake: 闭环 N/A — OK",
+        "无适用的活动闭环证据（仅模板/技能核对）"
+      ]
+    },
+    {
+      "check": "refactor-log",
+      "status": "PASS",
+      "lines": [
+        "技能 tdd-readability: OK",
+        "AGENTS.md RGR 覆盖声明: OK",
+        "WORKFLOW.md 含 refactor-log: OK",
+        "pinned 不含 tdd-readability: OK",
+        "intent-adaptive-intake T00 refactor=done: OK",
+        "intent-adaptive-intake T01 refactor=done: OK",
+        "intent-adaptive-intake T02 refactor=done: OK",
+        "intent-adaptive-intake T03 refactor=done: OK",
+        "intent-adaptive-intake T04 refactor=done: OK"
+      ]
+    },
+    {
+      "check": "human-brief",
+      "status": "PASS",
+      "lines": [
+        "human-brief 模板: OK",
+        "templates/proposal.md 扫读节: OK",
+        "templates/design.md 扫读节: OK",
+        "templates/tasks.md 扫读节: OK",
+        "活动 change intent-adaptive-intake human-brief 形状: OK"
+      ]
+    },
+    {
+      "check": "constituent-depth",
+      "status": "PASS",
+      "lines": [
+        "模板 constituent-depth.md: OK",
+        "活动 change intent-adaptive-intake 构成深度表形状: 核 7 行"
+      ]
+    },
+    {
+      "check": "business-landing",
+      "status": "PASS",
+      "lines": [
+        "拆解模板含业务落地映射: OK",
+        "活动 change intent-adaptive-intake 业务落地映射: 核 5 行"
+      ]
+    },
+    {
+      "check": "pinned-skills",
+      "status": "PASS",
+      "lines": [
+        "PINNED.md: OK",
+        "install-agent-runtime.sh: OK",
+        "源 /sdd (sdd): OK",
+        "源 /workflow-conductor (workflow-conductor): OK",
+        "源 /cross-capability-probe (cross-capability-probe): OK",
+        "源 /business-closed-loop-check (business-closed-loop-check): OK",
+        "挂载 sdd @ /Users/amireux/.cursor/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK",
+        "挂载 sdd @ /Users/amireux/.agents/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK",
+        "挂载 sdd @ /Users/amireux/.zcode/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK"
+      ]
+    },
+    {
+      "check": "specs",
+      "status": "PASS",
+      "lines": [
+        "检查 24 份规约（共享 + 各 change delta，不含归档）"
+      ]
+    },
+    {
+      "check": "workpad",
+      "status": "PASS",
+      "lines": [
+        "核对 0 行门禁记录（1 份台账）",
+        "openspec/changes/intent-adaptive-intake/workpad.md：无门禁记录行（尚未过门禁）"
+      ]
+    },
+    {
+      "check": "reports",
+      "status": "PASS",
+      "lines": [
+        "核对 2 份报告（2 份命中）"
+      ]
+    },
+    {
+      "check": "scope",
+      "status": "PASS",
+      "lines": [
+        "核对 3 份提案的闭包（跨 29 份提案统计推迟次数）"
+      ]
+    },
+    {
+      "check": "architecture",
+      "status": "PASS",
+      "lines": [
+        "核对 1 份活动 design.md"
+      ]
+    },
+    {
+      "check": "guard",
+      "status": "PASS",
+      "lines": [
+        "核对 1 个活动 change"
+      ]
+    },
+    {
+      "check": "metrics",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/intent-adaptive-intake/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 1 次 / 门禁 return|blocked 0 次 / findings 0"
+      ]
+    },
+    {
+      "check": "commands",
+      "status": "PASS",
+      "lines": [
+        "子命令 35 个 / 命令表列出 35 行"
+      ]
+    },
+    {
+      "check": "dispatch",
+      "status": "PASS",
+      "lines": [
+        "派发表行数 = 9",
+        "intent-adaptive-intake: 无「下一跳 Command」数据行 ⇒ 形状核对无对象",
+        "合计 Command 行 = 0"
+      ]
+    },
+    {
+      "check": "test-quality",
+      "status": "PASS",
+      "lines": [
+        "术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）"
+      ]
+    },
+    {
+      "check": "acceptance-coverage",
+      "status": "PASS",
+      "lines": [
+        "术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范"
+      ]
+    },
+    {
+      "check": "completion",
+      "status": "PASS",
+      "lines": [
+        "核对 1 个活动 change（基线 6 项 + 按 status 追加）"
+      ]
+    },
+    {
+      "check": "clarify",
+      "status": "PASS",
+      "lines": [
+        "intent-adaptive-intake/clarify.md: checked"
+      ]
+    },
+    {
+      "check": "assumptions",
+      "status": "PASS",
+      "lines": [
+        "intent-adaptive-intake/assumptions.md: 4 行"
+      ]
+    },
+    {
+      "check": "selection",
+      "status": "PASS",
+      "lines": [
+        "N/A: 无架构选型；沿用既有 verify.py 标准库实现"
+      ]
+    },
+    {
+      "check": "coverage",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/intent-adaptive-intake/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-PROFILE', 'REQ-TRACE', 'REQ-WIRE', 'REQ-AT00', 'REQ-EXAMPLE']"
+      ]
+    },
+    {
+      "check": "standards",
+      "status": "PASS",
+      "lines": [
+        "standards/java.md: §1–§10 核对",
+        "review-checklist-java.md: 7 行"
+      ]
+    },
+    {
+      "check": "presence",
+      "status": "PASS",
+      "lines": [
+        "intent-adaptive-intake: status=in-progress 必需文件齐全"
+      ]
+    },
+    {
+      "check": "intake",
+      "status": "PASS",
+      "lines": [
+        "intent-adaptive-intake/clarify.md: profile=ok reqs=5"
+      ]
+    },
+    {
+      "check": "trace",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/intent-adaptive-intake/requirement-trace.md (G2): 5 行",
+        "openspec/changes/intent-adaptive-intake/evidence/requirement-trace.md (G3): 5 行"
+      ]
+    }
+  ]
+}
+

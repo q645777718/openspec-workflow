@@ -1,0 +1,7 @@
+schema: spec-driven
+change: matt-onramp-hardening
+status: archived
+archived_at: 2026-11-05
+summary: >
+  吸纳 Matt Pocock skills 调研全部推荐项（重点架构体检后半段）：独立流程硬化、
+  会话边界、技能增量（retro/pr/triage/wizard/implement-spec）、config/口径同步。

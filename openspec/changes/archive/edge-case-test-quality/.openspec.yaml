@@ -1,0 +1,16 @@
+schema: spec-driven
+name: edge-case-test-quality
+created: 2026-10-10T00:00:00+08:00
+status: archived
+capabilities:
+  - name: test-quality
+    description: >
+      新增「边界类清单」（空/缺失、边界值、越界/超限、非法/畸形、重复/乱序、失败注入、并发/幂等）
+      作为极端场景的唯一权威定义点；对既有「验收样本集」施加**边界类覆盖义务**
+      （每个本 change 新增/修改的 seam 须按适用类成组覆盖，判据形态 = R↔E 差集为空）；
+      对边界类测试施加**可证伪证据义务**（种入缺陷 → 必红 → 回滚，证据 = 命令 + 输出）。
+      分级严格二分：清单齐备/覆盖差集/证据存在性为 fatal，场景"是否真有意义"为 advisory。
+  - name: gate-quality
+    description: >
+      更新（delta）：Phase 2 质检核对清单增列 test-quality 的两项 fatal 核对项；
+      新增验证项与其双向样本；其余 Requirement 不变。

@@ -1,0 +1,12 @@
+schema: spec-driven
+name: scope-closure
+created: 2026-09-23T10:53:00+08:00
+status: archived
+capabilities:
+  - name: scope-closure
+    description: >
+      范围闭包与声明完备性：为「源材料 -> 范围」补上闭包判据（五条子判据：整条闭包 / 叶子粒度 /
+      交付核对 / 推迟升级 / 原理上限的显式登记），并由校验器新增 scope 子命令判定与计数；
+      同时补齐三处静默丢失与调度层剩余的声明缺口：Phase 2 对抗性语义维度（按可机械化程度分级）、
+      Routing Rules 的多行命中消解、编排者的双重定位与其报告形状、派发载荷补「上游产物」条目、
+      Phase 1 双产出者的派发顺序判据、时序判据不以文件时间戳为判据。

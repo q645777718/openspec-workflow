@@ -1,0 +1,25 @@
+# ADC-R8-2 / T05 sync verify
+
+revision=<os._wrap_close object at 0x101c35010>
+三处 probing:
+/Users/mjl/Documents/project/openspec-workflow-work/openspec-workflow-master/agents/testing-integration.md: HIT
+/Users/mjl/.cursor/openspec-workflow/agents/testing-integration.md: HIT
+/Users/mjl/.zcode/workspace/default/openspec-workflow/agents/testing-integration.md: HIT
+
+Skill headers:
+- ~/.cursor/skills/sdd/SKILL.md contains sdd-agent-delivery-chain
+- ~/.zcode/skills/openspec-sdd/SKILL.md contains sdd-agent-delivery-chain
+
+delivery-chain:
+✅ delivery-chain: PASS
+       需求拆解模板: OK
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=16 与文件数一致: OK
+
+✅ 1/1 通过

@@ -1,0 +1,11 @@
+schema: spec-driven
+change: codegraph-architect-impact
+status: archived
+created: 2026-11-05
+summary: >
+  将 CodeGraph 挂入 Phase 1 与架构体检：架构/跨 seam 改动须产出可复跑结构影响面证据；
+  工具链以钉死版本 + bootstrap + 本地可再生索引保证迁移性（不 vendor 引擎源码）。
+capabilities:
+  - name: codegraph-architect-impact
+    description: 结构影响面证据义务 + CodeGraph 迁移契约 + 薄技能挂载
+archived_at: 2026-11-05

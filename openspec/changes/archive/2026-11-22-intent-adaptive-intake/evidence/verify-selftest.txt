@@ -1,0 +1,72 @@
+# selftest — 2026-11-22T20:22+0800
+$ python3 scripts/verify.py selftest
+exit=0
+--- stdout ---
+量具自证（root=/Users/amireux/Documents/project/openspec-workflow）
+✅ selftest 好样本全过（32 项检查）
+✅ selftest 模板报告字段可解析：qc-report
+✅ selftest 模板报告字段可解析：review-report
+✅ selftest _field 可选括号说明可解析
+✅ selftest seed 夹具进度计数为 1
+✅ selftest 抓住：移除活动 change 的 design.md（未申报）→ completion 必须失败
+✅ selftest 抓住：申报段未覆盖被删成员 → completion 仍必须失败
+✅ selftest 抓住：台账 pass 行 verified=false → workpad 必须失败
+✅ selftest 抓住：删去台账 verified 列 → workpad 必须失败
+✅ selftest 抓住：从 Phase 2 清单删去『边界类覆盖差集为空』→ test-quality 必须失败
+✅ selftest 抓住：删去词汇表『可证伪证据（测试）』条目 → test-quality 必须失败
+✅ selftest 抓住：破坏台账写入权整行 → experts 必须失败
+✅ selftest 抓住：移除『不适用』文件的义务归属句 → experts 必须失败
+✅ selftest 抓住：插入清单外技能计数 → skill-count 必须失败
+✅ selftest 抓住：改动技能库一个字节 → skills 必须失败
+✅ selftest 抓住：篡改副本派生标记 → revision 必须失败
+✅ selftest 抓住：抹掉副本标记的反引号（格式不符）→ revision 必须失败
+✅ selftest 抓住：让两份副本不一致 → copies 必须失败
+✅ selftest 抓住：让某 Requirement 失去唯一验证行 → specs 必须失败
+✅ selftest 抓住：破坏章节行首锚定 → specs 必须失败
+✅ selftest 抓住：删掉审查员的排他声明 → experts 必须失败
+✅ selftest 抓住：删掉实现专家的 upgrade 键（标记腐烂）→ experts 必须失败
+✅ selftest 抓住：删掉作用域内专家的简化标记整句 → experts 必须失败
+✅ selftest 抓住：改动被审产物集成员一个字符 → workpad 必须失败（drift）
+✅ selftest 抓住：QAS 的 fitness check 不可执行 → architecture 必须失败
+✅ selftest 抓住：架构关键 ADR 缺 Revisit Triggers → architecture 必须失败
+✅ selftest 抓住：W0 DoD 层不是 L3 → guard 必须失败
+✅ selftest 抓住：删掉 context manifest → guard 必须失败
+✅ selftest 抓住：门禁记录结论置为 return 却不给返工模式 → workpad 必须失败
+✅ selftest 抓住：门禁记录时间戳不可解析 → workpad 必须失败
+✅ selftest 抓住：把报告的结论改为枚举外取值 → reports 必须失败
+✅ selftest 抓住：从命令表删去一行 → commands 必须失败（判据不可达）
+✅ selftest 抓住：从范围表删去一条源条目 → scope 必须失败（静默丢失）
+✅ selftest 抓住：已交付行缺交付落点 → scope 必须失败
+✅ selftest 抓住：删掉报告的『被审产物集』字段 → reports 必须失败
+✅ selftest 抓住：台账写入表外 row-id 的下一跳 Command → dispatch 必须失败
+✅ selftest 抓住：有 design 却删掉质检报告 → reports 必须失败（R3）
+✅ selftest：共用清单 all_check_names ≡ ALL_CHECKS
+✅ selftest 抓住：--change 隔离（A 过 / 全扫 reports 失败）
+✅ selftest 抓住：G3 进度无关哈希 / 证据变更漂移
+✅ selftest 抓住：汇总三分计 + 双结论 + SKIP 不计通过
+✅ selftest 抓住：落地 glob 展开后 G3 哈希可算
+✅ selftest 能力补全正样本：clarify/assumptions/selection/coverage/standards/presence/intake/trace 全 PASS
+✅ selftest 抓住：删网格一行 → clarify FAIL
+✅ selftest 抓住：Missing 不写处置 → clarify FAIL
+✅ selftest 抓住：问题卡缺选 A/B 后果 → clarify FAIL
+✅ selftest 抓住：删除一个候选 → selection FAIL
+✅ selftest 抓住：改加权分数字 → selection FAIL
+✅ selftest 抓住：删除 ADR 的 Revisit Triggers → selection FAIL
+✅ selftest 抓住：高风险需求无负样本 → coverage FAIL
+✅ selftest 抓住：删除 standards/java.md 一节 → standards FAIL
+✅ selftest 抓住：网格维度名改错 → clarify FAIL
+✅ selftest 抓住：类型必答维度 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：API 面必答维 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：画像必答维度 Missing 无处置 → intake strict FAIL
+✅ selftest 抓住：trace 缺 REQ 行 → trace strict FAIL
+✅ selftest intake 非 strict：PASS + ADVISORY 行
+✅ selftest 抓住：presence designed 缺 selection → FAIL
+✅ selftest 抓住：presence in-progress 缺 coverage → FAIL
+✅ selftest 抓住：presence status 缺失 → FAIL
+✅ selftest 抓住：presence+selection N/A 双 PASS
+✅ selftest 抓住：presence+coverage N/A 双 PASS
+✅ selftest 抓住：selection 空 N/A 理由 → FAIL
+✅ selftest 抓住：coverage 空 N/A 理由 → FAIL
+
+--- stderr ---
+

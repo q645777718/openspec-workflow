@@ -1,0 +1,611 @@
+# verify-final.log attempt=2 — after 5 gate rows
+# generated=2026-11-22T21:08:18+0800
+# NOT under evidence/**
+
+========================================================================
+$ python3 scripts/verify.py revision
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 8a44afb1d437
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 8a44afb1d437
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py workpad --change architecture-fitness-gates
+exit=0
+--- stdout ---
+  ✅ workpad: PASS
+       核对 5 行门禁记录（1 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/architecture-fitness-gates/workpad.md）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py architecture-fitness --strict --change architecture-fitness-gates
+exit=0
+--- stdout ---
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py all --change architecture-fitness-gates
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 8a44afb1d437
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 8a44afb1d437
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 architecture-fitness-gates 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change architecture-fitness-gates: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       architecture-fitness-gates T00 refactor=done: OK
+       architecture-fitness-gates T01 refactor=done: OK
+       architecture-fitness-gates T02 refactor=done: OK
+       architecture-fitness-gates T03 refactor=done: OK
+       architecture-fitness-gates T04 refactor=done: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change architecture-fitness-gates human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change architecture-fitness-gates 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change architecture-fitness-gates 业务落地映射: 核 5 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 25 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 5 行门禁记录（1 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/architecture-fitness-gates/workpad.md）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+  ✅ scope: PASS
+       核对 3 份提案的闭包（跨 30 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+  ✅ guard: PASS
+       核对 1 个活动 change
+       openspec/changes/architecture-fitness-gates：W0 声明 N/A（需在验收时核对理由）
+  ✅ metrics: PASS
+       openspec/changes/architecture-fitness-gates/workpad.md：进度 4 条 / 耗时合计 0 min / attempt>1 4 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 36 个 / 命令表列出 36 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       architecture-fitness-gates: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       architecture-fitness-gates/clarify.md: checked
+  ✅ assumptions: PASS
+       architecture-fitness-gates/assumptions.md: 4 行
+  ✅ selection: PASS
+       N/A: 无独立架构运行时选型；沿用既有校验器标准库实现（扩展 `verify.py` + 模板）
+  ✅ coverage: PASS
+       openspec/changes/architecture-fitness-gates/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-FIT', 'REQ-SEAM', 'REQ-ADR', 'REQ-WIRE', 'REQ-TPL']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       architecture-fitness-gates: status=designed 必需文件齐全
+  ✅ intake: PASS
+       architecture-fitness-gates/clarify.md: profile=ok reqs=5
+  ✅ trace: PASS
+       openspec/changes/architecture-fitness-gates/requirement-trace.md (G2): 5 行
+       openspec/changes/architecture-fitness-gates/evidence/requirement-trace.md (G3): 5 行
+
+PASS=32 FAIL=0 SKIP=1
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py all --strict --change architecture-fitness-gates
+exit=0
+--- stdout ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 8a44afb1d437
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 8a44afb1d437
+  ⏭️  copies: SKIP
+       可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 architecture-fitness-gates 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change architecture-fitness-gates: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       architecture-fitness-gates T00 refactor=done: OK
+       architecture-fitness-gates T01 refactor=done: OK
+       architecture-fitness-gates T02 refactor=done: OK
+       architecture-fitness-gates T03 refactor=done: OK
+       architecture-fitness-gates T04 refactor=done: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change architecture-fitness-gates human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change architecture-fitness-gates 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change architecture-fitness-gates 业务落地映射: 核 5 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 25 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 5 行门禁记录（1 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/architecture-fitness-gates/workpad.md）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+  ✅ scope: PASS
+       核对 3 份提案的闭包（跨 30 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+  ✅ guard: PASS
+       核对 1 个活动 change
+       openspec/changes/architecture-fitness-gates：W0 声明 N/A（需在验收时核对理由）
+  ✅ metrics: PASS
+       openspec/changes/architecture-fitness-gates/workpad.md：进度 4 条 / 耗时合计 0 min / attempt>1 4 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 36 个 / 命令表列出 36 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       architecture-fitness-gates: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       architecture-fitness-gates/clarify.md: checked
+  ✅ assumptions: PASS
+       architecture-fitness-gates/assumptions.md: 4 行
+  ✅ selection: PASS
+       N/A: 无独立架构运行时选型；沿用既有校验器标准库实现（扩展 `verify.py` + 模板）
+  ✅ coverage: PASS
+       openspec/changes/architecture-fitness-gates/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-FIT', 'REQ-SEAM', 'REQ-ADR', 'REQ-WIRE', 'REQ-TPL']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       architecture-fitness-gates: status=designed 必需文件齐全
+  ✅ intake: PASS
+       architecture-fitness-gates/clarify.md: profile=ok reqs=5
+  ✅ trace: PASS
+       openspec/changes/architecture-fitness-gates/requirement-trace.md (G2): 5 行
+       openspec/changes/architecture-fitness-gates/evidence/requirement-trace.md (G3): 5 行
+
+PASS=32 FAIL=0 SKIP=1
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+
+========================================================================
+$ python3 scripts/verify.py all --json --change architecture-fitness-gates
+exit=0
+--- stdout ---
+{
+  "change_filter": "architecture-fitness-gates",
+  "pass": 32,
+  "fail": 0,
+  "skip": 1,
+  "rows": [
+    {
+      "check": "revision",
+      "status": "PASS",
+      "lines": [
+        "关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md",
+        "复算 revision = 8a44afb1d437",
+        "/Users/amireux/.zcode/skills/sdd/SKILL.md → 8a44afb1d437"
+      ]
+    },
+    {
+      "check": "copies",
+      "status": "SKIP",
+      "lines": [
+        "可用副本 < 2（找到 1 个）⇒ 跳过逐字节比对"
+      ]
+    },
+    {
+      "check": "skills",
+      "status": "PASS",
+      "lines": [
+        "基线文件数 = 80，当前 = 80"
+      ]
+    },
+    {
+      "check": "experts",
+      "status": "PASS",
+      "lines": [
+        "专家文件数 = 17",
+        "类 gate-grade: 17/17 命中（措辞变体 4 种）",
+        "类 blocked-brief: 17/17 命中（措辞变体 1 种）",
+        "类 rework-mode: 17/17 命中（措辞变体 2 种）",
+        "类 ledger-write-scope: 17/17 命中（措辞变体 1 种）",
+        "类 review-response: 17/17 命中（措辞变体 2 种）",
+        "类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）",
+        "类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）"
+      ]
+    },
+    {
+      "check": "delivery-chain",
+      "status": "PASS",
+      "lines": [
+        "需求拆解模板: OK",
+        "需求拆解跨能力交互节: OK",
+        "活动拆解 architecture-fitness-gates 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4, IX5)",
+        "design 条件强制: OK",
+        "契约联调样板: OK",
+        "契约测试一体化样板: OK",
+        "契约发布校验样板: OK",
+        "专家 testing-integration.md: OK",
+        "专家 integration-diagnosis.md: OK",
+        "专家 release-verification.md: OK",
+        "专家清单计数=17 与文件数一致: OK"
+      ]
+    },
+    {
+      "check": "skill-count",
+      "status": "PASS",
+      "lines": [
+        "扫描 4 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']"
+      ]
+    },
+    {
+      "check": "closed-loop",
+      "status": "PASS",
+      "lines": [
+        "AS 模板闭环 hop 节: OK",
+        "技能 business-closed-loop-check: OK",
+        "活动 change architecture-fitness-gates: 闭环 N/A — OK",
+        "无适用的活动闭环证据（仅模板/技能核对）"
+      ]
+    },
+    {
+      "check": "refactor-log",
+      "status": "PASS",
+      "lines": [
+        "技能 tdd-readability: OK",
+        "AGENTS.md RGR 覆盖声明: OK",
+        "WORKFLOW.md 含 refactor-log: OK",
+        "pinned 不含 tdd-readability: OK",
+        "architecture-fitness-gates T00 refactor=done: OK",
+        "architecture-fitness-gates T01 refactor=done: OK",
+        "architecture-fitness-gates T02 refactor=done: OK",
+        "architecture-fitness-gates T03 refactor=done: OK",
+        "architecture-fitness-gates T04 refactor=done: OK"
+      ]
+    },
+    {
+      "check": "human-brief",
+      "status": "PASS",
+      "lines": [
+        "human-brief 模板: OK",
+        "templates/proposal.md 扫读节: OK",
+        "templates/design.md 扫读节: OK",
+        "templates/tasks.md 扫读节: OK",
+        "活动 change architecture-fitness-gates human-brief 形状: OK"
+      ]
+    },
+    {
+      "check": "constituent-depth",
+      "status": "PASS",
+      "lines": [
+        "模板 constituent-depth.md: OK",
+        "活动 change architecture-fitness-gates 构成深度表形状: 核 7 行"
+      ]
+    },
+    {
+      "check": "business-landing",
+      "status": "PASS",
+      "lines": [
+        "拆解模板含业务落地映射: OK",
+        "活动 change architecture-fitness-gates 业务落地映射: 核 5 行"
+      ]
+    },
+    {
+      "check": "pinned-skills",
+      "status": "PASS",
+      "lines": [
+        "PINNED.md: OK",
+        "install-agent-runtime.sh: OK",
+        "源 /sdd (sdd): OK",
+        "源 /workflow-conductor (workflow-conductor): OK",
+        "源 /cross-capability-probe (cross-capability-probe): OK",
+        "源 /business-closed-loop-check (business-closed-loop-check): OK",
+        "挂载 sdd @ /Users/amireux/.cursor/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK",
+        "挂载 sdd @ /Users/amireux/.agents/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK",
+        "挂载 sdd @ /Users/amireux/.zcode/skills: OK",
+        "挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK",
+        "挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK",
+        "挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK"
+      ]
+    },
+    {
+      "check": "specs",
+      "status": "PASS",
+      "lines": [
+        "检查 25 份规约（共享 + 各 change delta，不含归档）"
+      ]
+    },
+    {
+      "check": "workpad",
+      "status": "PASS",
+      "lines": [
+        "核对 5 行门禁记录（1 份台账）",
+        "不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/architecture-fitness-gates/workpad.md）"
+      ]
+    },
+    {
+      "check": "reports",
+      "status": "PASS",
+      "lines": [
+        "核对 2 份报告（2 份命中）"
+      ]
+    },
+    {
+      "check": "scope",
+      "status": "PASS",
+      "lines": [
+        "核对 3 份提案的闭包（跨 30 份提案统计推迟次数）"
+      ]
+    },
+    {
+      "check": "architecture",
+      "status": "PASS",
+      "lines": [
+        "核对 1 份活动 design.md"
+      ]
+    },
+    {
+      "check": "architecture-fitness",
+      "status": "PASS",
+      "lines": [
+        "核对 1 个活动 change"
+      ]
+    },
+    {
+      "check": "guard",
+      "status": "PASS",
+      "lines": [
+        "核对 1 个活动 change",
+        "openspec/changes/architecture-fitness-gates：W0 声明 N/A（需在验收时核对理由）"
+      ]
+    },
+    {
+      "check": "metrics",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/architecture-fitness-gates/workpad.md：进度 4 条 / 耗时合计 0 min / attempt>1 4 次 / 门禁 return|blocked 0 次 / findings 0"
+      ]
+    },
+    {
+      "check": "commands",
+      "status": "PASS",
+      "lines": [
+        "子命令 36 个 / 命令表列出 36 行"
+      ]
+    },
+    {
+      "check": "dispatch",
+      "status": "PASS",
+      "lines": [
+        "派发表行数 = 9",
+        "architecture-fitness-gates: 无「下一跳 Command」数据行 ⇒ 形状核对无对象",
+        "合计 Command 行 = 0"
+      ]
+    },
+    {
+      "check": "test-quality",
+      "status": "PASS",
+      "lines": [
+        "术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）"
+      ]
+    },
+    {
+      "check": "acceptance-coverage",
+      "status": "PASS",
+      "lines": [
+        "术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范"
+      ]
+    },
+    {
+      "check": "completion",
+      "status": "PASS",
+      "lines": [
+        "核对 1 个活动 change（基线 6 项 + 按 status 追加）"
+      ]
+    },
+    {
+      "check": "clarify",
+      "status": "PASS",
+      "lines": [
+        "architecture-fitness-gates/clarify.md: checked"
+      ]
+    },
+    {
+      "check": "assumptions",
+      "status": "PASS",
+      "lines": [
+        "architecture-fitness-gates/assumptions.md: 4 行"
+      ]
+    },
+    {
+      "check": "selection",
+      "status": "PASS",
+      "lines": [
+        "N/A: 无独立架构运行时选型；沿用既有校验器标准库实现（扩展 `verify.py` + 模板）"
+      ]
+    },
+    {
+      "check": "coverage",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/architecture-fitness-gates/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-FIT', 'REQ-SEAM', 'REQ-ADR', 'REQ-WIRE', 'REQ-TPL']"
+      ]
+    },
+    {
+      "check": "standards",
+      "status": "PASS",
+      "lines": [
+        "standards/java.md: §1–§10 核对",
+        "review-checklist-java.md: 7 行"
+      ]
+    },
+    {
+      "check": "presence",
+      "status": "PASS",
+      "lines": [
+        "architecture-fitness-gates: status=designed 必需文件齐全"
+      ]
+    },
+    {
+      "check": "intake",
+      "status": "PASS",
+      "lines": [
+        "architecture-fitness-gates/clarify.md: profile=ok reqs=5"
+      ]
+    },
+    {
+      "check": "trace",
+      "status": "PASS",
+      "lines": [
+        "openspec/changes/architecture-fitness-gates/requirement-trace.md (G2): 5 行",
+        "openspec/changes/architecture-fitness-gates/evidence/requirement-trace.md (G3): 5 行"
+      ]
+    }
+  ]
+}
+
