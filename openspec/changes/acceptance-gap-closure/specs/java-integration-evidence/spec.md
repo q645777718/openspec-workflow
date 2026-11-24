@@ -23,12 +23,17 @@ status: spec'd
 
 ### R2 CodeGraph 结构取证
 
-SHALL 通过 CodeGraph 定位入口、调用链、状态/数据写入点与邻近测试，并保存实际命令输出；MUST 给出 impact 集合与实现 diff 集合的对账（matched / missing / extra）。
+SHALL 通过 CodeGraph 定位入口、调用链、状态/数据写入点与邻近测试，并保存实际命令输出；MUST 对账 impact 集合与实现 diff 集合：impact 中的文件必须是本次实际改动的文件；本次实际改动的既有文件必须出现在 impact 中；新增文件须分类列出。
 
-#### Scenario: 影响面缺失
+#### Scenario: 既有文件被改但 impact 未列出
 
-- **WHEN** impact 集合缺少 diff 中实际修改的文件
-- **THEN** 对账判 FAIL 并列出 missing
+- **WHEN** 实现改动了某个既有文件，而 impact 集合未包含它
+- **THEN** 对账判 FAIL 并列出该文件
+
+#### Scenario: impact 含未改动文件
+
+- **WHEN** impact 集合包含本次未改动的文件
+- **THEN** 对账判 FAIL 并指出多余项
 
 ### R3 分布式故障确定性
 

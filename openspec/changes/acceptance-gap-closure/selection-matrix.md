@@ -43,7 +43,7 @@
 
 ## 4. 敏感性
 
-A 与 D 的胜负取决于「离线可复跑」权重；即使该权重降到 3，A 仍胜（A=64 > D=62）。不敏感。
+A 与 D 的胜负取决于「离线可复跑」权重；即使该权重降到 3，A 仍胜（A=64 > D=55）。不敏感。
 
 ## 5. Kill criteria
 
@@ -59,7 +59,7 @@ A 与 D 的胜负取决于「离线可复跑」权重；即使该权重降到 3�
 
 ## 7. ADR（链接/决策/Consequences/Revisit Triggers）
 
-- **链接**: `docs/adr/0001-java-slice-embedded-kafka-h2.md`
+- **链接**: `docs/adr/0007-java-slice-embedded-kafka-h2.md`
 - **决策**: 选 A：Spring Boot 3.3.5 + 嵌入式 Kafka（spring-kafka-test 3.2.4）+ 文件型 H2。
 - **Consequences**: 接受 JDK 21 add-opens 配置与 broker 版本绑定；不用 Docker。
 - **Revisit Triggers**: 提供可用容器运行时，或需要生产同构 Kafka 版本。

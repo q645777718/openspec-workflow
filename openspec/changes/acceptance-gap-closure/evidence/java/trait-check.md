@@ -7,7 +7,7 @@
 |------|----------|------|
 | 异步消息 | 是 | `OrderEventConsumer` 用 `@KafkaListener` 消费真实嵌入式 broker；`evidence/java/integration-tests.txt` |
 | 共享持久状态 | 是 | `orders` / `processed_events` / `audit` 三张 H2 表；`src/main/resources/schema.sql` |
-| 多实例/多消费者 | 是 | `spring.kafka.listener.concurrency=2`；同一 eventId 投到分区 0 与 1（`twoConsumersNoDoubleApply`） |
+| 多消费者（同进程） | 是 | `spring.kafka.listener.concurrency=2`；同一 eventId 投到分区 0 与 1（`twoConsumersNoDoubleApply`）；非多进程/JVM |
 | 重试/重投 | 是 | 手动 ack + `DefaultErrorHandler(FixedBackOff(0,3))`；`rollbackThenRedeliverExactlyOnce` |
 | 重启 | 是 | 文件型 H2 + 两次 Spring context 启动（`restartKeepsStateAndAppliesOnce`） |
 

@@ -26,8 +26,8 @@ run() {
 
 cd "$root"
 if [ -d "$project/.codegraph" ]; then
-  run status codegraph status "$project"
   codegraph sync -q "$project" >/dev/null 2>&1 || true
+  run status codegraph status "$project"
 else
   run init codegraph init "$project" -y
   run status codegraph status "$project"

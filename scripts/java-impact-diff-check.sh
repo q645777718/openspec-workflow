@@ -18,6 +18,9 @@ diff_files="$(git -C "$root" diff --name-only "$base"...HEAD -- "$project" \
 
 missing="$(comm -23 <(printf '%s\n' "$impact") <(printf '%s\n' "$diff_files"))"
 extra="$(comm -13 <(printf '%s\n' "$impact") <(printf '%s\n' "$diff_files"))"
+modified_existing="$(git -C "$root" diff --name-only --diff-filter=M "$base"...HEAD -- "$project" \
+  | sed "s#^$project/##" | sort -u)"
+existing_missing="$(comm -23 <(printf '%s\n' "$modified_existing") <(printf '%s\n' "$impact"))"
 
 echo "impact files:"
 printf '  %s\n' $impact
@@ -31,6 +34,12 @@ fail=0
 if [ -n "$missing" ]; then
   echo "FAIL: CodeGraph reported affected files that are not in the diff: $missing" >&2
   fail=1
+fi
+if [ -n "$existing_missing" ]; then
+  echo "FAIL: pre-existing files were modified but are absent from impact: $existing_missing" >&2
+  fail=1
+else
+  echo "pre-existing modified files absent from impact: <empty>"
 fi
 
 check() {

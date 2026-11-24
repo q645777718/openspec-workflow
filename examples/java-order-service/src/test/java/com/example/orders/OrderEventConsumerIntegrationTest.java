@@ -2,6 +2,7 @@ package com.example.orders;
 
 import com.example.orders.domain.OrderEvent;
 import com.example.orders.repo.AuditRepository;
+import com.example.orders.repo.DeliveryLogRepository;
 import com.example.orders.repo.OrderRepository;
 import com.example.orders.repo.ProcessedEventRepository;
 import org.awaitility.Awaitility;
@@ -40,6 +41,8 @@ class OrderEventConsumerIntegrationTest {
     ProcessedEventRepository processed;
     @Autowired
     AuditRepository audit;
+    @Autowired
+    DeliveryLogRepository delivery;
 
     KafkaTemplate<String, String> template;
 
@@ -62,14 +65,18 @@ class OrderEventConsumerIntegrationTest {
 
     @Test
     void duplicateDeliveryAppliedOnce() throws Exception {
-        OrderEvent e = new OrderEvent("evt-dup-1", "ORD-DUP", "PAID", 2);
-        TestKafka.send(template, "order.status.events", 0, "ORD-DUP", e);
-        TestKafka.send(template, "order.status.events", 0, "ORD-DUP", e);
+        // Same eventId delivered twice; the second carries a newer version so the
+        // version guard alone could not mask a missing idempotency check.
+        TestKafka.send(template, "order.status.events", 0, "ORD-DUP",
+                new OrderEvent("evt-dup-1", "ORD-DUP", "PAID", 2));
+        TestKafka.send(template, "order.status.events", 0, "ORD-DUP",
+                new OrderEvent("evt-dup-1", "ORD-DUP", "SHIPPED", 3));
 
         Awaitility.await().atMost(TestKafka.timeout()).pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
-                    assertThat(orders.find("ORD-DUP").status()).isEqualTo("PAID");
+                    assertThat(delivery.countForOrder("ORD-DUP")).isEqualTo(2);
                     assertThat(audit.countApplied("ORD-DUP")).isEqualTo(1);
+                    assertThat(orders.find("ORD-DUP").status()).isEqualTo("PAID");
                 });
     }
 
@@ -98,9 +105,10 @@ class OrderEventConsumerIntegrationTest {
 
         Awaitility.await().atMost(TestKafka.timeout()).pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
-                    assertThat(orders.find("ORD-MULTI").status()).isEqualTo("PAID");
+                    assertThat(delivery.countForOrder("ORD-MULTI")).isEqualTo(2);
                     assertThat(audit.countApplied("ORD-MULTI")).isEqualTo(1);
                     assertThat(processed.countForOrder("ORD-MULTI")).isEqualTo(1);
+                    assertThat(orders.find("ORD-MULTI").status()).isEqualTo("PAID");
                 });
     }
 

@@ -28,13 +28,13 @@
 [INFO] -------------------------------------------------------
 [INFO] Running com.example.orders.OrderEventConsumerIntegrationTest
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.345 s -- in com.example.orders.OrderEventConsumerIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.588 s -- in com.example.orders.OrderEventConsumerIntegrationTest
 [INFO] Running com.example.orders.WalkingSkeletonTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.884 s -- in com.example.orders.WalkingSkeletonTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.931 s -- in com.example.orders.WalkingSkeletonTest
 [INFO] Running com.example.orders.RestartRecoveryTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.014 s -- in com.example.orders.RestartRecoveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.107 s -- in com.example.orders.RestartRecoveryTest
 [INFO] Running com.example.orders.OrderStatusServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in com.example.orders.OrderStatusServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.example.orders.OrderStatusServiceTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -43,6 +43,6 @@ OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader clas
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  11.235 s
-[INFO] Finished at: 2026-11-24T14:36:39+08:00
+[INFO] Total time:  12.238 s
+[INFO] Finished at: 2026-11-24T14:52:58+08:00
 [INFO] ------------------------------------------------------------------------

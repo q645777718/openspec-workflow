@@ -2,14 +2,13 @@
 
 **Change**: `acceptance-gap-closure`
 **Owner**: `engineering-software-architect`
-**范围权威**: `proposal.md` / `design.md` / ADR-0001
+**范围权威**: `proposal.md` / `design.md` / ADR-0007
 
 ## 1. Context / Container（C4）
 
 ```text
 [测试生产者] → [嵌入式 Kafka broker] → [OrderEventConsumer] → [OrderStatusService]
                                                               → [OrderRepository / ProcessedEventRepository / AuditRepository] → [H2 file DB]
-[运维/测试] → [OrderQueryController] → [OrderStatusService(只读)] → [H2]
 [评审人] → [eval/intent runner] → [blind inputs + answer key]
 [维护者] → [verify.py] → [evidence/*]
 ```
@@ -30,7 +29,7 @@ Producer → Kafka → Consumer(手动 ack)
 
 ## 3. 数据所有权与一致性边界
 
-`orders` 的状态写权威在 `OrderStatusService`；`processed_events` 只由消费者写；`audit` 只追加。跨边界一致性模型 = 单库单事务（强一致）；无跨服务双写。
+`orders` 的状态写权威在 `OrderStatusService`（只由 Kafka 消费者触发）；`processed_events` 只由消费者写；`audit` 只追加。跨边界一致性模型 = 单库单事务（强一致）；无跨服务双写。
 
 ## 4. 失败模式与降级
 

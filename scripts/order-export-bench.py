@@ -18,6 +18,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=20)
     ap.add_argument("--rows", type=int, default=100_000)
+    ap.add_argument("--max-p95", type=float, default=30.0)
     ap.add_argument("--out", default=os.path.join(
         ROOT, "openspec", "changes", "acceptance-gap-closure", "evidence", "perf",
         "order-export-100k.json"))
@@ -30,9 +31,9 @@ def main() -> int:
         os.makedirs(os.path.dirname(args.out), exist_ok=True)
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
-    ok = result["p95_seconds"] <= 30.0
+    ok = result["p95_seconds"] <= args.max_p95
     print(f"\nP95={result['p95_seconds']}s samples={result['samples']} "
-          f"rows={result['rows']} => {'PASS' if ok else 'FAIL'}", file=sys.stderr)
+          f"rows={result['rows']} max_p95={args.max_p95}s => {'PASS' if ok else 'FAIL'}", file=sys.stderr)
     return 0 if ok else 1
 
 

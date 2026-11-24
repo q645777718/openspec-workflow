@@ -13,5 +13,5 @@ src/test/java/com/example/orders/OrderStatusServiceTest.java
   method      rejectsOlderVersion:52
 
 src/main/java/com/example/orders/messaging/OrderEventConsumer.java
-  method      onMessage:26
+  method      onMessage:30
 

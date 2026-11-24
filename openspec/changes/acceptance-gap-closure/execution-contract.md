@@ -68,7 +68,7 @@
 
 #### 改中走真实入口（必填）
 
-- **失败用例（调用方）**: `OrderStatusServiceTest#rejectsOlderVersion` + 红输出指针 `evidence/java/red.txt`
+- **失败用例（调用方）**: `OrderStatusServiceTest#rejectsOlderVersion` + 红输出指针 `evidence/mutation/version-guard.txt`
 - **实现后**: 正常 `mvn -B -Dtest=OrderStatusServiceTest#appliesNewerVersion test`；失败 `... #rejectsOlderVersion test`；输出指针 `evidence/java/green.txt`
 - **改接口**: `N/A: 新增内部接口，无外部消费者`
 - **改状态**: `mvn -B -Dtest=OrderStatusServiceTest test` 后查询 H2 断言 version/审计
@@ -81,8 +81,8 @@
 
 ## 3. T02 — Java 消费者与查询入口
 
-- **Title**: `@KafkaListener` 手动 ack + 单事务 + 查询入口
-- **What it delivers**: `OrderEventConsumer`；`OrderQueryController` 只读查询；端到端测试。
+- **Title**: `@KafkaListener` 手动 ack + 单事务
+- **What it delivers**: `OrderEventConsumer`（唯一写入口）+ 端到端测试；无 HTTP 查询入口（Non-Goal）。
 - **Blocked by**: T01
 - **Status**: ready-for-agent
 - **执行者**: `engineering-backend-architect`
@@ -90,7 +90,6 @@
 - **DoD 层**: L3
 - **落地文件集**:
   - `examples/java-order-service/src/main/java/com/example/orders/messaging/OrderEventConsumer.java`
-  - `examples/java-order-service/src/main/java/com/example/orders/api/OrderQueryController.java`
   - `examples/java-order-service/src/main/resources/application.yml`
   - `examples/java-order-service/src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java`
 - **AS refs**: AS-JIE-1, AS-JIE-3
@@ -107,7 +106,7 @@
 
 #### 改中走真实入口（必填）
 
-- **失败用例（调用方）**: `WalkingSkeletonTest` 扩展为真实入口调用 + 红输出 `evidence/java/red.txt`
+- **失败用例（调用方）**: `WalkingSkeletonTest` 扩展为真实入口调用 + 红输出 `evidence/mutation/version-guard.txt`
 - **实现后**: 正常 `mvn -B -Dtest=WalkingSkeletonTest test`；失败 `mvn -B -Dtest=OrderEventConsumerIntegrationTest#rejectsMalformedEvent test`
 - **改接口**: Kafka 事件契约由集成测试断言（`N/A: 无 HTTP 契约变更`）
 - **改状态**: 查询入口读回状态断言
@@ -148,7 +147,7 @@
 
 #### 改中走真实入口（必填）
 
-- **失败用例（调用方）**: 五个用例先红（无幂等/守卫时）；红输出 `evidence/java/red-fault.txt`
+- **失败用例（调用方）**: 五个用例先红（无幂等/守卫时）；红输出 `evidence/mutation/idempotency-integration.txt`
 - **实现后**: 正常 `mvn -B -Dtest=OrderEventConsumerIntegrationTest test`；失败 `mvn -B -Dtest=RestartRecoveryTest#rollbackThenRedeliverExactlyOnce test`
 - **改接口**: `N/A: 未改接口`
 - **改状态**: 断言 processed 行数与审计计数
@@ -344,7 +343,7 @@
 
 #### 改中走真实入口（必填）
 
-- **失败用例（调用方）**: `verify.py test-evidence --strict` 在「是+planned」时 FAIL；红输出 `evidence/gates/test-evidence-red.txt`
+- **失败用例（调用方）**: `verify.py test-evidence --strict` 在「是+planned」时 FAIL；红输出 `evidence/gates/test-evidence-mutation.txt`
 - **实现后**: 正常 `python3 scripts/verify.py test-evidence --strict` PASS；失败 变异行 FAIL
 - **改接口**: `N/A`
 - **改状态**: `N/A`

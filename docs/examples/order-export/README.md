@@ -1,7 +1,7 @@
 # 样例：订单导出（order-export）
 
 本目录用「运营在订单列表筛选后导出 CSV」把能力补全模板填满，供对照与套用。  
-**已由 Change E（`order-export-dogfood`）升级为真实 change**：可运行参考实现 + 19 个 unittest + 定向变异 + 四判据证据。本目录保留填写示范与导航；真实执行证据见该 change。
+**已由 Change E（`order-export-dogfood`）升级为真实 change**：可运行参考实现 + 20 个 unittest（含 100k 基准）+ 定向变异 + 四判据证据。本目录保留填写示范与导航；真实执行证据见该 change。
 
 - 狗粮归档：[`openspec/changes/archive/2026-11-24-order-export-dogfood/`](../../../openspec/changes/archive/2026-11-24-order-export-dogfood/)
 - 自检：`python3 scripts/verify.py all`（归档后活动扫描为 0，历史证据见上方归档）
@@ -37,7 +37,7 @@
 | `review-checklist-java.md` | 对照本样例的审查行 |
 | `adr/0001-order-export.md` | 选型 ADR（同步流式） |
 | `examples/order_export/order_export.py` | Change E 的可运行参考实现（非生产代码） |
-| `examples/order_export/tests/test_order_export.py` | 19 个 unittest |
+| `examples/order_export/tests/test_order_export.py` | 20 个 unittest（含 100k P95） |
 | `scripts/dogfood-order-export-mutation.py` | 定向变异：去掉状态版本守卫，指定用例变红 |
 
 ## 如何套到自己的需求

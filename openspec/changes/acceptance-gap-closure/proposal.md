@@ -116,3 +116,57 @@
 | 3 | 验收可测 | 意图识别是语义判断，如何机械验收？ | 机械核只验评分表完备与 run 记录；语义判定交评审人（REQ-1） |
 | 4 | 歧义表述 | 见 clarify §2′ 摘要：5 类 / 5 行 → Q1–Q4 | 已在 clarify 关闭（D1–D4） |
 | 5 | NFR | 100k/30s 到底测什么？ | 只测参考实现，服务端 P95 标 planned（REQ-7） |
+
+### 源材料条目清单
+
+- `X1`：任务 1 意图盲测
+- `X1a`：见 §5 源条目 X1a
+- `X1b`：见 §5 源条目 X1b
+- `X1c`：见 §5 源条目 X1c
+- `X1d`：见 §5 源条目 X1d
+- `X2`：任务 2 Java 闭环
+- `X2a`：见 §5 源条目 X2a
+- `X2b`：见 §5 源条目 X2b
+- `X2c`：见 §5 源条目 X2c
+- `X2d`：见 §5 源条目 X2d
+- `X2e`：见 §5 源条目 X2e
+- `X3`：任务 3 测试声明对账
+- `X3a`：见 §5 源条目 X3a
+- `X3b`：见 §5 源条目 X3b
+- `X3c`：见 §5 源条目 X3c
+- `X3d`：见 §5 源条目 X3d
+- `X4`：最终运行与验收报告
+- `X4a`：见 §5 源条目 X4a
+- `X4b`：见 §5 源条目 X4b
+- `X4c`：见 §5 源条目 X4c
+- `X4d`：见 §5 源条目 X4d
+- `X4e`：见 §5 源条目 X4e
+
+### 全量映射表
+
+| 源条目 | 内容 | 三态 | 落点/依据 |
+|---|---|---|---|
+| X1 | 任务 1 意图盲测 | 本次纳入 | 见子项 |
+| X1a | 见 §5 X1a | 本次纳入 | `acceptance-gap-closure` / T06 |
+| X1b | 见 §5 X1b | 本次纳入 | `acceptance-gap-closure` / T06 |
+| X1c | 见 §5 X1c | 本次纳入 | `acceptance-gap-closure` / T06 |
+| X1d | 见 §5 X1d | 本次纳入 | `acceptance-gap-closure` / T07 |
+| X2 | 任务 2 Java 闭环 | 本次纳入 | 见子项 |
+| X2a | 见 §5 X2a | 本次纳入 | `acceptance-gap-closure` / T01,T02 |
+| X2b | 见 §5 X2b | 本次纳入 | `acceptance-gap-closure` / T03,T04,T05 |
+| X2c | 见 §5 X2c | 本次纳入 | `acceptance-gap-closure` / T03 |
+| X2d | 见 §5 X2d | 本次纳入 | `acceptance-gap-closure` / T03 |
+| X2e | 见 §5 X2e | 本次纳入 | `acceptance-gap-closure` / W0,T01 |
+| X3 | 任务 3 测试声明对账 | 本次纳入 | 见子项 |
+| X3a | 见 §5 X3a | 本次纳入 | `acceptance-gap-closure` / T08 |
+| X3b | 见 §5 X3b | 本次纳入 | `acceptance-gap-closure` / T08 |
+| X3c | 见 §5 X3c | 本次纳入 | `acceptance-gap-closure` / T09 |
+| X3d | 见 §5 X3d | 本次纳入 | `acceptance-gap-closure` / T10 |
+| X4 | 最终运行与验收报告 | 本次纳入 | 见子项 |
+| X4a | 见 §5 X4a | 本次纳入 | `acceptance-gap-closure` / T10 |
+| X4b | 见 §5 X4b | 本次纳入 | `acceptance-gap-closure` / T10 |
+| X4c | 见 §5 X4c | 本次纳入 | `acceptance-gap-closure` / T10 |
+| X4d | 见 §5 X4d | 本次纳入 | `acceptance-gap-closure` / T10 |
+| X4e | 见 §5 X4e | 本次纳入 | `acceptance-gap-closure` / T10 |
+
+> **原理上限登记**：`输入不可枚举`（触发条件 = 源材料为散文且 Phase 0 未产出编号清单）；`源材料自身不完整`（触发条件 = 外部报告漏项，本判据只保证不丢已发现的条目）。

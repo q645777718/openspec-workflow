@@ -1,29 +1,29 @@
-mutated transaction: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.PWXmKqwSsO/src/main/java/com/example/orders/service/OrderStatusService.java
+mutated transaction: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.FhjGf71sKh/src/main/java/com/example/orders/service/OrderStatusService.java
 variant=transaction
 test=RestartRecoveryTest#rollbackThenRedeliverExactlyOnce
 maven_exit=1
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.064 s <<< FAILURE! -- in com.example.orders.RestartRecoveryTest
-[ERROR] com.example.orders.RestartRecoveryTest.rollbackThenRedeliverExactlyOnce -- Time elapsed: 1.409 s <<< FAILURE!
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.351 s <<< FAILURE! -- in com.example.orders.RestartRecoveryTest
+[ERROR] com.example.orders.RestartRecoveryTest.rollbackThenRedeliverExactlyOnce -- Time elapsed: 1.909 s <<< FAILURE!
 org.opentest4j.AssertionFailedError: 
 
-expected: 1
- but was: 0
+expected: 0
+ but was: 1
 	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
 	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
-	at com.example.orders.RestartRecoveryTest.rollbackThenRedeliverExactlyOnce(RestartRecoveryTest.java:92)
+	at com.example.orders.RestartRecoveryTest.rollbackThenRedeliverExactlyOnce(RestartRecoveryTest.java:99)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
 [ERROR] Failures: 
-[ERROR]   RestartRecoveryTest.rollbackThenRedeliverExactlyOnce:92 
-expected: 1
- but was: 0
+[ERROR]   RestartRecoveryTest.rollbackThenRedeliverExactlyOnce:99 
+expected: 0
+ but was: 1
 [ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project java-order-service: There are test failures.
 [ERROR] 
-[ERROR] Please refer to /private/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.PWXmKqwSsO/target/surefire-reports for the individual test results.
+[ERROR] Please refer to /private/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.FhjGf71sKh/target/surefire-reports for the individual test results.
 [ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 

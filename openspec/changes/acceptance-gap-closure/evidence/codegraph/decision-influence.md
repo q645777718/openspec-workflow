@@ -12,15 +12,15 @@
 
 ## 决策 2：唯一入口是 Kafka 消费者，查询入口是只读旁路
 
-- 查询：`codegraph callers applyEvent` → 5 个调用者：`OrderEventConsumer.onMessage` 与 4 个测试方法；`OrderQueryController` **不在**调用者中。
+- 查询：`codegraph callers applyEvent` → 5 个调用者：`OrderEventConsumer.onMessage` 与 4 个测试方法；无其它写入口。
 - 含义：状态写入口只有一个（消费者），查询控制器只依赖 repository；不需要为控制器加写路径或锁。
 - 结果：`twoConsumersNoDoubleApply` 用两个消费者实例覆盖并发写，控制器保持只读。
 
 ## 决策 3：影响面与 diff 对账
 
 - 查询：`codegraph impact applyEvent` → 3 个文件（service、service 测试、consumer）。
-- 对账：`scripts/java-impact-diff-check.sh` 证明 impact ⊆ diff；diff 中未被 impact 列出的文件均为 applyEvent 的**正向依赖**（repos/domain/config/controller/build），已由脚本逐项列出。
-- 结果：没有「改了但 CodeGraph 不知道」的文件；也没有「CodeGraph 认为受影响但没改」的文件。
+- 对账：`scripts/java-impact-diff-check.sh` 证明 impact ⊆ diff，且“既有修改文件 ⊆ impact”（本次为空，因为切片全为新增）；diff 中未被 impact 列出的新增文件均为 applyEvent 的**正向依赖**（repos/domain/config/build），已由脚本逐项列出。
+- 结果：没有「CodeGraph 认为受影响但没改」的文件；对既有文件而言也没有「改了但 impact 未列出」的文件。
 
 ## 边界
 

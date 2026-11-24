@@ -1,6 +1,7 @@
 package com.example.orders.messaging;
 
 import com.example.orders.domain.OrderEvent;
+import com.example.orders.repo.DeliveryLogRepository;
 import com.example.orders.service.OrderStatusService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,10 +15,13 @@ public class OrderEventConsumer {
 
     private final ObjectMapper mapper;
     private final OrderStatusService service;
+    private final DeliveryLogRepository deliveryLog;
 
-    public OrderEventConsumer(ObjectMapper mapper, OrderStatusService service) {
+    public OrderEventConsumer(ObjectMapper mapper, OrderStatusService service,
+                              DeliveryLogRepository deliveryLog) {
         this.mapper = mapper;
         this.service = service;
+        this.deliveryLog = deliveryLog;
     }
 
     /**
@@ -26,6 +30,7 @@ public class OrderEventConsumer {
     @KafkaListener(topics = "${app.topic}", groupId = "${app.group}")
     public void onMessage(String payload, Acknowledgment ack) throws Exception {
         OrderEvent event = mapper.readValue(payload, OrderEvent.class);
+        deliveryLog.record(event.eventId(), event.orderId());
         service.applyEvent(event);
         ack.acknowledge();
     }

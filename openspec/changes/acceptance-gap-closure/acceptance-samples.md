@@ -6,12 +6,12 @@
 
 | 判据 | 层（L1/L2/L3） | VERIFY（可执行命令，或 `N/A` + 理由） | 正常路径（输入 → 预期） | 边界/异常路径（输入 → 预期） |
 |------|----------------|--------------------------------------|--------------------------|------------------------------|
-| AS-IBE-1 | L1 | `python3 eval/intent/runner/intent_eval.py validate --suite blind` | 12 行全填 → 退出 0 | 任一空 → 退出非零 |
+| AS-IBE-1 | L1 | `python3 eval/intent/runner/intent_eval.py validate --suite blind` | 13 行全填 → 退出 0 | 任一空 → 退出非零 |
 | AS-IBE-2 | L1 | `python3 eval/intent/runner/intent_eval.py stats` | 输出通过率/漏检/误报 | 缺 run 记录 → 拒绝统计 |
 | AS-IBE-3 | L1 | `python3 eval/intent/runner/intent_eval.py check-leakage` | 无泄漏 → 0 命中 | 注入答案串 → 命中并失败 |
 | AS-IBE-4 | L1 | `python3 eval/intent/runner/intent_eval.py validate --suite legacy` | 18 行全填 → 0 | 空缺 → 非零 |
 | AS-JIE-1 | L3 | `mvn -B test`（`examples/java-order-service`） | 全部测试绿 | 编译失败/用例失败 → 非零 |
-| AS-JIE-2 | L2 | `bash scripts/java-impact-diff-check.sh` | impact ⊇ diff 且无 extra | 缺/多 → 报告 FAIL |
+| AS-JIE-2 | L2 | `bash scripts/java-impact-diff-check.sh` | impact ⊆ diff；既有修改文件 ⊆ impact | 缺/多 → 报告 FAIL |
 | AS-JIE-3 | L2 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest test` | 重复/乱序 → 最终状态正确、副作用=1 | 去掉守卫 → 用例红 |
 | AS-JIE-4 | L3 | `mvn -B -Dtest=RestartRecoveryTest test` | 重启/回滚后恰好一次 | 非事务写 → 重复副作用 |
 | AS-JIE-5 | L1 | `python3 - <<'PY' ... PY`（见 `evidence/java/trait-check.md`） | 判定异步+共享状态+多消费者 | N/A 时须给理由 |

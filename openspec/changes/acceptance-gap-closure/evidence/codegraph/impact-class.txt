@@ -22,10 +22,10 @@ src/test/java/com/example/orders/OrderStatusServiceTest.java
   field       service:27
 
 src/main/java/com/example/orders/messaging/OrderEventConsumer.java
-  method      onMessage:26
+  method      onMessage:30
   namespace   com.example.orders.messaging:1
-  field       service:16
-  method      OrderEventConsumer:18
+  field       service:17
+  method      OrderEventConsumer:20
 
 
 method com.example.orders.service::OrderStatusService::OrderStatusService (java) — src/main/java/com/example/orders/service/OrderStatusService.java:19 — 1 affected symbols:

@@ -1,0 +1,6 @@
+test_impact_diff_detects_missing_file (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_detects_missing_file) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.092s
+
+OK

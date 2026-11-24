@@ -6,7 +6,7 @@ status: spec'd
 
 # Delta Spec: test-effectiveness-and-readability（本 change 增量）
 
-> 本文件只新增 R7/R8；既有 R1–R6 见 `openspec/specs/test-effectiveness-and-readability/spec.md`。同步时合并。
+> 本文件只新增 R7/R8；既有 R1–R6 见共享规约同名能力（test-effectiveness-and-readability）。同步时合并。
 
 ## Requirements
 
@@ -43,8 +43,8 @@ status: spec'd
 
 | 验证项 ID | 验证项 | 验证方式 | 通过判据 | 验证阶段 / 角色 | 分级 |
 |-----------|--------|----------|----------|-----------------|------|
-| TE-R7-1 | 声明与证据对账 | 命令执行（测试证据检查） | 矛盾即失败 | Phase 3 / 量具自证 | fatal |
-| TE-R8-1 | 未执行不计已验证 | 命令执行 + 审阅 | planned/N-A 不计通过 | Phase 3 / 量具自证 | fatal |
+| TE-R7-1 | 声明与证据对账 | 命令执行（测试证据检查） | 矛盾即失败 | Phase 3 / testing-integration | fatal |
+| TE-R8-1 | 未执行不计已验证 | 命令执行 + 审阅 | planned/N-A 不计通过 | Phase 3 / testing-integration | fatal |
 
 ## Definition of Done
 

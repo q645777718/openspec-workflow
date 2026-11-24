@@ -6,14 +6,14 @@ method com.example.orders.service::OrderStatusService::applyEvent (java) — src
 method      appliesNewerVersion
   src/test/java/com/example/orders/OrderStatusServiceTest.java:43
 
-method      onMessage
-  src/main/java/com/example/orders/messaging/OrderEventConsumer.java:26
-
 method      missingOrderIsRejected
   src/test/java/com/example/orders/OrderStatusServiceTest.java:71
 
 method      duplicateEventIdIsNotAppliedTwice
   src/test/java/com/example/orders/OrderStatusServiceTest.java:62
+
+method      onMessage
+  src/main/java/com/example/orders/messaging/OrderEventConsumer.java:30
 
 method      rejectsOlderVersion
   src/test/java/com/example/orders/OrderStatusServiceTest.java:52

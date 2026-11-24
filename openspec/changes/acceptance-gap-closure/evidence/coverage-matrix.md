@@ -8,7 +8,7 @@
 | 需求 ID | 等价类 | 边界/负样本 | 测试 ID | 层级 | 证据（命令+输出） | 状态 |
 |---------|--------|-------------|---------|------|-------------------|------|
 | REQ-1 | INV-2 | 负：评分表留空一行 → 拒绝统计 | T-IBE-01 | L1 | `python3 -m unittest tests.test_acceptance_gap_closure.IntentEvidenceTest.test_intent_rejects_empty_row -v` → OK | passing |
-| REQ-1 | INV-1 | 正：12 条盲测 + 18 条回归全填 | T-IBE-02 | L1 | `... IntentEvidenceTest.test_intent_runner_complete -v` → OK | passing |
+| REQ-1 | INV-1 | 正：13 条盲测 + 18 条回归全填 | T-IBE-02 | L1 | `... IntentEvidenceTest.test_intent_runner_complete -v` → OK | passing |
 | REQ-2 | INV-4 | 负：只有修后 PASS 无修前 FAIL → 不满足 | T-IBE-03 | L1 | `... test_known_miss_before_fail_after_pass -v` → OK（断言 before=FAIL） | passing |
 | REQ-2 | INV-4 | 正：修前 FAIL、修后 PASS | T-IBE-04 | L1 | 同上 → OK（retest exit 0） | passing |
 | REQ-3 | INV-8 | 负：impact 含 diff 外文件 → 对账 FAIL | T-JIE-00 | L2 | `... JavaEvidenceTest.test_impact_diff_detects_missing_file -v` → OK | passing |
@@ -28,4 +28,4 @@
 | REQ-8 | INV-9 | 负：planned 计为通过 → selftest 抓住 | T-TER-03 | L2 | `python3 scripts/verify.py selftest`；owner=testing-integration；处置=selftest 负样本 | gap |
 | REQ-8 | INV-9 | 正：`test-evidence --strict` 绿 | T-TER-04 | L2 | `python3 scripts/verify.py test-evidence --strict` → PASS | passing |
 | REQ-9 | — | 负：有 FAIL 仍写 all pass → 不成立 | T-AGC-01 | L3 | 验收报告逐项三态 + 分组汇总；owner=testing-integration；处置=报告核对 | gap |
-| REQ-9 | — | 正：五项运行产物落盘 | T-AGC-02 | L3 | `... ClaimsEvidenceTest.test_acceptance_artifacts_present -v` → OK | passing |
+| REQ-9 | — | 正：五项运行产物落盘 | T-AGC-02 | L3 | 产物落盘后由 `test_acceptance_artifacts_present` 核对；owner=testing-integration；处置=证据未齐前保持 gap | gap |

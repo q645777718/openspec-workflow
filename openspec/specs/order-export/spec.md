@@ -91,7 +91,7 @@ status: synced
 
 ## Acceptance Criteria
 
-- **AC1**：19 个 unittest 全绿。
+- **AC1**：20 个 unittest 全绿（含 100k 参考实现 P95 基准）。
 - **AC2**：定向变异（去掉状态版本守卫）使指定用例变红。
 - **AC3**：四个新判据在本 change 上实际 PASS。
 - **AC4**：全量校验 FAIL=0，证据含命令与输出。
@@ -112,7 +112,7 @@ status: synced
 ## Definition of Done
 
 - [x] 8 条 Requirement 都有验证行
-- [x] 19 个 unittest 全绿
+- [x] 20 个 unittest 全绿（含 100k 基准）
 - [x] 定向变异让指定用例变红
 - [x] 四个新判据 PASS
 - [x] 全量校验 FAIL=0，证据含命令

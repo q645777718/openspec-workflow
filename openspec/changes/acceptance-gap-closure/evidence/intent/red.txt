@@ -1,0 +1,4 @@
+$ python3 eval/intent/runner/intent_eval.py validate --suite blind  # 变异：删去 B02 行
+FAIL: validate[blind] 校验未通过（1 项）
+  - B02: 评分表缺行
+exit=2

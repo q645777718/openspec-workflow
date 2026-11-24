@@ -6,7 +6,7 @@ status: spec'd
 
 # Delta Spec: order-export（本 change 增量）
 
-> 本文件只新增 R9（性能基准）；既有 R1–R8 见 `openspec/specs/order-export/spec.md`。同步时合并。
+> 本文件只新增 R9（性能基准）；既有 R1–R8 见共享规约同名能力（order-export）。同步时合并。
 
 ## Requirements
 

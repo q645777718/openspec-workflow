@@ -7,15 +7,15 @@ Project: /Users/mjl/Documents/project/openspec-workflow/examples/java-order-serv
 Index Statistics:
   Files:     20
   Nodes:     274
-  Edges:     373
-  DB Size:   0.79 MB
+  Edges:     378
+  DB Size:   0.84 MB
   Backend:   node:sqlite — built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  import          114
-  method          47
-  field           26
+  import          112
+  method          48
+  field           28
   constant        22
   file            19
   namespace       18
@@ -24,7 +24,6 @@ Nodes by Kind:
   enum            2
   function        1
   interface       1
-  route           1
 
 Files by Language:
   java            18

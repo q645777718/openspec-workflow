@@ -3,6 +3,7 @@ package com.example.orders;
 import com.example.orders.domain.OrderEvent;
 import com.example.orders.domain.OrderRecord;
 import com.example.orders.repo.AuditRepository;
+import com.example.orders.repo.DeliveryLogRepository;
 import com.example.orders.repo.OrderRepository;
 import com.example.orders.repo.ProcessedEventRepository;
 import com.example.orders.service.ApplyInterceptor;
@@ -65,8 +66,11 @@ class RestartRecoveryTest {
                     new OrderEvent(eventId, "ORD-RS", "PAID", 2));
 
             Awaitility.await().atMost(TestKafka.timeout()).pollInterval(Duration.ofMillis(200))
-                    .untilAsserted(() ->
-                            assertThat(ctx.getBean(AuditRepository.class).countApplied("ORD-RS")).isEqualTo(1));
+                    .untilAsserted(() -> {
+                        assertThat(ctx.getBean(DeliveryLogRepository.class).countForOrder("ORD-RS"))
+                                .isEqualTo(2);
+                        assertThat(ctx.getBean(AuditRepository.class).countApplied("ORD-RS")).isEqualTo(1);
+                    });
             assertThat(ctx.getBean(ProcessedEventRepository.class).countForOrder("ORD-RS")).isEqualTo(1);
             assertThat(orders.find("ORD-RS").version()).isEqualTo(2);
         }
@@ -84,6 +88,8 @@ class RestartRecoveryTest {
 
             Awaitility.await().atMost(TestKafka.timeout()).pollInterval(Duration.ofMillis(200))
                     .untilAsserted(() -> {
+                        assertThat(ctx.getBean(DeliveryLogRepository.class).countForOrder("ORD-RB"))
+                                .isEqualTo(2);
                         assertThat(ctx.getBean(OrderRepository.class).find("ORD-RB").status())
                                 .isEqualTo("PAID");
                         assertThat(ctx.getBean(AuditRepository.class).countApplied("ORD-RB"))

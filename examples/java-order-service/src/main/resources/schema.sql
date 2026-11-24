@@ -19,3 +19,10 @@ CREATE TABLE IF NOT EXISTS audit (
     detail     VARCHAR(512),
     created_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS delivery_log (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    event_id    VARCHAR(128) NOT NULL,
+    order_id    VARCHAR(64) NOT NULL,
+    received_at TIMESTAMP NOT NULL
+);

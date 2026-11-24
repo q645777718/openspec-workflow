@@ -24,6 +24,7 @@ diff - impact (new forward dependencies / build files; informational):
   src/test/java/com/example/orders/RestartRecoveryTest.java
   src/test/java/com/example/orders/TestKafka.java
   src/test/java/com/example/orders/WalkingSkeletonTest.java
+pre-existing modified files absent from impact: <empty>
 structural assertions:
   ok  entry consumer calls applyEvent
   ok  nearby test calls applyEvent

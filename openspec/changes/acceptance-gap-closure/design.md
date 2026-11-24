@@ -1,7 +1,7 @@
 # Design: acceptance-gap-closure
 
 **Change**: `acceptance-gap-closure`
-**范围权威**: `proposal.md` + Phase 0 决策 D1–D5 + ADR-0001/0002/0003
+**范围权威**: `proposal.md` + Phase 0 决策 D1–D5 + ADR-0007/0008/0009
 **前置假设**: A1（Maven 可达）、A2（嵌入式 Kafka 可启动）、A5（CodeGraph 可索引 Java）
 
 ## 0′. 扫读摘要
@@ -10,7 +10,7 @@
 |------|-------------------|
 | 架构一句话 | 证据生成（java/bench/intent）→ 证据落盘 → 校验器核对形状与矛盾 → 三态报告 |
 | 关键 seam | S1 消息消费边界；S2 持久化边界；S3 评测输入/答案边界 |
-| 难回退决策 | D1 Java 切片栈（ADR-0001）；D5 扩展既有校验器而非新增子命令（ADR-0003） |
+| 难回退决策 | D1 Java 切片栈（ADR-0007）；D5 扩展既有校验器而非新增子命令（ADR-0009） |
 | 人读 brief | 已与本设计同轮产出：`human-brief.md` |
 | 构成深度 | 权威见 `constituent-depth.md`；本设计只摘要 |
 | 业务落地 | 权威见拆解 §7；本设计 §3′ 说明机制如何支撑 |
@@ -37,7 +37,7 @@
 [order_export module] → [bench 20 samples] → [perf json] ───────────┘
 ```
 
-- Java 子系统：`OrderQueryController`（只读查询入口）→ `OrderStatusService.applyEvent`（幂等 + 版本单调 + 审计）→ `OrderRepository` / `ProcessedEventRepository` / `AuditRepository`（JdbcTemplate，文件型 H2）；`OrderEventConsumer`（`@KafkaListener`，手动 ack，单条事务）从嵌入式 Kafka 消费 `order.status.events`。
+- Java 子系统：`OrderEventConsumer`（唯一写入口）→ `OrderStatusService.applyEvent`（幂等 + 版本单调 + 审计）→ `OrderRepository` / `ProcessedEventRepository` / `AuditRepository`（JdbcTemplate，文件型 H2）；`OrderEventConsumer`（`@KafkaListener`，手动 ack，单条事务）从嵌入式 Kafka 消费 `order.status.events`。
 - 评测子系统：`eval/intent/` 的 blind 输入与 answer key 分离；runner 只做机械校验。
 - 对账子系统：`docs/examples/order-export/claims-ledger.md` + 活文档 test-strategy 三态 + 校验器矛盾判定。
 
@@ -74,17 +74,17 @@
 
 | Seam | 位置 | Interface 要点 | 删除测试 | 影响面证据（→ architecture-fitness） | 下游实现票 |
 |------|------|----------------|----------|--------------------------------------|-----------|
-| S1 | Kafka topic `order.status.events` | 事件字段 eventId/orderId/status/version；至少一次投递 | 删除消费者则乱序/重复用例失去入口 | `architecture-fitness` §3 行 S1 | T05,T08 |
-| S2 | H2 持久化 | 幂等键唯一；状态按版本写；审计只追加 | 删除 processed 表则重复用例失败 | §3 行 S2 | T06 |
-| S3 | 评测输入/答案 | blind 输入不含答案键内容；评分表结构固定 | 删除答案键则无法判分 | §3 行 S3 | T02 |
+| S1 | Kafka topic `order.status.events` | 事件字段 eventId/orderId/status/version；至少一次投递 | 删除消费者则乱序/重复用例失去入口 | `architecture-fitness` §3 行 S1 | T02,T03 |
+| S2 | H2 持久化 | 幂等键唯一；状态按版本写；审计只追加 | 删除 processed 表则重复用例失败 | §3 行 S2 | T01,T03 |
+| S3 | 评测输入/答案 | blind 输入不含答案键内容；评分表结构固定 | 删除答案键则无法判分 | §3 行 S3 | T06 |
 
 ## 5. Decision Records
 
 | 决策 | 候选 | 裁决 | 理由 | ADR |
 |------|------|------|------|-----|
-| Java 切片栈 | A/B/C | A | Docker 不可用；离线可跑 | ADR-0001 |
-| 盲测方法 | 自动判分 / 人工评分+机械校验 | 人工评分+机械校验 | 意图判断不可机械化为通过率 | ADR-0002 |
-| 校验器增强 | 新子命令 / 扩展 test-evidence | 扩展 test-evidence | 避免 AGENTS 规则层改动与运行时副本越界 | ADR-0003 |
+| Java 切片栈 | A/B/C | A | Docker 不可用；离线可跑 | ADR-0007 |
+| 盲测方法 | 自动判分 / 人工评分+机械校验 | 人工评分+机械校验 | 意图判断不可机械化为通过率 | ADR-0008 |
+| 校验器增强 | 新子命令 / 扩展 test-evidence | 扩展 test-evidence | 避免 AGENTS 规则层改动与运行时副本越界 | ADR-0009 |
 
 ## 6. Failure Modes and Blast Radius
 
@@ -156,12 +156,16 @@ CREATE TABLE audit (id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id VARCHAR NOT N
 ## 12. Landing Order
 
 1. W0：嵌入式 Kafka + H2 端到端跑通
-2. T05/T06：契约与持久化（幂等表、版本守卫）
-3. T07：消费者与查询入口
-4. T08：故障用例（重复/乱序/重启/回滚）
-5. T02–T04：意图评测资产与已知漏问复测
-6. T09–T11：对账、基准、校验器增强
-7. T12：最终运行与报告
+2. T01：契约与持久化（幂等表、版本守卫）
+3. T02：消费者（唯一写入口）
+4. T03：故障用例（重复/乱序/重启/回滚/多消费者）
+5. T04：Java 定向变异
+6. T05：CodeGraph 取证与影响面对账
+7. T06：意图评测资产与 runner
+8. T07：已知漏问复测
+9. T08：声明对账与归档勘误
+10. T09：100k 基准与性能用例
+11. T10：校验器增强、自证与最终运行
 
 ## 13. 质量属性覆盖自查
 

@@ -1,0 +1,23 @@
+
+P95=0.173539s samples=3 rows=100000 max_p95=1e-06s => FAIL
+{
+  "rows": 100000,
+  "samples": 3,
+  "csv_bytes": 5377941,
+  "min_seconds": 0.168962,
+  "p50_seconds": 0.172582,
+  "p95_seconds": 0.173539,
+  "max_seconds": 0.173539,
+  "durations_seconds": [
+    0.172582,
+    0.173539,
+    0.168962
+  ],
+  "env": {
+    "python": "3.14.0",
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_count": 18
+  },
+  "scope": "examples/order_export 参考实现（内存）；不代表服务端/BFF P95"
+}

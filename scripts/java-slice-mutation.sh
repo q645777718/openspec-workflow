@@ -7,8 +7,9 @@ variant="${1:-}"
 case "$variant" in
   version-guard) test_sel='OrderEventConsumerIntegrationTest#outOfOrderKeepsNewerStatus' ;;
   idempotency)   test_sel='OrderStatusServiceTest#duplicateEventIdIsNotAppliedTwice' ;;
+  idempotency-integration) test_sel='OrderEventConsumerIntegrationTest#duplicateDeliveryAppliedOnce' ;;
   transaction)   test_sel='RestartRecoveryTest#rollbackThenRedeliverExactlyOnce' ;;
-  *) echo "usage: $0 version-guard|idempotency|transaction" >&2; exit 2 ;;
+  *) echo "usage: $0 version-guard|idempotency|idempotency-integration|transaction" >&2; exit 2 ;;
 esac
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,11 +26,9 @@ s = open(svc, encoding="utf-8").read()
 if variant == "version-guard":
     assert "if (event.version() <= current.version())" in s
     s = s.replace("if (event.version() <= current.version())", "if (false)")
-elif variant == "idempotency":
+elif variant in ("idempotency", "idempotency-integration"):
     assert "if (processed.exists(event.eventId()))" in s
     s = s.replace("if (processed.exists(event.eventId()))", "if (false)")
-    s = s.replace("processed.tryInsert(event.eventId(), event.orderId());\n        return ApplyResult.REJECTED_STALE;",
-                  "processed.tryInsert(event.eventId(), event.orderId());\n            return ApplyResult.REJECTED_STALE;")
 elif variant == "transaction":
     assert "    @Transactional\n" in s
     s = s.replace("    @Transactional\n", "    // mutated: no @Transactional\n")
