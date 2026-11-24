@@ -1,0 +1,29 @@
+$ codegraph callees applyEvent -p examples/java-order-service
+
+Callees of "applyEvent" (8):
+
+method com.example.orders.service::OrderStatusService::applyEvent (java) — src/main/java/com/example/orders/service/OrderStatusService.java:37
+method      tryInsert
+  src/main/java/com/example/orders/repo/ProcessedEventRepository.java:23
+
+method      applied
+  src/main/java/com/example/orders/repo/AuditRepository.java:16
+
+method      afterStateWrite
+  src/main/java/com/example/orders/service/ApplyInterceptor.java:12
+
+method      exists
+  src/main/java/com/example/orders/repo/ProcessedEventRepository.java:16
+
+method      rejected
+  src/main/java/com/example/orders/repo/AuditRepository.java:22
+
+method      updateStatus
+  src/main/java/com/example/orders/repo/OrderRepository.java:38
+
+method      findForUpdate
+  src/main/java/com/example/orders/repo/OrderRepository.java:24
+
+enum        ApplyResult [references]
+  src/main/java/com/example/orders/service/ApplyResult.java:3
+

@@ -20,6 +20,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RUNNER = os.path.join(ROOT, "eval", "intent", "runner", "intent_eval.py")
 EVIDENCE = os.path.join(ROOT, "openspec", "changes", "archive",
                         "2026-11-24-acceptance-gap-closure", "evidence")
+# 归档 change 的 Java 切片起点。归档后 master...HEAD 已无差异，影响面对账
+# 必须相对该变更当时的基线提交复跑，否则会退化成“空 diff”而假失败。
+JAVA_CHANGE_BASE = "54a890f"
 
 
 def run(cmd, cwd=ROOT, env=None):
@@ -123,7 +126,8 @@ class ClaimCheckFailClosedTest(unittest.TestCase):
 
 class JavaEvidenceTest(unittest.TestCase):
     def test_impact_diff_reconciles(self):
-        proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh")])
+        proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh"),
+                    JAVA_CHANGE_BASE])
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("IMPACT-DIFF CHECK: PASS", proc.stdout)
 
@@ -136,7 +140,8 @@ class JavaEvidenceTest(unittest.TestCase):
                 fh.write("Impact of changing \"applyEvent\"\n\n"
                          "src/main/java/com/example/orders/service/OrderStatusService.java\n"
                          "src/main/java/com/example/orders/domain/NotInDiff.java\n")
-            proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh")],
+            proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh"),
+                        JAVA_CHANGE_BASE],
                        env={"CODEGRAPH_EVIDENCE_DIR": tmp})
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("not in the diff", proc.stderr + proc.stdout)

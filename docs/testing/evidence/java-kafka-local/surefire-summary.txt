@@ -1,0 +1,6 @@
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.400 s -- in com.example.orders.MultiConsumerInstanceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in com.example.orders.OrderStatusServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.154 s -- in com.example.orders.OrderEventConsumerIntegrationTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.810 s -- in com.example.orders.RestartRecoveryTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.725 s -- in com.example.orders.RebalanceContinuationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.575 s -- in com.example.orders.WalkingSkeletonTest

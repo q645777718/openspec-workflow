@@ -2,8 +2,12 @@ package com.example.orders;
 
 import com.example.orders.domain.OrderEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -11,6 +15,7 @@ import org.springframework.kafka.test.utils.KafkaTestUtils;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 /** 测试侧真实 Kafka 生产者（不发往 mock）。 */
@@ -40,5 +45,19 @@ final class TestKafka {
 
     static Duration timeout() {
         return Duration.ofSeconds(30);
+    }
+
+    /** Committed group offset for one partition, or -1 when no offset is committed yet. */
+    static long committedOffset(String brokers, String group, String topic, int partition)
+            throws Exception {
+        Properties props = new Properties();
+        props.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, brokers);
+        try (AdminClient admin = AdminClient.create(props)) {
+            Map<TopicPartition, OffsetAndMetadata> offsets =
+                    admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata()
+                            .get(10, TimeUnit.SECONDS);
+            OffsetAndMetadata value = offsets.get(new TopicPartition(topic, partition));
+            return value == null ? -1 : value.offset();
+        }
     }
 }

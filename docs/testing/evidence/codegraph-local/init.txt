@@ -1,0 +1,16 @@
+$ codegraph init examples/java-order-service -y
+┌  Initializing CodeGraph
+│
+◆  Initialized in /Users/amireux/Documents/project/openspec-workflow/examples/java-order-service
+│
+Scanning files...
+Parsing code...
+Resolving refs...
+Linking dynamic dispatch...
+│
+◆  Indexed 23 files
+│
+●  341 nodes, 481 edges in 164ms
+│
+└  Done
+

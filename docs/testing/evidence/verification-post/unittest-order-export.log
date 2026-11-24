@@ -1,0 +1,25 @@
+test_audit_entry_has_no_pii_body (test_order_export.OrderExportTests.test_audit_entry_has_no_pii_body) ... ok
+test_capacity_boundary_100k_exact (test_order_export.OrderExportTests.test_capacity_boundary_100k_exact) ... ok
+test_csv_bom_and_fixed_columns (test_order_export.OrderExportTests.test_csv_bom_and_fixed_columns) ... ok
+test_deadline_exceeded_408 (test_order_export.OrderExportTests.test_deadline_exceeded_408) ... ok
+test_empty_status_exports_all_tenant_rows (test_order_export.OrderExportTests.test_empty_status_exports_all_tenant_rows) ... ok
+test_export_writes_400_audit (test_order_export.OrderExportTests.test_export_writes_400_audit) ... ok
+test_export_writes_rejection_audit (test_order_export.OrderExportTests.test_export_writes_rejection_audit) ... ok
+test_export_writes_success_audit (test_order_export.OrderExportTests.test_export_writes_success_audit) ... ok
+test_filter_and_tenant_isolation (test_order_export.OrderExportTests.test_filter_and_tenant_isolation) ... ok
+test_formula_injection_escaped (test_order_export.OrderExportTests.test_formula_injection_escaped) ... ok
+test_formula_injection_plus_minus_at (test_order_export.OrderExportTests.test_formula_injection_plus_minus_at) ... ok
+test_invalid_number_400 (test_order_export.OrderExportTests.test_invalid_number_400) ... ok
+test_newer_status_wins (test_order_export.OrderExportTests.test_newer_status_wins) ... ok
+test_pii_requires_permission (test_order_export.OrderExportTests.test_pii_requires_permission) ... ok
+test_row_cap_413 (test_order_export.OrderExportTests.test_row_cap_413) ... ok
+test_semaphore_limit_and_release (test_order_export.OrderExportTests.test_semaphore_limit_and_release) ... ok
+test_stale_status_does_not_overwrite_new (test_order_export.OrderExportTests.test_stale_status_does_not_overwrite_new) ... ok
+test_total_range_filter (test_order_export.OrderExportTests.test_total_range_filter) ... ok
+test_unknown_field_400 (test_order_export.OrderExportTests.test_unknown_field_400) ... ok
+test_perf_100k_p95_under_30s (test_order_export.TestPerformanceBaseline.test_perf_100k_p95_under_30s) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 3.627s
+
+OK

@@ -21,6 +21,22 @@ python3 eval/intent/runner/intent_eval.py stats --suite all
 python3 eval/intent/runner/intent_eval.py retest known-miss
 ```
 
+## 决策缺口扫描（通用规则实现）
+
+B01/B11 的教训不能只写成案例答案。仓库提供一套**通用**的 Phase 0 预检：
+
+- [`templates/intent-decision-gap.md`](../../templates/intent-decision-gap.md)：资产/索引类与阶段产物类的通用决策维度、事实来源、风险/fatal 区分。
+- [`runner/decision_gap_guard.py`](runner/decision_gap_guard.py)：`scan` 判断需求是否触发缺口；`audit` 检查模型输出是否覆盖适用维度。
+- [`tests/test_intent_decision_guard.py`](../../tests/test_intent_decision_guard.py)：正例（应识别）与反例（不应机械追问）的自动化测试。
+
+```bash
+python3 eval/intent/runner/decision_gap_guard.py scan --requirement-file req.txt
+python3 eval/intent/runner/decision_gap_guard.py audit \
+  --requirement-file req.txt --output-file answer.md
+```
+
+`prepare` 已把上述通用维度注入盲测提示。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。
+
 ## 纪律
 
 1. runner **不判**「模型意图识别通过」；只校验资料完备与记录齐全。

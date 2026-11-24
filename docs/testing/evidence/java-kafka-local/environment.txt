@@ -1,0 +1,13 @@
+java:
+java version "21.0.11" 2026-04-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.11+9-LTS-211)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.11+9-LTS-211, mixed mode, sharing)
+maven:
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: /Users/amireux/.local/maven/apache-maven-3.9.16
+Java version: 21.0.11, vendor: Oracle Corporation, runtime: /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
+Default locale: zh_CN_#Hans, platform encoding: UTF-8
+docker:
+docker: not found
+codegraph:
+1.6.2

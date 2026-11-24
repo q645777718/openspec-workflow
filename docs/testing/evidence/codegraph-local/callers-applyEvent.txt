@@ -1,0 +1,20 @@
+$ codegraph callers applyEvent -p examples/java-order-service
+
+Callers of "applyEvent" (5):
+
+method com.example.orders.service::OrderStatusService::applyEvent (java) — src/main/java/com/example/orders/service/OrderStatusService.java:37
+method      appliesNewerVersion
+  src/test/java/com/example/orders/OrderStatusServiceTest.java:43
+
+method      missingOrderIsRejected
+  src/test/java/com/example/orders/OrderStatusServiceTest.java:71
+
+method      duplicateEventIdIsNotAppliedTwice
+  src/test/java/com/example/orders/OrderStatusServiceTest.java:62
+
+method      onMessage
+  src/main/java/com/example/orders/messaging/OrderEventConsumer.java:30
+
+method      rejectsOlderVersion
+  src/test/java/com/example/orders/OrderStatusServiceTest.java:52
+
