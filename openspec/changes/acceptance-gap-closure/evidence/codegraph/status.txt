@@ -8,7 +8,7 @@ Index Statistics:
   Files:     20
   Nodes:     274
   Edges:     379
-  DB Size:   0.88 MB
+  DB Size:   0.89 MB
   Backend:   node:sqlite — built-in (full WAL)
   Journal:   wal
 

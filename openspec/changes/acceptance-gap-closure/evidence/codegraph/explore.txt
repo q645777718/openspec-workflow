@@ -62,10 +62,10 @@ Found 23 symbols across 4 files.
 45	            return ApplyResult.DUPLICATE;
 46	        }
 47	        if (event.version() <= current.version()) {
-48	            audit.rejected(event, "stale_version");
-49	            if (!processed.tryInsert(event.eventId(), event.orderId())) {
-50	                return ApplyResult.DUPLICATE;
-51	            }
+48	            if (!processed.tryInsert(event.eventId(), event.orderId())) {
+49	                return ApplyResult.DUPLICATE;
+50	            }
+51	            audit.rejected(event, "stale_version");
 52	            return ApplyResult.REJECTED_STALE;
 53	        }
 54	        orders.updateStatus(event.orderId(), event.statusEnum().name(), event.version());

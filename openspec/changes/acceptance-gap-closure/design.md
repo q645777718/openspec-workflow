@@ -187,7 +187,7 @@ CREATE TABLE delivery_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, event_id VARCHA
 | 步 | 输入 | 处理 / 不变量 | 输出 | 失败分支 |
 |----|------|----------------|------|----------|
 | 1 | Kafka 事件 {eventId, orderId, status, version} | 校验字段完整；进事务 | 待处理 | 反序列化失败 → 错误处理器重试 3 次后跳过并记错误日志；无审计/DLQ（planned，见 claims-ledger） |
-| 2 | 同上 | 插入 processed_events；主键冲突即重复 | 首次/重复判定 | 重复 → 跳过并 ack |
+| 2 | 同上 | 行锁后查 processed_events 是否已存在；marker 最后写 | 首次/重复判定 | 重复 → 跳过并 ack |
 | 3 | 首次事件 | 读取当前 version；`incoming <= current` 则拒绝 | 应用或拒绝 | 乱序 → 审计 rejected + ack |
 | 4 | 应用事件 | 先记 delivery_log（每次投递）；更新 orders；追加 success 审计；写幂等标记 | 最终状态 | 异常 → 事务回滚 → 不 ack → 重投 |
 | 5 | 测试断言（仓储读回） | 只读 orders | 状态记录 | 不存在 → 空 |

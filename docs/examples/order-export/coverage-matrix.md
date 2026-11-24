@@ -13,7 +13,7 @@
 | REQ-ENCODE | BOM + 公式转义 | 负：`=SUM` 前缀转义 | T-ENC-01/T-ENC-02/T-ENC-03 | L1 | `... -k csv_bom` / `-k formula` → OK | passing |
 | REQ-PII | 有/无 PII 权限 | 负：无权限 403 | T-PII-01/T-PII-02 | L1 | `... -k pii` → OK | passing |
 | REQ-CAP | 100000 / 100001 | 负：超限 413 | T-CAP-01/T-CAP-02 | L1 | `... -k row_cap` / `-k capacity_boundary` → OK | passing |
-| REQ-PERF | 100k 参考实现 | 负：P95>30s 则失败 | T-PERF-01 | L2 | `... -k perf_100k` → OK；`scripts/order-export-bench.py --samples 20` → P95=0.208598s | passing |
+| REQ-PERF | 100k 参考实现 | 负：P95>30s 则失败 | T-PERF-01 | L2 | `... -k perf_100k` → OK；`scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` → P95=0.208598s | passing |
 | REQ-FAIL | deadline | 负：超时 408 | T-FAIL-01 | L1 | `... -k deadline` → OK | passing |
 | REQ-CONC | 5 路 / 第 6 路 | 负：第 6 路拒绝 | T-CONC-01 | L1 | `... -k semaphore` → OK | passing |
 | REQ-AUDIT | 审计字段 | 负：无 PII 正文 | T-AUDIT-01/T-AUDIT-02/T-AUDIT-03/T-AUDIT-04/T-AUDIT-05 | L1 | `... -k audit` → OK | passing |
