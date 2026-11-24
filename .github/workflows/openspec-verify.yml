@@ -1,0 +1,38 @@
+name: openspec-workflow-verify
+
+# 平台：GitHub Actions（ubuntu）。非 GitHub 的 CI 等价入口：
+#   python3 scripts/ci_check.py --config .openspec-ci.json
+# 退出码：0 = 必需项全部 PASS（允许项可为 NOT EVALUATED）；1 = FAIL；2 = 未评估。
+# CI 不得把 2 当 pass；NOT EVALUATED 在日志与 JSON 摘要中保留。
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Java (optional; absent ⇒ java-kafka NOT EVALUATED)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+        continue-on-error: true
+      - name: Workflow checks
+        run: python3 scripts/ci_check.py --config .openspec-ci.json
+      - name: JSON summary (always)
+        if: always()
+        run: python3 scripts/ci_check.py --config .openspec-ci.json --json > ci-summary.json || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-summary
+          path: ci-summary.json
+          if-no-files-found: ignore

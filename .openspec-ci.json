@@ -1,0 +1,123 @@
+{
+  "_comment": "本仓库自身的 CI 配置；业务仓请复制 templates/ci-config.json 后改 test_commands。",
+  "version": 1,
+  "project": {
+    "language": "python",
+    "test_commands": [
+      "cd examples/order_export && python3 -m unittest discover -s tests -p 'test_*.py'"
+    ],
+    "strict": true
+  },
+  "checks": [
+    {
+      "id": "verify-all",
+      "kind": "verify",
+      "arg": "all",
+      "required": true
+    },
+    {
+      "id": "verify-selftest",
+      "kind": "verify",
+      "arg": "selftest",
+      "required": true
+    },
+    {
+      "id": "workflow-unit-tests",
+      "kind": "command",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+      "required": true
+    },
+    {
+      "id": "ext-selftests",
+      "kind": "command",
+      "command": "python3 scripts/ext_selftest.py",
+      "required": true
+    },
+    {
+      "id": "rule-pack-burden",
+      "kind": "command",
+      "command": "python3 scripts/rules_pack.py measure --json",
+      "required": true
+    },
+    {
+      "id": "eval-leakage",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py check-leakage",
+      "required": true
+    },
+    {
+      "id": "eval-blind",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py validate --suite blind",
+      "required": true
+    },
+    {
+      "id": "eval-blind-generic",
+      "kind": "command",
+      "required": true,
+      "command": "INTENT_RUNS_DIR=eval/intent/runs/generic-v7 python3 eval/intent/runner/intent_eval.py validate --suite blind --scorecard eval/intent/scorecard-generic-v7.md"
+    },
+    {
+      "id": "eval-legacy",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py validate --suite legacy",
+      "required": true
+    },
+    {
+      "id": "eval-known-miss",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py retest known-miss",
+      "required": true
+    },
+    {
+      "id": "eval-holdout-dataset",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/holdout_eval.py check",
+      "required": true
+    },
+    {
+      "id": "project-tests",
+      "kind": "project",
+      "required": true
+    },
+    {
+      "id": "java-kafka",
+      "kind": "command",
+      "command": "bash scripts/java-kafka-local.sh",
+      "required": false,
+      "requires": [
+        "mvn",
+        "java"
+      ],
+      "not_evaluated_reason": "缺少 mvn/java 时不评估；不得计为 PASS"
+    },
+    {
+      "id": "collab-harness",
+      "kind": "command",
+      "command": "python3 eval/collaboration/runner/collab_eval.py check",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "未执行单/多 Agent 对照实验；harness 就绪不等于实验完成"
+    },
+    {
+      "id": "intent-holdout-model",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/holdout_eval.py status",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "未执行新 holdout 模型运行；数据集就绪 ≠ 模型通过"
+    }
+  ],
+  "not_evaluated_policy": {
+    "allowed": [
+      "java-kafka",
+      "intent-holdout-model",
+      "collab-harness"
+    ],
+    "note": "允许未评估的项仍必须在摘要中保留 NOT EVALUATED，不得改写为 PASS。"
+  }
+}

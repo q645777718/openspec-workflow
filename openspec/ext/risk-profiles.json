@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "purpose": "流程风险档位（light / standard / high）的机器可读定义。判定规则见 docs/ext/risk-profiles.md；本文件只承载取值，不另立第二定义点。",
+  "profiles": {
+    "light": {
+      "label": "轻量",
+      "intent": "小范围、低风险变更：保留需求确认、相关测试、审查与记录，减少并列文档数量，不跳过任何门禁。",
+      "allow_na_artifacts": true
+    },
+    "standard": {
+      "label": "标准",
+      "intent": "常规功能：需求、设计、实现、测试、审查完整闭环。",
+      "allow_na_artifacts": false
+    },
+    "high": {
+      "label": "高风险",
+      "intent": "权限、安全、数据迁移、接口兼容、并发/分布式、一致性、不可逆操作等：额外专项分析与证据。",
+      "allow_na_artifacts": false
+    }
+  },
+  "signals": [
+    {
+      "id": "authz",
+      "label": "鉴权 / 权限 / 身份 / 访问控制",
+      "kind": "hard",
+      "category": "security"
+    },
+    {
+      "id": "security",
+      "label": "安全边界 / 密钥 / 加密 / 注入面",
+      "kind": "hard",
+      "category": "security"
+    },
+    {
+      "id": "data-migration",
+      "label": "数据迁移 / 表结构 / 回填 / 双写",
+      "kind": "hard",
+      "category": "data"
+    },
+    {
+      "id": "irreversible",
+      "label": "不可逆操作（删除 / 覆盖 / 发布 / 资金）",
+      "kind": "hard",
+      "category": "risk"
+    },
+    {
+      "id": "pii",
+      "label": "隐私数据 / 个人敏感信息",
+      "kind": "hard",
+      "category": "privacy"
+    },
+    {
+      "id": "payment",
+      "label": "支付 / 计费 / 对账",
+      "kind": "hard",
+      "category": "money"
+    },
+    {
+      "id": "public-api-compat",
+      "label": "对外接口 / 契约兼容性",
+      "kind": "hard",
+      "category": "compat"
+    },
+    {
+      "id": "concurrency-distributed",
+      "label": "并发 / 分布式 / 一致性 / 顺序 / 幂等",
+      "kind": "hard",
+      "category": "distributed"
+    },
+    {
+      "id": "infra-runtime",
+      "label": "基础设施 / 运行时 / 部署拓扑",
+      "kind": "soft",
+      "category": "ops"
+    },
+    {
+      "id": "cross-module",
+      "label": "跨模块 / 跨能力联动",
+      "kind": "soft",
+      "category": "impact"
+    },
+    {
+      "id": "user-facing",
+      "label": "用户可见行为 / 交互变化",
+      "kind": "soft",
+      "category": "product"
+    },
+    {
+      "id": "observability",
+      "label": "日志 / 指标 / 告警 / 可运维性",
+      "kind": "soft",
+      "category": "ops"
+    },
+    {
+      "id": "test-infra",
+      "label": "测试基础设施 / 基准 / 变异",
+      "kind": "soft",
+      "category": "quality"
+    },
+    {
+      "id": "docs-only",
+      "label": "纯文档 / 注释 / 文案",
+      "kind": "negative",
+      "category": "scope"
+    },
+    {
+      "id": "typo-only",
+      "label": "纯拼写 / 格式修正",
+      "kind": "negative",
+      "category": "scope"
+    },
+    {
+      "id": "isolated-util",
+      "label": "孤立工具函数且已有等价测试",
+      "kind": "negative",
+      "category": "scope"
+    }
+  ],
+  "escalation": {
+    "soft_threshold": 2,
+    "hit_values": [
+      "是",
+      "yes",
+      "true",
+      "命中"
+    ],
+    "miss_values": [
+      "否",
+      "no",
+      "false",
+      "未命中"
+    ],
+    "unknown_values": [
+      "未知",
+      "unknown",
+      "不确定"
+    ],
+    "unknown_escalates_to": "high",
+    "allow_declared_above_computed": true,
+    "require_evidence_for_hits": true,
+    "placeholder_evidence": [
+      "",
+      "—",
+      "-",
+      "n/a",
+      "N/A",
+      "todo",
+      "TODO",
+      "待补",
+      "无"
+    ]
+  },
+  "required_artifacts": {
+    "light": [
+      "risk-profile.md",
+      "clarify.md",
+      "assumptions.md",
+      "open-questions.md",
+      "design.md",
+      "execution-contract.md",
+      "specs/**/spec.md",
+      "acceptance-samples.md",
+      "equivalence-inventory.md",
+      "acceptance-attack-list.md",
+      "human-brief.md",
+      "constituent-depth.md",
+      "test-strategy.md",
+      "requirement-trace.md",
+      "qc-report.md",
+      "review-report.md",
+      "workpad.md",
+      "evidence/test-results.md",
+      "evidence/coverage-matrix.md"
+    ],
+    "standard": [
+      "risk-profile.md",
+      "clarify.md",
+      "assumptions.md",
+      "open-questions.md",
+      "architecture.md",
+      "design.md",
+      "execution-contract.md",
+      "specs/**/spec.md",
+      "acceptance-samples.md",
+      "equivalence-inventory.md",
+      "acceptance-attack-list.md",
+      "human-brief.md",
+      "constituent-depth.md",
+      "test-strategy.md",
+      "requirement-trace.md",
+      "selection-matrix.md",
+      "architecture-fitness.md",
+      "qc-report.md",
+      "review-report.md",
+      "workpad.md",
+      "evidence/test-results.md",
+      "evidence/coverage-matrix.md"
+    ],
+    "high": [
+      "risk-profile.md",
+      "clarify.md",
+      "assumptions.md",
+      "open-questions.md",
+      "architecture.md",
+      "design.md",
+      "execution-contract.md",
+      "specs/**/spec.md",
+      "acceptance-samples.md",
+      "equivalence-inventory.md",
+      "acceptance-attack-list.md",
+      "human-brief.md",
+      "constituent-depth.md",
+      "test-strategy.md",
+      "requirement-trace.md",
+      "selection-matrix.md",
+      "architecture-fitness.md",
+      "qc-report.md",
+      "review-report.md",
+      "workpad.md",
+      "evidence/test-results.md",
+      "evidence/coverage-matrix.md"
+    ]
+  },
+  "na_allowed_artifacts": [
+    "constituent-depth.md",
+    "test-strategy.md",
+    "selection-matrix.md",
+    "architecture.md",
+    "architecture-fitness.md"
+  ],
+  "no_na_artifacts": [
+    "risk-profile.md",
+    "clarify.md",
+    "assumptions.md",
+    "open-questions.md",
+    "design.md",
+    "execution-contract.md",
+    "specs/**/spec.md",
+    "acceptance-samples.md",
+    "equivalence-inventory.md",
+    "acceptance-attack-list.md",
+    "human-brief.md",
+    "requirement-trace.md",
+    "qc-report.md",
+    "review-report.md",
+    "workpad.md",
+    "evidence/test-results.md",
+    "evidence/coverage-matrix.md"
+  ],
+  "conditional_artifacts": {
+    "authz": [
+      "evidence/security-analysis.md"
+    ],
+    "security": [
+      "evidence/security-analysis.md"
+    ],
+    "data-migration": [
+      "evidence/data-migration-plan.md"
+    ],
+    "public-api-compat": [
+      "evidence/api-compatibility.md"
+    ],
+    "concurrency-distributed": [
+      "evidence/concurrency-analysis.md"
+    ],
+    "irreversible": [
+      "evidence/rollback-plan.md"
+    ],
+    "pii": [
+      "evidence/privacy-review.md"
+    ],
+    "payment": [
+      "evidence/privacy-review.md"
+    ]
+  },
+  "required_gates": {
+    "light": [
+      "G0",
+      "G2",
+      "G3",
+      "G4"
+    ],
+    "standard": [
+      "G0",
+      "G2",
+      "G3",
+      "G4"
+    ],
+    "high": [
+      "G0",
+      "G2",
+      "G3",
+      "G4"
+    ]
+  },
+  "light_guardrails": {
+    "_note": "轻量路线不得削弱的关键项。校验器按这些键逐项核对，缺失 ⇒ FAIL。",
+    "require_executed_tests": true,
+    "required_sample_kinds": [
+      "positive",
+      "negative"
+    ],
+    "forbid_hard_signals": true,
+    "forbid_missing_evidence": true
+  },
+  "light_scope_limits": {
+    "_note": "light 必须给出影响面证据；不是按行数/文件数判定。缺失或超限 ⇒ 升 standard。",
+    "max_capabilities": 1,
+    "max_modules": 2,
+    "forbidden_positive_fields": [
+      "是否改变对外接口",
+      "是否改变数据结构 / 迁移",
+      "是否触及权限 / 安全",
+      "是否涉及并发 / 分布式 / 顺序"
+    ]
+  },
+  "no_na_by_tier": {
+    "high": [
+      "test-strategy.md",
+      "architecture-fitness.md",
+      "selection-matrix.md"
+    ]
+  },
+  "archive_gate": "G5",
+  "_gates_note": "G0–G4 是完成态（进 Phase 5 前）的必需门禁；G5 只在 --stage archived 时核对，不能把归档门禁当成完成前置。"
+}

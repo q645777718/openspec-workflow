@@ -1,0 +1,43 @@
+{
+  "_comment": "业务仓 CI 配置模板。复制到业务仓根目录并用 python3 <workflow>/scripts/ci_check.py --config <this> 运行。字段语义见 docs/ext/install-and-ci.md。",
+  "version": 1,
+  "project": {
+    "language": "python",
+    "test_commands": [
+      "python3 -m unittest discover -s tests -p 'test_*.py'"
+    ],
+    "strict": true
+  },
+  "checks": [
+    {
+      "id": "workflow-verify",
+      "kind": "workflow-verify",
+      "arg": "all",
+      "required": false,
+      "note": "校验已安装/本仓工作流自身；业务代码质量由 project-tests 负责。无活动 change 时会 NE。"
+    },
+    {
+      "id": "project-tests",
+      "kind": "project",
+      "required": true
+    },
+    {
+      "id": "java-kafka",
+      "kind": "command",
+      "command": "bash scripts/java-kafka-local.sh",
+      "required": false,
+      "requires": [
+        "mvn",
+        "java"
+      ],
+      "not_evaluated_reason": "缺少 mvn/java 时不评估；不得计为 PASS"
+    }
+  ],
+  "not_evaluated_policy": {
+    "allowed": [
+      "workflow-verify",
+      "java-kafka"
+    ],
+    "note": "列在 allowed 的检查若为 NOT EVALUATED，CI 仍以退出码 0 通过，但摘要必须保留 NOT EVALUATED，不得改写为 PASS。"
+  }
+}

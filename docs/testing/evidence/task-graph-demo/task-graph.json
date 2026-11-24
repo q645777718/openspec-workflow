@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "change": "task-graph-demo",
+  "authority": "workpad",
+  "collaboration": {
+    "mode": "serial",
+    "rationale": "单任务，无并行；共享文件无法证明写集不重叠。",
+    "platform_supports_parallel": false
+  },
+  "integration_review": {
+    "reviewer": "engineering-code-reviewer",
+    "verdict": "pass",
+    "scope": [
+      "T01"
+    ],
+    "cross_task_checks": [
+      "接口一致",
+      "无重复实现",
+      "契约兼容",
+      "完整测试结果"
+    ],
+    "findings": [],
+    "basis": "单任务；执行 tests + review-report，未发现跨任务问题。"
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "实现示例任务",
+      "goal": "交付一个可运行并通过测试的示例改动",
+      "scope": "只改 examples/order_export/；不改契约",
+      "inputs": [
+        {
+          "artifact": "execution-contract.md",
+          "version": "revision:abcdef123456"
+        }
+      ],
+      "outputs": [
+        "examples/order_export/order_export.py"
+      ],
+      "acceptance": [
+        "unit tests 全过",
+        "变异测试被抓"
+      ],
+      "owner": "engineering-backend-architect",
+      "depends_on": [],
+      "write_set": [
+        "examples/order_export/"
+      ],
+      "test_command": "cd examples/order_export && python3 -m unittest discover -s tests -p 'test_*.py'",
+      "expected_evidence": [
+        "evidence/T01-test-results.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-24T21:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "任务创建"
+        },
+        {
+          "at": "2026-11-24T21:01:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "契约冻结"
+        },
+        {
+          "at": "2026-11-24T21:02:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "开工"
+        },
+        {
+          "at": "2026-11-24T21:10:00Z",
+          "from": "running",
+          "to": "review",
+          "reason": "提审"
+        },
+        {
+          "at": "2026-11-24T21:15:00Z",
+          "from": "review",
+          "to": "done",
+          "reason": "双轴评审通过"
+        }
+      ],
+      "handoff": {
+        "artifact": "handoff.md",
+        "open_items": [],
+        "blockers": [],
+        "next": "无"
+      },
+      "review": {
+        "spec": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "findings": [],
+          "basis": "diff 与 spec/contract 一致；未见 scope creep。"
+        },
+        "quality": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "findings": [
+            {
+              "id": "F-Q1",
+              "severity": "P2",
+              "location": "examples/order_export/order_export.py:10",
+              "status": "fixed",
+              "note": "补了边界注释"
+            }
+          ],
+          "basis": "可读性与边界处理通过；测试非占位。"
+        }
+      }
+    }
+  ]
+}

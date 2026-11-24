@@ -1,0 +1,65 @@
+{
+  "full": {
+    "lines": 2100,
+    "chars": 99371,
+    "cjk_chars": 36755,
+    "tokens": 52409,
+    "method": "approx:cjk+ascii/4",
+    "files": [
+      "AGENTS.md",
+      "WORKFLOW.md",
+      "docs/glossary.md"
+    ]
+  },
+  "phases": {
+    "0": {
+      "lines": 1277,
+      "chars": 55005,
+      "cjk_chars": 18097,
+      "tokens": 27324,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 47.9
+    },
+    "1": {
+      "lines": 1650,
+      "chars": 65773,
+      "cjk_chars": 21392,
+      "tokens": 32488,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 38.0
+    },
+    "2": {
+      "lines": 921,
+      "chars": 42664,
+      "cjk_chars": 15106,
+      "tokens": 21996,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 58.0
+    },
+    "3": {
+      "lines": 1497,
+      "chars": 62907,
+      "cjk_chars": 21425,
+      "tokens": 31796,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 39.3
+    },
+    "4": {
+      "lines": 1062,
+      "chars": 44895,
+      "cjk_chars": 15379,
+      "tokens": 22758,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 56.6
+    },
+    "5": {
+      "lines": 730,
+      "chars": 35297,
+      "cjk_chars": 12874,
+      "tokens": 18480,
+      "method": "approx:cjk+ascii/4",
+      "reduction_pct": 64.7
+    }
+  },
+  "method": "approx:cjk+ascii/4"
+}

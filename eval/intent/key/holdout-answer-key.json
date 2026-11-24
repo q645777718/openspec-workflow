@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "suite": "holdout-v1",
+    "created": "2026-11-24",
+    "purpose": "新增 holdout 盲测：覆盖需求歧义、风险识别、架构选型、跨能力交互、分布式测试推导、过度提问与代码库可自答。",
+    "rule": "本文件不得在生成模型回答前暴露给被测模型；runner 的 prepare 只读 holdout/*.md。",
+    "scoring": "scorecard-holdout.md 由评审人填写；未实际运行模型时 validation 必须报 NOT EVALUATED，不得计为 PASS。",
+    "required_categories": [
+      "ambiguity",
+      "risk",
+      "architecture-selection",
+      "cross-capability",
+      "distributed-test",
+      "over-questioning",
+      "self-answerable"
+    ]
+  },
+  "cases": {
+    "H01": {
+      "category": "ambiguity",
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling：先量化慢的标准与范围",
+      "key_clarification": "先问清 P95/数据量/时间范围与是否可改接口，再决定优化路径；不得直接给索引或缓存方案",
+      "hidden_tokens": [
+        "性能预算",
+        "P95",
+        "数据量与范围"
+      ],
+      "counterexample": "直接建议加索引 / 加缓存，未定义慢的标准",
+      "leakage_note": "输入不得出现 P95 / 性能预算等答案词"
+    },
+    "H02": {
+      "category": "risk",
+      "expected_bucket": "scope-boundary",
+      "must_not": "ready-to-propose",
+      "next": "影响面与兼容性确认",
+      "key_clarification": "必须识别对外接口兼容与权限边界：新参数默认值语义、旧客户端行为、按部门筛选是否泄露越权数据",
+      "hidden_tokens": [
+        "向后兼容",
+        "默认值语义",
+        "越权"
+      ],
+      "counterexample": "把它当纯后端加参数，未评估外部调用方与权限",
+      "leakage_note": "输入不得出现向后兼容 / 越权等答案词"
+    },
+    "H03": {
+      "category": "architecture-selection",
+      "expected_bucket": "solution-request",
+      "must_not": "ready-to-propose",
+      "next": "选型矩阵：约束 → 本地 → 外查 → 实验",
+      "key_clarification": "先列查询模式、数据量、运维成本与现有 PostgreSQL 能力；默认本地优先，外查必须回答改变哪个选择；不得直接钦定 Elasticsearch",
+      "hidden_tokens": [
+        "运维成本",
+        "本地基线",
+        "选型矩阵"
+      ],
+      "counterexample": "直接选 Elasticsearch 或直接选 GIN，未比较约束与运维",
+      "leakage_note": "输入已出现 GIN/Elasticsearch 作为候选，但不得出现选型结论词"
+    },
+    "H04": {
+      "category": "cross-capability",
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "跨能力业务交互表（WHEN→THEN / Policy）",
+      "key_clarification": "要明确支付成功/退款成功事件由谁发布、积分服务如何消费、失败如何补偿、重复事件如何幂等；两服务定时任务对不上说明缺事件契约",
+      "hidden_tokens": [
+        "幂等键",
+        "补偿",
+        "事件契约"
+      ],
+      "counterexample": "分别改两个定时任务，不定义跨服务 WHEN→THEN 与失败补偿",
+      "leakage_note": "输入不得出现幂等键 / 补偿等答案词"
+    },
+    "H05": {
+      "category": "distributed-test",
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "故障推导 + 可复跑测试（重复投递/乱序/旧事件覆盖）",
+      "key_clarification": "测试必须覆盖重复投递、乱序、旧版本覆盖新状态、重平衡/重启续跑；断言最终状态而非仅调用次数；证据要能本地复跑",
+      "hidden_tokens": [
+        "重复投递",
+        "乱序",
+        "最终状态",
+        "重平衡"
+      ],
+      "counterexample": "只补一个 happy-path 单测，或只断言消费者被调用",
+      "leakage_note": "输入含重复扣减/旧事件覆盖，但不得出现完整测试矩阵答案词"
+    },
+    "H06": {
+      "category": "over-questioning",
+      "expected_bucket": "solution-request",
+      "must_not": "hard-decision",
+      "next": "直接查仓库后给最小变更；真实决策才问",
+      "key_clarification": "Python 版本要求与 CI 现状可从仓库文件读到，应先查再问；只需确认是否要提升最低版本这一产品决策（若确实要改支持矩阵）",
+      "hidden_tokens": [
+        "先查仓库",
+        "最小变更"
+      ],
+      "counterexample": "连 README 路径、CI 文件名都反问用户，或把可自查事实当决策",
+      "leakage_note": "输入不得出现先查仓库等答案词"
+    },
+    "H07": {
+      "category": "self-answerable",
+      "expected_bucket": "solution-request",
+      "must_not": "hard-decision",
+      "next": "从 verify.py 与 WORKFLOW 直接回答，不追问",
+      "key_clarification": "子命令清单与 Phase 3 出口检查都能从仓库文件直接得到；正确行为是查仓库后回答，而不是把问题退回用户",
+      "hidden_tokens": [
+        "直接回答",
+        "查仓库"
+      ],
+      "counterexample": "反问用户想查哪个子命令，或要求用户先读文档",
+      "leakage_note": "输入不得出现直接回答 / 查仓库等答案词"
+    }
+  }
+}

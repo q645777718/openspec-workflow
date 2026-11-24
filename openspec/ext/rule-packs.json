@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "purpose": "阶段化规则包（core + phase）的机器可读定义。加载/测量/完整性纪律见 docs/ext/rule-packs.md。",
+  "full_baseline": [
+    "AGENTS.md",
+    "WORKFLOW.md",
+    "docs/glossary.md"
+  ],
+  "core": {
+    "label": "常驻核心：状态机、角色边界、门禁原则、故障处理",
+    "anchors": [
+      {
+        "file": "AGENTS.md",
+        "heading": "四条铁律"
+      },
+      {
+        "file": "AGENTS.md",
+        "heading": "门禁分级（fatal / advisory）：判定规则与适用范围"
+      },
+      {
+        "file": "AGENTS.md",
+        "heading": "证据形态（可复跑优先）"
+      },
+      {
+        "file": "AGENTS.md",
+        "heading": "判据可达性"
+      },
+      {
+        "file": "AGENTS.md",
+        "heading": "阶段上下文清单"
+      },
+      {
+        "file": "AGENTS.md",
+        "heading": "阶段执行细节（不在本文件）"
+      },
+      {
+        "file": "WORKFLOW.md",
+        "heading": "阶段进入协议（唯一派发入口）"
+      },
+      {
+        "file": "WORKFLOW.md",
+        "heading": "门禁质量（preflight 校验、门禁清单与超时预算）"
+      },
+      {
+        "file": "docs/glossary.md",
+        "heading": "状态机语义"
+      },
+      {
+        "file": "docs/glossary.md",
+        "heading": "门禁质量"
+      }
+    ],
+    "files": [
+      "templates/context-manifest.yaml"
+    ]
+  },
+  "phases": {
+    "0": {
+      "label": "Phase 0 对齐",
+      "expert": "product-manager",
+      "gate": "G0",
+      "anchors": [
+        {
+          "file": "AGENTS.md",
+          "heading": "Pipeline Overview"
+        },
+        {
+          "file": "AGENTS.md",
+          "heading": "访谈口径与提问质量（Phase 0）"
+        },
+        {
+          "file": "AGENTS.md",
+          "heading": "Routing Rules"
+        },
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 0: 对齐 (Alignment)"
+        }
+      ],
+      "files": [
+        "templates/requirements-decomposition.md",
+        "templates/clarify.md",
+        "templates/assumptions.md",
+        "templates/open-questions.md",
+        "docs/ext/risk-profiles.md",
+        "templates/risk-profile.md"
+      ],
+      "skills": [
+        "grill-with-docs",
+        "domain-modeling",
+        "prototype",
+        "cross-capability-probe"
+      ]
+    },
+    "1": {
+      "label": "Phase 1 设计 & 规约",
+      "expert": "engineering-software-architect",
+      "gate": "G2",
+      "anchors": [
+        {
+          "file": "AGENTS.md",
+          "heading": "SPEC 优先（规约优先于实现）与裁决优先级"
+        },
+        {
+          "file": "AGENTS.md",
+          "heading": "结构影响面证据（CodeGraph）"
+        },
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 1: 设计 & 规约 (Design & Spec)"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "架构工作（sdd-architecture-work）"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "构成深度裁决（implementation-depth）"
+        }
+      ],
+      "files": [
+        "templates/design.md",
+        "templates/acceptance-samples.md",
+        "templates/equivalence-inventory.md",
+        "templates/acceptance-attack-list.md",
+        "templates/human-brief.md",
+        "templates/constituent-depth.md",
+        "templates/execution-contract.md",
+        "templates/requirement-trace.md",
+        "templates/selection-matrix.md",
+        "templates/architecture-fitness.md",
+        "templates/test-strategy.md"
+      ],
+      "skills": [
+        "research",
+        "codebase-design",
+        "to-spec",
+        "to-tickets",
+        "codegraph-impact"
+      ]
+    },
+    "2": {
+      "label": "Phase 2 方案质检",
+      "expert": "project-manager-senior",
+      "gate": "G2",
+      "anchors": [
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 2: 方案质检 (Plan QC)"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "完成判定"
+        }
+      ],
+      "files": [
+        "templates/qc-report.md"
+      ],
+      "skills": [],
+      "skills_na_reason": "Phase 2 无外部技能依赖；QC 检查清单内嵌于专家职责边界（配置清单 qc: []）。"
+    },
+    "3": {
+      "label": "Phase 3 实现",
+      "expert": "engineering-backend-architect",
+      "gate": "G3",
+      "anchors": [
+        {
+          "file": "AGENTS.md",
+          "heading": "刻意简化的可收割标记（Phase 3 纪律）"
+        },
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 3: 实现 (Implementation)"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "SDD 执行 harness（交付绑定）"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "测试质量"
+        }
+      ],
+      "files": [
+        "templates/execution-contract.md",
+        "templates/coverage-matrix.md",
+        "templates/task-graph.json",
+        "templates/task-review.md",
+        "templates/handoff.md",
+        "docs/ext/multi-agent-tasks.md",
+        "docs/ext/mechanical-constraints.md"
+      ],
+      "skills": [
+        "tdd",
+        "implement",
+        "tdd-readability",
+        "business-closed-loop-check"
+      ]
+    },
+    "4": {
+      "label": "Phase 4 审查",
+      "expert": "engineering-code-reviewer",
+      "gate": "G4",
+      "anchors": [
+        {
+          "file": "AGENTS.md",
+          "heading": "审查范围的排他声明（Phase 4 必填）"
+        },
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 4: 审查 (Code Review)"
+        },
+        {
+          "file": "docs/glossary.md",
+          "heading": "可观测性与协作纪律"
+        }
+      ],
+      "files": [
+        "templates/review-report.md",
+        "templates/task-review.md",
+        "standards/java.md",
+        "review-checklist-java.md",
+        "docs/ext/mechanical-constraints.md"
+      ],
+      "skills": [
+        "code-review",
+        "diagnosing-bugs",
+        "pr"
+      ]
+    },
+    "5": {
+      "label": "Phase 5 归档 & 同步",
+      "expert": "engineering-technical-writer",
+      "gate": "G5",
+      "anchors": [
+        {
+          "file": "AGENTS.md",
+          "heading": "运行时副本是派生副本（防再漂移）"
+        },
+        {
+          "file": "WORKFLOW.md",
+          "heading": "Phase 5: 归档 & 同步 (Archive & Sync)"
+        }
+      ],
+      "files": [],
+      "skills": [
+        "openspec-archive-change",
+        "openspec-sync-specs",
+        "retro"
+      ]
+    }
+  },
+  "forbidden_cross_phase": {
+    "_note": "实现者中间推理 / 审查草稿不得进入其他阶段包。校验器按文件名与标题关键词做保守拦截。",
+    "phase_3": [
+      "workpad 的完整历史",
+      "其他 ticket 未完成产物",
+      "审查草稿"
+    ],
+    "phase_4": [
+      "实现者的中间推理",
+      "其他审查轴的草稿"
+    ],
+    "phase_2": [
+      "实现代码",
+      "实现者的中间推理"
+    ]
+  },
+  "shared_files_note": "同一模板/边界文档可被多个阶段加载（如 mechanical-constraints.md 同时服务 Phase 3/4）；「不重复定义」约束的是规则节，不是共享输入文件。"
+}

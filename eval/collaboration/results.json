@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "单 Agent / 多 Agent 对照实验记录。结构校验 = eval/collaboration/runner/collab_eval.py。",
+  "status": "not_evaluated",
+  "reason": "本机未执行 3 组可比变更的单/多 Agent 对照；只有 harness 与字段，不伪造数据。",
+  "isolation": "degraded",
+  "conditions": {
+    "same_inputs": true,
+    "same_model": true,
+    "same_acceptance": true,
+    "notes": "若实际运行，必须记录模型、输入 hash 与验收标准；条件不可比时只能报探索性结果。"
+  },
+  "groups": []
+}

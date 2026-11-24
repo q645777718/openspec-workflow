@@ -10,6 +10,25 @@
 
 ## 最近变更
 
+### 2026-11-24 · 扩展层：风险档位 / 规则包 / 多 Agent 任务图 / CI
+
+在**不改核心状态机**的前提下新增四个可复跑扩展（workpad、reconcile、门禁分级、哈希/drift 不变）：
+
+- **风险档位**：`light / standard / high`，按硬/软信号与证据判定，轻量不跳门禁；
+  `scripts/risk_profile.py check --change-dir <dir> --stage plan|done`
+- **阶段化规则包**：core + Phase 0–5 按需加载，完整性/重复定义/核心不变量/体积下降机械核对；
+  实测 core+Phase 包相对全量基线减少 **38%–65%**（近似 token 法，非精确 tokenizer）；
+  `scripts/rules_pack.py verify | compose --phase N | measure`
+- **多 Agent 任务图**：DAG、写集冲突、三种协作模式、隔离 worktree、任务级双评审、handoff；
+  `scripts/task_graph.py validate|next|handoff` + `scripts/worktree_iso.sh`
+- **安装诊断与 CI**：`scripts/doctor.py`、`scripts/ci_check.py`、
+  [`.github/workflows/openspec-verify.yml`](.github/workflows/openspec-verify.yml)；
+  NOT EVALUATED 不转 PASS。
+
+入口与边界：[`docs/ext/README.md`](docs/ext/README.md)。
+自检：`python3 scripts/ext_selftest.py`、`python3 -m unittest tests.test_workflow_ext -v`、
+`python3 scripts/ci_check.py --config .openspec-ci.json`（无活动 change ⇒ 退出 2 属预期）。
+
 ### 2026-11-24 · 校验汇总三态（NOT EVALUATED）
 
 `verify.py all` 的汇总改为**分组三态**：空组或全 SKIP 不再打印「业务门禁通过」，而是 `NOT EVALUATED` 且退出 **2**；有活动 change 且全过仍退出 0，任一失败退出 1。

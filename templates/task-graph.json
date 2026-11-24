@@ -1,0 +1,43 @@
+{
+  "_comment": "复制到 openspec/changes/<change>/task-graph.json 并改写。字段权威 = openspec/ext/task-graph.schema.json；校验 = python3 scripts/task_graph.py validate --file <this> --workpad <workpad>. 唯一状态源仍是 workpad，本文件不得成为第二状态源。",
+  "version": 1,
+  "change": "<change-name>",
+  "authority": "workpad",
+  "collaboration": {
+    "mode": "serial",
+    "rationale": "默认串行：任务之间存在共享文件或强依赖，无法证明写集不重叠。",
+    "platform_supports_parallel": false
+  },
+  "integration_review": {
+    "reviewer": "<reviewer-slug>",
+    "verdict": "not_evaluated",
+    "scope": ["T01"],
+    "cross_task_checks": ["跨任务接口一致", "共享状态无重复实现", "契约兼容", "完整测试结果"],
+    "findings": [],
+    "basis": "任务尚未全部完成，暂未执行整体审查。",
+    "not_evaluated_reason": "等待任务完成"
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "<短标题>",
+      "goal": "<这张票要交付什么>",
+      "scope": "<范围内 / 范围外>",
+      "inputs": [
+        {"artifact": "openspec/changes/<change>/execution-contract.md", "version": "revision:<12-hex>"}
+      ],
+      "outputs": ["<实现文件或证据路径>"],
+      "acceptance": ["<可判定的验收条件>"],
+      "owner": "engineering-backend-architect",
+      "depends_on": [],
+      "write_set": ["src/<module>/", "tests/<module>/"],
+      "test_command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+      "expected_evidence": ["openspec/changes/<change>/evidence/T01-test-results.md"],
+      "collaboration": "serial",
+      "status": "pending",
+      "status_log": [
+        {"at": "2026-11-24T21:30:00Z", "from": "", "to": "pending", "reason": "任务创建"}
+      ]
+    }
+  ]
+}
