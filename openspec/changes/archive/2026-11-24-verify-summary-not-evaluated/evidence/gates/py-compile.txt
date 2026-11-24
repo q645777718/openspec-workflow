@@ -1,0 +1,2 @@
+COMMAND: python3 -m py_compile scripts/verify.py scripts/mutation-verify-summary.py
+EXIT:0

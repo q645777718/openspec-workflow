@@ -10,6 +10,13 @@
 
 ## 最近变更
 
+### 2026-11-24 · 校验汇总三态（NOT EVALUATED）
+
+`verify.py all` 的汇总改为**分组三态**：空组或全 SKIP 不再打印「业务门禁通过」，而是 `NOT EVALUATED` 且退出 **2**；有活动 change 且全过仍退出 0，任一失败退出 1。
+
+- 自检：`python3 scripts/verify.py all`（无活动 change ⇒ 退出 2 属预期）
+- 规约：[`verify-honesty`](openspec/specs/verify-honesty/spec.md) / [`verify-json-summary`](openspec/specs/verify-json-summary/spec.md)
+
 ### 2026-11-23～24 · A–D 量具 + Change E 订单导出狗粮
 
 A–D 四能力已归档：需求歧义映射、选型证据顺序、实现交接三动作、拓扑故障推导。Change E 把 `docs/examples/order-export` 升级为可运行 change：19 个 unittest、定向变异、四判据实际生效。
@@ -275,7 +282,7 @@ opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineeri
 ## 校验器命令
 
 ```bash
-python3 scripts/verify.py all                  # 全部门禁；任一 FAIL 退出码 1
+python3 scripts/verify.py all                  # 全部门禁；0=两组 pass，1=任一 FAIL，2=至少一组 NOT EVALUATED
 python3 scripts/verify.py delivery-chain       # 需求拆解模板（含跨能力交互节）/ 活动拆解形状 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
 python3 scripts/verify.py closed-loop          # 业务闭环 hop 证据表形状（WIRED/BROKEN；未处理 BROKEN ⇒ FAIL）
 python3 scripts/verify.py pinned-skills        # 固定斜杠 /sdd 等源文件 + 挂载点

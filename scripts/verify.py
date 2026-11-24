@@ -46,7 +46,9 @@ openspec-workflow 可复跑校验器
 
 运行时副本路径可从环境变量 OPENSPEC_RUNTIME_COPIES 覆盖（路径分隔符分隔）。
 副本不存在时报 SKIP 而非 FAIL —— 模板被他人克隆时那些路径本就不存在。
-汇总纪律：SKIP 不计通过；退出码仅由 FAIL>0 决定；同次打印「OpenSpec 产物齐全」与「业务门禁通过」。
+汇总纪律：SKIP 不计通过；分组三态 = pass / fail / NOT EVALUATED（空组或全 SKIP）；
+退出码 0=两组皆 pass，1=任一 FAIL，2=无 FAIL 但至少一组未评估；同次打印
+「OpenSpec 产物齐全」与「业务门禁通过」。CI 不得把 2 当 pass。
 
 依赖：Python 3 标准库，无需安装任何东西。
 """
@@ -97,6 +99,12 @@ def aggregate(rel_paths, root: str) -> str:
 
 PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
 
+# 分组级三态（只用于汇总出口；per-check 仍是 PASS/FAIL/SKIP）。
+# 空组或全 SKIP ⇒ NOT EVALUATED —— 不得表述为「业务门禁通过」。
+GROUP_PASS = "pass"
+GROUP_FAIL = "fail"
+GROUP_NOT_EVALUATED = "not_evaluated"
+
 # 新语义门禁：默认 advisory（非 strict → PASS + ADVISORY: 行；--strict → FAIL）。
 # 不引入 WARN；保持 PASS/FAIL/SKIP 三分计。
 _strict = False
@@ -142,12 +150,19 @@ OPENSPEC_SEGMENT = frozenset({
     "revision", "copies", "skills", "experts", "delivery-chain", "skill-count",
     "pinned-skills", "specs", "commands", "dispatch", "test-quality",
     "acceptance-coverage", "change-filter",
+    # 仓库级接线不变量：无活动 change 时仍然有对象可验（模板/技能/规则句），
+    # 归入「OpenSpec 产物齐全」；活动 change 的对象部分由同一检查内分支处理。
+    # 空闲态（无活动 change）下，混合检查只核仓库接线，以 `-wiring` 名归入本段；
+    # 活动态仍以原名归业务段（证据类判据不能被挤出「业务门禁通过」）。
+    "closed-loop-wiring", "refactor-log-wiring", "human-brief-wiring",
+    "constituent-depth-wiring", "business-landing-wiring", "standards",
 })
 BUSINESS_SEGMENT = frozenset({
     "workpad", "reports", "scope", "architecture", "guard", "metrics",
-    "completion", "closed-loop", "refactor-log", "human-brief",
-    "constituent-depth", "business-landing",
-    "clarify", "assumptions", "selection", "coverage", "standards",
+    "completion",
+    "closed-loop", "refactor-log", "human-brief", "constituent-depth",
+    "business-landing",
+    "clarify", "assumptions", "selection", "coverage",
     "presence",
     "intake", "trace", "architecture-fitness",
     "test-evidence", "quality-metrics",
@@ -183,11 +198,67 @@ class Report:
         n_skip = sum(1 for _, s, _ in self.rows if s == SKIP)
         return n_pass, n_fail, n_skip
 
-    def json_payload(self, change_filter=None):
-        """机器可读摘要：计数 + 每行检查结果。"""
+    def _segment(self, names):
+        """分组三态汇总。FAIL 优先；无适用检查（空组 / 全 SKIP）⇒ NOT EVALUATED。"""
+        segs = [(c, s) for c, s, _ in self.rows if c in names]
+        failed = [c for c, s in segs if s == FAIL]
+        skipped = [c for c, s in segs if s == SKIP]
+        evaluated = [c for c, s in segs if s != SKIP]
+        if failed:
+            status = GROUP_FAIL
+        elif not evaluated:
+            status = GROUP_NOT_EVALUATED
+        else:
+            status = GROUP_PASS
+        return {
+            "status": status,
+            "pass": sum(1 for _, s in segs if s == PASS),
+            "fail": len(failed),
+            "skip": len(skipped),
+            "evaluated": len(evaluated),
+            "failed_checks": failed,
+            "skipped_checks": skipped,
+        }
+
+    def segments(self):
+        return {
+            "openspec": self._segment(OPENSPEC_SEGMENT),
+            "business": self._segment(BUSINESS_SEGMENT),
+        }
+
+    def overall_status(self, scoped=False):
+        """整体三态：任一 FAIL ⇒ fail；否则任一组未评估 ⇒ not_evaluated。
+
+        scoped=True 时只聚合「实际产生了检查行」的分组（单检查子命令用）；
+        `all` 用 scoped=False，两段都参与 —— 空闲态业务段未评估即退出 2。
+        """
+        if self.failed():
+            return GROUP_FAIL
+        segs = self.segments()
+        if scoped:
+            segs = {k: v for k, v in segs.items()
+                    if (v["pass"] + v["fail"] + v["skip"]) > 0}
+        if any(v["status"] == GROUP_FAIL for v in segs.values()):
+            return GROUP_FAIL
+        if any(v["status"] == GROUP_NOT_EVALUATED for v in segs.values()):
+            return GROUP_NOT_EVALUATED
+        return GROUP_PASS
+
+    def exit_code(self, scoped=False):
+        status = self.overall_status(scoped=scoped)
+        if status == GROUP_FAIL:
+            return 1
+        if status == GROUP_NOT_EVALUATED:
+            return 2
+        return 0
+
+    def json_payload(self, change_filter=None, scoped=False):
+        """机器可读摘要：整体三态 + 分组三态 + 计数 + 每行检查结果。"""
         n_pass, n_fail, n_skip = self.counts()
         return {
             "change_filter": change_filter,
+            "overall": self.overall_status(scoped=scoped),
+            "segments": self.segments(),
             "pass": n_pass,
             "fail": n_fail,
             "skip": n_skip,
@@ -205,24 +276,24 @@ class Report:
                 for ln in lines:
                     print(f"       {ln}")
 
-    def print_summary(self):
-        """三分计 + 双结论。SKIP 不计通过；返回码仅看 FAIL。"""
+    def print_summary(self, scoped=False):
+        """三分计 + 双结论（分组三态）。SKIP 不计通过；0=全过 / 1=有失败 / 2=未评估。"""
         n_pass, n_fail, n_skip = self.counts()
         print(f"\nPASS={n_pass} FAIL={n_fail} SKIP={n_skip}")
 
-        def _seg(title, names):
-            segs = [(c, s) for c, s, _ in self.rows if c in names]
-            fails = [c for c, s in segs if s == FAIL]
-            ok = not fails
-            label = "pass" if ok else "fail"
-            print(f"「{title}」: {label}"
-                  + (f"（失败：{fails}）" if fails else ""))
-            return ok
+        def _label(seg):
+            if seg["status"] == GROUP_FAIL:
+                suffix = (f"（失败：{seg['failed_checks']}）"
+                          if seg["failed_checks"] else "")
+                return "fail" + suffix
+            if seg["status"] == GROUP_NOT_EVALUATED:
+                return f"NOT EVALUATED（0 项适用检查；{seg['skip']} 项 SKIP）"
+            return "pass"
 
-        openspec_ok = _seg("OpenSpec 产物齐全", OPENSPEC_SEGMENT)
-        business_ok = _seg("业务门禁通过", BUSINESS_SEGMENT)
-        # 任段 FAIL 或总分 FAIL ⇒ 非 0（与 overall 一致）
-        return 1 if (n_fail > 0 or not openspec_ok or not business_ok) else 0
+        segs = self.segments()
+        print(f"「OpenSpec 产物齐全」: {_label(segs['openspec'])}")
+        print(f"「业务门禁通过」: {_label(segs['business'])}")
+        return self.exit_code(scoped=scoped)
 
 
 # ---------------------------------------------------------------------------
@@ -776,7 +847,10 @@ def check_closed_loop(root, cfg, report):
         lines.append("无适用的活动闭环证据（仅模板/技能核对）")
 
     lines += problems
-    report.add("closed-loop", FAIL if problems else PASS, lines)
+    name = "closed-loop" if change_dirs(root) else "closed-loop-wiring"
+    if name.endswith("-wiring"):
+        lines.append("无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）")
+    report.add(name, FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -901,7 +975,10 @@ def check_refactor_log(root, cfg, report):
         lines.append("无已完成实现票的活动 change（仅技能/规则层核对）")
 
     lines += problems
-    report.add("refactor-log", FAIL if problems else PASS, lines)
+    name = "refactor-log" if change_dirs(root) else "refactor-log-wiring"
+    if name.endswith("-wiring"):
+        lines.append("无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）")
+    report.add(name, FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1024,7 +1101,10 @@ def check_human_brief(root, cfg, report):
         lines.append("无已进入 design 的活动 change（仅模板核对）")
 
     lines += problems
-    report.add("human-brief", FAIL if problems else PASS, lines)
+    name = "human-brief" if change_dirs(root) else "human-brief-wiring"
+    if name.endswith("-wiring"):
+        lines.append("无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）")
+    report.add(name, FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1658,15 +1738,20 @@ def all_proposals(root):
 def check_scope(root, cfg, report):
     """R1a–R1e：闭包判定 / 叶子粒度 / 交付核对 / 推迟升级 / 原理上限登记。"""
     problems, notes, audited = [], [], 0
-    props = all_proposals(root)
-    # 跨 change 的"范围外"计数（R1d 的输入）
+    all_props = all_proposals(root)
+    # 跨 change 的"范围外"计数（R1d 的输入）—— 必须跨全部提案（含归档）
     oos_count = {}
-    for p in props:
+    for p in all_props:
         with open(p, encoding="utf-8") as fh:
             rows = _mapping_rows(fh.read())
         for r in (rows or []):
             if STATE_OOS in r["body"]:
                 oos_count[r["id"]] = oos_count.get(r["id"], 0) + 1
+
+    # 审计范围按活动 change 过滤（R6 作用域隔离）；无活动 change ⇒ 空集 ⇒ SKIP。
+    active = {os.path.abspath(d) for d in change_dirs(root)}
+    props = [p for p in all_props
+             if os.path.abspath(os.path.dirname(p)) in active]
 
     for p in props:
         rel = os.path.relpath(p, root)
@@ -1723,7 +1808,7 @@ def check_scope(root, cfg, report):
     if audited == 0 and not problems:
         report.add("scope", SKIP, ["无声明外部范围权威的活动变更 ⇒ 本条不适用"])
         return
-    lines = [f"核对 {audited} 份提案的闭包（跨 {len(props)} 份提案统计推迟次数）"] + notes + problems
+    lines = [f"核对 {audited} 份提案的闭包（跨 {len(all_props)} 份提案统计推迟次数）"] + notes + problems
     report.add("scope", FAIL if problems else PASS, lines)
 
 
@@ -2779,7 +2864,10 @@ def check_constituent_depth(root, cfg, report):
         lines.append(f"活动 change {name} 构成深度表形状: 核 {len(rows)} 行")
 
     lines += [f"✗ {p}" for p in problems]
-    report.add("constituent-depth", FAIL if problems else PASS, lines)
+    name = "constituent-depth" if change_dirs(root) else "constituent-depth-wiring"
+    if name.endswith("-wiring"):
+        lines.append("无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）")
+    report.add(name, FAIL if problems else PASS, lines)
 
 
 # ---------------------------------------------------------------------------
@@ -2932,7 +3020,10 @@ def check_business_landing(root, cfg, report):
         lines.append(f"活动 change {name} 业务落地映射: 核 {len(rows)} 行")
 
     lines += [f"✗ {p}" for p in problems]
-    report.add("business-landing", FAIL if problems else PASS, lines)
+    name = "business-landing" if change_dirs(root) else "business-landing-wiring"
+    if name.endswith("-wiring"):
+        lines.append("无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）")
+    report.add(name, FAIL if problems else PASS, lines)
 
 
 # 检查 11：完整性对账（completion-verification R3/R5）
@@ -5229,7 +5320,7 @@ def check_quality_metrics(root, cfg, report):
 
 
 # 共用有序清单：`all` 与 `run_all` / selftest 必须同源（R2）。
-# 名称集合 = OPENSPEC_SEGMENT ∪ BUSINESS_SEGMENT。
+# ALL_CHECKS 名称 ⊆ 两段集合；空闲态混合检查额外以 `<name>-wiring` 名归 OpenSpec 段。
 ALL_CHECKS = (
     ("revision", check_revision),
     ("copies", check_copies),
@@ -5561,6 +5652,93 @@ def selftest(src_root: str, cfg: dict) -> bool:
         else:
             ok = False
             print(f"❌ selftest 三分计 counts 不符：{n_pass}/{n_fail}/{n_skip}")
+
+        # --- R1b：分组三态（空组 / 全 SKIP ⇒ NOT EVALUATED；FAIL 优先）---
+        import io
+
+        def _summary(rep):
+            buf = io.StringIO()
+            old = sys.stdout
+            sys.stdout = buf
+            try:
+                rc = rep.print_summary()
+            finally:
+                sys.stdout = old
+            return rc, buf.getvalue()
+
+        def _json_rc(rep):
+            buf = io.StringIO()
+            old = sys.stdout
+            sys.stdout = buf
+            try:
+                rc = emit_json(rep, None)
+            finally:
+                sys.stdout = old
+            return rc, json.loads(buf.getvalue())
+
+        only_openspec = Report()
+        only_openspec.add("revision", PASS)
+
+        with_skip = Report()
+        with_skip.add("revision", PASS)
+        with_skip.add("workpad", PASS)
+        with_skip.add("reports", SKIP, ["fixture"])
+
+        biz_fail = Report()
+        biz_fail.add("revision", PASS)
+        biz_fail.add("workpad", FAIL, ["fixture"])
+
+        empty = Report()
+
+        all_skip = Report()
+        all_skip.add("revision", PASS)
+        all_skip.add("workpad", SKIP, ["fixture"])
+        all_skip.add("reports", SKIP, ["fixture"])
+
+        # (标签, Report, 期望退出码, overall, openspec, business, PASS 计数)
+        tri_cases = [
+            ("空业务组", only_openspec, 2,
+             GROUP_NOT_EVALUATED, GROUP_PASS, GROUP_NOT_EVALUATED, 1),
+            ("PASS+SKIP", with_skip, 0,
+             GROUP_PASS, GROUP_PASS, GROUP_PASS, 2),
+            ("业务 FAIL", biz_fail, 1,
+             GROUP_FAIL, GROUP_PASS, GROUP_FAIL, 1),
+            ("全 SKIP", all_skip, 2,
+             GROUP_NOT_EVALUATED, GROUP_PASS, GROUP_NOT_EVALUATED, 1),
+            ("全空", empty, 2,
+             GROUP_NOT_EVALUATED, GROUP_NOT_EVALUATED, GROUP_NOT_EVALUATED, 0),
+        ]
+        tri_ok = True
+        for label, rep, want_rc, want_all, want_open, want_biz, want_pass in tri_cases:
+            rc, out = _summary(rep)
+            jrc, payload = _json_rc(rep)
+            segs = rep.segments()
+            ok_case = (
+                rc == want_rc and jrc == want_rc
+                and rep.overall_status() == want_all
+                and segs["openspec"]["status"] == want_open
+                and segs["business"]["status"] == want_biz
+                and rep.counts()[0] == want_pass
+                and payload["overall"] == want_all
+                and payload["segments"]["openspec"]["status"] == want_open
+                and payload["segments"]["business"]["status"] == want_biz
+                and payload["pass"] == want_pass
+            )
+            if want_biz == GROUP_NOT_EVALUATED:
+                ok_case = ok_case and ("「业务门禁通过」: NOT EVALUATED" in out
+                                       and "「业务门禁通过」: pass" not in out)
+            if not ok_case:
+                tri_ok = False
+                print(f"❌ selftest 分组三态用例失败：{label}"
+                      f"（rc={rc}/json={jrc}/overall={rep.overall_status()}）\n{out}")
+        if tri_ok and only_openspec.exit_code(scoped=True) == 0 \
+                and all_skip.exit_code(scoped=True) == 2:
+            print("✅ selftest 抓住：分组三态（空组/全 SKIP/FAIL 优先）+ JSON 对齐")
+        else:
+            ok = False
+            print("❌ selftest 单检查 scoped 退出码不符："
+                  f"openspec={only_openspec.exit_code(scoped=True)} "
+                  f"business={all_skip.exit_code(scoped=True)}")
 
         # --- 落地含 glob 字面量时哈希仍可算（不 FileNotFoundError）---
         glob_fx = os.path.join(tmp, "glob-landing")
@@ -6512,11 +6690,11 @@ def _edit(path: str, old: str, new: str, count: int = -1):
 # ---------------------------------------------------------------------------
 
 
-def emit_json(report, change_filter):
-    """统一的 JSON 输出分支；返回码只看 FAIL。"""
-    print(json.dumps(report.json_payload(change_filter),
+def emit_json(report, change_filter, scoped=False):
+    """统一的 JSON 输出分支；返回码与文本汇总同一三元语义（0/1/2）。"""
+    print(json.dumps(report.json_payload(change_filter, scoped=scoped),
                      ensure_ascii=False, indent=2))
-    return 1 if report.failed() else 0
+    return report.exit_code(scoped=scoped)
 
 
 def main(argv=None):
@@ -6555,9 +6733,9 @@ def main(argv=None):
                 report.add("change-filter", FAIL,
                            [f"未知活动 change：{args.change!r}（openspec/changes/ 下无此目录）"])
                 if args.json:
-                    return emit_json(report, args.change)
+                    return emit_json(report, args.change, scoped=True)
                 report.print()
-                return report.print_summary()
+                return report.print_summary(scoped=True)
             set_change_filter(args.change)
 
         try:
@@ -6568,10 +6746,11 @@ def main(argv=None):
         finally:
             set_change_filter(None)
 
+        scoped = args.check != "all"
         if args.json:
-            return emit_json(report, args.change)
+            return emit_json(report, args.change, scoped=scoped)
         report.print()
-        return report.print_summary()
+        return report.print_summary(scoped=scoped)
     finally:
         set_strict(False)
 

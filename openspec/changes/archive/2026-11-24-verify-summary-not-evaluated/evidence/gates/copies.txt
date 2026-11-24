@@ -1,0 +1,9 @@
+COMMAND: python3 scripts/verify.py copies
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: sha256 48097382261bd288…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 48097382261bd288…
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+EXIT:0

@@ -1,0 +1,140 @@
+COMMAND: (暂无活动 change) python3 scripts/verify.py all
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 0f40d84ceb43
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 0f40d84ceb43
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 0f40d84ceb43
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: sha256 48097382261bd288…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 48097382261bd288…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop-wiring: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       无适用的活动闭环证据（仅模板/技能核对）
+       无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）
+  ✅ refactor-log-wiring: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       无已完成实现票的活动 change（仅技能/规则层核对）
+       无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）
+  ✅ human-brief-wiring: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       无已进入 design 的活动 change（仅模板核对）
+       无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）
+  ✅ constituent-depth-wiring: PASS
+       模板 constituent-depth.md: OK
+       无活动 change ⇒ 跳过表形状核
+       无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）
+  ✅ business-landing-wiring: PASS
+       拆解模板含业务落地映射: OK
+       无活动 change ⇒ 跳过业务落地表形状核
+       无活动 change ⇒ 仅核仓库接线（NOT EVALUATED）
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 30 份规约（共享 + 各 change delta，不含归档）
+  ⏭️  workpad: SKIP
+       未找到活动 change 的台账（workpad.md）
+  ⏭️  reports: SKIP
+       未找到活动 change 的质检/审查报告
+  ⏭️  scope: SKIP
+       无声明外部范围权威的活动变更 ⇒ 本条不适用
+  ⏭️  architecture: SKIP
+       未找到活动 change 的 design.md
+  ⏭️  architecture-fitness: SKIP
+       未找到活动 change
+  ⏭️  test-evidence: SKIP
+       未找到活动 change 的 test-results / coverage-matrix
+  ⏭️  quality-metrics: SKIP
+       未找到活动 change
+  ⏭️  ambiguity-scan: SKIP
+       未找到活动 change 的 clarify.md
+  ⏭️  implement-trace: SKIP
+       未找到活动 change 的 execution-contract.md
+  ⏭️  selection-order: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ⏭️  fault-derivation: SKIP
+       未找到活动 change 的 test-strategy.md
+  ⏭️  guard: SKIP
+       未找到活动 change
+  ⏭️  metrics: SKIP
+       未找到活动 change 的台账
+  ✅ commands: PASS
+       子命令 42 个 / 命令表列出 42 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ⏭️  completion: SKIP
+       未找到活动 change ⇒ 对账不适用
+  ⏭️  clarify: SKIP
+       未找到活动 change 的 clarify.md
+  ⏭️  assumptions: SKIP
+       未找到活动 change 的 assumptions.md
+  ⏭️  selection: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ⏭️  coverage: SKIP
+       未找到活动 change 的 coverage-matrix.md / evidence/coverage-matrix.md
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ⏭️  presence: SKIP
+       未找到活动 change ⇒ 存在性核对不适用
+  ⏭️  intake: SKIP
+       未找到活动 change 的 clarify.md
+  ⏭️  trace: SKIP
+       未找到 requirement-trace.md / evidence/requirement-trace.md
+
+PASS=18 FAIL=0 SKIP=21
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；21 项 SKIP）
+EXIT:2

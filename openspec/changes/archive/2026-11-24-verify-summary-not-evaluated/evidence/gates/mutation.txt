@@ -1,0 +1,13 @@
+COMMAND: python3 scripts/mutation-verify-summary.py
+COMMAND: python3 ../../../../../var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/verify-summary-mutation-a28zwq6v/verify_mutated.py selftest --root /Users/amireux/Documents/project/openspec-workflow
+EXIT: 1
+✅ selftest test-evidence 非 strict：PASS + ADVISORY 行
+✅ selftest 抓住：presence designed 缺 selection → FAIL
+✅ selftest 抓住：presence in-progress 缺 coverage → FAIL
+✅ selftest 抓住：presence status 缺失 → FAIL
+✅ selftest 抓住：presence+selection N/A 双 PASS
+✅ selftest 抓住：presence+coverage N/A 双 PASS
+✅ selftest 抓住：selection 空 N/A 理由 → FAIL
+✅ selftest 抓住：coverage 空 N/A 理由 → FAIL
+MUTATION CAUGHT
+EXIT:0

@@ -65,8 +65,11 @@
 | `evidence-based-selection-order-redo` | `openspec/changes/archive/2026-11-23-evidence-based-selection-order-redo/` | 2026-11-23 | 0 | 0 | 0 | **无** | 已同步（B 台账/证据收口；L-B-* 已登记） |
 | `topology-fault-derivation` | `openspec/changes/archive/2026-11-23-topology-fault-derivation/` | 2026-11-23 | **1**（`fault-derivation`） | 0 | 0 | **无** | 已同步（Change C；advisory 机械核 + Phase 3 fatal 形状第 6 项） |
 | `order-export-dogfood` | `openspec/changes/archive/2026-11-24-order-export-dogfood/` | 2026-11-24 | **1**（`order-export`） | 0 | 0 | **无** | 已同步（Change E 狗粮；19 测试 + 定向变异 + 四判据） |
+| `verify-summary-not-evaluated` | `openspec/changes/archive/2026-11-24-verify-summary-not-evaluated/` | 2026-11-24 | 0 | **2**（`verify-honesty` / `verify-json-summary`：分组三态 + NOT EVALUATED + 退出码 0/1/2 + JSON segments） | 0 | **无** | 已同步 |
 
-本次（`order-export-dogfood`）为 **Change E 狗粮归档**：新增 1 个 capability `order-export`；19 个 unittest + 定向变异；四判据在 E 上 PASS；未改上游技能。
+本次（`verify-summary-not-evaluated`）为**校验器汇总出口修复**：新增分组三态（pass / fail / not_evaluated）；空组或全 SKIP ⇒ NOT EVALUATED 且退出 2；FAIL 优先退出 1；JSON 增加 overall/segments 并与文本同返回码。未新增子命令（42/42）。
+
+原「本次（`order-export-dogfood`）为 Change E 狗粮归档」叙述已承接——以本段与上表为准。
 
 ## capability 清单
 
@@ -89,13 +92,14 @@
 
 | 15 | `business-landing-depth` | `openspec/specs/business-landing-depth/spec.md` | `synced` | `constituent-depth-exploration-loop` | `e8044a61b41a` |
 | 16 | `tdd-loop-readability` | `openspec/specs/tdd-loop-readability/spec.md` | `synced` | `tdd-readability-hardening` | `c0c4d191ea7b` |
-| 17 | `verify-honesty` | `openspec/specs/verify-honesty/spec.md` | `synced` | `verify-honesty-and-scope` | `c705ae4c1171` |
+| 17 | `verify-honesty` | `openspec/specs/verify-honesty/spec.md` | `synced` | `verify-honesty-and-scope` → **`verify-summary-not-evaluated`**（分组三态 + R8） | `990be581ce7e` |
 | 18 | `capability-completeness` | `openspec/specs/capability-completeness/spec.md` | `synced` | `capability-completeness`（direct landing；R7 presence 增补） | `2edddf11ad14` |
 | 19 | `requirement-ambiguity-mapping` | `openspec/specs/requirement-ambiguity-mapping/spec.md` | `synced` | `requirement-ambiguity-mapping` → **`requirement-ambiguity-mapping-sync-fix`**（收口） | `315ed32ff8de` |
 | 20 | `implementation-handoff-actions` | `openspec/specs/implementation-handoff-actions/spec.md` | `synced` | `implementation-handoff-actions` | `9215761037ba` |
 | 21 | `evidence-based-selection-order` | `openspec/specs/evidence-based-selection-order/spec.md` | `synced` | `evidence-based-selection-order` | `23051f50d177` |
 | 22 | `fault-derivation` | `openspec/specs/fault-derivation/spec.md` | `synced` | `topology-fault-derivation` | `276edc8ede54` |
 | 23 | `order-export` | `openspec/specs/order-export/spec.md` | `synced` | `order-export-dogfood` | `325509c41355` |
+| 24 | `verify-json-summary` | `openspec/specs/verify-json-summary/spec.md` | `synced` | `verify-json-summary` → **`verify-summary-not-evaluated`**（overall/segments + 退出码 0/1/2） | `e584c9f28adc` |
 
 > 同步后指纹更新：`doc-config-governance`=`f9d761715503` · `gate-quality`=`add7352f7a34` · `criterion-reachability`=`6ebae886caa7` · `human-readable-layer`=`640e6a56ab26`（以本表登记时为准）。  
 > `verify-honesty` sha256 前 12 位 = `c705ae4c1171`；`capability-completeness` sha256 前 12 位 = `2edddf11ad14`（R7 presence 增补后复算；direct landing，非 archive）。
@@ -179,4 +183,22 @@
 | L-E-PROP | proposal 源材料小节名为 5/5.1，非模板 1.0/1.1 | 同归档 `proposal.md` | `scope` 闭包 PASS，仅命名不一致 | 下一轮统一 proposal 模板命名时 |
 
 处理通道：新的 change 提案；**不得**就地改 E 归档正文。
+
+## 已知遗留（verify-summary-not-evaluated · 归档只读）
+
+> 归属：校验器分组三态修复归档后的口径纠偏与流程缺口登记。登记方 = 收尾审计；归档正文只读，**不得**就地改。
+> **口径纠正优先**：`L-VS-EXIT` 下方给出**现行正确语义**；归档 workpad 与 archive-report 中的旧句一律以本条为准。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件 |
+|----|----------|--------------|----------|----------|
+| L-VS-EXIT | 单检查退出码的归档表述与实测相反 | 同归档 `workpad.md`「已知风险」/ `archive-report.md`「已知风险」 | 原文称「单检查因业务组为空而返回 2」；实测 OpenSpec 段单检查（`commands` / `revision` / `copies` / `specs`）检查 PASS ⇒ **退出 0**；仅**业务段**单检查在无对象而 SKIP 时 ⇒ **退出 2**。正确口径 = 规则/执行/引导文档的「单检查只聚合实际产生检查行的那一段」 | 引用该归档退出码结论时；以本条纠正为准，禁止就地改归档 |
+| L-VS-G0 | G0 门禁记录缺失 | 同归档 `workpad.md` 门禁表 / `archive-report.md` 门禁表 | 仅有 G2/G3/G4/G5；Phase 0 进度行存在且 clarify/assumptions/open-questions 齐备，但**未写 G0 行**。归档只读，**不补造历史门禁**；不得据本归档宣称 G0 已通过 | 审计该台账或复用其 G0 结论时；后续 change 须在 Phase 0 出口当场写 G0 |
+| L-VS-WIRE | 空闲态仅核仓库接线 | 同归档 `design.md` §架构决策 5 | 无活动 change 时 5 个混合检查以 `<name>-wiring` 归 OpenSpec 段，只核仓库级断言；change 级断言不执行 | 需要空闲态验证 change 级形状时（应先创建活动 change） |
+| L-VS-CI | 未改 CI 工作流文件（X9） | 同归档 `proposal.md` §6 | 未新增或修改 CI 工作流；调用方须把退出 2 视为未放行 | 接入 CI 时 |
+| L-VS-IDX | `verify-json-summary` 此前未登记 INDEX | `openspec/specs/INDEX.md` | 本次补为 capability #24；来源链 `verify-json-summary` → `verify-summary-not-evaluated` | 下次索引审计时核对 #24 |
+| L-VS-JSON-SCOPED | JSON 规约未显式写单检查 `overall` 为 scoped | `openspec/specs/verify-json-summary/spec.md` | `all` 的 `overall` 聚合两段；单检查的 `overall` 只聚合实际产生行的那一段；文本与退出码已一致 | 消费方对单检查 JSON 有歧义时（补 R2 说明） |
+| L-VS-INV | `ALL_CHECKS ⊆ 两段并集` 未作为独立不变量断言 | 同归档落地实现 | 由当前段集合保证；无独立机械断言 | 下次改段集合或新增检查名时 |
+| L-VS-TXT | 单检查文本对未参与段仍打印 NOT EVALUATED 但退出 0 | 同归档落地实现 | 按 scoped 语义预期；调用方若只看文本易误读 | 调用方按文本而非退出码判断时（建议改看退出码） |
+
+处理通道：新的 correction change（如需改归档正文或落地实现）；**不得**就地改本归档正文。
 
