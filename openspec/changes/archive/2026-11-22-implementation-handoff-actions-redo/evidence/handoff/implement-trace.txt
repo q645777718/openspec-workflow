@@ -1,0 +1,11 @@
+COMMAND: python3 scripts/verify.py implement-trace --change implementation-handoff-actions-redo --strict
+  ✅ implement-trace: PASS
+       implementation-handoff-actions-redo/execution-contract.md#T00: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T01: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T02: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T03: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T04: implement-trace checked
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

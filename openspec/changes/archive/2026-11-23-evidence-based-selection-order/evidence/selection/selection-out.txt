@@ -1,0 +1,9 @@
+COMMAND: python3 scripts/verify.py selection --change evidence-based-selection-order --strict
+  ❌ selection: FAIL
+       evidence-based-selection-order/selection-matrix.md: checked
+       ERROR: evidence-based-selection-order/selection-matrix.md 加权分 A 声明=57 复算=53 | WHY: Σ(权重×得分) 必须一致 | FIX: 更正加权分或评分单元格
+       ERROR: evidence-based-selection-order/selection-matrix.md ADR 文件不存在：无（规则层增量，不另开 ADR） | FIX: 相对仓库根或 change 目录放置 ADR
+
+PASS=0 FAIL=1 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: fail（失败：['selection']）

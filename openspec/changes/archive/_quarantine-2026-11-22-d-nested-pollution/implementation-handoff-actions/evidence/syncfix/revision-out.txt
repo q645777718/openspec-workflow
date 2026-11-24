@@ -1,0 +1,11 @@
+COMMAND: python3 scripts/verify.py revision
+--- OUTPUT ---
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 1a7653cd8919
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 1a7653cd8919
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 1a7653cd8919
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

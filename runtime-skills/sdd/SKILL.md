@@ -1,10 +1,12 @@
-**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`f28600a380f9`。
+**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
 
-**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`f28600a380f9`。
+**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`e5bb02328ae8`。
 
-**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`f28600a380f9`。
+**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`e5bb02328ae8`。
 
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`f28600a380f9`。
+**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`e5bb02328ae8`。
+
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`e5bb02328ae8`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 跨能力业务交互；技能 31=24+5+2；`delivery-chain` 形状核对。
 
@@ -14,7 +16,7 @@
 
 **2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据；CodeGraph 钉版本 bootstrap；技能 31=24+5+2。
 
-**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`f28600a380f9`。
+**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`e5bb02328ae8`。
 
 ---
 name: sdd
@@ -37,7 +39,7 @@ color: blue
 
 > **2026-11-05 增量（command-style-dynamic-dispatch）**：Command 式动态派发；`dispatch_table`；`verify.py dispatch`；ADR-0005。
 
-> **派生副本（derived）**：派生自 `revision` = `643e6308df24`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `e5bb02328ae8`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

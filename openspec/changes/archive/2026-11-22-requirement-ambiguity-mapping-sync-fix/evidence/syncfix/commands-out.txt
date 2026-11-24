@@ -1,0 +1,8 @@
+COMMAND: python3 scripts/verify.py commands
+--- OUTPUT ---
+  ✅ commands: PASS
+       子命令 39 个 / 命令表列出 39 行
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

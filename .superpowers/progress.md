@@ -32,7 +32,16 @@
 | `reproducible-verification` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T01:10+08:00 | 不适用（无规约集产物） |
 | `bidirectional-criterion-samples` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T02:20+08:00 | **已同步**（更新 1：`gate-quality` 新增 R7） |
 | `review-scope-and-debt-markers` | —（**轻量路径**） | `archived` | `—` | `—` | 2026-09-19T03:10+08:00 | 不适用（未改规约集） |
+| `requirement-ambiguity-mapping` | 5 | `archived` | G3=`7183737b388d` / G5=`unrecomputable` | —（全程无 return） | 2026-11-22T22:34+0800 | 已同步（#19 `requirement-ambiguity-mapping`；收口见下行） |
+| `requirement-ambiguity-mapping-sync-fix` | 5 | `archived` | G3=`09caeef26670` / G4=`212c15808cd1` / G5=`unrecomputable` | —（全程无 return） | 2026-11-22T22:54+0800 | 已同步（共享规约 status/VM/DoD + INDEX；**未**改写原归档） |
+| `implementation-handoff-actions` | 5 | `archived` | G3=`60b42bab6e9c` / G4=`4c1af2aeb8bf`（以 redo 为准；原归档台账不可信） | —（全程无 return） | 2026-11-22T23:40+0800 | 已同步（#20 `implementation-handoff-actions`） |
+| `implementation-handoff-actions-redo` | 5 | `archived` | G3=`60b42bab6e9c` / G4=`4c1af2aeb8bf` / G5=`unrecomputable` | —（全程无 return） | 2026-11-22T23:59+0800 | 已同步（D 收口；原 D 遗留见 INDEX） |
+| `evidence-based-selection-order` | 5 | `archived` | G3=`aeded8cab6f4` / G4=`6b71b4d03aa5`（以 redo 为准；原归档台账不可信） | —（全程无 return） | 2026-11-23T08:40+0800 | 已同步（#21；收口见 redo；L-B-* 见 INDEX） |
+| `evidence-based-selection-order-redo` | 5 | `archived` | G3=`e12f1c329837` / G4=`62962f2f2a34` / G5=`unrecomputable` | —（全程无 return） | 2026-11-23T08:55+0800 | 已同步（B 收口；原 B 遗留见 INDEX L-B-*） |
+| `topology-fault-derivation` | 5 | `archived` | G2=`6d98b4caa711` / G3=`94c14204d300` / G4=`27a9381f536f` / G5=`unrecomputable` | `微调回流`（G2 attempt 1 return → attempt 2 pass；G4 attempt 1 return-to-phase-3 → attempt 2 pass） | 2026-11-23T23:38+0800 | 已同步（#22 `fault-derivation`；运行时 revision=`e5bb02328ae8`；语义层遗留见 INDEX L-C-*） |
+| `order-export-dogfood` | 5 | `archived` | G2=`5350a1c35aab` / G3=`4f2b6913e92e` / G4=`715ee51e06e2` / G5=`unrecomputable` | `微调回流`（G2 return → attempt 3 pass；G4 return-to-phase-3 → attempt 4 pass/degraded） | 2026-11-24T08:41+0800 | 已同步（#23 `order-export`；19 测试 + 定向变异；L-E-* 见 INDEX） |
 
+- **2026-11-22～2026-11-24 补登（仓库级 grooming）**：上六行（A / A-sync-fix / D / D-redo / B / B-redo）此前漏登或晚登；Active 表期间亦未登记（同 symphony 观察项）。历史遗留 L-A-QC / L-A-EV、L-D-EV / L-D-WP / L-D-SHAPE / L-D-SHA / L-D-NEST、L-B-EV / L-B-ISO、L-C-PROP / L-C-TARGET / L-C-S3 / L-C-N1 / L-C-N2 / L-C-A2 / L-C-A3、以及 L-E-ISO / L-E-COV / L-E-VM / L-E-R6 / L-E-PROP 登记在 [`openspec/specs/INDEX.md`](../openspec/specs/INDEX.md)「已知遗留」——归档只读，禁止就地改。
 - **本行取值来源**（与 workpad 同构，本表仅为派生视图）：
   - `Phase` = 5（归档 & 同步）；`Status` = `archived`（`change_lifecycle` 末态，对应归档目录内 `.openspec.yaml` 的 `status: archived`）；
   - `门禁基准哈希` = 该 change **最近一次 `gate fatal` 门禁** 的 `baseline-hash` = **G4** `e6ee8957c42a`（25 文件：实现产物集 20 + 规约集 5；`pass` / `微调回流` / `attempt` 1）。**注**：本阶段门禁 **G5** 的基准哈希由**主 Agent**（门禁记录行的唯一写者）在归档与同步完成后写入 change 的 workpad，**不在本行**；

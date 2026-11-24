@@ -229,6 +229,10 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py architecture-fitness` | 架构适应度：高优 QAS 命令+阈值 / Seam CodeGraph|兜底输出 / ADR 可解析+Consequences|Revisit（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py test-evidence` | 测试执行证据：test-results 汇总必填；coverage passing↔测试 ID；G3 下 P0 不得全 planned；gap 须 owner+处置（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py quality-metrics` | 质量度量：lint/复杂度/重复率/公共 API 文档/依赖安全固定行；命令+频率+结果或 N/A:理由（默认 advisory；`--strict` 升 FAIL） |
+| `python3 scripts/verify.py ambiguity-scan` | 歧义扫描 / 示例映射 / 问题召回双统计：适用性、行数与类数、WHEN/THEN、处置非空、§7 两计数（默认 advisory；`--strict` 升 FAIL） |
+| `python3 scripts/verify.py implement-trace` | 实现票三动作：改前读路径 / 改中真实入口 / 改后可用可读；逐票非空；codegraph|N/A、path:line|N/A、红+正常/失败、漏掉/新增+维护任务（默认 advisory；`--strict` 升 FAIL） |
+| `python3 scripts/verify.py selection-order` | 选型顺序四步闸：§0 ①–④ 齐备；退出条件非空；③ 未触发须理由、触发须含「改变」；候选含本地基线；Spike 未验证 ⇒ Kill 非空（默认 advisory；`--strict` 升 FAIL） |
+| `python3 scripts/verify.py fault-derivation` | 故障推导：`test-strategy` §4′ 七信号逐行（触发证据或未触发+理由）/ 可观察断言 / 合法层次 / AS-id；§4″ 反向验证结论须为「抓住」；反 flaky 禁语（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py standards` | standards/java.md §1–10 + checklist ≥7 行 |
 | `python3 scripts/verify.py presence` | 阶段产物存在性：按 status 要求 clarify/assumptions/selection/coverage；N/A 须显式 |
 | `python3 scripts/verify.py record-skills` | 有意同步上游技能库后，**重录基线** |
@@ -293,6 +297,12 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 有 → 写入需求拆解「跨能力业务交互」表（WHEN / THEN / 源能力 / 目标能力 / 失败策略）
    ├─ 无 → 勾选「无跨能力联动」并写理由，或写入 Non-Goals
    └─ **禁止**用接口清单行冒充 Policy；接口表管存在性，交互表管触发关系
+⑤″ **歧义扫描与示例映射**（写入 `clarify.md` §2′ / §2″）
+   ├─ 未知度 medium/high 或风险 high/critical ⇒ §2′ ≥4 行且覆盖 ≥2 类；否则 N/A + 理由
+   ├─ 固定 8 类：术语 / 边界 / 例外 / 度量 / 角色 / 时序 / 所有权 / 失败语义
+   ├─ 每行「变成例子」须 WHEN…THEN…，处置落到 Q-id / A-id / 接受
+   ├─ 每个 P0 REQ 在 §2″ 至少 1 个用户可判定例子（禁「优雅处理」类）
+   └─ G0 前填 §7 问题召回双统计（漏问 / 加戏；可写 0（已核对））
 ⑥ 用户确认 shared understanding（**必须由用户给出**，agent 不得代答）
 ⑦ 标注每个决策的来源：**用户明确选择** / **用户接受推荐**（后者须显式标注，不标注即视为未决策）
 ```
@@ -339,6 +349,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - [ ] 需求对抗清单 ≥5 且已人工确认
 - [ ] **能力补全 · clarify / assumptions（fatal）**：活动 change **须**产出 `clarify.md` / `assumptions.md`；运行 `python3 scripts/verify.py clarify` 与 `assumptions`，结论须 **PASS**；**FAIL ⇒ 阻断 G0 / 不得进 Phase 1**。`presence` 在 `all` 中；缺 clarify/assumptions ⇒ FAIL，不再 SKIP 绕过。依据 `capability-completeness` R1/R2/R7。
 - [ ] **意图自适应摄入 · intake（advisory）**：运行 `python3 scripts/verify.py intake`（可选 `--strict`）；核对需求画像、REQ 条目与类型/变更面驱动必答维度。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `intent-adaptive-intake`。
+- [ ] **歧义扫描与示例映射 · ambiguity-scan（advisory）**：运行 `python3 scripts/verify.py ambiguity-scan`（可选 `--strict`）；核对 §2′/§2″ 适用性与例子形状、§7 漏问/加戏双计数。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `requirement-ambiguity-mapping`。
 - [ ] **架构适应度 · architecture-fitness（advisory）**：运行 `python3 scripts/verify.py architecture-fitness`（可选 `--strict`）；核对高优 QAS 命令+阈值、Seam 影响面证据、ADR 一致性。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `architecture-fitness-gates`。
 
 > **分级说明**：上表除「能力补全 · clarify / assumptions」为 **fatal** 外，其余自检项为 **advisory**（必须执行并记录结论，但**不判不通过**）。假共识类主观项不得设成 fatal（不可复算）；能力补全形状可由校验器复跑，故升 fatal。
@@ -394,6 +405,11 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 命令 + 实际输出摘要 → design「结构影响面证据」**并**写入 `architecture-fitness` §3（Seam 行）；proposal 可引用模块级结论；**路径/源码不得进 specs**
    ├─ CodeGraph 不可用 → 通用兜底命令 + **实际输出** 写入 §3；双无 ⇒ `architecture-fitness` ADVISORY（`--strict` FAIL）
    └─ 拒装 → 显式假设 + workpad 遗留风险；**禁止**伪造成已评估
+①″ 选型顺序（四步闸；产出 `selection-matrix` §0）—— 决策语义见 AGENTS「结构影响面证据」选型顺序句：
+   ├─ ① 明确决定因素 → ② 查本地实现（至少「沿用现状」与「最小扩展」）→ ③ 有缺口再外查（须回答「改变哪个选择」）→ ④ 最小实验定案
+   ├─ 默认本地优先；外查只在有缺口时发生；非技术选型可 §0 N/A 但 ② 沿用判定仍须一句话
+   ├─ design §3 填「证据来源 / 本地满足硬约束」；`architecture-fitness` §3 只链到 §0 ③，不复制选型正文
+   └─ 机械核 = `python3 scripts/verify.py selection-order`（advisory；`--strict` 升 FAIL）
 ② codebase-design — 模块接口设计：
    ├─ 确定 Seam（接缝位置；须对照 ①′ 摘要佐证真/假 seam）
    ├─ 应用删除测试（验证模块深度）
@@ -494,6 +510,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 □ **结构影响面证据** —— 分级 **advisory**（必须记录结论，不单独据此判 G2 不通过）
    ├─ 架构触及 / 跨 seam / 架构体检加深：design 含「结构影响面证据」节（命令+输出摘要），或合法 N/A / blocked / 降级声明
    └─ 结论写入质检报告与台账；**禁止**把「无节」伪造成已评估
+□ **选型顺序 · selection-order（advisory）**：运行 `python3 scripts/verify.py selection-order`（可选 `--strict`）；核对 `selection-matrix` §0 四步闸、③ 外查「改变」纪律、本地基线候选。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `evidence-based-selection-order`。
 □ Validation Matrix 格式合规 —— 分级 **fatal**
    ├─ 章节存在性**行首锚定** `^## Validation Matrix$`，每份规约**恰好 1 次**（**不得**用全文子串搜索：规约正文含该标题名的说明文字，子串搜索会假通过）
    ├─ 六列齐备（验证项 ID / 验证项 / 验证方式 / 通过判据 / 验证阶段 / 分级）
@@ -536,6 +553,10 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    └─ 运行 `python3 scripts/verify.py business-landing`，取**命令 + 实际输出**为证据
 □ **业务结果与验收映射完备** —— 分级 **fatal**（映射行须含非空机制与 VM/样本 ID）
 □ **选型候选两方案或合法 N/A** —— 分级 **fatal**（design 候选表；条件架构探深触发见 design W0/DEEPENING）
+□ **拓扑故障推导对齐** —— 分级 **fatal（形状）**（依据 `topology-fault-derivation`；子命令本身默认 advisory，`--strict` 升 FAIL）
+   ├─ 运行 `python3 scripts/verify.py fault-derivation`，取**命令 + 实际输出**为证据
+   ├─ 测试策略含七信号 S1–S7 与反向验证，或合法整节 N/A；**N/A 不得与数据行并存**
+   └─ 缺表 / 触发无反向 / 结论未抓住 ⇒ 退回 Phase 1 补齐（不得只记 advisory 放行）
 □ **样本密度对照结论已记录** —— 分级 **advisory**（依据 R5；必须记录）
 □ **对抗严重度分级质量复核** —— 分级 **advisory**（必须记录）
 □ **人读文笔复核** —— 分级 **advisory**（必须记录结论；不单独阻断）
@@ -636,7 +657,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - **闭环门闩**：跨 seam change 须有主路径全链路验收项；G3 前过线。加载 `business-closed-loop-check`：对 IX/AS hop 用 CodeGraph 逐跳取证，写入 `evidence/closed-loop.md`（或 AS 等价表）；结论 ∈ {WIRED, BROKEN, N/A}；主路径未处理 `BROKEN` ⇒ 不得过线。跑 `python3 scripts/verify.py closed-loop` 作形状核对。
 - **失败信息前瞻**：新/改 verify 宜含 ERROR/WHY/FIX。
 - **Review 晋升**：Phase4 同类问题可晋升为可执行检查（另 change 落地）。
-- **G3 自检**：WIP / 基线 / 证据 / 双向·边界类 / 可证伪 / 独立判定 / 交接。
+- **实现票三动作**（改前读路径 → 改中走真实入口 → 改后验可用验可读）：每张实现票（T01…，不含 W0/闭环/测试一体化/联调/发布）三块必填；文档类 change 可整表 `implement-trace N/A`。退出条件：三块非空且形状合规。机械核 = `python3 scripts/verify.py implement-trace`（advisory；真实性属语义审查）。**禁止**改上游 `implement` 技能字节。
+- **G3 自检**：WIP / 基线 / 证据 / 双向·边界类 / 可证伪 / 独立判定 / 交接 / 三动作齐备（advisory）。
 - **模板**：目标仓可复制 `templates/` 下 design（含 §0 S1–S5）、acceptance-samples、execution-contract、**requirements-decomposition**、**qc-report**。
 
 ### 执行步骤
@@ -708,6 +730,8 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - [ ] **能力补全 · coverage（fatal）**：活动 change **须**在证据角色目录（或 change 根）产出覆盖矩阵；运行 `python3 scripts/verify.py coverage`，结论须 **PASS**；**FAIL ⇒ 阻断 G3**。in-progress/reviewed 起，`presence` 要求 coverage；不适用须 `> N/A: 理由`。依据 `capability-completeness` R4/R7。覆盖证明走证据角色目录（已在 G3 `evidence/**` 并集内），不另改 G3 静态 paths。passing 行证据不得含「（示例）」占位，且须能追到 `evidence/test-results.md` 测试 ID。
 - [ ] **测试执行证据 · test-evidence（advisory）**：运行 `python3 scripts/verify.py test-evidence`（可选 `--strict`）；核对 test-results 汇总、passing↔明细、G3 下 P0 非全 planned、gap 的 owner+处置。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `test-effectiveness-and-readability`。
 - [ ] **质量度量 · quality-metrics（advisory）**：运行 `python3 scripts/verify.py quality-metrics`（可选 `--strict`）；核对固定度量行与命令/频率/结果或 N/A。默认 ADVISORY；`--strict` 升 FAIL。审查报告须引用质量度量节。依据 `test-effectiveness-and-readability`。
+- [ ] **实现票三动作 · implement-trace（advisory）**：运行 `python3 scripts/verify.py implement-trace`（可选 `--strict`）；核对实现票改前/改中/改后三块形状。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。真实性属语义审查。依据 `implementation-handoff-actions`。
+- [ ] **故障推导表存在（信号触发或高风险时）且反向验证 ≥1** —— 分级 **fatal 形状**（依据 `topology-fault-derivation`）：`test-strategy` §4′ 七信号齐（或合法 N/A）；触发时 §4″ ≥1 且结论为「抓住」。机械核 = `python3 scripts/verify.py fault-derivation`（子命令本身 advisory；`--strict` 升 FAIL）。不重复定义 10 类边界。
 - [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + 实现产物集〔契约落地清单去重〕+ 证据角色目录；**不含**整份台账 workpad；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
 
 ---

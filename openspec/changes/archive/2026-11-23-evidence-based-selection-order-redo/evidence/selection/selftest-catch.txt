@@ -1,0 +1,5 @@
+COMMAND: python3 scripts/verify.py selftest 2>&1 | rg selection-order|删 §0|外查无|候选全外部|能力补全正样本
+✅ selftest 能力补全正样本：clarify/assumptions/selection/coverage/standards/presence/intake/trace/architecture-fitness/test-evidence/quality-metrics/implement-trace/selection-order 全 PASS
+✅ selftest 抓住：删 §0 → selection-order FAIL
+✅ selftest 抓住：③ 外查无「改变」→ selection-order FAIL
+✅ selftest 抓住：候选全外部中间件 → selection FAIL

@@ -10,6 +10,14 @@
 
 ## 最近变更
 
+### 2026-11-23～24 · A–D 量具 + Change E 订单导出狗粮
+
+A–D 四能力已归档：需求歧义映射、选型证据顺序、实现交接三动作、拓扑故障推导。Change E 把 `docs/examples/order-export` 升级为可运行 change：19 个 unittest、定向变异、四判据实际生效。
+
+- 新增子命令：`ambiguity-scan` / `selection-order` / `fault-derivation` / `implement-trace`
+- 狗粮归档：[`openspec/changes/archive/2026-11-24-order-export-dogfood/`](openspec/changes/archive/2026-11-24-order-export-dogfood/)
+- 自检：`python3 scripts/verify.py all`（归档后活动扫描为 0，历史证据见上方归档）
+
 ### 2026-11-16 · `constituent-depth-exploration-loop`（业务落地主路径）
 
 强制 **业务结果↔机制↔验收** 映射 + 默认两候选 + 条件架构探深；`verify.py business-landing`；与构成深度表正交（禁止冒充）。
@@ -283,6 +291,10 @@ python3 scripts/verify.py selection            # 能力补全：选型矩阵（a
 python3 scripts/verify.py coverage             # 能力补全：覆盖矩阵（advisory）
 python3 scripts/verify.py standards            # 能力补全：Java 标准与审查清单（advisory）
 python3 scripts/verify.py presence             # 阶段产物存在性：按变更清单 status 要求文件；缺则 FAIL；N/A 须显式理由
+python3 scripts/verify.py ambiguity-scan       # 歧义扫描 / 示例映射 / 问题召回双统计（advisory）
+python3 scripts/verify.py selection-order      # 选型顺序四步闸：约束→本地→外查→实验（advisory）
+python3 scripts/verify.py fault-derivation     # 七信号故障推导 + 反向验证（advisory）
+python3 scripts/verify.py implement-trace      # 实现票三动作：改前读路径 / 改中真实入口 / 改后可用可读（advisory）
 python3 scripts/verify.py selftest             # 量具自证：好样本必过、坏样本必被抓
 ```
 

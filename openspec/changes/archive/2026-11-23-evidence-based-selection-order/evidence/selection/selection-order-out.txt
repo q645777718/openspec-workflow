@@ -1,0 +1,7 @@
+COMMAND: python3 scripts/verify.py selection-order --change evidence-based-selection-order --strict
+  ✅ selection-order: PASS
+       evidence-based-selection-order/selection-matrix.md: selection-order checked
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

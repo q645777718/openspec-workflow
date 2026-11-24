@@ -1,0 +1,172 @@
+COMMAND: python3 scripts/verify.py --change evidence-based-selection-order-redo all
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 360fb48e5ba7
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 360fb48e5ba7
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 360fb48e5ba7
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: sha256 1fc9c461ac3b3bba…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 1fc9c461ac3b3bba…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 evidence-based-selection-order-redo 跨能力交互形状: OK (无跨能力联动已声明)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change evidence-based-selection-order-redo: 未适用闭环形状核对 — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       evidence-based-selection-order-redo T00 refactor=done: OK
+       evidence-based-selection-order-redo T01 refactor=done: OK
+       evidence-based-selection-order-redo T02 refactor=done: OK
+       evidence-based-selection-order-redo T03 refactor=done: OK
+       evidence-based-selection-order-redo T04 refactor=n/a: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change evidence-based-selection-order-redo human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change evidence-based-selection-order-redo: 合法整表 N/A
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change evidence-based-selection-order-redo 业务落地映射: 核 3 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 29 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 5 行门禁记录（1 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/evidence-based-selection-order-redo/workpad.md）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+       openspec/changes/evidence-based-selection-order-redo/review-report.md：第三轴未独立（已显式降级）——不得据本报告宣称独立验证
+  ✅ scope: PASS
+       核对 8 份提案的闭包（跨 38 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+       ADVISORY: openspec/changes/evidence-based-selection-order-redo/architecture-fitness.md：缺「## 1. 架构约束」节
+       ADVISORY: openspec/changes/evidence-based-selection-order-redo/architecture-fitness.md：design 有高优 QAS 但 §2 QAS fitness 无数据行
+  ✅ test-evidence: PASS
+       ADVISORY: openspec/changes/evidence-based-selection-order-redo/evidence/test-results.md: test-results 汇总「通过」须为整数或 N/A:理由（当前 '见 selftest 绿行（含 selection-order 三坏样本）'）
+       ADVISORY: evidence-based-selection-order-redo: coverage passing T-SPK-01 在 test-results 明细无匹配
+       ADVISORY: evidence-based-selection-order-redo: coverage passing T-NA-01 在 test-results 明细无匹配
+  ✅ quality-metrics: PASS
+       openspec/changes/evidence-based-selection-order-redo/evidence/quality-metrics.md: 5 行度量
+       ADVISORY: openspec/changes/evidence-based-selection-order-redo/evidence/quality-metrics.md: 公共 API 文档: 公共 API 文档禁止仅用 rg/grep 证明命令名出现；请用 pydocstyle/interrogate/javadoc/typedoc 或 N/A
+  ✅ ambiguity-scan: PASS
+       evidence-based-selection-order-redo/clarify.md: ambiguity-scan checked
+  ✅ implement-trace: PASS
+       evidence-based-selection-order-redo/execution-contract.md#T00: implement-trace checked
+       evidence-based-selection-order-redo/execution-contract.md#T01: implement-trace checked
+       evidence-based-selection-order-redo/execution-contract.md#T02: implement-trace checked
+       evidence-based-selection-order-redo/execution-contract.md#T03: implement-trace checked
+       evidence-based-selection-order-redo/execution-contract.md#T04: implement-trace checked
+  ✅ selection-order: PASS
+       evidence-based-selection-order-redo/selection-matrix.md: selection-order checked
+  ✅ guard: PASS
+       核对 1 个活动 change
+  ✅ metrics: PASS
+       openspec/changes/evidence-based-selection-order-redo/workpad.md：进度 5 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 41 个 / 命令表列出 41 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       evidence-based-selection-order-redo: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       evidence-based-selection-order-redo/clarify.md: checked
+  ✅ assumptions: PASS
+       evidence-based-selection-order-redo/assumptions.md: 2 行
+  ✅ selection: PASS
+       evidence-based-selection-order-redo/selection-matrix.md: checked
+  ✅ coverage: PASS
+       openspec/changes/evidence-based-selection-order-redo/coverage-matrix.md: 6 行；高风险派生=['REQ-SO', 'REQ-LOCAL', 'REQ-EXT', 'REQ-SPIKE', 'REQ-WIRE', 'REQ-NA']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       evidence-based-selection-order-redo: status=in-progress 必需文件齐全
+  ✅ intake: PASS
+       evidence-based-selection-order-redo/clarify.md: profile=ok reqs=6
+  ✅ trace: PASS
+       openspec/changes/evidence-based-selection-order-redo/requirement-trace.md (G2): 7 行
+       openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md (G3): 7 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ 状态 '状态' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-SO 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-LOCAL 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-EXT 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-SPIKE 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-WIRE 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-WIRE G2 须设计/任务/AS 非空 | FIX: 填设计/ADR、任务、AS/测试列
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/requirement-trace.md REQ-NA 状态 'done' 非法 | FIX: ∈ ['N/A', 'deferred', 'mapped', 'open', 'verified']
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 行列不足（须 6） | FIX: REQ-ID|设计/ADR|任务|AS/测试|证据|状态
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-SO | FIX: trace 补齐该 REQ 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-LOCAL | FIX: trace 补齐该 REQ 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-EXT | FIX: trace 补齐该 REQ 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-SPIKE | FIX: trace 补齐该 REQ 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-WIRE | FIX: trace 补齐该 REQ 行
+       ADVISORY: ERROR: openspec/changes/evidence-based-selection-order-redo/evidence/requirement-trace.md 未覆盖 REQ REQ-NA | FIX: trace 补齐该 REQ 行
+
+PASS=38 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

@@ -1,7 +1,10 @@
 # 样例：订单导出（order-export）
 
 本目录用「运营在订单列表筛选后导出 CSV」把能力补全模板填满，供对照与套用。  
-**不是**活动 change；**不**接入 `verify.py` 门禁。
+**已由 Change E（`order-export-dogfood`）升级为真实 change**：可运行参考实现 + 19 个 unittest + 定向变异 + 四判据证据。本目录保留填写示范与导航；真实执行证据见该 change。
+
+- 狗粮归档：[`openspec/changes/archive/2026-11-24-order-export-dogfood/`](../../../openspec/changes/archive/2026-11-24-order-export-dogfood/)
+- 自检：`python3 scripts/verify.py all`（归档后活动扫描为 0，历史证据见上方归档）
 
 ## 场景一句话
 
@@ -28,11 +31,14 @@
 | `open-questions.md` | 未决/已答问题（与问题卡对齐） |
 | `selection-matrix.md` | A 同步流式 / B 后台任务 / C 前端导出 |
 | `architecture.md` | C4、时序、一致性、失败、安全、容量、可观测、CSV 生命周期 |
-| `test-strategy.md` | 风险分层与 L1/L2/L3 |
-| `coverage-matrix.md` | 需求↔测试↔证据（样例证据为形状示例，状态均为 planned；无运行代码） |
+| `test-strategy.md` | 风险分层 + §4′ 七信号 + §4″ 反向验证（口径与 Change E 一致） |
+| `coverage-matrix.md` | 需求↔测试↔证据；状态已由 Change E 从 planned 升为 passing |
 | `standards/java.md` | 本样例 Java 分层与禁止项（非通用空壳） |
 | `review-checklist-java.md` | 对照本样例的审查行 |
 | `adr/0001-order-export.md` | 选型 ADR（同步流式） |
+| `examples/order_export/order_export.py` | Change E 的可运行参考实现（非生产代码） |
+| `examples/order_export/tests/test_order_export.py` | 19 个 unittest |
+| `scripts/dogfood-order-export-mutation.py` | 定向变异：去掉状态版本守卫，指定用例变红 |
 
 ## 如何套到自己的需求
 
@@ -40,7 +46,7 @@
 2. 先改 `clarify.md` §0 方向锚（谁/成功标准/非目标/硬约束），再扫 §2 网格，把 Missing 全部处置。
 3. 高影响问题用问题卡关闭；假设写入 `assumptions.md` 并给验证方式。
 4. 有多方案时填 `selection-matrix.md`，结论落 ADR，并与 `architecture.md` 同一选型。
-5. 用 `coverage-matrix.md` 挂负样本与证据；本样例证据列只示范形状，状态为 planned——真实 change 必须换成已执行命令+输出，再把矩阵副本放到活动 change 的 `evidence/coverage-matrix.md`（若需进 G3）。
+5. 用 `coverage-matrix.md` 挂负样本与证据；本样例状态已为 passing，真实 change 仍须把命令+输出落到活动 change 的 `evidence/coverage-matrix.md`（若需进 G3）。
 6. Java 项目把 `standards/java.md` / `review-checklist-java.md` 改成你们模块的真实层名与命令。
 
 ## 关键决策（速览）

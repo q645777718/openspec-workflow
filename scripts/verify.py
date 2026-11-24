@@ -106,6 +106,10 @@ ADVISORY_CHECKS = frozenset({
     "architecture-fitness",
     "test-evidence",
     "quality-metrics",
+    "ambiguity-scan",
+    "implement-trace",
+    "selection-order",
+    "fault-derivation",
 })
 
 
@@ -147,6 +151,10 @@ BUSINESS_SEGMENT = frozenset({
     "presence",
     "intake", "trace", "architecture-fitness",
     "test-evidence", "quality-metrics",
+    "ambiguity-scan",
+    "implement-trace",
+    "selection-order",
+    "fault-derivation",
 })
 
 # 活动 change 作用域过滤（CLI `--change` / selftest 隔离夹具）；None = 全扫。
@@ -2243,6 +2251,10 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "clarify", "assumptions", "selection", "coverage", "standards",
                "presence", "intake", "trace", "architecture-fitness",
                "test-evidence", "quality-metrics",
+               "ambiguity-scan",
+               "implement-trace",
+               "selection-order",
+               "fault-derivation",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
@@ -3217,6 +3229,9 @@ CC_CHANGE_SURFACES = frozenset({
 CC_RISK_LEVELS = frozenset({"low", "medium", "high", "critical"})
 CC_UNKNOWN_LEVELS = frozenset({"low", "medium", "high"})
 CC_REQ_SOURCES = frozenset({"用户", "推断", "假设"})
+CC_Q_SOURCES = frozenset({"用户明确", "系统现状", "Agent 推断", "接受推荐"})
+CC_AMB_CLASSES = ("术语", "边界", "例外", "度量", "角色", "时序", "所有权", "失败语义")
+CC_AMB_BAD_EXAMPLE = ("优雅处理", "妥善处理", "合理处理", "适当处理")
 CC_TRACE_STATUS = frozenset({"open", "mapped", "verified", "deferred", "N/A"})
 # 类型/变更面 → 覆盖网格维度名（必须 Clear/Partial，或 Missing 且已处置）
 CC_SURFACE_DIM_REQ = {
@@ -3272,34 +3287,42 @@ def _h2_section(text, needle):
     return "\n".join(out)
 
 
+_MD_HEADER_HINTS = frozenset(
+    {"#", "ID", "标准", "候选", "需求 ID", "检查项", "项", "字段"})
+_MD_DATA_SKIP = frozenset(
+    {"#", "ID", "标准", "候选", "需求 ID", "检查项"})
+
+
 def _md_data_rows(section, skip_first_cells=None):
     """解析节内第一个 markdown 表的数据行（跳过表头与分隔行）。"""
     skip_first_cells = set(skip_first_cells or ())
-    rows, seen_header = [], False
+    block = []
     for ln in (section or "").splitlines():
         s = ln.strip()
-        if not s.startswith("|"):
-            if rows:
-                break
-            continue
-        cells = _cells(s)
-        if not cells:
-            continue
+        if s.startswith("|"):
+            cells = _cells(s)
+            if cells:
+                block.append(cells)
+        elif block:
+            break
+    if not block:
+        return []
+    sep = None
+    for i, cells in enumerate(block):
         if all(re.fullmatch(r":?-{1,}:?", c.replace(" ", "")) for c in cells):
-            seen_header = True
-            continue
-        if not seen_header:
-            # 尚未遇到分隔行：若首格像表头则跳过
-            if cells[0] in skip_first_cells or cells[0] in (
-                    "#", "ID", "标准", "候选", "需求 ID", "检查项", "项", "字段"):
-                continue
-            seen_header = True
-            # fall through if this looks like data (e.g. missing separator)
-        if cells[0] in skip_first_cells or cells[0] in (
-                "#", "ID", "标准", "候选", "需求 ID", "检查项"):
-            continue
-        rows.append(cells)
-    return rows
+            sep = i
+            break
+    if sep is not None:
+        # 有分隔行：其上方所有行为表头（Markdown 表语义）
+        data = block[sep + 1:]
+    else:
+        data = block
+        if data and (data[0][0] in skip_first_cells
+                     or data[0][0] in _MD_HEADER_HINTS):
+            data = data[1:]
+    return [r for r in data
+            if r and r[0] not in skip_first_cells
+            and r[0] not in _MD_DATA_SKIP]
 
 
 def _ew(msg, why=None, fix=None):
@@ -3449,6 +3472,23 @@ def check_clarify(root, cfg, report):
                             f"{label} 问题卡 {(r[0] if r else '?')} 须 {need} 列且非空",
                             why="含选 A/B 后果、回答/来源；新模板另含默认假设与优先级",
                             fix="补齐空列"))
+                        continue
+                    # 来源列：新模板为第 11 列（index 10）；旧 11 列亦同
+                    src = (r[10] if len(r) > 10 else "").strip()
+                    if src and src not in CC_Q_SOURCES:
+                        problems.append(_ew(
+                            f"{label} 问题卡 {r[0]} 来源 {src!r} 越域",
+                            why="来源 ∈ {用户明确, 系统现状, Agent 推断, 接受推荐}",
+                            fix="改正来源枚举"))
+                    if src == "Agent 推断":
+                        ans = (r[9] if len(r) > 9 else "").strip()
+                        default = (r[11] if len(r) > 11 else "").strip()
+                        unanswered = _empty(ans) or ans in ("未答", "—", "-", "TBD", "待答")
+                        converted = bool(re.search(r"A\d+", ans + " " + default)) or ("假设" in (ans + default))
+                        if unanswered and not converted:
+                            problems.append(_ew(
+                                f"{label} 问题卡 {r[0]} 为 Agent 推断但未答且未转假设",
+                                fix="用户作答，或在回答/默认假设标明 A-id / 假设"))
 
         sec4 = _h2_section(text, "假设")
         arows = _md_data_rows(sec4) if sec4 else []
@@ -3515,6 +3555,280 @@ def check_clarify(root, cfg, report):
                    notes + ([_ew("clarify 形状核对未通过")] if problems else []) + problems)
 
 
+
+def check_ambiguity_scan(root, cfg, report):
+    """歧义扫描 / 示例映射 / 问题召回双统计（advisory；--strict 升 FAIL）。"""
+    problems, notes, found = [], [], 0
+    for d in change_dirs(root):
+        path = os.path.join(d, "clarify.md")
+        if not os.path.isfile(path):
+            continue
+        found += 1
+        name = os.path.basename(d)
+        text = open(path, encoding="utf-8").read()
+        label = f"{name}/clarify.md"
+        profile = _parse_profile_kv(text)
+        risk = (profile.get("风险等级") or "").strip().lower()
+        unknown = (profile.get("未知度") or "").strip().lower()
+        applicable = unknown in ("medium", "high") or risk in ("high", "critical")
+
+        sec_amb = _h2_section(text, "歧义扫描")
+        if sec_amb is None:
+            problems.append(_ew(f"{label} 缺 §2′ 歧义扫描", fix="按模板补 ## 2′. 歧义扫描"))
+        else:
+            na_hit, na_reason = _cc_na_marker(sec_amb)
+            grows = [r for r in _md_data_rows(sec_amb, skip_first_cells={"#"})
+                     if re.fullmatch(r"\d+", (r[0] or "").strip())]
+            if applicable:
+                if na_hit:
+                    problems.append(_ew(
+                        f"{label} §2′ 在适用条件下写了 N/A",
+                        why=f"未知度={unknown} 风险={risk} 须 ≥4 行",
+                        fix="删除 N/A 并填歧义扫描表"))
+                elif len(grows) < 4:
+                    problems.append(_ew(
+                        f"{label} §2′ 数据行={len(grows)}（适用时须 ≥4）",
+                        fix="补齐歧义行"))
+                else:
+                    classes = set()
+                    for r in grows:
+                        if len(r) < 6:
+                            problems.append(_ew(f"{label} §2′ 行 {r[0]} 列不足", fix="六列齐全"))
+                            continue
+                        cls = (r[1] or "").strip()
+                        if cls not in CC_AMB_CLASSES:
+                            problems.append(_ew(
+                                f"{label} §2′ 行 {r[0]} 歧义类 {cls!r} 非法",
+                                fix=f"∈ {list(CC_AMB_CLASSES)}"))
+                        else:
+                            classes.add(cls)
+                        example = (r[4] or "").strip()
+                        if not (re.search(r"(?i)when|WHEN|当", example) and re.search(r"(?i)then|THEN|则", example)):
+                            problems.append(_ew(
+                                f"{label} §2′ 行 {r[0]} 变成例子须含 WHEN/THEN（或 当/则）",
+                                fix="改写成 WHEN…THEN…"))
+                        disp = (r[5] or "").strip()
+                        if _empty(disp):
+                            problems.append(_ew(f"{label} §2′ 行 {r[0]} 处置为空",
+                                                fix="写 Q-id / A-id / 接受"))
+                        elif not (re.search(r"Q\d+", disp, re.I) or re.search(r"A\d+", disp, re.I)
+                                  or "接受" in disp):
+                            problems.append(_ew(
+                                f"{label} §2′ 行 {r[0]} 处置未落到 Q/A/接受",
+                                fix="处置含 Q-id 或 A-id 或「接受」"))
+                    if len(grows) >= 4 and len(classes) < 2:
+                        problems.append(_ew(
+                            f"{label} §2′ 覆盖类数={len(classes)}（须 ≥2）",
+                            fix="覆盖至少两类歧义"))
+            else:
+                if not na_hit and not grows:
+                    problems.append(_ew(
+                        f"{label} §2′ 不适用时须 N/A+理由或保留表",
+                        fix="写 > N/A: 理由"))
+                elif na_hit and _empty(na_reason):
+                    problems.append(_ew(f"{label} §2′ N/A 无理由", fix="补理由"))
+
+        sec_ex = _h2_section(text, "示例映射")
+        if sec_ex is None:
+            problems.append(_ew(f"{label} 缺 §2″ 示例映射", fix="按模板补 ## 2″. 示例映射"))
+        else:
+            na_hit, na_reason = _cc_na_marker(sec_ex)
+            erows = [r for r in _md_data_rows(sec_ex)
+                     if (r[0] or "").strip().upper().startswith("REQ")]
+            # P0 REQ ids from 需求条目
+            req_sec = _h2_section(text, "需求条目")
+            p0_ids = []
+            if req_sec:
+                for r in _md_data_rows(req_sec):
+                    if len(r) >= 4 and (r[0] or "").upper().startswith("REQ"):
+                        if (r[3] or "").strip().upper() == "P0":
+                            p0_ids.append((r[0] or "").strip())
+            if applicable or p0_ids:
+                if na_hit and p0_ids:
+                    problems.append(_ew(
+                        f"{label} §2″ 有 P0 REQ 却 N/A",
+                        fix="为每个 P0 给例子"))
+                mapped = {(r[0] or "").strip() for r in erows}
+                for rid in p0_ids:
+                    if rid not in mapped:
+                        problems.append(_ew(
+                            f"{label} §2″ 缺 P0 {rid} 的例子",
+                            fix="补示例映射行"))
+                for r in erows:
+                    if len(r) < 5:
+                        problems.append(_ew(f"{label} §2″ {(r[0] if r else '?')} 列不足",
+                                            fix="五列齐全"))
+                        continue
+                    ex = (r[2] or "").strip()
+                    if not (re.search(r"(?i)when|WHEN|当", ex) and re.search(r"(?i)then|THEN|则", ex)):
+                        problems.append(_ew(
+                            f"{label} §2″ {r[0]} 例子须含 WHEN/THEN（或 当/则）",
+                            fix="改写可判定例子"))
+                    if any(bad in ex for bad in CC_AMB_BAD_EXAMPLE):
+                        problems.append(_ew(
+                            f"{label} §2″ {r[0]} 例子不可判定（含模糊措辞）",
+                            fix="换成用户可判断的 WHEN/THEN"))
+                    if _empty(r[4]):
+                        problems.append(_ew(f"{label} §2″ {r[0]} 落到列为空",
+                                            fix="写 Q-id / AS-id / Non-Goal"))
+
+        sec7 = _h2_section(text, "问题召回")
+        if sec7 is None:
+            problems.append(_ew(f"{label} 缺 §7 问题召回双统计",
+                                fix="补 ## 7. 问题召回双统计"))
+        else:
+            rows = _md_data_rows(sec7)
+            labels = {(r[0] or "").strip(): r for r in rows if r}
+            for key in ("漏问", "加戏"):
+                if key not in labels:
+                    problems.append(_ew(f"{label} §7 缺「{key}」计数行",
+                                        fix="漏问与加戏各一行"))
+                else:
+                    cnt = (labels[key][1] if len(labels[key]) > 1 else "").strip()
+                    if _empty(cnt):
+                        problems.append(_ew(f"{label} §7 {key} 计数为空",
+                                            fix="写数字或 0（已核对）"))
+            notes.append(f"{label}: ambiguity-scan checked")
+
+    if not found:
+        report.add("ambiguity-scan", SKIP, ["未找到活动 change 的 clarify.md"])
+    else:
+        st = _advisory_status("ambiguity-scan", problems)
+        lines = notes + (_advisory_prefix(problems) if problems else [])
+        if problems and st == PASS:
+            lines = _advisory_prefix(problems) + notes
+        report.add("ambiguity-scan", st, lines if lines else notes)
+
+
+_IMPL_TICKET_HEAD = re.compile(
+    r"(?m)^#{2,3}\s*(?:(?:\d+\.\s*)?(T\d+)\s*[—\-:：]\s*(.+))$"
+)
+_IMPL_SKIP_TITLE = re.compile(
+    r"(W0|Walking\s*Skeleton|闭环|测试一体化|联调|发布|冒烟)", re.I
+)
+_IMPL_BLOCK_HEADS = (
+    ("改前读路径", re.compile(r"(?m)^#{2,4}\s*.*改前读路径")),
+    ("改中走真实入口", re.compile(r"(?m)^#{2,4}\s*.*改中走真实入口")),
+    ("改后验可用验可读", re.compile(r"(?m)^#{2,4}\s*.*改后验可用验可读")),
+)
+_PATH_LINE = re.compile(r"[A-Za-z0-9_./\-]+\.[A-Za-z0-9]+\s*:\s*\d+")
+
+
+def _split_impl_tickets(text):
+    """返回 [(tid, title, body), ...]；仅 Txx 实现票。"""
+    matches = list(_IMPL_TICKET_HEAD.finditer(text))
+    out = []
+    for i, m in enumerate(matches):
+        tid = m.group(1)
+        title = (m.group(2) or "").strip()
+        if _IMPL_SKIP_TITLE.search(title) or _IMPL_SKIP_TITLE.search(tid):
+            continue
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        # also stop before ## 闭环 / ## W0 / ## 4. 闭环 etc if closer
+        body = text[m.end():end]
+        out.append((tid, title, body))
+    return out
+
+
+def _impl_block_body(ticket_body, head_re):
+    m = head_re.search(ticket_body)
+    if not m:
+        return None
+    rest = ticket_body[m.end():]
+    nxt = re.search(r"(?m)^#{2,4}\s+", rest)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def check_implement_trace(root, cfg, report):
+    """实现票三动作（改前/改中/改后）形状核（advisory；--strict 升 FAIL）。"""
+    problems, notes, found = [], [], 0
+    for d in change_dirs(root):
+        path = os.path.join(d, "execution-contract.md")
+        if not os.path.isfile(path):
+            continue
+        found += 1
+        name = os.path.basename(d)
+        text = open(path, encoding="utf-8").read()
+        label = f"{name}/execution-contract.md"
+        # 整表 N/A（文档类）
+        na = re.search(
+            r"(?im)>\s*implement-trace\s*N/A\s*[:：]\s*(.+)",
+            text,
+        )
+        if na and not _empty(na.group(1).strip()):
+            notes.append(f"{label}: implement-trace 整表 N/A（{na.group(1).strip()[:80]}）")
+            continue
+        # 兼容「文档类」「三动作 N/A」整表声明
+        na2 = re.search(
+            r"(?im)>\s*(?:三动作|实现票三动作)\s*N/A\s*[:：]\s*(.+)",
+            text,
+        )
+        if na2 and not _empty(na2.group(1).strip()):
+            notes.append(f"{label}: 三动作整表 N/A（{na2.group(1).strip()[:80]}）")
+            continue
+
+        tickets = _split_impl_tickets(text)
+        if not tickets:
+            notes.append(f"{label}: 无实现票 Txx，跳过三动作核")
+            continue
+        for tid, title, body in tickets:
+            tlabel = f"{label}#{tid}"
+            blocks = {}
+            for bname, bre in _IMPL_BLOCK_HEADS:
+                bb = _impl_block_body(body, bre)
+                if bb is None or _empty(bb.strip()):
+                    problems.append(_ew(
+                        f"{tlabel} 缺「{bname}」块或为空",
+                        fix="按 execution-contract 模板补三块"))
+                else:
+                    blocks[bname] = bb
+            if len(blocks) < 3:
+                continue
+            pre = blocks["改前读路径"]
+            # CodeGraph：整块命中 codegraph，或「CodeGraph」行写 N/A（不得用其它行的 N/A 顶替）
+            cg_ok = bool(re.search(r"(?i)codegraph", pre)) or bool(re.search(
+                r"(?im)^\s*[-*]\s*\*?\*?CodeGraph[^\n]*N/A\s*[:：]", pre))
+            if not cg_ok:
+                problems.append(_ew(
+                    f"{tlabel} 改前须含 codegraph 或 N/A+理由",
+                    fix="写 CodeGraph 命令摘要或 N/A: 理由"))
+            # 复用：path:line，或「复用」行写 N/A（不得用盲区等其它行的 N/A 顶替）
+            reuse_na = bool(re.search(
+                r"(?im)^\s*[-*]\s*\*?\*?复用[^\n]*N/A\s*[:：]", pre))
+            if not (_PATH_LINE.search(pre) or reuse_na):
+                problems.append(_ew(
+                    f"{tlabel} 复用须含 path:line 或 N/A+理由",
+                    fix="写 path:line 或 复用实现 N/A: 理由"))
+            mid = blocks["改中走真实入口"]
+            if not re.search(r"红", mid):
+                problems.append(_ew(
+                    f"{tlabel} 改中须含红证据指针",
+                    fix="写失败用例名 + 红输出指针"))
+            if not (re.search(r"正常", mid) and re.search(r"失败", mid)):
+                problems.append(_ew(
+                    f"{tlabel} 改中须同时出现「正常」与「失败」",
+                    fix="实现后正常 1 次 + 失败 1 次"))
+            post = blocks["改后验可用验可读"]
+            if not (re.search(r"漏掉", post) and re.search(r"新增", post)):
+                problems.append(_ew(
+                    f"{tlabel} 改后须含漏掉/新增（可写「无」）",
+                    fix="写 diff vs 影响面两行"))
+            if not re.search(r"维护任务", post):
+                problems.append(_ew(
+                    f"{tlabel} 改后缺可读性维护任务",
+                    fix="写独立评审者维护任务"))
+            notes.append(f"{tlabel}: implement-trace checked")
+
+    if not found:
+        report.add("implement-trace", SKIP, ["未找到活动 change 的 execution-contract.md"])
+    else:
+        st = _advisory_status("implement-trace", problems)
+        lines = notes + (_advisory_prefix(problems) if problems else [])
+        if problems and st == PASS:
+            lines = _advisory_prefix(problems) + notes
+        report.add("implement-trace", st, lines if lines else notes)
+
+
 def check_assumptions(root, cfg, report):
     problems, notes, found = [], [], 0
     for d in change_dirs(root):
@@ -3535,6 +3849,291 @@ def check_assumptions(root, cfg, report):
     else:
         report.add("assumptions", FAIL if problems else PASS,
                    notes + problems)
+
+
+_SO_STEP_MARK = {
+    "1": "①", "①": "①", "一": "①",
+    "2": "②", "②": "②", "二": "②",
+    "3": "③", "③": "③", "三": "③",
+    "4": "④", "④": "④", "四": "④",
+}
+
+
+def _so_step_id(cell):
+    s = (cell or "").strip()
+    if not s:
+        return None
+    head = s[0]
+    if head in _SO_STEP_MARK:
+        return _SO_STEP_MARK[head]
+    m = re.match(r"^([1-4①②③④])", s)
+    if m:
+        return _SO_STEP_MARK.get(m.group(1), m.group(1))
+    return None
+
+
+def check_selection_order(root, cfg, report):
+    """选型顺序四步闸（advisory；--strict 升 FAIL）。"""
+    problems, notes, found = [], [], 0
+    for d in change_dirs(root):
+        path = os.path.join(d, "selection-matrix.md")
+        if not os.path.isfile(path):
+            continue
+        found += 1
+        name = os.path.basename(d)
+        text = open(path, encoding="utf-8").read()
+        label = f"{name}/selection-matrix.md"
+        na_hit, na_reason = _cc_na_marker(text)
+        if na_hit:
+            if not na_reason:
+                problems.append(_ew(f"{label} N/A 理由为空",
+                                    fix="写 > N/A: <非空理由>"))
+            elif not re.search(r"沿用", na_reason):
+                problems.append(_ew(
+                    f"{label} N/A 须含「沿用现状」判定一句话",
+                    why="非技术选型可整节 N/A，但 ② 沿用判定仍须一句话",
+                    fix="在 N/A 理由内写沿用现状判定"))
+            else:
+                notes.append(f"{label}: selection-order N/A ok")
+            continue
+
+        sec0 = _h2_section(text, "选型顺序")
+        if sec0 is None:
+            problems.append(_ew(f"{label} 缺 §0 选型顺序",
+                                fix="按模板补 ## 0. 选型顺序（四步闸）"))
+            continue
+
+        rows = _md_data_rows(sec0, skip_first_cells={"步"})
+        by_step = {}
+        for r in rows:
+            sid = _so_step_id(r[0] if r else "")
+            if sid:
+                by_step[sid] = r
+        for need in ("①", "②", "③", "④"):
+            if need not in by_step:
+                problems.append(_ew(f"{label} §0 缺步骤 {need}",
+                                    fix="固定四行 ①②③④"))
+        for sid, r in by_step.items():
+            exit_cond = (r[2] if len(r) > 2 else "").strip()
+            if _empty(exit_cond):
+                problems.append(_ew(f"{label} §0 {sid} 退出条件为空",
+                                    fix="填写退出条件列"))
+
+        r3 = by_step.get("③")
+        if r3:
+            blob3 = " ".join((c or "") for c in r3)
+            triggered = bool(re.search(r"外查|改变", blob3)) and not re.search(
+                r"未触发", blob3)
+            if re.search(r"未触发", blob3):
+                if not re.search(r"理由|因为|由于|本地|足够|不依赖|无缺口", blob3):
+                    # 「未触发: …」本身带理由即可
+                    if not re.search(r"未触发\s*[:：]\s*\S", blob3):
+                        problems.append(_ew(
+                            f"{label} §0 ③ 未触发须写理由",
+                            fix="写 未触发: <理由>"))
+            elif triggered or re.search(r"http|https|docs\.|官方|外查", blob3, re.I):
+                if "改变" not in blob3:
+                    problems.append(_ew(
+                        f"{label} §0 ③ 外查证据须含「改变哪个选择」",
+                        why="每项外查必须回答改变哪个选择",
+                        fix="写清改变哪个候选/选择"))
+
+        sec2 = _h2_section(text, "候选")
+        if sec2 is not None:
+            cands = _md_data_rows(sec2, skip_first_cells={"候选"})
+            blob = " ".join(
+                " ".join((c or "") for c in r[:3]) for r in cands
+            )
+            if cands and not re.search(r"沿用|最小扩展", blob):
+                problems.append(_ew(
+                    f"{label} 候选须含本地基线（沿用现状 / 最小扩展）",
+                    why="默认本地优先；禁止仅列外部中间件",
+                    fix="补沿用现状 / 最小扩展候选"))
+
+        sec6 = _h2_section(text, "Spike")
+        sec5 = _h2_section(text, "Kill criteria")
+        if sec6 is not None:
+            if re.search(r"未验证|假设未|未跑|未实测|待验证", sec6):
+                kill_body = (sec5 or "").strip()
+                kill_empty = (
+                    not kill_body
+                    or re.fullmatch(r"(?s)\s*(?:无|#.*)?\s*", kill_body)
+                    or (re.search(r"(?m)^>\s*无\s*$", kill_body)
+                        and not re.search(r"(?m)^[-*]\s+\S", kill_body))
+                )
+                # 仅「无」一行也算空
+                if kill_body and re.fullmatch(
+                        r"(?s)\s*(?:#.*\n)?\s*无\s*", kill_body):
+                    kill_empty = True
+                if not sec5 or kill_empty:
+                    problems.append(_ew(
+                        f"{label} Spike 结论未验证时 Kill criteria 须非空",
+                        fix="补 Kill 条件或完成 Spike 验证"))
+
+        notes.append(f"{label}: selection-order checked")
+
+    if not found:
+        report.add("selection-order", SKIP,
+                   ["未找到活动 change 的 selection-matrix.md"])
+    else:
+        st = _advisory_status("selection-order", problems)
+        lines = notes + (_advisory_prefix(problems) if problems else [])
+        if problems and st == PASS:
+            lines = _advisory_prefix(problems) + notes
+        report.add("selection-order", st, lines if lines else notes)
+
+
+
+_FAULT_SIGNALS = ("S1", "S2", "S3", "S4", "S5", "S6", "S7")
+_FAULT_FLAKY = re.compile(r"线程刚好醒来|刚好醒来|碰巧成功|偶尔失败|sleep\s*\(|Thread\.sleep")
+_FAULT_LEVELS = {"L1", "L2", "L3"}
+
+
+def check_fault_derivation(root, cfg, report):
+    """结构性风险故障推导 + 反向验证（advisory；--strict 升 FAIL）。"""
+    problems, notes, found = [], [], 0
+    for d in change_dirs(root):
+        path = os.path.join(d, "test-strategy.md")
+        if not os.path.isfile(path):
+            continue
+        found += 1
+        name = os.path.basename(d)
+        text = open(path, encoding="utf-8").read()
+        label = f"{name}/test-strategy.md"
+
+        # 风险：§1 含「高」
+        sec1 = _h2_section(text, "风险分层") or _h2_section(text, "风险")
+        high_risk = bool(sec1 and re.search(r"\|[^|\n]*高[^|\n]*\|", sec1))
+
+        sec4p = _h2_section(text, "结构性风险") or _h2_section(text, "故障推导")
+        sec4pp = _h2_section(text, "反向验证")
+
+        # whole-file / section N/A
+        na_hit, na_reason = _cc_na_marker(sec4p or text[:400] if sec4p is None else sec4p)
+        if sec4p is None:
+            # try N/A at top of file for fault-derivation
+            na_file = re.search(r"(?im)>\s*fault-derivation\s*N/A\s*[:：]\s*(.+)", text)
+            if na_file and not _empty(na_file.group(1)):
+                notes.append(f"{label}: fault-derivation 整表 N/A")
+                continue
+            if high_risk:
+                problems.append(_ew(f"{label} 高风险缺 §4′ 结构性风险/故障推导",
+                                    fix="补 ## 4′. 结构性风险 → 用例 → 断言"))
+            else:
+                # low risk without section: require explicit N/A or treat as missing lightly
+                problems.append(_ew(f"{label} 缺 §4′ 故障推导表（或 fault-derivation N/A）",
+                                    fix="补 §4′ 七信号表或 > fault-derivation N/A: 理由"))
+            continue
+
+        na_sec, na_reason = _cc_na_marker(sec4p)
+
+        rows = [r for r in _md_data_rows(sec4p, skip_first_cells={"信号 ID", "信号ID", "#"})
+                if r and re.match(r"^S[1-7]$", (r[0] or "").strip(), re.I)]
+        if not rows:
+            if na_sec:
+                if _empty(na_reason):
+                    problems.append(_ew(f"{label} §4′ N/A 无理由", fix="写 > N/A: 理由"))
+                else:
+                    notes.append(f"{label}: §4′ N/A ok")
+                continue
+        elif na_sec:
+            problems.append(_ew(
+                f"{label} §4′ N/A 不得与七信号数据行并存",
+                why="N/A 只能整节使用；与数据行并存会静默关掉断言/反向校验",
+                fix="删除 > N/A 行，或删除七信号表只留 N/A"))
+        by_id = {(r[0] or "").strip().upper(): r for r in rows}
+        triggered = []
+        for sid in _FAULT_SIGNALS:
+            if sid not in by_id:
+                problems.append(_ew(f"{label} §4′ 缺 {sid} 行", fix="固定七信号 S1–S7 逐行"))
+                continue
+            r = by_id[sid]
+            if len(r) < 8:
+                problems.append(_ew(f"{label} §4′ {sid} 列不足（须 8）",
+                                    fix="信号|识别|触发证据|用例|断言|层次|环境|AS-id"))
+                continue
+            evid = (r[2] or "").strip()
+            case = (r[3] or "").strip()
+            assertion = (r[4] or "").strip()
+            level = (r[5] or "").strip().upper()
+            as_id = (r[7] or "").strip()
+            if _empty(evid):
+                problems.append(_ew(f"{label} §4′ {sid} 触发证据为空",
+                                    fix="写触发证据或 未触发: 理由"))
+            elif re.search(r"未触发", evid):
+                if not re.search(r"未触发\s*[:：]\s*\S", evid):
+                    problems.append(_ew(f"{label} §4′ {sid} 未触发须写理由",
+                                        fix="未触发: <理由>"))
+            else:
+                triggered.append(sid)
+                if _empty(case):
+                    problems.append(_ew(f"{label} §4′ {sid} 应推导用例为空", fix="填用例"))
+                if _empty(assertion):
+                    problems.append(_ew(f"{label} §4′ {sid} 断言口径为空", fix="填可观察断言"))
+                elif _FAULT_FLAKY.search(assertion):
+                    problems.append(_ew(f"{label} §4′ {sid} 断言含反 flaky 禁语",
+                                        why="禁止「线程刚好醒来」类表述",
+                                        fix="改为可观察最终状态/计数/时延"))
+                elif re.search(r"方法返回成功|返回成功即可|只断言成功", assertion):
+                    problems.append(_ew(f"{label} §4′ {sid} 断言不可只写返回成功",
+                                        fix="写可观察最终状态等"))
+                if level not in _FAULT_LEVELS:
+                    problems.append(_ew(f"{label} §4′ {sid} 层次 {level!r} 非法",
+                                        fix="L1 / L2 / L3"))
+                if _empty(as_id) or not re.search(r"AS-|N/A", as_id, re.I):
+                    problems.append(_ew(f"{label} §4′ {sid} 绑定 AS-id 不可解析",
+                                        fix="写 AS-… 或 N/A: 理由"))
+
+        if high_risk and not triggered and not any(
+                re.search(r"未触发", (by_id.get(s, [""]*3)[2] if s in by_id else ""))
+                for s in _FAULT_SIGNALS):
+            pass  # already covered by per-row
+
+        # §4″
+        if sec4pp is None:
+            if triggered or high_risk:
+                problems.append(_ew(f"{label} 缺 §4″ 反向验证",
+                                    fix="补 ## 4″. 反向验证（触发时 ≥1 行抓住）"))
+        else:
+            na2, na2r = _cc_na_marker(sec4pp)
+            if na2:
+                if triggered:
+                    problems.append(_ew(f"{label} §4″ 有触发信号却 N/A",
+                                        fix="删 N/A 并填抓住行"))
+                elif _empty(na2r):
+                    problems.append(_ew(f"{label} §4″ N/A 无理由", fix="补理由"))
+            else:
+                rrows = [r for r in _md_data_rows(sec4pp, skip_first_cells={"变异"})
+                         if r and not _empty(r[0])]
+                if (triggered or high_risk) and len(rrows) < 1:
+                    problems.append(_ew(f"{label} §4″ 须 ≥1 行（有触发时）",
+                                        fix="补变异→抓住行"))
+                for r in rrows:
+                    if len(r) < 4:
+                        problems.append(_ew(f"{label} §4″ 行列不足",
+                                            fix="变异|用例|结果|结论"))
+                        continue
+                    conc = (r[3] or "").strip()
+                    if conc != "抓住":
+                        problems.append(_ew(f"{label} §4″ 结论须为「抓住」（当前 {conc!r}）",
+                                            fix="改结论为 抓住 或修测试"))
+                    if _empty(r[2]):
+                        problems.append(_ew(f"{label} §4″ 实际结果为空",
+                                            fix="写命令+输出"))
+
+        notes.append(f"{label}: fault-derivation checked"
+                     f"（触发 {len(triggered)}/{len(_FAULT_SIGNALS)}）")
+
+    if not found:
+        report.add("fault-derivation", SKIP,
+                   ["未找到活动 change 的 test-strategy.md"])
+    else:
+        st = _advisory_status("fault-derivation", problems)
+        lines = notes + (_advisory_prefix(problems) if problems else [])
+        if problems and st == PASS:
+            lines = _advisory_prefix(problems) + notes
+        report.add("fault-derivation", st, lines if lines else notes)
+
 
 
 def check_selection(root, cfg, report):
@@ -3594,6 +4193,15 @@ def check_selection(root, cfg, report):
                 if len(r) < 4 or _empty(r[3]):
                     problems.append(_ew(f"{label} 候选 {(r[0] if r else '?')} 失败模式为空",
                                         fix="填写失败模式列"))
+            # 本地基线：非 N/A 时候选须含「沿用」或「最小扩展」
+            blob = " ".join(
+                " ".join((c or "") for c in r[:3]) for r in cands
+            )
+            if cands and not re.search(r"沿用|最小扩展", blob):
+                problems.append(_ew(
+                    f"{label} 候选须含「沿用现状」或「最小扩展」",
+                    why="默认本地优先；禁止仅列外部中间件",
+                    fix="补沿用现状 / 最小扩展候选，或整表 N/A"))
 
         cand_keys = []
         for r in cands:
@@ -4020,6 +4628,28 @@ def _seed_cc_change(fixture, src_root, change=CC_CHANGE):
                  os.path.join(fixture, "standards", "java.md"))
     shutil.copy2(os.path.join(src_root, "review-checklist-java.md"),
                  os.path.join(fixture, "review-checklist-java.md"))
+    # implement-trace：样例夹具无 Phase 3 实现票义务 → 整表 N/A
+    ec = os.path.join(dest, "execution-contract.md")
+    if not os.path.isfile(ec):
+        with open(ec, "w", encoding="utf-8") as fh:
+            fh.write(
+                f"# Execution Contract（{change} · 样例）\n\n"
+                "> implement-trace N/A: 订单导出样例为能力补全夹具，无 Phase 3 实现票三动作义务\n"
+            )
+
+
+    # fault-derivation：样例夹具无故障推导义务 → 整表 N/A
+    ts_path = os.path.join(dest, "test-strategy.md")
+    if os.path.isfile(ts_path):
+        with open(ts_path, encoding="utf-8") as fh:
+            ts = fh.read()
+        if "fault-derivation N/A" not in ts and "4′" not in ts and "4'" not in ts:
+            with open(ts_path, "a", encoding="utf-8") as fh:
+                fh.write("\n\n> fault-derivation N/A: 订单导出样例为能力补全夹具，无多实例/跨进程故障推导义务\n")
+    else:
+        os.makedirs(os.path.dirname(ts_path), exist_ok=True)
+        with open(ts_path, "w", encoding="utf-8") as fh:
+            fh.write("# Test Strategy\n\n> fault-derivation N/A: 订单导出样例夹具\n")
     return dest
 
 
@@ -4621,6 +5251,10 @@ ALL_CHECKS = (
     ("architecture-fitness", check_architecture_fitness),
     ("test-evidence", check_test_evidence),
     ("quality-metrics", check_quality_metrics),
+    ("ambiguity-scan", check_ambiguity_scan),
+    ("implement-trace", check_implement_trace),
+    ("selection-order", check_selection_order),
+    ("fault-derivation", check_fault_derivation),
     ("guard", check_guard),
     ("metrics", check_metrics),
     ("commands", check_commands),
@@ -4965,6 +5599,10 @@ def selftest(src_root: str, cfg: dict) -> bool:
                 ("architecture-fitness", check_architecture_fitness),
                 ("test-evidence", check_test_evidence),
                 ("quality-metrics", check_quality_metrics),
+                ("ambiguity-scan", check_ambiguity_scan),
+                ("implement-trace", check_implement_trace),
+                ("selection-order", check_selection_order),
+                ("fault-derivation", check_fault_derivation),
         ):
             cfn(cc_fx, cfg, cc_rep)
         set_change_filter(None)
@@ -4979,7 +5617,8 @@ def selftest(src_root: str, cfg: dict) -> bool:
         else:
             print("✅ selftest 能力补全正样本："
                   "clarify/assumptions/selection/coverage/standards/presence/intake/trace/"
-                  "architecture-fitness/test-evidence/quality-metrics 全 PASS")
+                  "architecture-fitness/test-evidence/quality-metrics/implement-trace/"
+                  "selection-order/fault-derivation 全 PASS")
 
         def _cc_case(label, expect, mutate, strict=False):
             nonlocal ok
@@ -5002,6 +5641,10 @@ def selftest(src_root: str, cfg: dict) -> bool:
                 "architecture-fitness": check_architecture_fitness,
                 "test-evidence": check_test_evidence,
                 "quality-metrics": check_quality_metrics,
+                "ambiguity-scan": check_ambiguity_scan,
+                "implement-trace": check_implement_trace,
+                "selection-order": check_selection_order,
+                "fault-derivation": check_fault_derivation,
             }
             dispatch_cc[expect](case_dir, cfg, rep)
             set_strict(False)
@@ -5040,8 +5683,8 @@ def selftest(src_root: str, cfg: dict) -> bool:
                 t = fh.read()
             # 清空 Q1 的选 A / 选 B 后果列（第 8、9 列）；保留默认假设/优先级列
             t = t.replace(
-                "| Q1 | 导出范围是「当前筛选结果」还是「整表/勾选行」？ | 导出查询语义 | clarify / architecture / coverage | 5 | 1 | 5 | 与列表同源筛选，行数可对账 | 需另做勾选协议与部分导出 API | 当前筛选结果（与列表同一 filter DSL） | 用户 | 默认当前筛选结果 | P0 |",
-                "| Q1 | 导出范围是「当前筛选结果」还是「整表/勾选行」？ | 导出查询语义 | clarify / architecture / coverage | 5 | 1 | 5 |  |  | 当前筛选结果（与列表同一 filter DSL） | 用户 | 默认当前筛选结果 | P0 |",
+                "| Q1 | 导出范围是「当前筛选结果」还是「整表/勾选行」？ | 导出查询语义 | clarify / architecture / coverage | 5 | 1 | 5 | 与列表同源筛选，行数可对账 | 需另做勾选协议与部分导出 API | 当前筛选结果（与列表同一 filter DSL） | 用户明确 | 默认当前筛选结果 | P0 |",
+                "| Q1 | 导出范围是「当前筛选结果」还是「整表/勾选行」？ | 导出查询语义 | clarify / architecture / coverage | 5 | 1 | 5 |  |  | 当前筛选结果（与列表同一 filter DSL） | 用户明确 | 默认当前筛选结果 | P0 |",
             )
             with open(p, "w", encoding="utf-8") as fh:
                 fh.write(t)
@@ -5066,15 +5709,11 @@ def selftest(src_root: str, cfg: dict) -> bool:
         def _no_high_risk_neg(d):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "coverage-matrix.md")
             with open(p, encoding="utf-8") as fh:
-                lines = fh.readlines()
-            out = []
-            for ln in lines:
-                # 去掉 REQ-PII 的负样本行（保留正样本）
-                if ln.startswith("| REQ-PII |") and "| 负：" in ln:
-                    continue
-                out.append(ln)
+                t = fh.read()
+            # 把 PII 负样本改成“正”样本，保留该行使高风险缺负样本可被检出
+            t = t.replace("| 负：无权限 403 |", "| 正：无权限 403 |")
             with open(p, "w", encoding="utf-8") as fh:
-                fh.writelines(out)
+                fh.write(t)
 
         def _del_std_section(d):
             p = os.path.join(d, "standards", "java.md")
@@ -5129,6 +5768,319 @@ def selftest(src_root: str, cfg: dict) -> bool:
             with open(p, "w", encoding="utf-8") as fh:
                 fh.writelines(ln for ln in lines if not ln.startswith("| REQ-FILTER |"))
 
+
+        def _amb_rm_sec2p(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            # 删除 §2′ 整节（到下一 ##）
+            import re as _re
+            t2, n = _re.subn(r"\n## 2′\. 歧义扫描[\s\S]*?(?=\n## )", "\n", t, count=1)
+            if n == 0:
+                t2 = t.replace("## 2′. 歧义扫描", "## REMOVED_AMB")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t2)
+
+        def _clarify_bad_source(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            t = t.replace("| 用户明确 | 默认当前筛选结果 | P0 |",
+                          "| 猜测 | 默认当前筛选结果 | P0 |", 1)
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        def _amb_rm_recall_count(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                lines = fh.readlines()
+            out = [ln for ln in lines if not ln.startswith("| 加戏 |")]
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.writelines(out)
+
+        for label, expect, mut in (
+                ("来源=猜测 → clarify FAIL", "clarify", _clarify_bad_source),
+        ):
+            _cc_case(label, expect, mut)
+        def _amb_same_class(d):
+            """≥4 行但歧义类去重后 <2 ⇒ FAIL。"""
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            # 把 §2′ 表内非「术语」的类名一律改成「术语」
+            sec = _h2_section(t, "歧义扫描")
+            if sec:
+                new_sec = sec
+                for cls in ("边界", "例外", "度量", "角色", "时序", "所有权", "失败语义"):
+                    new_sec = new_sec.replace(f"| {cls} |", "| 术语 |")
+                t = t.replace(sec, new_sec)
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        def _amb_drop_p0_ex(d):
+            """只删 §2″ 中一个 P0 REQ 的示例行（保留需求条目）。"""
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            sec = _h2_section(t, "示例映射")
+            if sec:
+                lines = sec.splitlines(keepends=True)
+                new_sec = "".join(
+                    ln for ln in lines if not ln.startswith("| REQ-FILTER |")
+                )
+                t = t.replace(sec, new_sec)
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        def _amb_bad_example(d):
+            """例子含不可判定措辞「优雅处理」。"""
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "clarify.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            t = t.replace(
+                "WHEN 列表 filter=status:paid THEN 导出行全部 status=paid",
+                "WHEN 导出失败 THEN 系统应优雅处理",
+                1,
+            )
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        for label, expect, mut in (
+                ("删 §2′ → ambiguity-scan FAIL", "ambiguity-scan", _amb_rm_sec2p),
+                ("§7 少一个计数 → ambiguity-scan strict FAIL", "ambiguity-scan", _amb_rm_recall_count),
+                ("同类凑数不足两类 → ambiguity-scan strict FAIL", "ambiguity-scan", _amb_same_class),
+                ("P0 缺例子 → ambiguity-scan strict FAIL", "ambiguity-scan", _amb_drop_p0_ex),
+                ("坏例子措辞 → ambiguity-scan strict FAIL", "ambiguity-scan", _amb_bad_example),
+        ):
+            _cc_case(label, expect, mut, strict=True)
+
+        def _impl_good_contract():
+            return (
+                "# Execution Contract（implement-trace selftest）\n\n"
+                "### T01 — sample slice\n\n"
+                "- **Title**: sample\n"
+                "- **Status**: done\n\n"
+                "#### 改前读路径（必填）\n\n"
+                "- **CodeGraph**：`codegraph explore \"Foo\"` → 入口 Foo.bar / 调用者 Baz / 状态写入 Store / 相邻测试 FooTest\n"
+                "- **复用实现**：`src/Foo.java:42` + 复用校验逻辑 + 必须改变阈值阈值\n"
+                "- **静态图盲区**：N/A: 无 Spring/MQ/迁移\n\n"
+                "#### 改中走真实入口（必填）\n\n"
+                "- **失败用例（调用方）**：`FooTest.rejectsBadRate` + 红输出指针 `evidence/red.txt`\n"
+                "- **实现后**：正常 1 次 `pytest -k ok` → PASS；失败 1 次 `pytest -k bad` → FAIL as expected\n"
+                "- **改接口**：N/A: 未改接口\n"
+                "- **改状态**：N/A: 未改状态\n\n"
+                "#### 改后验可用验可读（必填）\n\n"
+                "- **diff vs 预计影响面**：漏掉：无／新增：无\n"
+                "- **可读性维护任务**：把频率改为按设备型号配置 → 改 Foo.ratePolicy；保留上限校验；跑 FooTest\n"
+                "- **只能靠原作者讲解**：可独立完成\n"
+            )
+
+        def _impl_seed_good(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "execution-contract.md")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(_impl_good_contract())
+
+        def _impl_rm_pre(d):
+            _impl_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "execution-contract.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            t2, n = re.subn(
+                r"\n#### 改前读路径[\s\S]*?(?=\n#### )", "\n", t, count=1)
+            if n == 0:
+                t2 = t.replace("改前读路径", "REMOVED_PRE")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t2)
+
+        def _impl_no_pathline(d):
+            _impl_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "execution-contract.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            t = t.replace("`src/Foo.java:42` + 复用校验逻辑 + 必须改变阈值阈值",
+                          "复用校验逻辑（无行号）")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        def _impl_no_maint(d):
+            _impl_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "execution-contract.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            t = t.replace(
+                "- **可读性维护任务**：把频率改为按设备型号配置 → 改 Foo.ratePolicy；保留上限校验；跑 FooTest\n",
+                "- **说明**：略\n")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t)
+
+        # 正样本：好契约 → PASS
+        good_impl = os.path.join(tmp, "impl-trace-good")
+        build_fixture(src_root, good_impl, cfg)
+        _seed_cc_change(good_impl, src_root)
+        _impl_seed_good(good_impl)
+        set_change_filter(CC_CHANGE)
+        set_strict(True)
+        gi_rep = Report()
+        check_implement_trace(good_impl, cfg, gi_rep)
+        set_change_filter(None)
+        set_strict(False)
+        gi_fail = [r for r in gi_rep.rows if r[0] == "implement-trace" and r[1] != PASS]
+        if gi_fail:
+            ok = False
+            print("❌ selftest implement-trace 好样本未 PASS")
+            gi_rep.print()
+        else:
+            print("✅ selftest implement-trace 好样本 PASS")
+
+        for label, expect, mut in (
+                ("删改前块 → implement-trace FAIL", "implement-trace", _impl_rm_pre),
+                ("复用无 path:line → implement-trace FAIL", "implement-trace", _impl_no_pathline),
+                ("改后缺维护任务 → implement-trace FAIL", "implement-trace", _impl_no_maint),
+        ):
+            _cc_case(label, expect, mut, strict=True)
+
+        # --- selection-order 负样本 ---
+        def _so_rm_sec0(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "selection-matrix.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            # 删除 §0 选型顺序整节（到下一个 ## ）
+            t2 = re.sub(
+                r"(?ms)^## 0\.\s*选型顺序.*?(?=^## \d)",
+                "",
+                t,
+            )
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t2)
+
+        def _so_ext_no_change(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "selection-matrix.md")
+            with open(p, encoding="utf-8") as fh:
+                lines = fh.readlines()
+            out = []
+            for ln in lines:
+                if ln.startswith("| ③ |") or (ln.startswith("| ③") and "外查" in ln):
+                    ln = ("| ③ | 有缺口再外查 | 触发外查 |"
+                          " https://docs.example.com/mq | 无 |\n")
+                out.append(ln)
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.writelines(out)
+
+        def _so_ext_only_cands(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "selection-matrix.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            # 替换候选表为纯外部中间件
+            new_cands = (
+                "## 2. 候选\n\n"
+                "| 候选 | 做法 | 优点 | 失败模式 | 运维成本 | 迁移成本 | 可逆性 |\n"
+                "|------|------|------|----------|----------|----------|--------|\n"
+                "| Kafka | 外部消息队列 | 吞吐高 | 运维复杂 | 高 | 高 | 难逆 |\n"
+                "| Redis Stream | 外部流 | 简单 | 丢消息 | 中 | 中 | 部分 |\n"
+            )
+            t2 = re.sub(
+                r"(?ms)^## 2\.\s*候选\n.*?(?=^## \d)",
+                new_cands + "\n",
+                t,
+            )
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t2)
+
+        for label, expect, mut in (
+                ("删 §0 → selection-order FAIL", "selection-order", _so_rm_sec0),
+                ("③ 外查无「改变」→ selection-order FAIL", "selection-order", _so_ext_no_change),
+                ("候选全外部中间件 → selection FAIL", "selection", _so_ext_only_cands),
+        ):
+            _cc_case(label, expect, mut, strict=True)
+
+
+        # --- fault-derivation 负样本 ---
+        def _fd_seed_good(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            body = (
+                "# Test Strategy\n\n## 1. 风险分层（高/中/低）与依据\n\n"
+                "| 风险项 | 层级 | 依据 |\n|--------|------|------|\n"
+                "| 故障注入路径 | 高 | 指令 C dogfood |\n\n"
+                "## 4′. 结构性风险 → 用例 → 断言（故障推导）\n\n"
+                "| 信号 ID | 识别信号 | 触发证据（需求 / 代码路径） | 应推导用例 | 断言口径（可观察） | 层次 L1/L2/L3 | 环境 / 工具 | 绑定 AS-id |\n"
+                "|---------|----------|------------------------------|------------|--------------------|---------------|-------------|------------|\n"
+            )
+            rows = []
+            for i, name in enumerate(
+                    ["时间边界", "跨节点乱序", "重复投递与并发", "部分成功后崩溃",
+                     "极端负载与恢复", "依赖变慢或断连", "多实例共享状态"], 1):
+                if i == 1:
+                    rows.append(
+                        f"| S{i} | {name} | selftest 变异时钟 | T-S1-deadline | "
+                        f"截止后任务状态=expired 且通知数=1 | L1 | 可控时钟 | AS-S1 |\n")
+                else:
+                    rows.append(
+                        f"| S{i} | {name} | 未触发: 本夹具无对应实现路径 | — | — | L1 | — | N/A: 未触发 |\n")
+            body += "".join(rows)
+            body += (
+                "\n## 4″. 反向验证\n\n"
+                "| 变异（故意错误的实现） | 应失败的用例 ID | 实际结果（命令 + 输出） | 结论（抓住 / 未抓住） |\n"
+                "|------------------------|-----------------|-------------------------|------------------------|\n"
+                "| 删截止校验 | T-S1-deadline | `python3 scripts/verify.py selftest` → 抓住 | 抓住 |\n"
+            )
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(body)
+
+        def _fd_rm_triggered(d):
+            _fd_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            with open(p, encoding="utf-8") as fh:
+                lines = fh.readlines()
+            out = [ln for ln in lines if not ln.startswith("| S1 |")]
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.writelines(out)
+
+        def _fd_flaky_assert(d):
+            _fd_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            with open(p, encoding="utf-8") as fh:
+                t0 = fh.read()
+            t0 = t0.replace("截止后任务状态=expired 且通知数=1",
+                            "线程刚好醒来后方法返回成功")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t0)
+
+        def _fd_not_caught(d):
+            _fd_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            with open(p, encoding="utf-8") as fh:
+                t0 = fh.read()
+            t0 = t0.replace("| 抓住 |", "| 未抓住 |")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t0)
+
+        def _fd_na_alongside(d):
+            _fd_seed_good(d)
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            with open(p, encoding="utf-8") as fh:
+                t0 = fh.read()
+            t0 = t0.replace(
+                "## 4′. 结构性风险 → 用例 → 断言（故障推导）\n",
+                "## 4′. 结构性风险 → 用例 → 断言（故障推导）\n\n"
+                "> N/A: S2/S5 不适用（无对应路径）\n\n",
+            )
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t0)
+
+        # seed into cc positive: ensure order-export fixture has fault N/A or section
+        # (positive sample may SKIP if no test-strategy — seed adds one via mutate on fixture)
+        # Attach to _seed by writing N/A into CC change test-strategy if missing after seed
+        # Handled: fault-derivation on cc positive — add seed patch before positive run
+
+        for label, expect, mut in (
+                ("删已触发 S1 → fault-derivation FAIL", "fault-derivation", _fd_rm_triggered),
+                ("断言写线程刚好醒来 → fault-derivation FAIL", "fault-derivation", _fd_flaky_assert),
+                ("§4″ 结论未抓住 → fault-derivation FAIL", "fault-derivation", _fd_not_caught),
+                ("§4′ N/A 与数据行并存 → fault-derivation FAIL", "fault-derivation", _fd_na_alongside),
+        ):
+            _cc_case(label, expect, mut, strict=True)
+
+
         # intake/trace：非 strict 记 ADVISORY 且 PASS；strict 必须 FAIL
         for label, expect, mut in (
                 ("类型必答维度 Missing 无处置 → intake strict FAIL", "intake", _intake_missing_dim),
@@ -5156,6 +6108,27 @@ def selftest(src_root: str, cfg: dict) -> bool:
             soft_rep.print()
         else:
             print("✅ selftest intake 非 strict：PASS + ADVISORY 行")
+
+        # fault-derivation：同一缺口非 strict 记 ADVISORY 且 PASS；strict 已在上面 FAIL
+        soft_fd_dir = os.path.join(tmp, "cc-fault-soft")
+        build_fixture(src_root, soft_fd_dir, cfg)
+        _seed_cc_change(soft_fd_dir, src_root)
+        _fd_rm_triggered(soft_fd_dir)
+        set_change_filter(CC_CHANGE)
+        set_strict(False)
+        soft_fd_rep = Report()
+        check_fault_derivation(soft_fd_dir, cfg, soft_fd_rep)
+        set_change_filter(None)
+        soft_fd_fail = [r for r in soft_fd_rep.rows
+                        if r[0] == "fault-derivation" and r[1] == FAIL]
+        soft_fd_adv = any("ADVISORY:" in ln for _, _, lines in soft_fd_rep.rows
+                          for ln in lines)
+        if soft_fd_fail or not soft_fd_adv:
+            ok = False
+            print("❌ selftest fault-derivation 非 strict 应 PASS+ADVISORY")
+            soft_fd_rep.print()
+        else:
+            print("✅ selftest fault-derivation 非 strict：PASS + ADVISORY 行")
 
         def _fit_write(d, body):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "architecture-fitness.md")
@@ -5309,7 +6282,11 @@ def selftest(src_root: str, cfg: dict) -> bool:
         def _te_all_planned_g3(d):
             y = os.path.join(d, "openspec/changes", CC_CHANGE, ".openspec.yaml")
             _edit(y, "status: designed", "status: in-progress")
-            # seed already all planned + high risk REQs
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "coverage-matrix.md")
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(t.replace("| passing |", "| planned |"))
 
         def _qm_missing_lint(d):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "quality-metrics.md")
@@ -5325,14 +6302,10 @@ def selftest(src_root: str, cfg: dict) -> bool:
 
         def _cov_passing_placeholder(d):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "coverage-matrix.md")
-            with open(p, encoding="utf-8") as fh:
-                t = fh.read()
-            t = t.replace(
-                "| REQ-FILTER | 与列表同一 filter 的结果集 | 负：篡改 filter 加入他租户 id ⇒ 0 行且 200 或 403（按实现）；不得出现他租户订单号 | T-FILTER-01 | L2 | （示例）`./mvnw -q -Dtest=OrderExportFilterTest#rejectsForeignTenantInFilter test` → `Tests run: 1, Failures: 0` | planned |",
-                "| REQ-FILTER | 与列表同一 filter 的结果集 | 负：篡改 filter 加入他租户 id ⇒ 0 行且 200 或 403（按实现）；不得出现他租户订单号 | T-FILTER-01 | L2 | （示例）假绿 | passing |",
-            )
-            with open(p, "w", encoding="utf-8") as fh:
-                fh.write(t)
+            with open(p, "a", encoding="utf-8") as fh:
+                fh.write(
+                    "| REQ-FILTER | 假绿 | 负：占位证据 | T-PLACEHOLDER | L1 | （示例）假绿 | passing |\n"
+                )
 
         def _qm_proxy_metrics(d):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "quality-metrics.md")
