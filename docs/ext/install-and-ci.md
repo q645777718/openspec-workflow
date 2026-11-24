@@ -16,11 +16,18 @@ python3 scripts/doctor.py --host zcode --preview-uninstall
 检查项：
 
 - Python ≥ 3.10、git、仓库必需文件与扩展 JSON 可解析；
-- 规则集 `revision` 与运行时副本派生标记比对（副本缺失 ⇒ SKIP；落后 ⇒ 明确"运行时不生效"）；
+- 规则集 `revision` 与运行时副本派生标记比对：
+  副本缺失 ⇒ `SKIP`；副本存在但 **revision 落后** ⇒ `NOT EVALUATED` + 明确"运行时不生效"
+  （未授权同步不是缺陷，不得判 `FAIL`）；
 - 固定斜杠挂载（sdd / workflow-conductor / cross-capability-probe / business-closed-loop-check）
   及其 `disable-model-invocation: true`；
 - 可选依赖：`tiktoken`（缺失 ⇒ 近似 token 法）、`yaml`、`mvn`/`java`（缺失 ⇒ Java 组 NOT EVALUATED）、
   `docker`（非必选）。
+
+**状态优先级（单调升级，不得降级）**：`FAIL > NOT EVALUATED > SKIP > PASS`。
+已判定的 `NOT EVALUATED` 不会被后续宿主未安装等 `SKIP` 覆盖；真实 `FAIL` 也不会被
+`SKIP` / `NOT EVALUATED` 隐藏。典型：stale 副本 + 宿主未安装 ⇒ 总状态 `NOT EVALUATED`；
+无 stale 副本 + 宿主未安装 ⇒ `SKIP`。
 
 **支持宿主**：`cursor`（含 `~/.agents/skills` 别名）、`zcode`。其他宿主明确 **unsupported**，
 不声称通用支持。

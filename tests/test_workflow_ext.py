@@ -438,23 +438,76 @@ class HoldoutTests(unittest.TestCase):
             self.assertEqual(HE.sha256(os.path.join(HE.BLIND, fn)), want)
 
 
+class ResultStateTests(unittest.TestCase):
+    def test_skip_does_not_override_ne(self):
+        r = C.Result("x")
+        r.ne("未评估")
+        r.skip("不适用")
+        self.assertEqual(r.status, C.NOT_EVALUATED)
+
+    def test_ne_upgrades_skip(self):
+        r = C.Result("x")
+        r.skip("不适用")
+        r.ne("未评估")
+        self.assertEqual(r.status, C.NOT_EVALUATED)
+
+    def test_skip_does_not_override_fail(self):
+        r = C.Result("x")
+        r.add(False, "真实失败")
+        r.skip("不适用")
+        self.assertEqual(r.status, C.FAIL)
+
+    def test_ne_does_not_override_fail(self):
+        r = C.Result("x")
+        r.ne("未评估")
+        r.add(False, "真实失败")
+        r.skip("不适用")
+        r.ne("再次未评估")
+        self.assertEqual(r.status, C.FAIL)
+
+
 class DoctorTests(unittest.TestCase):
+    def _run_doctor(self, home, copies):
+        env = dict(os.environ, HOME=home, OPENSPEC_RUNTIME_COPIES=copies)
+        return subprocess.run([sys.executable, "scripts/doctor.py", "--json"],
+                              cwd=ROOT, env=env, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+
     def test_stale_copy_is_not_evaluated_not_fail(self):
         tmp = tempfile.mkdtemp(prefix="doctor-stale-")
+        home = tempfile.mkdtemp(prefix="doctor-home-")
         try:
             fake = os.path.join(tmp, "SKILL.md")
             with open(fake, "w", encoding="utf-8") as fh:
                 fh.write("> **派生副本**：派生自 `revision` = `000000000000`\n")
-            env = dict(os.environ, OPENSPEC_RUNTIME_COPIES=fake)
-            proc = subprocess.run([sys.executable, "scripts/doctor.py", "--json"],
-                                  cwd=ROOT, env=env, capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace")
+            proc = self._run_doctor(home, fake)
             self.assertNotEqual(proc.returncode, 1)
             data = json.loads(proc.stdout)
             self.assertEqual(data["status"], "NOT EVALUATED")
             self.assertTrue(any("运行时不生效" in line for line in data["lines"]))
+            self.assertTrue(any("宿主未安装" in line for line in data["lines"]))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+            shutil.rmtree(home, ignore_errors=True)
+
+    def test_no_stale_copy_without_host_is_skip(self):
+        import verify as V
+        tmp = tempfile.mkdtemp(prefix="doctor-current-")
+        home = tempfile.mkdtemp(prefix="doctor-home-")
+        try:
+            cfg = V.load_cfg(ROOT)
+            want = V.aggregate(cfg["revision_set"], ROOT)
+            fake = os.path.join(tmp, "SKILL.md")
+            with open(fake, "w", encoding="utf-8") as fh:
+                fh.write(f"> **派生副本**：派生自 `revision` = `{want}`\n")
+            proc = self._run_doctor(home, fake)
+            data = json.loads(proc.stdout)
+            self.assertEqual(data["status"], "SKIP")
+            self.assertTrue(any("宿主未安装" in line for line in data["lines"]))
+            self.assertFalse(any("运行时不生效" in line for line in data["lines"]))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            shutil.rmtree(home, ignore_errors=True)
 
 
 class WorktreeScriptTests(unittest.TestCase):

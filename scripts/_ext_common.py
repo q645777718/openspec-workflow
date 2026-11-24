@@ -177,6 +177,12 @@ def dump_json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2)
 
 
+# 状态优先级（单调升级，不允许降级）：
+# FAIL > NOT EVALUATED > SKIP > PASS。
+# 理由：已判定的"未评估"不能被后续"不适用"覆盖；真实失败也不能被未评估/跳过隐藏。
+_STATUS_RANK = {PASS: 0, SKIP: 1, NOT_EVALUATED: 2, FAIL: 3}
+
+
 class Result:
     def __init__(self, name: str):
         self.name = name
@@ -184,23 +190,26 @@ class Result:
         self.lines = []
         self.details = {}
 
+    def _raise_to(self, status: str):
+        if _STATUS_RANK[status] > _STATUS_RANK[self.status]:
+            self.status = status
+
     def add(self, ok: bool, message: str):
         if ok:
             self.lines.append(f"  ✓ {message}")
         else:
             self.lines.append(f"  ✗ {message}")
-            self.status = FAIL
+            self._raise_to(FAIL)
 
     def note(self, message: str):
         self.lines.append(f"  · {message}")
 
     def skip(self, message: str):
-        if self.status != FAIL:
-            self.status = SKIP
+        self._raise_to(SKIP)
         self.lines.append(f"  ⏭ {message}")
 
     def ne(self, message: str):
-        self.status = NOT_EVALUATED
+        self._raise_to(NOT_EVALUATED)
         self.lines.append(f"  ◻ {message}")
 
     def print(self):

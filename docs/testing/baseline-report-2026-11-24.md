@@ -16,7 +16,7 @@
 |---|------|--------|----------|
 | 1 | `python3 scripts/verify.py all` | **2** | `PASS=18 FAIL=0 SKIP=21`；「OpenSpec 产物齐全」= pass；「业务门禁通过」= NOT EVALUATED（0 项适用；21 SKIP，因无活动 change） |
 | 2 | `python3 scripts/verify.py selftest` | **0** | 全部坏样本被抓（含 summary 空组、coverage N/A、fault-derivation 等） |
-| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 79 tests … OK`（基线 32 + 新增 47） |
+| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 84 tests … OK`（基线 32 + 新增 52） |
 | 4 | `cd examples/order_export && python3 -m unittest discover -s tests …` | **0** | `Ran 20 tests … OK`（含 100k 行 P95 < 30s） |
 | 5 | `intent_eval.py check-leakage` | **0** | 13 个盲测输入，命中 0 |
 | 6 | `intent_eval.py validate --suite blind` | **0** | 13/13 PASS；漏检 0；无依据新增 0；可自答 0 |
@@ -101,6 +101,8 @@
 
 - 第二轮（缺陷审计）后：修复 G5 归档前置、archived 分支、doctor 未授权判定、CI optional FAIL、
   CI strict 误加 selftest、业务仓 `workflow-verify`、worktree 前缀、隔离/串行混跑、单任务整体审查、
-  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试增至 79 项，CI 12 PASS/3 NE/0 FAIL。
+  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试 84 项，CI 12 PASS/3 NE/0 FAIL。
+- 第三轮（验收失败修复）：`Result` 状态改为单调升级（FAIL > NOT EVALUATED > SKIP > PASS）；
+  stale 副本 + 宿主未安装 ⇒ `NOT EVALUATED`，不再被 `SKIP` 覆盖；测试增至 84 项。
 
 最终验收结论见 [`acceptance-report-capability-uplift.md`](acceptance-report-capability-uplift.md)。

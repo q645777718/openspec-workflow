@@ -43,6 +43,6 @@
 
 ```bash
 python3 scripts/ext_selftest.py                     # 扩展量具自证（好样本过 / 坏样本抓）
-python3 -m unittest tests.test_workflow_ext -v      # 扩展单测（47 项）
+python3 -m unittest tests.test_workflow_ext -v      # 扩展单测（52 项）
 python3 scripts/ci_check.py --config .openspec-ci.json
 ```
