@@ -1,0 +1,6 @@
+  ✅ coverage: PASS
+       openspec/changes/requirement-ambiguity-mapping/evidence/coverage-matrix.md: 7 行；高风险派生=['REQ-SCAN', 'REQ-EXMAP', 'REQ-SRC', 'REQ-RECALL', 'REQ-WIRE', 'REQ-XREF']
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

@@ -1,0 +1,3 @@
+COMMAND: rg -n "^status:" openspec/specs/requirement-ambiguity-mapping/spec.md
+--- OUTPUT ---
+4:status: synced

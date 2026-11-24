@@ -1,0 +1,5 @@
+COMMAND: rg -n "AM-R1-1|AM-R2-1|AM-R4-1" openspec/specs/implementation-handoff-actions/spec.md
+--- OUTPUT ---
+65:| AM-R1-1 | 歧义扫描适用性与行/类/例子 | 命令执行（歧义扫描检查） | 合规通过；缺节/同类凑数升严失败 | Phase 0 / 量具自证 | advisory |
+66:| AM-R2-1 | P0 示例映射覆盖 | 命令执行 | 每 P0 有 WHEN/THEN；缺覆盖/坏例子升严失败 | Phase 0 / 量具自证 | advisory |
+68:| AM-R4-1 | 召回双计数存在 | 命令执行 | 漏问与加戏皆在；缺项升严失败 | Phase 0 / 量具自证 | advisory |

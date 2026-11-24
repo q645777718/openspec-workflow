@@ -23,7 +23,15 @@
 | `sdd-agent-delivery-chain` | `openspec/changes/archive/sdd-agent-delivery-chain/` | 2026-10-22 | **1**（`agent-delivery-chain`） | 0 | 0 | **无** | 已同步 |
 | `implementation-depth-adjudication` | `openspec/changes/archive/2026-11-16-implementation-depth-adjudication/` | 2026-11-16 | **1**（`implementation-depth`） | **1**（`gate-quality` R10） | 0 | **无** | 已同步 |
 
-本次（`implementation-depth-adjudication`）为**第 12 次同步**：新增 1 个 capability（`implementation-depth`），更新 1 个（`gate-quality` 构成深度 fatal 接线）。
+本次（`implementation-handoff-actions-redo`）为 **D 归档收口**：无新增 capability；原 #20 保留；嵌套污染已隔离；原 D 遗留已登记。commands 40/40；**未**改上游 implement 技能。
+
+原「本次（`implementation-handoff-actions`）为第 20 号 capability 登记」叙述已承接——以本段与上表为准。
+
+原「本次（`requirement-ambiguity-mapping` → 收口 …）为第 19 号」叙述已过时——以本段与上表为准。
+
+原「本次（`implementation-depth-adjudication`）为第 12 次同步」叙述已过时（表内已续增至 #20）—— 以本段与上表为准。
+
+原第 12 次同步（`implementation-depth-adjudication`）：新增 1 个 capability（`implementation-depth`），更新 1 个（`gate-quality` 构成深度 fatal 接线）。
 
 原第 10 次同步（`sdd-spec-acceleration`，补登记）：新增 1 个 capability（`spec-acceleration`）。
 
@@ -49,6 +57,17 @@
 | `verify-honesty-and-scope` | `openspec/changes/archive/2026-11-22-verify-honesty-and-scope/` | 2026-11-22 | **1**（`verify-honesty`） | 0 | 0 | **无** | 已同步 |
 | `capability-completeness` | （direct landing，非 archive change；规约直接落入共享目录） | 2026-11-22 | **1**（`capability-completeness`） | 0 | 0 | **无** | 已同步（非归档路径；R7 presence 增补） |
 
+| `requirement-ambiguity-mapping` | `openspec/changes/archive/2026-11-22-requirement-ambiguity-mapping/` | 2026-11-22 | **1**（`requirement-ambiguity-mapping`） | 0 | 0 | **无** | 已同步（收口 change `requirement-ambiguity-mapping-sync-fix` 补登记） |
+| `requirement-ambiguity-mapping-sync-fix` | `openspec/changes/archive/2026-11-22-requirement-ambiguity-mapping-sync-fix/` | 2026-11-22 | 0 | **1**（共享规约 status/VM/DoD + INDEX + selftest 三样本） | 0 | **无** | 已同步 |
+| `implementation-handoff-actions` | `openspec/changes/archive/2026-11-22-implementation-handoff-actions/` | 2026-11-22 | **1**（`implementation-handoff-actions`） | 0 | 0 | **无** | 已同步 |
+| `implementation-handoff-actions-redo` | `openspec/changes/archive/2026-11-22-implementation-handoff-actions-redo/` | 2026-11-22 | 0 | 0 | 0 | **无** | 已同步（D 台账/证据收口；嵌套污染已隔离） |
+| `evidence-based-selection-order` | `openspec/changes/archive/2026-11-23-evidence-based-selection-order/` | 2026-11-23 | **1**（`evidence-based-selection-order`） | 0 | 0 | **无** | 已同步（收口见 redo） |
+| `evidence-based-selection-order-redo` | `openspec/changes/archive/2026-11-23-evidence-based-selection-order-redo/` | 2026-11-23 | 0 | 0 | 0 | **无** | 已同步（B 台账/证据收口；L-B-* 已登记） |
+| `topology-fault-derivation` | `openspec/changes/archive/2026-11-23-topology-fault-derivation/` | 2026-11-23 | **1**（`fault-derivation`） | 0 | 0 | **无** | 已同步（Change C；advisory 机械核 + Phase 3 fatal 形状第 6 项） |
+| `order-export-dogfood` | `openspec/changes/archive/2026-11-24-order-export-dogfood/` | 2026-11-24 | **1**（`order-export`） | 0 | 0 | **无** | 已同步（Change E 狗粮；19 测试 + 定向变异 + 四判据） |
+
+本次（`order-export-dogfood`）为 **Change E 狗粮归档**：新增 1 个 capability `order-export`；19 个 unittest + 定向变异；四判据在 E 上 PASS；未改上游技能。
+
 ## capability 清单
 
 | # | capability | 规约文件 | frontmatter `status` | 来源 change | sha256（前 12 位） |
@@ -72,9 +91,17 @@
 | 16 | `tdd-loop-readability` | `openspec/specs/tdd-loop-readability/spec.md` | `synced` | `tdd-readability-hardening` | `c0c4d191ea7b` |
 | 17 | `verify-honesty` | `openspec/specs/verify-honesty/spec.md` | `synced` | `verify-honesty-and-scope` | `c705ae4c1171` |
 | 18 | `capability-completeness` | `openspec/specs/capability-completeness/spec.md` | `synced` | `capability-completeness`（direct landing；R7 presence 增补） | `2edddf11ad14` |
+| 19 | `requirement-ambiguity-mapping` | `openspec/specs/requirement-ambiguity-mapping/spec.md` | `synced` | `requirement-ambiguity-mapping` → **`requirement-ambiguity-mapping-sync-fix`**（收口） | `315ed32ff8de` |
+| 20 | `implementation-handoff-actions` | `openspec/specs/implementation-handoff-actions/spec.md` | `synced` | `implementation-handoff-actions` | `9215761037ba` |
+| 21 | `evidence-based-selection-order` | `openspec/specs/evidence-based-selection-order/spec.md` | `synced` | `evidence-based-selection-order` | `23051f50d177` |
+| 22 | `fault-derivation` | `openspec/specs/fault-derivation/spec.md` | `synced` | `topology-fault-derivation` | `276edc8ede54` |
+| 23 | `order-export` | `openspec/specs/order-export/spec.md` | `synced` | `order-export-dogfood` | `325509c41355` |
 
 > 同步后指纹更新：`doc-config-governance`=`f9d761715503` · `gate-quality`=`add7352f7a34` · `criterion-reachability`=`6ebae886caa7` · `human-readable-layer`=`640e6a56ab26`（以本表登记时为准）。  
 > `verify-honesty` sha256 前 12 位 = `c705ae4c1171`；`capability-completeness` sha256 前 12 位 = `2edddf11ad14`（R7 presence 增补后复算；direct landing，非 archive）。
+> `requirement-ambiguity-mapping` sha256 前 12 位 = `315ed32ff8de`（sync-fix 收口后复算）。
+> `implementation-handoff-actions` sha256 前 12 位 = `9215761037ba`。
+> `evidence-based-selection-order` sha256 前 12 位 = `23051f50d177`。
 
 ## 说明
 
@@ -82,3 +109,74 @@
 - **`status` 取值约定**：技能族（`openspec-propose` / `openspec-apply-change` / `openspec-archive-change` / `openspec-sync-specs`）只定义了 `proposed` / `designed`（变更清单）、`spec'd`（变更局部规约）与 `archived`（变更清单）三处取值，**未定义**写入主规约目录后的取值；本目录采用 `synced` 作为「已同步到共享规约目录」的标记，**取值待后续 change 或规则层收口**（已作为观察项上报）。
 - **只读语义**：change 归档后其目录为**只读**；本目录中的规约以**合并**方式承接（追加 / diff 合并），不是对已归档 spec 的改写。若需修订，须由新的 change 提案承接，不得就地改写已归档语义。
 - **内容指纹**：上表 sha256 为该文件**同步落盘时**的内容哈希（全 64 位见 `shasum -a 256 openspec/specs/*/spec.md`），用于后续 change 的 drift / 一致性核对。
+
+## 已知遗留（requirement-ambiguity-mapping · 归档只读，禁止就地改）
+
+> 归属：历史产物形状缺口（非能力本体缺陷）。登记方 = 收口 change `requirement-ambiguity-mapping-sync-fix` 之后补登；**不得**静默省略。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件（何时必须处理） |
+|----|----------|--------------|----------|--------------------------|
+| L-A-QC | QC 报告形状不合模板 | `openspec/changes/archive/2026-11-22-requirement-ambiguity-mapping/qc-report.md` | 约 25 行缩写版：缺 Mechanical checks 表、语义对抗三节、对抗→AS、limitations、Routing | 下一次打开该归档做审计/复盘，或提出「历史 QC 回填」类 change 时；**禁止**就地改归档 |
+| L-A-EV | 证据缺完整命令行 | 同归档 `evidence/verify-all.txt`、`evidence/ambiguity/scan-out.txt`、`evidence/ambiguity/commands-out.txt` 等 | 多数文件只有输出、无 `COMMAND:` 行；无法单凭证据文件复跑 | 下一次引用该归档证据做复跑验收，或提出「历史证据回填」类 change 时；收口 change 的新证据已带命令，**不**替代本条 |
+
+处理通道：新 change 提案（可复制合规 QC/证据到新目录或写对照说明）；**不是**未定义的「普通修补」。
+
+## 已知遗留（implementation-handoff-actions · 原归档只读）
+
+> 归属：原 D 归档台账/证据/形状缺口（能力本体仍有效）。登记方 = `implementation-handoff-actions-redo`；**不得**静默省略。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件 |
+|----|----------|--------------|----------|----------|
+| L-D-EV | 证据 FAIL 却台账 pass | `openspec/changes/archive/2026-11-22-implementation-handoff-actions/evidence/verify-all.txt` | PASS=36 FAIL=1（workpad drift） | 审计该归档或引用其证据时；以 redo 证据为准 |
+| L-D-WP | 多套哈希 / fixture 戳 | 同归档 `workpad.md` | fixture:local@local；与证据/progress 哈希互斥 | 同上；禁止就地改 |
+| L-D-SHAPE | 产物形状不合模板 | 同归档 proposal/tasks/qc/review | 缺 1.0/1.1、扫读清单、QC/review 必填节 | 同上 |
+| L-D-SHA | archive-report sha12 错 | 同归档 `archive-report.md` | 曾写错指纹；正确 = INDEX #20 / `9215761037ba` | 同上 |
+| L-D-NEST | 嵌套污染（已迁出） | `openspec/changes/archive/_quarantine-2026-11-22-d-nested-pollution/` | 曾嵌套 A sync-fix 混合目录 | 已隔离；勿迁回 D 归档 |
+
+处理通道：`implementation-handoff-actions-redo`（已交付）；原归档保持只读。
+
+
+
+## 已知遗留（evidence-based-selection-order · 原归档只读）
+
+> 归属：原 B 归档台账/证据冻结顺序缺口（能力本体仍有效）。登记方 = `evidence-based-selection-order-redo`；**不得**静默省略。  
+> **审计入口**：原归档 `archive-report.md` 仍可能写「以归档前 PASS=38 为准」（与 L-D-SHA 同类：原归档只读不就地改）。**下一轮审计应先读本表 L-B-\***，再读 redo 证据；权威口径 = **以 redo 证据为准**，不以原归档报告自述为准。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件 |
+|----|----------|--------------|----------|----------|
+| L-B-EV | 先冻 G3 后写 evidence ⇒ drift | `openspec/changes/archive/2026-11-23-evidence-based-selection-order/evidence/verify-all.txt` vs `workpad.md` G3 | 证据 FAIL=1（G3 台账≠复算）却台账 pass；「归档前 PASS=38」无落盘 | 审计该归档或引用其证据时；以 redo 证据为准；禁止就地改 |
+| L-B-ISO | isolation=degraded | 同归档 qc-report / review-report | Phase 2/4 串演自我确认 | 有独立编排时可重跑；禁止就地改 |
+
+处理通道：`evidence-based-selection-order-redo`（本收口）；原归档保持只读。
+
+## 已知遗留（topology-fault-derivation · 归档只读）
+
+> 归属：Change C 归档后的语义层/命名层备注（能力本体仍有效）。登记方 = C 收尾；归档正文只读，**不得**就地改。
+> `L-C-TARGET` 的说明：workpad 首行是**规则集 revision**（AGENTS + WORKFLOW + 词汇表），`target=` 行是**目标项目版本**（templates + 配置清单）的聚合，两者 key 集不同，数值不同属预期；workpad 机判不覆盖该语义。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件 |
+|----|----------|--------------|----------|----------|
+| L-C-PROP | proposal 小节名与模板字面不一致 | `openspec/changes/archive/2026-11-23-topology-fault-derivation/proposal.md` | 实际为「1.0 模板与样本指针 / 1.1 校验器与规则接线 / 1.2 运行时副本」；模板 1.0/1.1 为「源材料条目清单 / 全量映射表」。`scope` 闭包 PASS，仅逐字命名不一致 | 下一轮统一 proposal 模板命名时；禁止就地改归档 |
+| L-C-TARGET | workpad 首行 revision 与 target 行数值不同 | 同归档 `workpad.md` | 首行规则集 revision=`e5bb02328ae8`；target=`34e39afac347` 是目标项目版本聚合，与规则集 revision 不同源 | 下次审计该台账或复用 target 聚合算法时；按上方 key 集说明区分 |
+| L-C-S3 | 校验器少量死代码/空操作 | `scripts/verify.py` | `na_hit/na_reason` 未使用；`if high_risk ...: pass` 空操作 | 下次重构 `check_fault_derivation` 时 |
+| L-C-N1 | test-results 未列第 4 条变异 | 同归档 `evidence/test-results.md` | 只登记 T-FD-1..4；N/A 并存负样本仅在 `selftest-catch.txt` | 下次改测试矩阵时 |
+| L-C-N2 | 「拓扑故障推导」未单独入词汇表 | `docs/glossary.md` | 已有「故障推导表 / 七信号」，但无同名条目 | 下次术语同步时 |
+| L-C-A2 | `high_risk` 正则过严 | `scripts/verify.py` | 风险分层表中任意「高」即算高风险 | 下次调整风险解析时 |
+| L-C-A3 | architecture-fitness §4 整格 N/A | 同归档 `architecture-fitness.md` | ADR-0001 在 change 目录，未落 `docs/adr`；§4 标 N/A | 下次架构体检或补 `docs/adr` 时 |
+
+处理通道：新的 change 提案（语义层修复或模板统一）；**不得**就地改 C 归档正文。
+
+## 已知遗留（order-export-dogfood · 归档只读）
+
+> 归属：Change E 归档后的非阻断备注（能力本体有效）。登记方 = E 收口；归档正文只读，**不得**就地改。
+
+| ID | 问题类别 | 落点（只读） | 缺口事实 | 触发条件 |
+|----|----------|--------------|----------|----------|
+| L-E-ISO | 最终 Review isolation=degraded | `openspec/changes/archive/2026-11-24-order-export-dogfood/review-report.md` | 独立审查 attempt 3 流式/网络失败，主 Agent 回归复核并披露 | 有独立编排时重跑第三轴；禁止就地改归档 |
+| L-E-COV | coverage 未单列 T-ENC-03 / 400 审计行 | 同归档 `coverage-matrix.md` | 测试已存在并在 test-results 登记；coverage 15 条数据行未单列 T-ENC-03 与 T-AUDIT-05（400 审计） | 下次改测试矩阵时 |
+| L-E-VM | `OE-R8-1` 判据未含「成功/拒绝均写审计」 | 同归档 `specs/order-export/spec.md` | VM 判据只写「审计无 PII 正文」 | 下次改 R8 验证项时 |
+| L-E-R6 | `OE-R6-1` 混装超时与状态单调 | 同上 | 一个验证项覆盖两语义 | 下次拆分验证项时 |
+| L-E-PROP | proposal 源材料小节名为 5/5.1，非模板 1.0/1.1 | 同归档 `proposal.md` | `scope` 闭包 PASS，仅命名不一致 | 下一轮统一 proposal 模板命名时 |
+
+处理通道：新的 change 提案；**不得**就地改 E 归档正文。
+

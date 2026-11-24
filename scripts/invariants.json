@@ -16,7 +16,8 @@
     "可用环境变量 OPENSPEC_RUNTIME_COPIES 覆盖（路径分隔符分隔，macOS/Linux 用 ':'）。"
   ],
   "runtime_copies": [
-    "/Users/amireux/.zcode/skills/sdd/SKILL.md"
+    "/Users/amireux/.zcode/skills/sdd/SKILL.md",
+    "/Users/amireux/.cursor/skills/sdd/SKILL.md"
   ],
   "allowlist": {
     "_note": "技能计数的允许清单（唯一定义点 = AGENTS.md §技能清单；片段提取规则 = doc-config-governance R2）。",

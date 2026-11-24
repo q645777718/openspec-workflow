@@ -1,0 +1,2 @@
+COMMAND: git status --short .opencode/skills/implement; git diff --stat -- .opencode/skills/implement
+SKILLS_IMPLEMENT_UNTOUCHED=1

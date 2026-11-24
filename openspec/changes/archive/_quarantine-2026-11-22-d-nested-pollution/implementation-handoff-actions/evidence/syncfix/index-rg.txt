@@ -1,0 +1,6 @@
+COMMAND: rg -n "implementation-handoff-actions" openspec/specs/INDEX.md
+--- OUTPUT ---
+52:| `implementation-handoff-actions` | `openspec/changes/archive/2026-11-22-implementation-handoff-actions/` | 2026-11-22 | **1**（`implementation-handoff-actions`） | 0 | 0 | **无** | 已同步（收口 change `implementation-handoff-actions` 补登记） |
+53:| `implementation-handoff-actions` | （活动→归档后回填） | 2026-11-22 | 0 | **1**（共享规约 status/VM/DoD + INDEX） | 0 | **无** | 进行中 |
+78:| 19 | `implementation-handoff-actions` | `openspec/specs/implementation-handoff-actions/spec.md` | `synced` | `implementation-handoff-actions` → **`implementation-handoff-actions`**（收口） | `315ed32ff8de` |
+82:> `implementation-handoff-actions` sha256 前 12 位 = `315ed32ff8de`（sync-fix 收口后复算）。

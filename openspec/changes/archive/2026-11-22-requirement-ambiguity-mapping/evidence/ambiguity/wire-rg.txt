@@ -1,0 +1,16 @@
+WORKFLOW.md:232:| `python3 scripts/verify.py ambiguity-scan` | 歧义扫描 / 示例映射 / 问题召回双统计：适用性、行数与类数、WHEN/THEN、处置非空、§7 两计数（默认 advisory；`--strict` 升 FAIL） |
+WORKFLOW.md:349:- [ ] **歧义扫描与示例映射 · ambiguity-scan（advisory）**：运行 `python3 scripts/verify.py ambiguity-scan`（可选 `--strict`）；核对 §2′/§2″ 适用性与例子形状、§7 漏问/加戏双计数。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `requirement-ambiguity-mapping`。
+AGENTS.md:111:| **advisory —— 9 类** | `GA` 架构体检（独立流程）、`GB` 台账 `Confusions` 段的内容质量、`GC` 新术语是否已入词汇表、`intake` 需求画像/REQ 条目与类型驱动必答维度（`verify.py intake`；默认 ADVISORY，`--strict` 升 FAIL）、`trace` REQ→设计/任务/AS/测试/证据追溯（`verify.py trace`；默认 ADVISORY，`--strict` 升 FAIL）、`architecture-fitness` 高优 QAS fitness / Seam 影响面 / ADR 一致性（`verify.py architecture-fitness`；默认 ADVISORY，`--strict` 升 FAIL）、`test-evidence` 测试执行证据 / coverage passing↔test-results（`verify.py test-evidence`；默认 ADVISORY，`--strict` 升 FAIL）、`quality-metrics` 代码质量度量行（`verify.py quality-metrics`；默认 ADVISORY，`--strict` 升 FAIL）、`ambiguity-scan` 歧义扫描/示例映射/问题召回双统计（`verify.py ambiguity-scan`；默认 ADVISORY，`--strict` 升 FAIL） |
+AGENTS.md:123:- **Phase 0 出口加一句（适用时）**：歧义扫描与示例映射（适用时）—— 未知度 medium/high 或风险 high/critical 时 `clarify` §2′/§2″ 须齐；机械核 = `verify.py ambiguity-scan`（advisory）。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0。
+scripts/verify.py:109:    "ambiguity-scan",
+scripts/verify.py:151:    "ambiguity-scan",
+scripts/verify.py:2248:               "ambiguity-scan",
+scripts/verify.py:3674:            notes.append(f"{label}: ambiguity-scan checked")
+scripts/verify.py:3677:        report.add("ambiguity-scan", SKIP, ["未找到活动 change 的 clarify.md"])
+scripts/verify.py:3679:        st = _advisory_status("ambiguity-scan", problems)
+scripts/verify.py:3683:        report.add("ambiguity-scan", st, lines if lines else notes)
+scripts/verify.py:4793:    ("ambiguity-scan", check_ambiguity_scan),
+scripts/verify.py:5138:                ("ambiguity-scan", check_ambiguity_scan),
+scripts/verify.py:5176:                "ambiguity-scan": check_ambiguity_scan,
+scripts/verify.py:5339:                ("删 §2′ → ambiguity-scan FAIL", "ambiguity-scan", _amb_rm_sec2p),
+scripts/verify.py:5340:                ("§7 少一个计数 → ambiguity-scan strict FAIL", "ambiguity-scan", _amb_rm_recall_count),

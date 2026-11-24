@@ -1,6 +1,8 @@
-**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`f28600a380f9`。
+**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
 
-**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`f28600a380f9`。
+**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`e5bb02328ae8`。
+
+**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`e5bb02328ae8`。
 
 ---
 name: workflow-conductor
@@ -17,7 +19,7 @@ color: blue
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；handoff≠workpad；retro/pr/wizard；implement-spec 非默认。
 
-> **派生副本（derived）**：派生自 `revision` = `643e6308df24`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `e5bb02328ae8`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 # Workflow Conductor（主 Agent · v2.1.0 · 2026-10-10）
 

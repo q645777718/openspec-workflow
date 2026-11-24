@@ -1,0 +1,6 @@
+COMMAND: rg -n "requirement-ambiguity-mapping" openspec/specs/INDEX.md
+--- OUTPUT ---
+52:| `requirement-ambiguity-mapping` | `openspec/changes/archive/2026-11-22-requirement-ambiguity-mapping/` | 2026-11-22 | **1**（`requirement-ambiguity-mapping`） | 0 | 0 | **无** | 已同步（收口 change `requirement-ambiguity-mapping-sync-fix` 补登记） |
+53:| `requirement-ambiguity-mapping-sync-fix` | （活动→归档后回填） | 2026-11-22 | 0 | **1**（共享规约 status/VM/DoD + INDEX） | 0 | **无** | 进行中 |
+78:| 19 | `requirement-ambiguity-mapping` | `openspec/specs/requirement-ambiguity-mapping/spec.md` | `synced` | `requirement-ambiguity-mapping` → **`requirement-ambiguity-mapping-sync-fix`**（收口） | `315ed32ff8de` |
+82:> `requirement-ambiguity-mapping` sha256 前 12 位 = `315ed32ff8de`（sync-fix 收口后复算）。

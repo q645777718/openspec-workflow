@@ -1,0 +1,8 @@
+COMMAND: python3 scripts/verify.py ambiguity-scan --strict --change implementation-handoff-actions-redo
+--- OUTPUT ---
+  ✅ ambiguity-scan: PASS
+       implementation-handoff-actions-redo/clarify.md: ambiguity-scan checked
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

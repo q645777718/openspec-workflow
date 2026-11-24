@@ -1,0 +1,18 @@
+COMMAND: python3 scripts/verify.py selftest 2>&1 | rg 'selection-order|selection FAIL|能力补全正样本|selftest 抓住|FAIL|❌|✅ selftest' 
+✅ selftest 抓住：删去台账 verified 列 → workpad 必须失败
+✅ selftest 抓住：删去词汇表『可证伪证据（测试）』条目 → test-quality 必须失败
+✅ selftest 抓住：删掉审查员的排他声明 → experts 必须失败
+✅ selftest 抓住：删掉实现专家的 upgrade 键（标记腐烂）→ experts 必须失败
+✅ selftest 抓住：删掉作用域内专家的简化标记整句 → experts 必须失败
+✅ selftest 抓住：删掉 context manifest → guard 必须失败
+✅ selftest 抓住：删掉报告的『被审产物集』字段 → reports 必须失败
+✅ selftest 能力补全正样本：clarify/assumptions/selection/coverage/standards/presence/intake/trace/architecture-fitness/test-evidence/quality-metrics/implement-trace/selection-order 全 PASS
+✅ selftest 抓住：删网格一行 → clarify FAIL
+✅ selftest 抓住：删除一个候选 → selection FAIL
+✅ selftest 抓住：删除 ADR 的 Revisit Triggers → selection FAIL
+✅ selftest 抓住：删除 standards/java.md 一节 → standards FAIL
+✅ selftest 抓住：删 §2′ → ambiguity-scan FAIL
+✅ selftest 抓住：删改前块 → implement-trace FAIL
+✅ selftest 抓住：删 §0 → selection-order FAIL
+✅ selftest 抓住：③ 外查无「改变」→ selection-order FAIL
+✅ selftest 抓住：候选全外部中间件 → selection FAIL

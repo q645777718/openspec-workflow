@@ -1,0 +1,144 @@
+COMMAND: python3 scripts/verify.py all --change implementation-handoff-actions-redo --strict
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 8642540a9a43
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 8642540a9a43
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 8642540a9a43
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: sha256 3ea0ad9c3137270a…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 3ea0ad9c3137270a…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 implementation-handoff-actions-redo 跨能力交互形状: OK (无跨能力联动已声明)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change implementation-handoff-actions-redo: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       implementation-handoff-actions-redo T00 refactor=done: OK
+       implementation-handoff-actions-redo T01 refactor=done: OK
+       implementation-handoff-actions-redo T02 refactor=done: OK
+       implementation-handoff-actions-redo T03 refactor=done: OK
+       implementation-handoff-actions-redo T04 refactor=n/a: OK
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change implementation-handoff-actions-redo human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change implementation-handoff-actions-redo 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change implementation-handoff-actions-redo 业务落地映射: 核 3 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 28 份规约（共享 + 各 change delta，不含归档）
+  ✅ workpad: PASS
+       核对 5 行门禁记录（1 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G5（openspec/changes/implementation-handoff-actions-redo/workpad.md）
+  ✅ reports: PASS
+       核对 2 份报告（2 份命中）
+       openspec/changes/implementation-handoff-actions-redo/review-report.md：第三轴未独立（已显式降级）——不得据本报告宣称独立验证
+  ✅ scope: PASS
+       核对 7 份提案的闭包（跨 36 份提案统计推迟次数）
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+  ✅ test-evidence: PASS
+  ✅ quality-metrics: PASS
+       openspec/changes/implementation-handoff-actions-redo/evidence/quality-metrics.md: 5 行度量
+  ✅ ambiguity-scan: PASS
+       implementation-handoff-actions-redo/clarify.md: ambiguity-scan checked
+  ✅ implement-trace: PASS
+       implementation-handoff-actions-redo/execution-contract.md#T00: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T01: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T02: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T03: implement-trace checked
+       implementation-handoff-actions-redo/execution-contract.md#T04: implement-trace checked
+  ✅ guard: PASS
+       核对 1 个活动 change
+       openspec/changes/implementation-handoff-actions-redo：W0 声明 N/A（需在验收时核对理由）
+  ✅ metrics: PASS
+       openspec/changes/implementation-handoff-actions-redo/workpad.md：进度 5 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 40 个 / 命令表列出 40 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       implementation-handoff-actions-redo: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       implementation-handoff-actions-redo/clarify.md: checked
+  ✅ assumptions: PASS
+       implementation-handoff-actions-redo/assumptions.md: 2 行
+  ✅ selection: PASS
+       N/A: `implementation-handoff-actions-redo` 不引入新存储/消息/RPC/编排运行时候选；仅文档与量具收口。
+  ✅ coverage: PASS
+       openspec/changes/implementation-handoff-actions-redo/evidence/coverage-matrix.md: 6 行；高风险派生=['REQ-INDEX', 'REQ-STATUS', 'REQ-GRADE', 'REQ-SAMPLES', 'REQ-QC']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       implementation-handoff-actions-redo: status=reviewed 必需文件齐全
+  ✅ intake: PASS
+       implementation-handoff-actions-redo/clarify.md: profile=ok reqs=5
+  ✅ trace: PASS
+       openspec/changes/implementation-handoff-actions-redo/requirement-trace.md (G2): 5 行
+       openspec/changes/implementation-handoff-actions-redo/evidence/requirement-trace.md (G3): 5 行
+
+PASS=37 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass

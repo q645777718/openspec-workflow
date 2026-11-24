@@ -1,0 +1,6 @@
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
