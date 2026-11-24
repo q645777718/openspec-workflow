@@ -8,12 +8,12 @@ impact - diff (must be empty):
 diff - impact (new forward dependencies / build files; informational):
   pom.xml
   src/main/java/com/example/orders/OrderServiceApplication.java
-  src/main/java/com/example/orders/api/OrderQueryController.java
   src/main/java/com/example/orders/config/AppConfig.java
   src/main/java/com/example/orders/domain/OrderEvent.java
   src/main/java/com/example/orders/domain/OrderRecord.java
   src/main/java/com/example/orders/domain/OrderStatus.java
   src/main/java/com/example/orders/repo/AuditRepository.java
+  src/main/java/com/example/orders/repo/DeliveryLogRepository.java
   src/main/java/com/example/orders/repo/OrderRepository.java
   src/main/java/com/example/orders/repo/ProcessedEventRepository.java
   src/main/java/com/example/orders/service/ApplyInterceptor.java

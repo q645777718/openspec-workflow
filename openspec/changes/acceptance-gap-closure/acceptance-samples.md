@@ -10,6 +10,7 @@
 | AS-IBE-2 | L1 | `python3 eval/intent/runner/intent_eval.py stats` | 输出通过率/漏检/误报 | 缺 run 记录 → 拒绝统计 |
 | AS-IBE-3 | L1 | `python3 eval/intent/runner/intent_eval.py check-leakage` | 无泄漏 → 0 命中 | 注入答案串 → 命中并失败 |
 | AS-IBE-4 | L1 | `python3 eval/intent/runner/intent_eval.py validate --suite legacy` | 18 行全填 → 0 | 空缺 → 非零 |
+| AS-CAP-1 | L2 | `python3 -m unittest ... -k row_cap` | 100000 行成功 | 100001 行 → 413 |
 | AS-JIE-1 | L3 | `mvn -B test`（`examples/java-order-service`） | 全部测试绿 | 编译失败/用例失败 → 非零 |
 | AS-JIE-2 | L2 | `bash scripts/java-impact-diff-check.sh` | impact ⊆ diff；既有修改文件 ⊆ impact | 缺/多 → 报告 FAIL |
 | AS-JIE-3 | L2 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest test` | 重复/乱序 → 最终状态正确、副作用=1 | 去掉守卫 → 用例红 |
@@ -17,7 +18,7 @@
 | AS-JIE-5 | L1 | `python3 - <<'PY' ... PY`（见 `evidence/java/trait-check.md`） | 判定异步+共享状态+多消费者 | N/A 时须给理由 |
 | AS-TER-1 | L1 | `python3 scripts/verify.py test-evidence --strict` | 声明均有证据或明确 N/A/planned | 「是+planned」→ FAIL |
 | AS-TER-2 | L2 | `python3 scripts/verify.py selftest` | 新变异用例被抓 | 未捕获 → FAIL |
-| AS-OE-1 | L2 | `python3 -m unittest ... -k perf_100k` + `python3 scripts/order-export-bench.py --samples 20` | P95 ≤ 30s；样本数/分布入 JSON | 100001 行 → 413（沿用 T-CAP-01） |
+| AS-OE-1 | L2 | `python3 -m unittest ... -k perf_100k` + `python3 scripts/order-export-bench.py --samples 20` | P95 ≤ 30s；样本数/分布入 JSON | 阈值收紧到 0.000001s → FAIL（`evidence/perf/red.txt`） |
 | AS-AGC-1 | L3 | `python3 scripts/verify.py all` | 分组三态无空格 | 任一 FAIL → 退出 1 |
 
 ## REQ ↔ AS 映射
@@ -30,7 +31,7 @@
 | REQ-4 | AS-JIE-3, AS-JIE-4 | 分布式故障 |
 | REQ-5 | AS-JIE-5 | 分布式特征判定 |
 | REQ-6 | AS-TER-1 | 声明对账 |
-| REQ-7 | AS-OE-1 | 100k 基准 |
+| REQ-7 | AS-OE-1, AS-CAP-1 | 100k 基准 + 容量边界 |
 | REQ-8 | AS-TER-1, AS-TER-2 | 未执行不计已验证 |
 | REQ-9 | AS-AGC-1 | 最终运行与报告 |
 
@@ -45,13 +46,14 @@
 | 处理中崩溃 | AS-JIE-4 | 恰好一次 |
 | 声明超证据 | AS-TER-1 | 矛盾判失败 |
 | 性能超预算 | AS-OE-1 | P95>30s 失败 |
+| 容量超限 | AS-CAP-1 | 100001 行 413 |
 
 ## seam × 边界类勾选
 
 | Seam | 空与缺失 | 边界值 | 越界与超限 | 非法与畸形 | 重复与乱序 | 失败注入 | 并发与幂等 | 清洁上下文 | 耦合链路 | 量级阶梯 |
 |------|----------|--------|------------|------------|------------|----------|------------|------------|----------|----------|
 | S1 Kafka | AS-JIE-3（缺字段拒绝） | AS-JIE-3（同版本） | N/A: 无大小上限声明 | AS-JIE-3（非法 JSON） | AS-JIE-3 | AS-JIE-4 | AS-JIE-3 | AS-JIE-4 | AS-JIE-4 | N/A: 无吞吐声明 |
-| S2 H2 | AS-JIE-3（无订单） | AS-JIE-3（version 相等） | AS-OE-1（100001） | AS-JIE-3（未知状态） | AS-JIE-3 | AS-JIE-4 | AS-JIE-3 | AS-JIE-4 | AS-JIE-4 | AS-OE-1 |
+| S2 H2 | AS-JIE-3（无订单） | AS-JIE-3（version 相等） | AS-CAP-1（100001） | AS-JIE-3（未知状态） | AS-JIE-3 | AS-JIE-4 | AS-JIE-3 | AS-JIE-4 | AS-JIE-4 | AS-OE-1 |
 | S3 评测 | AS-IBE-1 | AS-IBE-1 | N/A: 无规模声明 | AS-IBE-3 | N/A: 无事件 | N/A: 无运行时 | AS-IBE-2 | AS-IBE-4 | N/A: 单进程 | AS-OE-1 |
 
 ## 非功能 / 质量属性样本
@@ -61,7 +63,7 @@
 | QAS-1 幂等 | L2 | `mvn -B -Dtest=...duplicateDeliveryAppliedOnce test` | 单次 → 生效一次 | 重复 → 仍一次 |
 | QAS-2 乱序 | L2 | `mvn -B -Dtest=...outOfOrderKeepsNewerStatus test` | 顺序 → 最新 | 乱序 → 保持最新 |
 | QAS-3 恢复 | L3 | `mvn -B -Dtest=RestartRecoveryTest test` | 无失败 → 一次 | 失败+重启 → 一次 |
-| QAS-4 性能 | L2 | `python3 scripts/order-export-bench.py --samples 20` | 100k → P95≤30s | 100001 → 413 |
+| QAS-4 性能 | L2 | `python3 scripts/order-export-bench.py --samples 20` | 100k → P95≤30s | 阈值收紧 → FAIL（`evidence/perf/red.txt`） |
 | QAS-5 评测 | L1 | `python3 eval/intent/runner/intent_eval.py validate` | 全填 → 0 | 空缺 → 非零 |
 
 ## 走通骨架（W0）
@@ -77,7 +79,7 @@
 
 | 字段 | 值 |
 |------|-----|
-| 门闩 | 事件从生产到状态落库并可通过查询入口读回 |
+| 门闩 | 事件从生产到状态落库并可通过仓储读回 |
 | VERIFY | `mvn -B -Dtest=WalkingSkeletonTest test`（L3） |
 | 禁止 | 只断言 handler 返回值；只断言消息被消费 |
 

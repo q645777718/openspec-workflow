@@ -11,8 +11,8 @@
 |--------|----------|------|---------|------|------|
 | REQ-1 | `design.md` §1/§7；ADR-0008 | T06 | AS-IBE-1 / `eval-intent-runner` | `eval/intent/` + `evidence/intent/runner.txt` | mapped |
 | REQ-2 | `design.md` §5/§7 | T07 | AS-IBE-4 / `known-miss-retest` | `eval/intent/runs/known-miss-before-after.md` | mapped |
-| REQ-3 | `design.md` §1/§4/§6；ADR-0007 | T01,T02,T05 | AS-JIE-1 / `java-order-service-tests` | `evidence/java/` | mapped |
-| REQ-4 | `design.md` §6/§14 | T03 | AS-JIE-3 / AS-JIE-4 | `evidence/java/fault-tests.txt` | mapped |
+| REQ-3 | `design.md` §1/§4/§6；ADR-0007 | T01,T02,T05 | AS-JIE-1 / `java-order-service-tests` | `evidence/java/integration-tests.txt`、`restart-tests.txt` | mapped |
+| REQ-4 | `design.md` §6/§14 | T03 | AS-JIE-3 / AS-JIE-4 | `evidence/java/integration-tests.txt`、`restart-tests.txt` | mapped |
 | REQ-5 | `design.md` §1/§6 | W0,T01 | AS-JIE-5 / `distributed-trait-check` | `evidence/java/trait-check.md` | mapped |
 | REQ-6 | `design.md` §7/§9 | T08 | AS-TER-1 / `claims-ledger-check` | `docs/examples/order-export/claims-ledger.md` | mapped |
 | REQ-7 | `design.md` §2 | T09 | AS-OE-1 / `test_perf_100k_p95_under_30s` | `evidence/perf/` | mapped |

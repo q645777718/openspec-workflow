@@ -1,4 +1,4 @@
-# ADR-0003: 声明对账扩展既有 test-evidence，不新增子命令
+# ADR-0009: 声明对账扩展既有 test-evidence，不新增子命令
 
 ## Status
 

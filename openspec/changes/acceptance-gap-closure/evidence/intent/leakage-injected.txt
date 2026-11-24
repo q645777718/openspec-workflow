@@ -1,0 +1,5 @@
+$ INTENT_BLIND_DIR=<tmp> python3 eval/intent/runner/intent_eval.py check-leakage
+泄漏检查：13 个盲测输入，命中 1
+FAIL: 答案泄漏 ⇒ 盲测不成立
+
+exit=2

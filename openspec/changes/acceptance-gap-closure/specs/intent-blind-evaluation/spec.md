@@ -50,7 +50,7 @@ runner SHALL 提供 prepare / check-leakage / validate / stats 四类操作；va
 
 ## Acceptance Criteria
 
-- **AC1**：12 条盲测 + 18 条回归的评分表无空格，runner validate 退出 0。
+- **AC1**：13 条盲测 + 18 条回归的评分表无空格，runner validate 退出 0。
 - **AC2**：泄漏检查 0 命中；注入答案串时命中。
 - **AC3**：已知漏问有修前 FAIL / 修后 PASS 两段证据。
 - **AC4**：报告含模型、提示词哈希、revision、人工评审人（未签核须标注）。
@@ -67,7 +67,7 @@ runner SHALL 提供 prepare / check-leakage / validate / stats 四类操作；va
 ## Definition of Done
 
 - [ ] R1–R4 均有实现落点；Validation Matrix 每条 Requirement ≥1 行
-- [ ] 盲测 12 条与回归 18 条评分表无空格
+- [ ] 盲测 13 条与回归 18 条评分表无空格
 - [ ] 已知漏问反例与复测证据入仓
 - [ ] 报告注明模型/提示词/版本/评审人与自评局限
 - [ ] 不以格式校验或 fixture 通过冒充模型意图识别通过

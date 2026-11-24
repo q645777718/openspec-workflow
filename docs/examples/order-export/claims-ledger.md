@@ -11,12 +11,12 @@
 | ID | 声明 | 状态 | 证据 / 理由 | Owner | 日期 |
 |----|------|------|-------------|-------|------|
 | CL-01 | 20 个 unittest 全绿 | verified | `PYTHONPATH=examples/order_export python3 -m unittest discover -s examples/order_export/tests -v` → `Ran 20 tests ... OK`（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
-| CL-02 | 100k 参考实现 P95 ≤ 30s | verified | `python3 scripts/order-export-bench.py --samples 20` → samples=20, P50=0.180s, P95=0.186s, max=0.188s（`evidence/perf/order-export-100k.json`） | testing-integration | 2026-11-24 |
+| CL-02 | 100k 参考实现 P95 ≤ 30s | verified | `python3 scripts/order-export-bench.py --samples 20` → samples=20, P50=0.177504s, P95=0.187231s, max=0.187675s（`evidence/perf/order-export-100k.json`） | testing-integration | 2026-11-24 |
 | CL-03 | 定向变异（去掉版本守卫）被抓 | verified | `python3 scripts/dogfood-order-export-mutation.py` → `MUTATION CAUGHT`（`evidence/dogfood/mutation-out.txt`） | testing-integration | 2026-11-24 |
 | CL-04 | 租户隔离 / PII / 公式注入 | verified | `... -k pii` / `-k formula` / `-k filter` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
-| CL-05 | 容量 100k / 100001 边界 | verified | `... -k capacity_boundary` / `-k row_cap` → OK | testing-integration | 2026-11-24 |
-| CL-06 | deadline 408 与状态版本单调 | verified | `... -k deadline` / `-k stale_status` → OK | testing-integration | 2026-11-24 |
-| CL-07 | 信号量第 6 路拒绝 | verified | `... -k semaphore` → OK | testing-integration | 2026-11-24 |
+| CL-05 | 容量 100k / 100001 边界 | verified | `... -k capacity_boundary` / `-k row_cap` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
+| CL-06 | deadline 408 与状态版本单调 | verified | `... -k deadline` / `-k stale_status` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
+| CL-07 | 信号量第 6 路拒绝 | verified | `... -k semaphore` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
 | CL-08 | OpenAPI `POST /api/orders/export` 契约 | planned | 样例无 HTTP 层；触发=接入 Export API 或 BFF 时补 OpenAPI 契约测试 | testing-integration | 2026-11-24 |
 | CL-09 | HTTP 403/413/429/200+csv 契约全绿 | planned | 样例仅模块级 `ExportError.code`，不构成 HTTP 契约；触发同上 | testing-integration | 2026-11-24 |
 | CL-10 | L3 经 BFF 真实下载抽检 | planned | 样例无 BFF；触发=接入 BFF | testing-integration | 2026-11-24 |

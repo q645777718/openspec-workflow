@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """意图识别盲测 runner（机械校验，不做语义判分）。
 
-设计纪律（见 docs/adr/0002-intent-blind-eval-method.md）：
+设计纪律（见 docs/adr/0008-intent-blind-eval-method.md）：
 - 本脚本永远不判「模型意图识别通过」；它只校验评测资料是否完备、答案是否泄漏、run 记录是否齐全。
 - 语义判定（四项指标 + PASS/FAIL + 判分依据）由评审人写入 scorecard.md。
 - validate 在任一必需字段空缺、run 记录缺失或判定越域时以非零退出，且不输出通过率。
@@ -27,7 +27,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 EVAL_DIR = os.path.join(ROOT, "eval", "intent")
-BLIND_DIR = os.path.join(EVAL_DIR, "blind")
+BLIND_DIR = os.environ.get("INTENT_BLIND_DIR") or os.path.join(EVAL_DIR, "blind")
 KEY_PATH = os.path.join(EVAL_DIR, "key", "answer-key.json")
 RUNS_DIR = os.path.join(EVAL_DIR, "runs")
 MANIFEST_PATH = os.path.join(RUNS_DIR, "manifest.json")

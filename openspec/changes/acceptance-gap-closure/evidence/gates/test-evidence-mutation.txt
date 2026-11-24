@@ -1,0 +1,5 @@
+$ python3 scripts/verify.py selftest
+✅ selftest 抓住：static-check 冒充 passing 测试 → test-evidence strict FAIL
+✅ selftest 抓住：声明「是 + planned」→ test-evidence strict FAIL
+✅ selftest test-evidence 非 strict：PASS + ADVISORY 行
+selftest exit=0

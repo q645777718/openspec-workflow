@@ -19,7 +19,7 @@
 ## 1. W0 — Walking Skeleton
 
 - **Title**: 最薄端到端路径（Kafka → listener → service → H2）
-- **What it delivers**: 一条事件从测试生产者进入嵌入式 broker，被消费者处理并落库，查询入口可读回。
+- **What it delivers**: 一条事件从测试生产者进入嵌入式 broker，被消费者处理并落库，仓储读回。
 - **Blocked by**: —
 - **Status**: ready-for-agent
 - **执行者**: `engineering-backend-architect`
@@ -69,7 +69,7 @@
 #### 改中走真实入口（必填）
 
 - **失败用例（调用方）**: `OrderStatusServiceTest#rejectsOlderVersion` + 红输出指针 `evidence/mutation/version-guard.txt`
-- **实现后**: 正常 `mvn -B -Dtest=OrderStatusServiceTest#appliesNewerVersion test`；失败 `... #rejectsOlderVersion test`；输出指针 `evidence/java/green.txt`
+- **实现后**: 正常 `mvn -B -Dtest=OrderStatusServiceTest#appliesNewerVersion test`；失败 `... #rejectsOlderVersion test`；输出指针 `evidence/java/w0.txt`
 - **改接口**: `N/A: 新增内部接口，无外部消费者`
 - **改状态**: `mvn -B -Dtest=OrderStatusServiceTest test` 后查询 H2 断言 version/审计
 
@@ -79,10 +79,10 @@
 - **可读性维护任务**: 让独立评审者改「版本判定规则」→ 能否指出改 `applyEvent` 的守卫与 `rejectsOlderVersion` 测试
 - **可独立完成**（若有命名/职责问题登记到 `review-report.md`）
 
-## 3. T02 — Java 消费者与查询入口
+## 3. T02 — Java 消费者与仓储读回
 
-- **Title**: `@KafkaListener` 手动 ack + 单事务
-- **What it delivers**: `OrderEventConsumer`（唯一写入口）+ 端到端测试；无 HTTP 查询入口（Non-Goal）。
+- **Title**: `@KafkaListener` 手动 ack + 单事务 + 仓储读回
+- **What it delivers**: `OrderEventConsumer`（唯一写入口）+ 端到端测试；无 HTTP 读入口（Non-Goal）。
 - **Blocked by**: T01
 - **Status**: ready-for-agent
 - **执行者**: `engineering-backend-architect`
@@ -95,7 +95,7 @@
 - **AS refs**: AS-JIE-1, AS-JIE-3
 - **Acceptance criteria**:
   - [ ] 集成测试消费真实 broker 事件并落库
-  - [ ] 查询入口可读回状态
+  - [ ] 仓储读回状态断言
   - [ ] 证据入 `evidence/java/integration-tests.txt`
 
 #### 改前读路径（必填）
@@ -109,7 +109,7 @@
 - **失败用例（调用方）**: `WalkingSkeletonTest` 扩展为真实入口调用 + 红输出 `evidence/mutation/version-guard.txt`
 - **实现后**: 正常 `mvn -B -Dtest=WalkingSkeletonTest test`；失败 `mvn -B -Dtest=OrderEventConsumerIntegrationTest#rejectsMalformedEvent test`
 - **改接口**: Kafka 事件契约由集成测试断言（`N/A: 无 HTTP 契约变更`）
-- **改状态**: 查询入口读回状态断言
+- **改状态**: 仓储读回状态断言
 
 #### 改后验可用验可读（必填）
 
@@ -137,7 +137,7 @@
   - [ ] `rollbackThenRedeliverExactlyOnce` 绿
   - [ ] `restartKeepsStateAndAppliesOnce` 绿
   - [ ] 源码无 `Thread.sleep`
-  - [ ] 证据入 `evidence/java/fault-tests.txt`
+  - [ ] 证据入 `evidence/java/integration-tests.txt`、`evidence/java/restart-tests.txt`
 
 #### 改前读路径（必填）
 
@@ -160,8 +160,8 @@
 
 ## 5. T04 — Java 定向变异
 
-- **Title**: 三条变异全部被抓
-- **What it delivers**: `scripts/java-slice-mutation.sh` 与三条变异证据。
+- **Title**: 四条变异全部被抓
+- **What it delivers**: `scripts/java-slice-mutation.sh` 与四条变异证据。
 - **Blocked by**: T03
 - **Status**: ready-for-agent
 - **执行者**: `testing-integration`
@@ -174,13 +174,13 @@
   - `openspec/changes/acceptance-gap-closure/evidence/mutation/transaction.txt`
 - **AS refs**: AS-JIE-3, AS-JIE-4
 - **Acceptance criteria**:
-  - [ ] 三条变异均使对应测试失败
+  - [ ] 四条变异均使对应测试失败
   - [ ] 恢复后全绿
   - [ ] 输出入 evidence
 
 #### 改前读路径（必填）
 
-- **CodeGraph**: `codegraph impact OrderStatusService` → 变异点位于 service 与 repo；输出 `evidence/codegraph/impact.txt`
+- **CodeGraph**: `codegraph impact OrderStatusService` → 变异点位于 service 与 repo；输出 `evidence/codegraph/impact-applyEvent.txt`
 - **复用实现**: `scripts/dogfood-order-export-mutation.py:1`（复制-变异-恢复模式）
 - **静态图盲区**: shell 变异不改图 → 以测试结果为准
 
@@ -219,7 +219,7 @@
 #### 改前读路径（必填）
 
 - **CodeGraph**: `codegraph status examples/java-order-service` → 未索引/已索引；输出 `evidence/codegraph/status.txt`
-- **复用实现**: 复用 `scripts/ensure-codegraph.sh` 的版本校验
+- **复用实现**: `scripts/ensure-codegraph.sh:1`（版本校验逻辑）
 - **静态图盲区**: 框架注解可能不被识别 → 以实际输出与集成测试互补
 
 #### 改中走真实入口（必填）
@@ -231,13 +231,13 @@
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 本票产出即对账结果
+- **diff vs 预计影响面**: 漏掉：无；新增：无（本票产出即对账结果）
 - **可读性维护任务**: 让评审者改查询符号 → 指出脚本中的符号参数
 - **可独立完成**
 
 ## 7. T06 — 意图盲测资产与 runner
 
-- **Title**: 12 条盲测 + 18 条回归 + 机械 runner
+- **Title**: 13 条盲测 + 18 条回归 + 机械 runner
 - **What it delivers**: `eval/intent/` 的 blind/key/runs/scorecard/report/runner。
 - **Blocked by**: W0
 - **Status**: ready-for-agent
@@ -253,14 +253,14 @@
   - `eval/intent/report.md`
 - **AS refs**: AS-IBE-1, AS-IBE-2, AS-IBE-3
 - **Acceptance criteria**:
-  - [ ] 12 条盲测输入可独立理解，泄漏检查 0 命中
-  - [ ] 评分表 12+18 行无空格
+  - [ ] 13 条盲测输入可独立理解，泄漏检查 0 命中
+  - [ ] 评分表 13+18 行无空格
   - [ ] `validate` 与 `stats` 可复跑
 
 #### 改前读路径（必填）
 
 - **CodeGraph**: `N/A: 文档/评测资产，无运行时调用图`
-- **复用实现**: `.opencode/skills/grill-with-docs/tests/grill-intent-cases.md`（18 条案例定义）
+- **复用实现**: `.opencode/skills/grill-with-docs/tests/grill-intent-cases.md:1`（18 条案例定义）
 - **静态图盲区**: `N/A`
 
 #### 改中走真实入口（必填）
@@ -272,7 +272,7 @@
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 新增 `eval/intent/**`；技能测试文件仅改评分表
+- **diff vs 预计影响面**: 漏掉：无；新增：`eval/intent/**` 与技能测试文件评分表
 - **可读性维护任务**: 让评审者新增一条盲测 → 指出 blind/key 成对约定
 - **可独立完成**
 
@@ -299,19 +299,19 @@
 #### 改前读路径（必填）
 
 - **CodeGraph**: `N/A: 提示词/文档`
-- **复用实现**: 归档 `evidence/blind-test.md` 第 8 条
+- **复用实现**: `openspec/changes/archive/2026-11-24-order-export-dogfood/evidence/blind-test.md:1`（第 8 条）
 - **静态图盲区**: `N/A`
 
 #### 改中走真实入口（必填）
 
-- **失败用例（调用方）**: 修前运行未提问「旧事件能否覆盖新状态」→ 判 FAIL
+- **失败用例（调用方）**: 修前运行未提问「旧事件能否覆盖新状态」→ 判 FAIL；红输出 `evidence/intent/red.txt`
 - **实现后**: 正常 修后运行提问 → 判 PASS；失败 反例 `B-OE-STALE` 仍存在
 - **改接口**: `N/A`
 - **改状态**: `N/A`
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 仅新增 overrides 与记录
+- **diff vs 预计影响面**: 漏掉：无；新增：overrides 与记录
 - **可读性维护任务**: 让评审者按 overrides 格式新增 instinct
 - **可独立完成**
 
@@ -338,7 +338,7 @@
 #### 改前读路径（必填）
 
 - **CodeGraph**: `N/A: 文档`
-- **复用实现**: 归档 `test-strategy.md` §4 与 `coverage-matrix.md`
+- **复用实现**: `docs/examples/order-export/test-strategy.md:33`（§4 表）与 `coverage-matrix.md:7`
 - **静态图盲区**: `N/A`
 
 #### 改中走真实入口（必填）
@@ -350,7 +350,7 @@
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 仅文档
+- **diff vs 预计影响面**: 漏掉：无；新增：文档与勘误/台账
 - **可读性维护任务**: 让评审者把某 planned 项改为 verified → 指出需补命令+输出
 - **可独立完成**
 
@@ -376,7 +376,7 @@
 #### 改前读路径（必填）
 
 - **CodeGraph**: `N/A: Python 参考实现无 Java 图`
-- **复用实现**: `examples/order_export/order_export.py` 的 `export_csv`
+- **复用实现**: `examples/order_export/order_export.py:81`（`export_csv`）
 - **静态图盲区**: `N/A`
 
 #### 改中走真实入口（必填）
@@ -388,7 +388,7 @@
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 新增脚本 + 单测 + 证据
+- **diff vs 预计影响面**: 漏掉：无；新增：脚本、单测与 perf 证据
 - **可读性维护任务**: 让评审者改样本数 → 指出 `--samples` 参数
 - **可独立完成**
 
@@ -396,7 +396,7 @@
 
 - **Title**: 声明矛盾判定 + selftest + 五项运行 + 验收报告
 - **What it delivers**: `check_test_evidence` 扩展；selftest 新变异；五项命令输出；`acceptance-report.md`。
-- **Blocked by**: T03, T05, T08, T09
+- **Blocked by**: T01, T03, T04, T05, T06, T07, T08, T09
 - **Status**: ready-for-agent
 - **执行者**: `testing-integration`
 - **attempt**: 0
@@ -416,7 +416,7 @@
 #### 改前读路径（必填）
 
 - **CodeGraph**: `N/A: 校验器为 Python 脚本`
-- **复用实现**: `scripts/verify.py` 的 `check_test_evidence` 与 selftest fixture
+- **复用实现**: `scripts/verify.py:5062`（`check_test_evidence`）与 selftest fixture
 - **静态图盲区**: `N/A`
 
 #### 改中走真实入口（必填）
@@ -428,7 +428,7 @@
 
 #### 改后验可用验可读（必填）
 
-- **diff vs 预计影响面**: 仅 `verify.py` 与证据/报告；无新子命令
+- **diff vs 预计影响面**: 漏掉：无；新增：`verify.py` 解析函数、selftest 用例、证据与报告；无新子命令
 - **可读性维护任务**: 让评审者新增一条声明矛盾规则 → 指出解析函数与 selftest 用例
 - **可独立完成**
 

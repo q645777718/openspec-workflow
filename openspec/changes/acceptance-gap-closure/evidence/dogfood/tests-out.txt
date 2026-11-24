@@ -20,6 +20,6 @@ test_unknown_field_400 (test_order_export.OrderExportTests.test_unknown_field_40
 test_perf_100k_p95_under_30s (test_order_export.TestPerformanceBaseline.test_perf_100k_p95_under_30s) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 3.829s
+Ran 20 tests in 3.851s
 
 OK

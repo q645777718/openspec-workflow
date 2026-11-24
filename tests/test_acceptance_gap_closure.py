@@ -53,6 +53,21 @@ class IntentEvidenceTest(unittest.TestCase):
         finally:
             os.unlink(path)
 
+    def test_leakage_detects_injected_token(self):
+        key = json.load(open(os.path.join(ROOT, "eval", "intent", "key", "answer-key.json"),
+                            encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(ROOT, "eval", "intent", "blind")
+            for fn in os.listdir(src):
+                shutil.copy2(os.path.join(src, fn), os.path.join(tmp, fn))
+            token = key["cases"]["B01"]["hidden_tokens"][0]
+            with open(os.path.join(tmp, "B01.md"), "a", encoding="utf-8") as fh:
+                fh.write("\n" + token + "\n")
+            proc = run([sys.executable, RUNNER, "check-leakage"],
+                       env={"INTENT_BLIND_DIR": tmp})
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("答案泄漏", proc.stderr)
+
     def test_known_miss_before_fail_after_pass(self):
         runs = os.path.join(ROOT, "eval", "intent", "runs")
         before = json.load(open(os.path.join(runs, "known-miss-before.json"), encoding="utf-8"))
@@ -87,7 +102,7 @@ class JavaEvidenceTest(unittest.TestCase):
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("有分布式特征", text)
-        for signal in ("异步消息", "共享持久状态", "多实例", "重试", "重启"):
+        for signal in ("异步消息", "共享持久状态", "多消费者", "重试", "重启"):
             self.assertIn(signal, text)
         self.assertIn("如果判定为 N/A", text)
 

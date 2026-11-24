@@ -1,17 +1,18 @@
+$ python3 scripts/order-export-bench.py --samples 3 --max-p95 0.000001 --out ""
 
-P95=0.173539s samples=3 rows=100000 max_p95=1e-06s => FAIL
+P95=0.187456s samples=3 rows=100000 max_p95=1e-06s => FAIL
 {
   "rows": 100000,
   "samples": 3,
   "csv_bytes": 5377941,
-  "min_seconds": 0.168962,
-  "p50_seconds": 0.172582,
-  "p95_seconds": 0.173539,
-  "max_seconds": 0.173539,
+  "min_seconds": 0.174667,
+  "p50_seconds": 0.180841,
+  "p95_seconds": 0.187456,
+  "max_seconds": 0.187456,
   "durations_seconds": [
-    0.172582,
-    0.173539,
-    0.168962
+    0.187456,
+    0.180841,
+    0.174667
   ],
   "env": {
     "python": "3.14.0",
@@ -21,3 +22,4 @@ P95=0.173539s samples=3 rows=100000 max_p95=1e-06s => FAIL
   },
   "scope": "examples/order_export 参考实现（内存）；不代表服务端/BFF P95"
 }
+exit=1

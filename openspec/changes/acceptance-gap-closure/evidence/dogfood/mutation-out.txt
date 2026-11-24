@@ -1,11 +1,10 @@
-$ python3 scripts/dogfood-order-export-mutation.py
 test_stale_status_does_not_overwrite_new (test_order_export.OrderExportTests.test_stale_status_does_not_overwrite_new) ... FAIL
 
 ======================================================================
 FAIL: test_stale_status_does_not_overwrite_new (test_order_export.OrderExportTests.test_stale_status_does_not_overwrite_new)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/private/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/order-export-mutation-nrckuaae/order_export/tests/test_order_export.py", line 106, in test_stale_status_does_not_overwrite_new
+  File "/private/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/order-export-mutation-7yfu43c1/order_export/tests/test_order_export.py", line 106, in test_stale_status_does_not_overwrite_new
     self.assertEqual(oe.apply_status_update(current, stale)["status"], "paid")
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 'pending' != 'paid'
@@ -18,6 +17,5 @@ Ran 1 test in 0.002s
 
 FAILED (failures=1)
 COMMAND: /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m unittest discover -s tests -k stale_status -v
-CWD: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/order-export-mutation-nrckuaae/order_export
+CWD: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/order-export-mutation-7yfu43c1/order_export
 MUTATION CAUGHT: 指定用例变红（退出码 1）
-exit=0

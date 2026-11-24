@@ -11,7 +11,7 @@
 | 3 | `test-strategy.md:24` | 「L3 经 BFF 真实下载抽检」 | 15 行 coverage 全为 L1；无 BFF 代码 | 改为 L3 planned（CL-10） |
 | 4 | `test-strategy.md:41` | 故障注入「副本超时、客户端断开、信号量打满」均适用 | §4′ S6 自述「未触发: 无外部依赖」；`standards/java.md` 引用的 `T-FAIL-02` 不存在 | 信号量=已执行；副本超时=N/A；断连=planned（CL-11/CL-12） |
 | 5 | `test-strategy.md:82` | 403/413/429/200+csv 契约测试「必须绿」 | 429 无测试；403/413 是进程内 `ExportError.code`，非 HTTP 响应 | 标 planned（CL-09） |
-| 6 | `architecture.md:101` / `selection-matrix.md:72` | `real 0m18.4s` 性能记录 | 原文自标「样例记录（模拟）」 | 以实测 20 样本 P95=0.186s 取代（CL-02） |
+| 6 | `architecture.md:101` / `selection-matrix.md:72` | `real 0m18.4s` 性能记录 | 原文自标「样例记录（模拟）」 | 以实测 20 样本 P95=0.187231s 取代（CL-02） |
 | 7 | `evidence/verify-all.txt` | `test-evidence: PASS` | 只证明 15 个 passing TID 有匹配 pass 明细，**不**证明性能/契约/BFF 已验证 | 本 change 扩展 `test-evidence`：声明「是」但无证据/写 planned 判矛盾 |
 | 8 | `specs/order-export/spec.md` AC1 | 19 个 unittest 全绿 | 现为 20 个（新增 100k 基准用例） | Phase 5 同步时更新为 20（见本 change delta spec R9） |
 

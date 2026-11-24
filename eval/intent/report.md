@@ -4,7 +4,7 @@
 **日期**: 2026-11-24
 **模型**: deepseek-flash（ZCode agent session）
 **提示词**: `grill-with-docs` Step 0 Intent Pre-Pass + `intent-registry.md`（哈希见 `runs/manifest.json` 的 `prompt_sha256`）
-**仓库版本**: `fix/acceptance-gap-closure` @ `3e2db6e`（盲测执行时）
+**仓库版本**: `fix/acceptance-gap-closure` @ `3e2db6e`（盲测执行时）；后续 Java/证据修复未改动 `eval/intent/` 输入与评分表
 **评审人**: ZCode agent（预填判定）；**人工签核：待用户签字**
 **隔离**: `isolation=degraded`（模型运行与评分同源，无独立第二评审）
 
