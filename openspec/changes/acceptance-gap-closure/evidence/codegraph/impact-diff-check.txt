@@ -1,0 +1,35 @@
+impact files:
+  src/main/java/com/example/orders/messaging/OrderEventConsumer.java
+  src/main/java/com/example/orders/service/OrderStatusService.java
+  src/test/java/com/example/orders/OrderStatusServiceTest.java
+diff files: 21
+impact - diff (must be empty):
+  <empty>
+diff - impact (new forward dependencies / build files; informational):
+  pom.xml
+  src/main/java/com/example/orders/OrderServiceApplication.java
+  src/main/java/com/example/orders/api/OrderQueryController.java
+  src/main/java/com/example/orders/config/AppConfig.java
+  src/main/java/com/example/orders/domain/OrderEvent.java
+  src/main/java/com/example/orders/domain/OrderRecord.java
+  src/main/java/com/example/orders/domain/OrderStatus.java
+  src/main/java/com/example/orders/repo/AuditRepository.java
+  src/main/java/com/example/orders/repo/OrderRepository.java
+  src/main/java/com/example/orders/repo/ProcessedEventRepository.java
+  src/main/java/com/example/orders/service/ApplyInterceptor.java
+  src/main/java/com/example/orders/service/ApplyResult.java
+  src/main/resources/application.yml
+  src/main/resources/schema.sql
+  src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java
+  src/test/java/com/example/orders/RestartRecoveryTest.java
+  src/test/java/com/example/orders/TestKafka.java
+  src/test/java/com/example/orders/WalkingSkeletonTest.java
+structural assertions:
+  ok  entry consumer calls applyEvent
+  ok  nearby test calls applyEvent
+  ok  writes: order row lock
+  ok  writes: order state
+  ok  writes: audit
+  ok  writes: idempotency marker
+  ok  entry -> core path present
+IMPACT-DIFF CHECK: PASS

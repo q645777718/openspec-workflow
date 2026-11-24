@@ -26,9 +26,9 @@
 
 | Seam | 触发？ | 命令（CodeGraph 或兜底） | 输出摘要 | N/A 理由（若 N/A） |
 |------|--------|--------------------------|----------|-------------------|
-| S1 Kafka 消费边界 | 是 | `codegraph callers applyEvent` | 待 Phase 3 取证：见 `evidence/codegraph/callers-applyEvent.txt` | — |
-| S2 持久化边界 | 是 | `codegraph impact OrderStatusService` | 待 Phase 3 取证：见 `evidence/codegraph/impact.txt` | — |
-| S3 评测输入/答案边界 | 否 | `python3 eval/intent/runner/intent_eval.py check-leakage` | 待 Phase 3 取证：见 `evidence/intent/leakage.txt` | 非运行时 seam；由泄漏检查替代 |
+| S1 Kafka 消费边界 | 是 | `codegraph callers applyEvent` | 5 个调用者：`onMessage` + 4 个测试方法（`evidence/codegraph/callers-applyEvent.txt`） | — |
+| S2 持久化边界 | 是 | `codegraph impact OrderStatusService` | 17 个受影响符号，覆盖 service/test/consumer；`impact applyEvent` 3 文件 6 符号（`evidence/codegraph/impact-class.txt`、`impact-applyEvent.txt`） | — |
+| S3 评测输入/答案边界 | 否 | `python3 eval/intent/runner/intent_eval.py check-leakage` | 13 个盲测输入，命中 0（`evidence/intent/runner.txt`） | 非运行时 seam；由泄漏检查替代 |
 
 ## 4. ADR 一致性
 

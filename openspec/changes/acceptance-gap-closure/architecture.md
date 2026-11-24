@@ -73,6 +73,6 @@ N/A: 测试库每次新建，无迁移。
 
 | 证据类型 | 链接或命令 | 结论摘要 |
 |----------|------------|----------|
-| spike | `mvn -B -Dtest=WalkingSkeletonTest test` | 待 Phase 3 实跑 |
-| benchmark | `python3 scripts/order-export-bench.py` | 待 Phase 3 实跑 |
-| CodeGraph | `codegraph init/explore/callers/impact` | 待 Phase 3 实跑，原始输出入 evidence |
+| spike | `mvn -B -Dtest=WalkingSkeletonTest test` | `Tests run: 1, Failures: 0`（`evidence/java/w0.txt`） |
+| benchmark | `python3 scripts/order-export-bench.py --samples 20` | 见 `evidence/perf/`（任务 3） |
+| CodeGraph | `codegraph init/explore/callers/impact` | 1.6.2；20 files / 274 nodes / 373 edges；原始输出入 `evidence/codegraph/` |

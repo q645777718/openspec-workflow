@@ -103,7 +103,7 @@
 | 触发？ | 是（新基础设施 Kafka/H2；跨进程事件；模块边界） |
 | 查询 | `OrderStatusService`、`OrderEventConsumer`、`applyEvent` |
 | 命令 | `codegraph init examples/java-order-service -y`；`codegraph explore "order status event consumer"`；`codegraph callers applyEvent`；`codegraph impact applyEvent` |
-| 摘要 | 见 `evidence/codegraph/`（Phase 3 生成原始输出；callers/callees 与写入点） |
+| 摘要 | 索引 20 files / 274 nodes / 373 edges；`callers applyEvent` = 5（含 `onMessage`）；`callees` = 8（含 findForUpdate/updateStatus/applied/rejected/tryInsert）；`impact` = 3 files / 6 symbols。原始输出见 `evidence/codegraph/` |
 | 对设计的含义 | 确认 entry → service → repository → consumer 的边；若 impact 集缺 diff 文件则回 §4 调 seam |
 
 ## 7. API / Contract Changes

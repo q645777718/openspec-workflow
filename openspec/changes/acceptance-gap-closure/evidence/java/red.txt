@@ -1,0 +1,20 @@
+mutated version-guard: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.tEZvDWhfRs/src/main/java/com/example/orders/service/OrderStatusService.java
+variant=version-guard
+test=OrderEventConsumerIntegrationTest#outOfOrderKeepsNewerStatus
+maven_exit=1
+ but was: "PENDING" within 30 seconds.
+	at org.awaitility.core.ConditionAwaiter.await(ConditionAwaiter.java:167)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:119)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:31)
+	at org.awaitility.core.ConditionFactory.until(ConditionFactory.java:1006)
+	at org.awaitility.core.ConditionFactory.untilAsserted(ConditionFactory.java:790)
+	at com.example.orders.OrderEventConsumerIntegrationTest.outOfOrderKeepsNewerStatus(OrderEventConsumerIntegrationTest.java:84)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: org.opentest4j.AssertionFailedError: 
+expected: "SHIPPED"
+ but was: "PENDING"
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at com.example.orders.OrderEventConsumerIntegrationTest.lambda$outOfOrderKeepsNewerStatus$1(OrderEventConsumerIntegrationTest.java:85)
