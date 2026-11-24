@@ -1,0 +1,13 @@
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/OrderServiceApplication.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/api/OrderQueryController.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/config/AppConfig.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/domain/OrderEvent.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/domain/OrderRecord.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/domain/OrderStatus.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/messaging/OrderEventConsumer.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/repo/AuditRepository.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/repo/OrderRepository.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/repo/ProcessedEventRepository.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/service/ApplyInterceptor.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/service/ApplyResult.java
+/Users/mjl/Documents/project/openspec-workflow/examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java

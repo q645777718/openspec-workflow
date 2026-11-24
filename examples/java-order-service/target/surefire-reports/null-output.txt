@@ -1,0 +1,14 @@
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+11月 24, 2026 2:36:30 下午 org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+警告: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.

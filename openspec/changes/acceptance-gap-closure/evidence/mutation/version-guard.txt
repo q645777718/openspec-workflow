@@ -1,0 +1,45 @@
+mutated version-guard: /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.tEZvDWhfRs/src/main/java/com/example/orders/service/OrderStatusService.java
+variant=version-guard
+test=OrderEventConsumerIntegrationTest#outOfOrderKeepsNewerStatus
+maven_exit=1
+ but was: "PENDING" within 30 seconds.
+	at org.awaitility.core.ConditionAwaiter.await(ConditionAwaiter.java:167)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:119)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:31)
+	at org.awaitility.core.ConditionFactory.until(ConditionFactory.java:1006)
+	at org.awaitility.core.ConditionFactory.untilAsserted(ConditionFactory.java:790)
+	at com.example.orders.OrderEventConsumerIntegrationTest.outOfOrderKeepsNewerStatus(OrderEventConsumerIntegrationTest.java:84)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: org.opentest4j.AssertionFailedError: 
+expected: "SHIPPED"
+ but was: "PENDING"
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at com.example.orders.OrderEventConsumerIntegrationTest.lambda$outOfOrderKeepsNewerStatus$1(OrderEventConsumerIntegrationTest.java:85)
+	at org.awaitility.core.AssertionCondition.lambda$new$0(AssertionCondition.java:53)
+	at org.awaitility.core.ConditionAwaiter$ConditionPoller.call(ConditionAwaiter.java:248)
+	at org.awaitility.core.ConditionAwaiter$ConditionPoller.call(ConditionAwaiter.java:235)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+[ERROR] Errors: 
+[ERROR]   OrderEventConsumerIntegrationTest.outOfOrderKeepsNewerStatus:84 » ConditionTimeout Assertion condition defined as a Lambda expression in com.example.orders.OrderEventConsumerIntegrationTest 
+expected: "SHIPPED"
+ but was: "PENDING" within 30 seconds.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project java-order-service: 
+[ERROR] 
+[ERROR] Please refer to /private/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp.tEZvDWhfRs/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+MUTATION CAUGHT

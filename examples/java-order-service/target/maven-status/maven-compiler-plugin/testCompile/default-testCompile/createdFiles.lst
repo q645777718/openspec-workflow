@@ -1,0 +1,6 @@
+com/example/orders/OrderEventConsumerIntegrationTest.class
+com/example/orders/OrderStatusServiceTest.class
+com/example/orders/TestKafka.class
+com/example/orders/RestartRecoveryTest$FailOnceInterceptor.class
+com/example/orders/WalkingSkeletonTest.class
+com/example/orders/RestartRecoveryTest.class
