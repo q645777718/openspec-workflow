@@ -1,14 +1,147 @@
 {
   "version": 1,
-  "purpose": "单 Agent / 多 Agent 对照实验记录。结构校验 = eval/collaboration/runner/collab_eval.py。",
-  "status": "not_evaluated",
-  "reason": "本机未执行 3 组可比变更的单/多 Agent 对照；只有 harness 与字段，不伪造数据。",
+  "purpose": "单 Agent / 多 Agent 对照实验记录（本次真实运行，探索性）。",
+  "status": "exploratory",
   "isolation": "degraded",
   "conditions": {
     "same_inputs": true,
     "same_model": true,
     "same_acceptance": true,
-    "notes": "若实际运行，必须记录模型、输入 hash 与验收标准；条件不可比时只能报探索性结果。"
+    "notes": "每组的 single 与 multi 使用同一 baseline 提交、同一 API 契约、同一隐藏验收测试；仅跑 1 次，未重复，因此只能算探索性。token 为 subagent usage 汇总；cost 无定价，标 NOT EVALUATED。评审为同一模型的独立 reviewer subagent，非人工独立评审。"
   },
-  "groups": []
+  "groups": [
+    {
+      "group_id": "G1",
+      "task_type": "small-utility",
+      "input_hash": "02b9cf3",
+      "task": "safe_div 实现 + 测试（类型/零除边界）",
+      "runs": [
+        {
+          "mode": "single",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 28.293,
+          "tokens": 2451238,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 1,
+          "review_fixed": 0,
+          "note": "1 个 P3：bool 作为 int 子类未在测试中界定"
+        },
+        {
+          "mode": "multi",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 58.336,
+          "tokens": 4935462,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 2,
+          "review_fixed": 0,
+          "note": "2 个 P3：bool 边界 + 部分测试重复/同义断言"
+        }
+      ]
+    },
+    {
+      "group_id": "G2",
+      "task_type": "small-utility",
+      "input_hash": "3e299ee",
+      "task": "initials 实现 + 测试（空白/非字符串边界）",
+      "runs": [
+        {
+          "mode": "single",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 25.126,
+          "tokens": 2173740,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 0,
+          "review_fixed": 0,
+          "note": "无 findings；含既有 lower 回归"
+        },
+        {
+          "mode": "multi",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 27.256,
+          "tokens": 3802414,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 3,
+          "review_fixed": 0,
+          "note": "3 个 P3：dead filter、测试重复、缺 lower 回归"
+        }
+      ]
+    },
+    {
+      "group_id": "G3",
+      "task_type": "small-utility",
+      "input_hash": "dd24952",
+      "task": "parse_kv 实现 + 测试（空白/重复键/缺 = 边界）",
+      "runs": [
+        {
+          "mode": "single",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 16.788,
+          "tokens": 1357236,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 2,
+          "review_fixed": 0,
+          "note": "2 个 P3：重复/误命名测试；empty key 未覆盖"
+        },
+        {
+          "mode": "multi",
+          "model": "deepseek-flash (same ZCode session subagents)",
+          "repeat": 1,
+          "completion_s": 53.915,
+          "tokens": 6034000,
+          "cost_usd": null,
+          "rework_rounds": 0,
+          "valid_defects": 0,
+          "false_positives": 0,
+          "unsupported_expansions": 0,
+          "file_conflicts": 0,
+          "tests_passed": true,
+          "review_findings": 2,
+          "review_fixed": 0,
+          "note": "2 个 P3：缺 empty value 用例；empty key 未覆盖"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "三组均通过可见测试与隐藏验收测试，漏测=0，P0-P2=0。",
+    "multi 的完成时间取两个并行 subagent 的 max；token 取两者之和。",
+    "multi 批次墙钟约 69s，single 批次墙钟约 42s（并发批处理，非单任务）。",
+    "评审 reviewer subagent 额外消耗约 1,703,888 tokens、约 100.7s，未计入单/多任务成本。",
+    "结论仅适用于这三类小工具任务；不能外推到大型/跨模块任务。"
+  ]
 }

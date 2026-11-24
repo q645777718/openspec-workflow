@@ -33,7 +33,7 @@ METRICS = [
     ("false_positives", "误报", "lower"),
     ("unsupported_expansions", "无依据扩展", "lower"),
     ("file_conflicts", "文件冲突数", "lower"),
-    ("review_findings", "评审发现数", "higher"),
+    ("review_findings", "评审发现数", "lower"),
     ("review_fixed", "评审修复数", "higher"),
 ]
 MODE = {"single", "multi"}
@@ -172,9 +172,12 @@ def cmd_compare(path, as_json=False):
             if c.get("status") == "NOT EVALUATED":
                 print(f"{c['group_id']}: NOT EVALUATED（{c['reason']}）")
             else:
-                better = [k for k, v in c["delta"].items() if v and v["multi_better"]]
-                worse = [k for k, v in c["delta"].items() if v and not v["multi_better"]]
-                print(f"{c['group_id']}: {c['status']}；multi 更优 {better}；更差 {worse}")
+                better = [k for k, v in c["delta"].items()
+                          if v and v["delta"] != 0 and v["multi_better"]]
+                worse = [k for k, v in c["delta"].items()
+                         if v and v["delta"] != 0 and not v["multi_better"]]
+                equal = [k for k, v in c["delta"].items() if v and v["delta"] == 0]
+                print(f"{c['group_id']}: {c['status']}；multi 更优 {better}；更差 {worse}；持平 {equal}")
         print("隔离级别：" + str(data.get("isolation", "degraded")))
     if any(c.get("status") == "NOT EVALUATED" for c in compared):
         print("RESULT=NOT EVALUATED（存在缺少 single/multi 的组，不得计入通过）")
@@ -235,6 +238,9 @@ def selftest():
     ok = ok and g1["delta"]["completion_s"]["multi_better"]
     print(("✅" if g1["delta"]["completion_s"]["multi_better"] else "❌")
           + " G1 完成时间 multi 更优")
+    ok = ok and not g1["delta"]["review_findings"]["multi_better"]
+    print(("✅" if not g1["delta"]["review_findings"]["multi_better"] else "❌")
+          + " G1 评审发现更多不应算更优")
     missing = dict(complete, groups=complete["groups"][:2])
     problems = validate(missing)
     ok = ok and any("至少需要 3 组" in p for p in problems)

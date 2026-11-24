@@ -46,6 +46,9 @@
 ## 4. 使用
 
 ```bash
+# 实际入口：flow_gate 在每阶段加载 core+phase，并写 .flow/load-phase-N.json
+python3 scripts/flow_gate.py phase --change-dir openspec/changes/<name> --phase 3
+
 python3 scripts/rules_pack.py verify                 # 完整性 + 体积下降
 python3 scripts/rules_pack.py compose --phase 3      # 打印 Phase 3 规则包
 python3 scripts/rules_pack.py compose --phase 3 --out /tmp/pack3.md

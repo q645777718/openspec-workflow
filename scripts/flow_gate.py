@@ -1,0 +1,499 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""阶段入口门禁：把风险档位、规则包、任务图接到真实工作流入口。
+
+`/sdd` / conductor 在阶段开始时调用本脚本；它是唯一推荐的阶段入口检查，
+不是一个可选的独立报告工具。
+
+用法：
+    python3 scripts/flow_gate.py start --change-dir openspec/changes/<name> [--phase 0]
+    python3 scripts/flow_gate.py phase --change-dir <dir> --phase 3
+    python3 scripts/flow_gate.py dispatch --change-dir <dir> --task T01 [--repo DIR]
+    python3 scripts/flow_gate.py task-done --change-dir <dir> --task T01 [--repo DIR]
+    python3 scripts/flow_gate.py merge --change-dir <dir> [--repo DIR]
+    python3 scripts/flow_gate.py done --change-dir <dir> [--repo DIR]
+    python3 scripts/flow_gate.py archived --change-dir <dir>
+    python3 scripts/flow_gate.py status --change-dir <dir>
+
+退出码：0 PASS；1 FAIL；2 BLOCKED / NOT EVALUATED（不得当 pass）。
+
+规则：
+- 未知 phase 直接 FAIL，不静默套用别的阶段规则；
+- 规则包完整性失败 ⇒ FAIL，不派发；
+- 任务图不存在时 dispatch/task-done/merge 报 NOT EVALUATED（串行 ticket 模式）；
+- 测试未实际执行时 merge 报 NOT EVALUATED，不宣称通过。
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _ext_common as C  # noqa: E402
+import risk_profile as RP  # noqa: E402
+import rules_pack as RPK  # noqa: E402
+import task_graph as TG  # noqa: E402
+import verify as V  # noqa: E402
+
+WORKFLOW_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+FLOW_DIR = ".flow"
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def default_repo(change_dir):
+    """从 change 目录向上找 git 根；找不到则用 target/openspec/changes/<name> 的祖父目录。"""
+    cur = os.path.abspath(change_dir)
+    while cur and cur != os.path.dirname(cur):
+        if os.path.isdir(os.path.join(cur, ".git")):
+            return cur
+        # 非 git 目标仓：<target>/openspec/changes/<name> → <target>
+        if (os.path.basename(cur) == "changes"
+                and os.path.basename(os.path.dirname(cur)) == "openspec"):
+            return os.path.dirname(os.path.dirname(cur))
+        cur = os.path.dirname(cur)
+    return os.path.dirname(os.path.dirname(os.path.abspath(change_dir)))
+
+
+def flow_dir(change_dir):
+    path = os.path.join(change_dir, FLOW_DIR)
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def write_json(path, payload):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
+def emit(res, as_json):
+    if as_json:
+        print(json.dumps({"status": res.status, "lines": res.lines,
+                          "artifacts": res.details}, ensure_ascii=False, indent=2))
+    else:
+        res.print()
+    if res.status == C.PASS:
+        return 0
+    if res.status == C.FAIL:
+        return 1
+    return 2
+
+
+def risk_route(change_dir):
+    """返回 (tier, payload) 或抛 ValueError（配置/解析失败）。"""
+    cfg = RP.load_config(WORKFLOW_ROOT)
+    profile = os.path.join(change_dir, "risk-profile.md")
+    if not os.path.isfile(profile):
+        raise ValueError("缺 risk-profile.md ⇒ 不得默认走 light；先运行 new_change 或补档")
+    parsed = RP.parse_profile(profile, cfg)
+    if parsed["problems"]:
+        raise ValueError("；".join(parsed["problems"]))
+    tier, reasons, hits = RP.classify(cfg, parsed["signals"])
+    if parsed["declared"] not in RP.TIER_ORDER:
+        raise ValueError(f"声明档位非法：{parsed['declared']!r}")
+    if RP.TIER_ORDER[parsed["declared"]] < RP.TIER_ORDER[tier]:
+        raise ValueError(f"声明档位 {parsed['declared']} 低于计算档位 {tier}；有风险但证据不足不得降级")
+    payload = {
+        "tier": parsed["declared"],
+        "computed_tier": tier,
+        "reasons": reasons,
+        "required_gates": list(cfg["required_gates"][parsed["declared"]]),
+        "archive_gate": cfg.get("archive_gate"),
+        "required_artifacts": list(cfg["required_artifacts"][parsed["declared"]]),
+        "signals": {k: {"state": v[0], "why": v[1]} for k, v in hits.items()},
+        "generated_at": now(),
+    }
+    return parsed["declared"], payload
+
+
+def load_rules(change_dir, phase):
+    """加载 core + phase 规则包；返回 (payload, error)。"""
+    cfg = RPK.load_config(WORKFLOW_ROOT)
+    if phase not in cfg["phases"]:
+        return None, f"未知 phase：{phase!r}（只允许 {sorted(cfg['phases'])}）；不得静默套用其他阶段规则"
+    res, details = RPK.verify(WORKFLOW_ROOT)
+    if res.status != C.PASS:
+        return None, "规则包完整性校验失败：" + "；".join(
+            line.strip("  ✗") for line in res.lines if line.strip().startswith("✗"))
+    text, err = RPK.compose_pack(WORKFLOW_ROOT, cfg, phase)
+    if err:
+        return None, f"规则包组装失败：{err}"
+    m = RPK.measure_text(text)
+    out = flow_dir(change_dir)
+    rules_path = os.path.join(out, f"rules-phase-{phase}.md")
+    with open(rules_path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    payload = {
+        "phase": phase,
+        "loaded": ["core", f"phase-{phase}"],
+        "core_invariants": details.get("core_invariants", []),
+        "phase_anchors": details.get("phases", {}).get(phase, {}).get("anchors", []),
+        "tokens": m["tokens"],
+        "method": m["method"],
+        "rules_file": rules_path,
+        "generated_at": now(),
+    }
+    write_json(os.path.join(out, f"load-phase-{phase}.json"), payload)
+    return payload, None
+
+
+def baseline_problems(change_dir, gate_ids):
+    """复算门禁 baseline-hash：门禁 PASS 必须基于当前版本产物。"""
+    target_root = default_repo(change_dir)
+    name = os.path.basename(os.path.normpath(change_dir))
+    gates = RP.parse_gates(os.path.join(change_dir, "workpad.md"))
+    paths = V.load_gate_paths(WORKFLOW_ROOT)
+    problems = []
+    notes = []
+    for gid in gate_ids:
+        row = gates.get(gid)
+        if not row:
+            problems.append(f"{gid}: 缺门禁记录行")
+            continue
+        rels = V.gate_files(paths, gid, name, target_root)
+        if not rels:
+            notes.append(f"{gid}: 不可复算（配置未声明 paths 或产物不存在）")
+            continue
+        want = V.aggregate(rels, target_root)
+        got = row.get("baseline-hash", "")
+        if got != want:
+            problems.append(f"{gid}: baseline-hash 过期/不符（台账 {got or '空'} ≠ 复算 {want}）")
+        else:
+            notes.append(f"{gid}: baseline-hash {want} 与当前产物一致")
+    return problems, notes
+
+
+def build_res(name):
+    return C.Result(name)
+
+
+def cmd_start(args):
+    res = build_res("start")
+    change_dir = os.path.abspath(args.change_dir)
+    if not os.path.isdir(change_dir):
+        res.add(False, f"change 目录不存在：{change_dir}")
+        return emit(res, args.json)
+    try:
+        tier, route = risk_route(change_dir)
+    except ValueError as exc:
+        res.add(False, str(exc))
+        return emit(res, args.json)
+    res.note(f"风险档位 = {tier}（计算 {route['computed_tier']}）")
+    if route["reasons"]:
+        for reason in route["reasons"]:
+            res.note(reason)
+    # 真实入口：start 也走风险机械核对（plan 阶段）
+    risk_res = RP.check_change(change_dir, WORKFLOW_ROOT, "plan")
+    for line in risk_res.lines:
+        if line.strip().startswith("✗"):
+            res.add(False, line.strip("  ✗"))
+    if risk_res.status == C.FAIL:
+        res.add(False, "风险档位机械核对未通过 ⇒ 不进入 Phase 0")
+    rules, err = load_rules(change_dir, args.phase)
+    if err:
+        res.add(False, err)
+    else:
+        res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
+    if res.status == C.PASS:
+        write_json(os.path.join(flow_dir(change_dir), "route.json"), route)
+        res.note(f"route -> {os.path.join(change_dir, FLOW_DIR, 'route.json')}")
+    return emit(res, args.json)
+
+
+def cmd_phase(args):
+    res = build_res(f"phase-{args.phase}")
+    change_dir = os.path.abspath(args.change_dir)
+    if not os.path.isdir(change_dir):
+        res.add(False, f"change 目录不存在：{change_dir}")
+        return emit(res, args.json)
+    route_path = os.path.join(change_dir, FLOW_DIR, "route.json")
+    if not os.path.isfile(route_path):
+        res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start（阶段入口不可绕过）")
+        return emit(res, args.json)
+    rules, err = load_rules(change_dir, args.phase)
+    if err:
+        res.add(False, err)
+    else:
+        res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if args.phase == "3" and os.path.isfile(graph_path):
+        graph = C.load_json(graph_path)
+        workpad = os.path.join(change_dir, "workpad.md")
+        tres = TG.validate_graph(WORKFLOW_ROOT, graph, workpad, "plan",
+                                 repo_root=args.repo or default_repo(change_dir))
+        if tres.status != C.PASS:
+            for line in tres.lines:
+                if line.strip().startswith("✗"):
+                    res.add(False, f"任务图 preflight: {line.strip('  ✗')}")
+        else:
+            res.note("任务图 preflight PASS（DAG/写集/状态链）")
+    return emit(res, args.json)
+
+
+def _graph_and_workpad(change_dir):
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if not os.path.isfile(graph_path):
+        return None, None, "缺 task-graph.json"
+    return C.load_json(graph_path), os.path.join(change_dir, "workpad.md"), None
+
+
+def _find_task(graph, task_id):
+    for task in graph.get("tasks", []):
+        if task.get("task_id") == task_id:
+            return task
+    return None
+
+
+def cmd_dispatch(args):
+    res = build_res(f"dispatch-{args.task}")
+    change_dir = os.path.abspath(args.change_dir)
+    graph, workpad, err = _graph_and_workpad(change_dir)
+    if err:
+        res.ne(f"{err} ⇒ 串行 ticket 模式；本命令不适用，不得伪造任务图通过")
+        return emit(res, args.json)
+    tres = TG.validate_graph(WORKFLOW_ROOT, graph, workpad, "plan",
+                             repo_root=args.repo or default_repo(change_dir))
+    if tres.status != C.PASS:
+        for line in tres.lines:
+            if line.strip().startswith("✗"):
+                res.add(False, f"任务图: {line.strip('  ✗')}")
+    task = _find_task(graph, args.task)
+    if not task:
+        res.add(False, f"任务不存在：{args.task}")
+        return emit(res, args.json)
+    status = task.get("status")
+    if status == "blocked":
+        res.skip(f"{args.task} 处于 blocked：{task.get('blocked_reason') or '（未写原因）'}")
+        res.details["task"] = task
+        return emit(res, args.json)
+    if status not in ("pending", "ready"):
+        res.add(False, f"{args.task} 当前状态 {status!r} 不可派发（需 pending/ready）")
+    done = {t.get("task_id") for t in graph.get("tasks", []) if t.get("status") == "done"}
+    unmet = [d for d in task.get("depends_on", []) if d not in done]
+    if unmet:
+        res.add(False, f"{args.task} 依赖未完成：{unmet}")
+    if (graph.get("collaboration") or {}).get("mode") == "isolated_parallel" \
+            and not task.get("worktree"):
+        res.add(False, f"{args.task} 隔离并行缺 worktree")
+    if res.status == C.PASS:
+        payload = {"task_id": args.task, "owner": task.get("owner"),
+                   "mode": (graph.get("collaboration") or {}).get("mode"),
+                   "write_set": task.get("write_set"),
+                   "test_command": task.get("test_command"),
+                   "worktree": task.get("worktree"), "generated_at": now()}
+        write_json(os.path.join(flow_dir(change_dir), f"dispatch-{args.task}.json"), payload)
+        res.note(f"可派发：owner={payload['owner']} mode={payload['mode']}")
+        res.note(f"写集：{payload['write_set']}")
+    return emit(res, args.json)
+
+
+def cmd_task_done(args):
+    res = build_res(f"task-done-{args.task}")
+    change_dir = os.path.abspath(args.change_dir)
+    graph, workpad, err = _graph_and_workpad(change_dir)
+    if err:
+        res.ne(f"{err} ⇒ 串行 ticket 模式；本命令不适用")
+        return emit(res, args.json)
+    task = _find_task(graph, args.task)
+    if not task:
+        res.add(False, f"任务不存在：{args.task}")
+        return emit(res, args.json)
+    if task.get("status") != "done":
+        res.add(False, f"{args.task} 当前状态 {task.get('status')!r} ≠ done；不得提前验收")
+    tres = TG.validate_graph(WORKFLOW_ROOT, graph, workpad, "done",
+                             repo_root=args.repo or default_repo(change_dir))
+    if tres.status != C.PASS:
+        for line in tres.lines:
+            if line.strip().startswith("✗"):
+                res.add(False, f"完成态: {line.strip('  ✗')}")
+    if res.status == C.PASS:
+        write_json(os.path.join(flow_dir(change_dir), f"task-done-{args.task}.json"),
+                   {"task_id": args.task, "status": "PASS", "generated_at": now()})
+        res.note("输出文件/测试证据/双轴评审/workpad 记录均通过")
+    return emit(res, args.json)
+
+
+def _run_merge_tests(change_dir, graph, repo):
+    cmds = []
+    for task in graph.get("tasks", []):
+        cmd = task.get("test_command")
+        if cmd and cmd not in cmds:
+            cmds.append(cmd)
+    if not cmds:
+        return None, "任务未声明 test_command"
+    log_path = os.path.join(flow_dir(change_dir), "merge-tests.log")
+    lines = []
+    failed = []
+    for cmd in cmds:
+        proc = subprocess.run(cmd, shell=True, cwd=repo, capture_output=True, text=True)
+        lines.append(f"$ {cmd}\nexit={proc.returncode}\n{proc.stdout}{proc.stderr}")
+        if proc.returncode != 0:
+            failed.append(cmd)
+    with open(log_path, "w", encoding="utf-8") as fh:
+        fh.write("\n\n".join(lines) + "\n")
+    return {"commands": cmds, "failed": failed, "log": log_path}, None
+
+
+def cmd_merge(args):
+    res = build_res("merge")
+    change_dir = os.path.abspath(args.change_dir)
+    graph, workpad, err = _graph_and_workpad(change_dir)
+    if err:
+        res.ne(f"{err} ⇒ 串行 ticket 模式；merge 不适用")
+        return emit(res, args.json)
+    tasks = graph.get("tasks", [])
+    not_done = [t.get("task_id") for t in tasks if t.get("status") != "done"]
+    if not_done:
+        res.skip(f"仍有任务未完成：{not_done} ⇒ 不得合并")
+        return emit(res, args.json)
+    tres = TG.validate_graph(WORKFLOW_ROOT, graph, workpad, "done",
+                             repo_root=args.repo or default_repo(change_dir))
+    if tres.status != C.PASS:
+        for line in tres.lines:
+            if line.strip().startswith("✗"):
+                res.add(False, f"完成态/整体审查: {line.strip('  ✗')}")
+    repo = args.repo or default_repo(change_dir)
+    if not os.path.isdir(repo):
+        res.ne(f"目标仓不存在：{repo} ⇒ 无法重跑受影响测试")
+        return emit(res, args.json)
+    if res.status == C.PASS:
+        tests, terr = _run_merge_tests(change_dir, graph, repo)
+        if terr:
+            res.ne(terr)
+        elif tests["failed"]:
+            res.add(False, f"受影响测试失败：{tests['failed']}（见 {tests['log']}）")
+        else:
+            res.note(f"受影响测试通过：{tests['commands']}（日志 {tests['log']}）")
+    if res.status == C.PASS:
+        write_json(os.path.join(flow_dir(change_dir), "merge.json"),
+                   {"status": "PASS", "repo": repo, "generated_at": now()})
+    return emit(res, args.json)
+
+
+def cmd_done(args):
+    res = build_res("done")
+    change_dir = os.path.abspath(args.change_dir)
+    route_path = os.path.join(change_dir, FLOW_DIR, "route.json")
+    if not os.path.isfile(route_path):
+        res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start")
+        return emit(res, args.json)
+    risk_res = RP.check_change(change_dir, WORKFLOW_ROOT, "done")
+    for line in risk_res.lines:
+        if line.strip().startswith("✗"):
+            res.add(False, f"风险/完成态: {line.strip('  ✗')}")
+    if risk_res.status == C.PASS:
+        problems, notes = baseline_problems(change_dir, ["G0", "G2", "G3", "G4"])
+        for note in notes:
+            res.note(note)
+        for problem in problems:
+            res.add(False, f"门禁基准: {problem}")
+    rules, err = load_rules(change_dir, "4")
+    if err:
+        res.add(False, err)
+    else:
+        res.note(f"规则包已加载：{rules['loaded']}")
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if os.path.isfile(graph_path):
+        merge_rc = cmd_merge(argparse.Namespace(change_dir=change_dir, repo=args.repo, json=False))
+        if merge_rc == 1:
+            res.add(False, "任务图汇合/测试门禁 FAIL")
+        elif merge_rc == 2:
+            res.ne("任务图汇合/测试门禁 NOT EVALUATED（未完成/测试未执行）")
+    return emit(res, args.json)
+
+
+def cmd_archived(args):
+    res = build_res("archived")
+    change_dir = os.path.abspath(args.change_dir)
+    risk_res = RP.check_change(change_dir, WORKFLOW_ROOT, "archived")
+    for line in risk_res.lines:
+        if line.strip().startswith("✗"):
+            res.add(False, f"归档态: {line.strip('  ✗')}")
+    if risk_res.status == C.PASS:
+        problems, notes = baseline_problems(change_dir, ["G0", "G2", "G3", "G4", "G5"])
+        for note in notes:
+            res.note(note)
+        for problem in problems:
+            res.add(False, f"门禁基准: {problem}")
+    rules, err = load_rules(change_dir, "5")
+    if err:
+        res.add(False, err)
+    else:
+        res.note(f"规则包已加载：{rules['loaded']}")
+    return emit(res, args.json)
+
+
+def cmd_status(args):
+    change_dir = os.path.abspath(args.change_dir)
+    route_path = os.path.join(change_dir, FLOW_DIR, "route.json")
+    payload = {"change": os.path.basename(change_dir), "route": None, "loads": [], "graph": None}
+    if os.path.isfile(route_path):
+        payload["route"] = C.load_json(route_path)
+    flow = os.path.join(change_dir, FLOW_DIR)
+    if os.path.isdir(flow):
+        payload["loads"] = sorted(f for f in os.listdir(flow) if f.startswith("load-phase-"))
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if os.path.isfile(graph_path):
+        payload["graph"] = TG.overall_status(C.load_json(graph_path))
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"change={payload['change']}")
+        if payload["route"]:
+            print(f"tier={payload['route']['tier']} gates={payload['route']['required_gates']}")
+        print(f"rule packs loaded: {payload['loads'] or '（无）'}")
+        if payload["graph"]:
+            print(f"task graph: {payload['graph']}")
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="阶段入口门禁")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("start")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--phase", default="0")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("phase")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--phase", required=True)
+    p.add_argument("--repo", default="")
+    p.add_argument("--json", action="store_true")
+    for name in ("dispatch", "task-done"):
+        p = sub.add_parser(name)
+        p.add_argument("--change-dir", required=True)
+        p.add_argument("--task", required=True)
+        p.add_argument("--repo", default="")
+        p.add_argument("--json", action="store_true")
+    p = sub.add_parser("merge")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--repo", default="")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("done")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--repo", default="")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("archived")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("status")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    dispatch = {"start": cmd_start, "phase": cmd_phase, "dispatch": cmd_dispatch,
+                "task-done": cmd_task_done, "merge": cmd_merge, "done": cmd_done,
+                "archived": cmd_archived, "status": cmd_status}
+    return dispatch[args.cmd](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,19 +3,20 @@
 # 默认不删除任何工作区、不推送远端。
 #
 # 用法：
-#   scripts/worktree_iso.sh create --task T01 --path ../wt-T01 [--base HEAD] [--dry-run]
+#   scripts/worktree_iso.sh create --task T01 --path ../wt-T01 [--repo DIR] [--base HEAD] [--dry-run]
 #   scripts/worktree_iso.sh check  --path ../wt-T01 [--allow "src/a/,tests/a/"] [--dry-run]
 #   scripts/worktree_iso.sh clean  --path ../wt-T01 --confirm [--dry-run]
-#   scripts/worktree_iso.sh list
+#   scripts/worktree_iso.sh list [--repo DIR]
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CMD="${1:-}"
 shift || true
 
 TASK=""
 WT=""
 BASE="HEAD"
+REPO=""
 ALLOW=""
 CONFIRM=0
 DRY=0
@@ -26,12 +27,23 @@ while [[ $# -gt 0 ]]; do
     --path) WT="${2:-}"; shift 2 ;;
     --base) BASE="${2:-}"; shift 2 ;;
     --allow) ALLOW="${2:-}"; shift 2 ;;
+    --repo) REPO="${2:-}"; shift 2 ;;
     --confirm) CONFIRM=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "未知参数: $1" >&2; exit 2 ;;
   esac
 done
+
+# 安装到目标仓 .openspec-workflow 时，git 仓库根是父目录；否则脚本所在目录就是仓库根。
+if [[ -z "${REPO}" ]]; then
+  if [[ "$(basename "${SCRIPT_ROOT}")" == ".openspec-workflow" ]]; then
+    REPO="$(cd "${SCRIPT_ROOT}/.." && pwd)"
+  else
+    REPO="${SCRIPT_ROOT}"
+  fi
+fi
+ROOT="${REPO}"
 
 run() {
   if [[ "$DRY" == "1" ]]; then

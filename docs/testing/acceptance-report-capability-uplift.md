@@ -17,12 +17,12 @@
 |---|------|------|------|
 | 1 | 轻/标/高三档有可执行判定与正反例；轻量不削弱安全与正确性门禁 | **本地通过** | `risk_profile.py selftest` 10/10；done/archived 端到端 demo；3 个持久示例；硬信号拦截；轻量必需测试证据与正/负样本；G0–G4 完成态、G5 仅归档态 |
 | 2 | 阶段化规则加载可运行，核心/阶段包过完整性检查，有负担数据 | **本地通过** | `rules_pack.py verify`：锚点/文件/技能/专家/门禁/核心不变量/无重复节/体积下降全 PASS；`docs/testing/rule-pack-burden.json` |
-| 3 | 子任务含结构化输入/输出/验收/依赖/写集/状态；DAG 与写集冲突可运行 | **本地通过** | `task-graph.schema.json`；`task_graph.py selftest` 8/8；`test_workflow_ext` 52 项含 DAG/写集/状态链 |
+| 3 | 子任务含结构化输入/输出/验收/依赖/写集/状态；DAG 与写集冲突可运行 | **本地通过** | `task-graph.schema.json`；`task_graph.py selftest` 8/8；`test_workflow_ext` 53 项 + 入口集成 12 项含 DAG/写集/状态链 |
 | 4 | 三种协作模式、隔离工作区、集成复审有可执行步骤；宿主不足正确降级 | **本地通过** | `worktree_iso.sh` 端到端 create→check→clean；越界修改被抓；伪并行 FAIL；`integration_review` 形状 |
 | 5 | 任务级规格/质量审查与最终整体审查有证据格式与自动化边界 | **本地通过** | `templates/task-review.md`、`templates/handoff.md`、完成态 demo PASS；`docs/ext/mechanical-constraints.md` 写明边界 |
-| 6 | 安装/诊断与 CI/PR 有本地可复跑入口；未支持宿主/依赖如实列出 | **部分通过** | `doctor.py` PASS；`ci_check.py` 12 PASS / 0 FAIL / 3 NOT EVALUATED；业务仓用 `workflow-verify` 不依赖业务仓带工作流脚本；GitHub runner 未实跑；运行时副本未同步 |
+| 6 | 安装/诊断与 CI/PR 有本地可复跑入口；未支持宿主/依赖如实列出 | **部分通过** | `doctor.py` PASS；`ci_check.py` 13 PASS / 0 FAIL / 2 NOT EVALUATED；业务仓用 `workflow-verify` 不依赖业务仓带工作流脚本；GitHub runner 未实跑；运行时副本已窄同步（revision/pinned/安装副本 flow_gate 通过） |
 | 7 | 评测报告区分自动规则/模型运行/独立评审/探索性实验 | **通过（以未评估呈现）** | holdout 数据集完整性 PASS；模型运行 NOT EVALUATED；`isolation=degraded`；对照实验 NOT EVALUATED |
-| 8 | `verify.py all`、`selftest`、全部现有与新增测试均运行；失败/跳过/未评估分别报告 | **通过** | 见 §3；`verify all` 18 PASS/0 FAIL/21 SKIP（退出 2）；selftest 0；单测 84/20；新测试 52 |
+| 8 | `verify.py all`、`selftest`、全部现有与新增测试均运行；失败/跳过/未评估分别报告 | **通过** | 见 §3；`verify all` 18 PASS/0 FAIL/21 SKIP（退出 2）；selftest 0；单测 97/20；新测试 65 |
 | 9 | 不把生产规模/多机分区/真实发布作为强制条件 | **通过** | 未引入 Docker/集群；Java 仅嵌入式 Kafka；未发布 |
 | 10 | 资源不足无法完成 Wave 4 时，代码可验收但结论须注明未评估 | **通过** | 本条即按此执行：Wave 4 模型评测与对照均 NOT EVALUATED |
 
@@ -93,20 +93,21 @@ NOT EVALUATED。按第 10 条，代码可验收，但**最终结论不得写成�
 |------|--------|------|
 | `python3 scripts/verify.py all` | 2 | 18 PASS / 0 FAIL / 21 SKIP；业务组 NOT EVALUATED（无活动 change） |
 | `python3 scripts/verify.py selftest` | 0 | 全坏样本被抓 |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | 84 tests OK（原 32 + 新 52） |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | 97 tests OK（原 32 + 新 65） |
 | 订单导出示例 unittest | 0 | 20 tests OK |
 | eval leakage / blind（生产）/ blind（通用）/ legacy / stats / known-miss | 0 | 0 命中；13/13；13/13；18/18；31/31；FAIL→PASS |
 | 两个变异脚本 | 0 | 均被抓 |
 | `bash scripts/java-kafka-local.sh` | 0 | 6 类 / 13 项，全 0 失败 |
 | `python3 scripts/ext_selftest.py` | 0 | risk/task/rules 自证 PASS |
 | `python3 scripts/doctor.py` | 0 | 必选项全 PASS；tiktoken/docker 未评估 |
-| `python3 scripts/ci_check.py --config .openspec-ci.json` | 2 | 12 PASS / 0 FAIL / 3 NOT EVALUATED |
+| `python3 scripts/ci_check.py --config .openspec-ci.json` | 2 | 13 PASS / 0 FAIL / 2 NOT EVALUATED |
 | `task_graph.py validate --stage done`（demo） | 0 | 完成态 + 双轴评审 + handoff + 证据 PASS |
 | `risk_profile.py check --stage done/archived`（demo） | 0 / 0 | G0–G4 完成态 PASS；缺 G5 时 archived FAIL，补 G5 后 PASS |
 | `worktree_iso.sh create/check/clean`（smoke） | 0 | 创建→无改动检查→清理→删本地分支成功 |
 | `worktree_iso.sh check`（故意越界 README） | 1 | `OUT-OF-WRITE-SET: README.md` |
 | `holdout_eval.py check` | 0 | 7 案例 / 7 类别；B01–B13 字节未变 |
-| `holdout_eval.py status` / `collab_eval.py check` | 2 | NOT EVALUATED |
+| `holdout_eval.py status` | 2 | NOT EVALUATED（无模型运行） |
+| `collab_eval.py check` | 0 | EXPLORATORY（3 组，1 次） |
 
 ---
 
@@ -124,16 +125,16 @@ NOT EVALUATED。按第 10 条，代码可验收，但**最终结论不得写成�
 
 | 状态 | 检查 |
 |------|------|
-| PASS（12） | verify-selftest、workflow-unit-tests、ext-selftests、rule-pack-burden、eval-leakage、eval-blind、eval-blind-generic、eval-legacy、eval-known-miss、eval-holdout-dataset、project-tests、java-kafka |
+| PASS（13） | verify-selftest、workflow-unit-tests、ext-selftests、rule-pack-burden、eval-leakage、eval-blind、eval-blind-generic、eval-legacy、eval-known-miss、eval-holdout-dataset、project-tests、java-kafka、collab-harness |
 | FAIL（0） | — |
-| NOT EVALUATED（3） | verify-all（无活动 change）、intent-holdout-model（无模型运行）、collab-harness（无对照实验） |
+| NOT EVALUATED（2） | verify-all（无活动 change）、intent-holdout-model（无模型运行） |
 
 ### 4.3 新增能力自证
 
 - `risk_profile.py selftest`：10/10 PASS。
 - `task_graph.py selftest`：8/8 PASS。
 - `rules_pack.py verify`：全 PASS。
-- `test_workflow_ext`：52 项 OK（含 worktree 3 项、holdout 6 项、collab 2 项、风险 done/archived 2 项、CI 严格度/语言默认 4 项、doctor 未授权 1 项、Result 状态优先级 4 项）。
+- `test_workflow_ext`：53 项 + `test_flow_integration` 12 项（含 flow_gate 入口、targetctl 冲突/卸载、基线过期、盲测 NE、/sdd 接线）。
 
 ---
 
@@ -157,14 +158,14 @@ core 含四条铁律/门禁分级/preflight/状态机术语。机器证据：`do
 
 ## 6. 多 Agent 对照数据
 
-**状态：NOT EVALUATED**。未执行 3 组可比变更的单/多 Agent 运行，因此没有完成时间、token/成本、
-返工轮数、缺陷、冲突等实测对比数据。已交付：
+**状态：EXPLORATORY（1 次）**。已用 3 组小工具任务跑 single vs multi：隐藏测试均 100%，冲突/返工 0；
+multi 更慢、token 约 2.5 倍，无质量收益。cost 无定价 ⇒ NOT EVALUATED；未重复 ⇒ 不能做强结论。已交付：
 
-- 记录结构：`eval/collaboration/results.json`（`status=not_evaluated` + 原因）；
+- 记录结构：`eval/collaboration/results.json`（`status=exploratory` + 3 组实测）；
 - 校验/汇总：`eval/collaboration/runner/collab_eval.py`（3 组、single+multi、输入 hash、重复 <2 ⇒ 探索性）；
 - 自证：`collab_eval.py selftest` 用合成数据验证汇总，但**合成数据不是实验结果**。
 
-**不得**据此报告"多 Agent 有稳定收益"。若后续资源允许，按 `docs/ext/multi-agent-tasks.md` §7 执行。
+**不得**据此报告"多 Agent 有稳定收益"；若要强结论，需重复 ≥2 次并加入人工独立评审。
 
 ---
 
@@ -172,10 +173,10 @@ core 含四条铁律/门禁分级/preflight/状态机术语。机器证据：`do
 
 | 未完成项 | 原因 | 影响 |
 |----------|------|------|
-| 运行时副本同步（扩展能力在 `/sdd` 生效） | 用户作用域副本需显式授权 | 当前"死文档状态"；仓库内脚本/CI 可用，运行时不自动加载 |
+| 运行时副本同步（扩展能力在 `/sdd` 生效） | 已窄同步（未跑全量 install，避免删除 1173 项） | sdd/conductor/脚本/规则/模板已更新；`verify.py copies/revision`、`pinned-skills`、安装副本 flow_gate 实测 PASS；备份 `/tmp/openspec-runtime-backup-20261124-224736.tgz` |
 | 扩展入口接入 `WORKFLOW.md` 命令表 | 改该文档会使派生 revision 变化，副本未授权同步会导致 `verify revision` FAIL | 入口改由 README/CI 可达；触发条件已登记 |
 | 新 holdout 的模型运行与评分 | 未执行模型盲测 | 只能报数据集完整性；不得写通过率 |
-| 单/多 Agent 对照实验 | 未执行 3 组可比变更 | 无实测收益结论 |
+| 单/多 Agent 对照实验 | 仅 1 次小任务探索性，未重复 | 小任务结论：保持串行；不能外推到大型任务 |
 | GitHub Actions 实跑 | 本机无 runner | 仅本地等价命令与 YAML 结构验证 |
 | 真实 tokenizer | 未安装 tiktoken | token 列为近似值 |
 | Docker / 多机分区 | 环境无 Docker；也非本任务强制项 | Java 组只覆盖嵌入式 Kafka 场景 |
@@ -185,15 +186,15 @@ core 含四条铁律/门禁分级/preflight/状态机术语。机器证据：`do
 
 ## 8. 残余风险 / 已知空白（显式登记）
 
-1. **扩展术语未入 `docs/glossary.md`**：为避免未授权改运行时副本导致 `revision` FAIL，本次未改三份核心文档。
+1. **扩展术语未入 `docs/glossary.md`**：为避免触发规则集 revision 变更，本次未改三份核心文档。
    扩展术语（风险档位/规则包/任务图）只在 `docs/ext/` 定义，未进入核心词汇表。
-   **触发条件**：获得副本写授权，或下一次规则变更类 change ⇒ 必须把扩展术语并入词汇表并按规则集重算 revision。
+   **触发条件**：下一次规则变更类 change ⇒ 必须把扩展术语并入词汇表并按规则集重算 revision。
 2. **扩展判据未接进执行文档命令表**：同上。**触发条件**同上。
 3. **写集冲突判定是保守的**：前缀/glob 字面匹配可能误报；不证明运行期真的不冲突。
 4. **风险信号证据真实性不做机判**：脚本只核对"证据非空 + 判定一致"；业务影响仍靠人判。
 5. **评审质量不做机判**：只核对 diff 引用、reviewer≠owner、findings 形状与 open P0/P1。
 6. **规则包 token 为近似值**：不能用于成本估算。
-7. **模型评测与对照实验未评估**：不得写成已通过。
+7. **新 holdout 模型评测未评估；单/多对照仅 1 次探索性**：不得写成已通过或强结论。
 
 ---
 
@@ -238,7 +239,7 @@ python3 scripts/task_graph.py validate --file docs/testing/evidence/task-graph-d
 python3 scripts/task_graph.py handoff --file docs/testing/evidence/task-graph-demo/handoff.md
 scripts/worktree_iso.sh create --task T01 --path ../wt-T01 --dry-run
 
-# 对照实验 harness（当前 NOT EVALUATED）
+# 对照实验记录（当前 EXPLORATORY，1 次；需要强结论时重复 ≥2 次）
 python3 eval/collaboration/runner/collab_eval.py check
 ```
 
@@ -273,6 +274,6 @@ python3 eval/collaboration/runner/collab_eval.py check
 
 - **已交付并可复跑**：风险档位、阶段化规则包与负担测量、任务图/DAG/写集/三模式/隔离/双评审/handoff、
   安装诊断、CI 入口、holdout 数据集与指标 harness、单/多 Agent 对照 harness。
-- **未交付**：运行时副本同步（未授权）、扩展入口接入核心命令表、Wave 4 的模型运行与对照实验。
+- **未交付**：扩展入口接入核心命令表；Wave 4 新 holdout 模型运行。运行时副本已窄同步；单/多 Agent 已有探索性对照。
 - **总体判定**：**代码层交付通过；模型评测与运行时集成未评估**。
   不把 SKIP/NOT EVALUATED 计为 PASS，不把计划写成已实现。

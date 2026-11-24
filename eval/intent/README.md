@@ -37,6 +37,15 @@ python3 eval/intent/runner/decision_gap_guard.py audit \
 
 `prepare` 已把上述通用维度注入盲测提示，并要求输出 `已核对：…` 行逐项覆盖或标 N/A；N/A 必须带仓库证据，否则按未决决策提问。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。
 
+独立模型运行（未设置模型命令时明确 NOT EVALUATED）：
+
+```bash
+INTENT_MODEL_CMD='<读 stdin 的模型命令>' INTENT_MODEL_NAME='<模型名>' \
+  python3 eval/intent/runner/run_blind.py --suite holdout
+```
+
+该 runner 不读取答案键；未运行前不得写通过率。
+
 两套配置分别验收：
 
 ```bash

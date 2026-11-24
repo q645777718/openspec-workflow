@@ -18,6 +18,11 @@
 | 11 | 现有盲测样本不被删改 | B01–B13 与答案键字节基线 | `holdout_eval.py check` | 不判断新增样本质量 |
 | 12 | 安装/环境缺失可诊断 | Python/git/文件/revision/挂载/可选依赖 | `doctor.py` | 不自动修复 |
 
+## 入口统一
+
+上述检查由 `scripts/flow_gate.py` 在阶段入口统一调用；**未走 flow_gate 的阶段派发视为无效**。
+`/sdd` 与 conductor 已接线，失败状态（FAIL / BLOCKED / NOT EVALUATED）不得放行。
+
 ## 仍需人工/专家判断（明确边界）
 
 - 需求是否真正对齐、澄清问题是否该问（意图评测只给评分表，不替代语义判分）；

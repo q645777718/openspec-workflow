@@ -1,0 +1,182 @@
+{
+  "status": "NOT EVALUATED",
+  "exit_code": 2,
+  "project": {
+    "language": "python",
+    "test_commands": [
+      "cd examples/order_export && python3 -m unittest discover -s tests -p 'test_*.py'"
+    ],
+    "strict": true
+  },
+  "checks": [
+    {
+      "id": "verify-all",
+      "kind": "verify",
+      "command": "/Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py all --root /Users/amireux/Documents/project/openspec-workflow --strict",
+      "status": "NOT EVALUATED",
+      "exit_code": 2,
+      "duration_s": 0.08,
+      "summary": "「业务门禁通过」: NOT EVALUATED（0 项适用检查；21 项 SKIP）",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "verify-selftest",
+      "kind": "verify",
+      "command": "/Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py selftest --root /Users/amireux/Documents/project/openspec-workflow",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 27.06,
+      "summary": "✅ selftest 抓住：coverage 空 N/A 理由 → FAIL",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "workflow-unit-tests",
+      "kind": "command",
+      "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 2.23,
+      "summary": "OK",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 97 tests in 2.170s\n\nOK",
+      "required": true
+    },
+    {
+      "id": "ext-selftests",
+      "kind": "command",
+      "command": "python3 scripts/ext_selftest.py",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.28,
+      "summary": "ext_selftest: PASS",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "rule-pack-burden",
+      "kind": "command",
+      "command": "python3 scripts/rules_pack.py measure --json",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.07,
+      "summary": "JSON output (65 lines)",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-leakage",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py check-leakage",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "PASS: 0 命中",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-blind",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py validate --suite blind",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "漏检（关键遗漏未发现）：0；无依据新增合计：0；可自答问题合计：0",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-blind-generic",
+      "kind": "command",
+      "command": "INTENT_RUNS_DIR=eval/intent/runs/generic-v7 python3 eval/intent/runner/intent_eval.py validate --suite blind --scorecard eval/intent/scorecard-generic-v7.md",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "漏检（关键遗漏未发现）：0；无依据新增合计：0；可自答问题合计：0",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-legacy",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py validate --suite legacy",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "漏检（关键遗漏未发现）：0；无依据新增合计：0；可自答问题合计：0",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-known-miss",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_eval.py retest known-miss",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "PASS: 反例与复测成立",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "eval-holdout-dataset",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/holdout_eval.py check",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "PASS: holdout 数据集完整性（7 案例 / 7 类别 / 既有 B01–B13 字节未变）",
+      "stderr_tail": "",
+      "required": true
+    },
+    {
+      "id": "project-tests",
+      "kind": "project",
+      "command": "cd examples/order_export && python3 -m unittest discover -s tests -p 'test_*.py'",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 3.68,
+      "summary": "1/1 项目命令通过",
+      "required": true
+    },
+    {
+      "id": "java-kafka",
+      "kind": "command",
+      "command": "bash scripts/java-kafka-local.sh",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 19.16,
+      "summary": "See docs/testing/java-kafka-local.md for prerequisites and the exact test matrix.",
+      "stderr_tail": "Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+      "required": false
+    },
+    {
+      "id": "collab-harness",
+      "kind": "command",
+      "command": "python3 eval/collaboration/runner/collab_eval.py check",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_s": 0.03,
+      "summary": "PASS: 对照实验记录结构（3 组）",
+      "stderr_tail": "",
+      "required": false
+    },
+    {
+      "id": "intent-holdout-model",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/holdout_eval.py status",
+      "status": "NOT EVALUATED",
+      "exit_code": 2,
+      "duration_s": 0.03,
+      "summary": "isolation=degraded（无独立第三方评审；不得声称独立认证）",
+      "stderr_tail": "",
+      "required": false
+    }
+  ],
+  "not_evaluated_allowed": [
+    "intent-holdout-model",
+    "java-kafka"
+  ],
+  "note": "NOT EVALUATED / SKIP 不计为 PASS；CI 退出码 2 表示未评估，不得当 0 使用。"
+}

@@ -115,8 +115,7 @@
   "not_evaluated_policy": {
     "allowed": [
       "java-kafka",
-      "intent-holdout-model",
-      "collab-harness"
+      "intent-holdout-model"
     ],
     "note": "允许未评估的项仍必须在摘要中保留 NOT EVALUATED，不得改写为 PASS。"
   }

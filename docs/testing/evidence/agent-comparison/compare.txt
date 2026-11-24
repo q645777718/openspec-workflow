@@ -1,0 +1,11 @@
+group  mode    repeats  完成s      token    返工     缺陷     误报     冲突     测试通过率     
+G1     single  1        28.29    2451238.0 0.0    0.0    0.0    0.0    1.0
+G1     multi   1        58.34    4935462.0 0.0    0.0    0.0    0.0    1.0
+G2     single  1        25.13    2173740.0 0.0    0.0    0.0    0.0    1.0
+G2     multi   1        27.26    3802414.0 0.0    0.0    0.0    0.0    1.0
+G3     single  1        16.79    1357236.0 0.0    0.0    0.0    0.0    1.0
+G3     multi   1        53.91    6034000.0 0.0    0.0    0.0    0.0    1.0
+G1: exploratory；multi 更优 []；更差 ['completion_s', 'tokens', 'review_findings']；持平 ['rework_rounds', 'valid_defects', 'false_positives', 'unsupported_expansions', 'file_conflicts', 'review_fixed']
+G2: exploratory；multi 更优 []；更差 ['completion_s', 'tokens', 'review_findings']；持平 ['rework_rounds', 'valid_defects', 'false_positives', 'unsupported_expansions', 'file_conflicts', 'review_fixed']
+G3: exploratory；multi 更优 []；更差 ['completion_s', 'tokens']；持平 ['rework_rounds', 'valid_defects', 'false_positives', 'unsupported_expansions', 'file_conflicts', 'review_findings', 'review_fixed']
+隔离级别：degraded

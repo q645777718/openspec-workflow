@@ -1,0 +1,1 @@
+Implement initials(name) in src/textutil.py. It splits on whitespace, ignores empty tokens, returns uppercase first letters joined by ""; empty/whitespace input returns ""; non-str raises TypeError("string required"). Add tests in tests/test_textutil.py.

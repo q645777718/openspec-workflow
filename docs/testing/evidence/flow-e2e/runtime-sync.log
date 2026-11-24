@@ -1,0 +1,66 @@
+# runtime narrow sync 2026-11-24T14:50:55Z
+backup=/tmp/openspec-runtime-backup-20261124-224736.tgz
+
+$ wc -c ~/.zcode/skills/sdd/SKILL.md ~/.cursor/skills/sdd/SKILL.md
+   13952 /Users/amireux/.zcode/skills/sdd/SKILL.md
+   13952 /Users/amireux/.cursor/skills/sdd/SKILL.md
+   27904 total
+
+$ python3 scripts/verify.py copies
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/sdd/SKILL.md: sha256 8170e84943f1c04f…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 8170e84943f1c04f…
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+exit=0
+
+$ python3 scripts/verify.py revision
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 0f40d84ceb43
+       /Users/amireux/.zcode/skills/sdd/SKILL.md → 0f40d84ceb43
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 0f40d84ceb43
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+exit=0
+
+$ python3 scripts/verify.py pinned-skills
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+exit=0
+
+$ python3 scripts/doctor.py --json
+PASS
+  · 规则集 revision = 0f40d84ceb43
+
+$ installed flow_gate start (temp light change)
+PASS: start
+  · 风险档位 = light（计算 light）
+  · 规则包已加载：['core', 'phase-0']；27441 tokens（approx:cjk+ascii/4）
+  · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp.165HpiK7o0/openspec/changes/light-rt/.flow/route.json
+exit=0

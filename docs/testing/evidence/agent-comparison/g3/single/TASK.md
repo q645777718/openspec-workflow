@@ -1,0 +1,1 @@
+Implement parse_kv(text) in src/config.py. Parse "a=1; b=2" into {"a":"1","b":"2"}; trim spaces around keys/values; skip empty segments; missing "=" raises ValueError("bad pair"); duplicate keys use the last value; non-str raises TypeError("string required"). Add tests in tests/test_config.py.

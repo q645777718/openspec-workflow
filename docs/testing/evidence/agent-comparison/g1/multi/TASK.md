@@ -1,0 +1,1 @@
+Implement safe_div(a, b) in src/mathutil.py. It returns a/b as float; if b == 0 raise ValueError("division by zero"); if a or b is not int/float raise TypeError("numbers required"). Add tests in tests/test_mathutil.py.

@@ -10,6 +10,21 @@
 
 ## 最近变更
 
+### 2026-11-24 · 入口接线：flow_gate / targetctl / 多任务 E2E
+
+扩展能力不再只是独立脚本：
+
+- `/sdd` 与 `/workflow-conductor` 每阶段强制调用 `scripts/flow_gate.py start/phase`；
+  Phase 3 按 `dispatch → task-done → merge`；Phase 4/5 用 `done/archived`；
+- 目标业务仓用 `scripts/targetctl.py init/check/upgrade/uninstall`（manifest + 本地修改/冲突检测）；
+- `scripts/new_change.py` 生成 change 脚手架；风险信号默认“未知”，必须先评估；
+- `scripts/e2e_flow_demo.py` 在临时目标仓跑通轻量 + 两任务隔离 + 汇合；
+- 新 holdout 模型盲测仍为 `NOT EVALUATED`（无独立模型运行）；单/多 Agent 已跑 3 组小任务探索性对照
+  （multi 更慢、token 约 2.5 倍，无质量收益）；运行时副本已窄同步。
+
+入口说明：[`docs/ext/flow-entry.md`](docs/ext/flow-entry.md)；验收报告：
+[`docs/testing/acceptance-report-flow-integration.md`](docs/testing/acceptance-report-flow-integration.md)。
+
 ### 2026-11-24 · 扩展层：风险档位 / 规则包 / 多 Agent 任务图 / CI
 
 在**不改核心状态机**的前提下新增四个可复跑扩展（workpad、reconcile、门禁分级、哈希/drift 不变）：

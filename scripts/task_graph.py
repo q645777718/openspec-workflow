@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -191,8 +192,16 @@ def validate_review_axis(axis, owner, fix_authorized, label, res, stage):
     return ok
 
 
-def validate_graph(root, graph, workpad_path, stage, res=None):
+def _output_exists(base, rel):
+    cand = rel if os.path.isabs(rel) else os.path.join(base, rel)
+    if any(ch in rel for ch in "*?["):
+        return bool(glob.glob(cand, recursive=True))
+    return os.path.exists(cand)
+
+
+def validate_graph(root, graph, workpad_path, stage, res=None, repo_root=None):
     res = res or C.Result("task-graph")
+    out_base = repo_root or root
     if not isinstance(graph, dict):
         res.add(False, "任务图不是对象")
         return res
@@ -306,6 +315,9 @@ def validate_graph(root, graph, workpad_path, stage, res=None):
                 cand = hp if os.path.isabs(hp) else os.path.join(os.path.dirname(workpad_path or "."), hp)
                 res.add(os.path.isfile(cand), f"{tid}: handoff 产物存在：{hp}"
                         if os.path.isfile(cand) else f"{tid}: handoff 产物不存在：{hp}")
+            for out in task.get("outputs", []):
+                ok = _output_exists(out_base, out)
+                res.add(ok, f"{tid}: 输出存在：{out}" if ok else f"{tid}: 输出不存在：{out}（repo_root={out_base}）")
             if stage == "done":
                 change_dir = os.path.dirname(os.path.abspath(workpad_path)) if workpad_path else "."
                 for ev in task.get("expected_evidence", []):
@@ -562,6 +574,7 @@ def main(argv=None):
     p.add_argument("--workpad", default="")
     p.add_argument("--stage", choices=("plan", "done"), default="done")
     p.add_argument("--root", default=root_default)
+    p.add_argument("--repo", default="", help="任务输出相对路径的解析根；默认 = workflow root")
     p.add_argument("--json", action="store_true")
     for name in ("next", "status"):
         p = sub.add_parser(name)
@@ -591,7 +604,7 @@ def main(argv=None):
         return 2
     if args.cmd == "validate":
         res = validate_graph(args.root, graph, os.path.abspath(args.workpad) if args.workpad else "",
-                             args.stage)
+                             args.stage, repo_root=args.repo or None)
         if args.json:
             print(C.dump_json({"status": res.status, "lines": res.lines,
                                "overall": overall_status(graph)}))

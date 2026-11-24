@@ -4,6 +4,21 @@
 实现 = [`scripts/doctor.py`](../../scripts/doctor.py) / [`scripts/ci_check.py`](../../scripts/ci_check.py) /
 [`.github/workflows/openspec-verify.yml`](../../.github/workflows/openspec-verify.yml)。
 
+## 0. 目标业务仓安装 / 升级（targetctl）
+
+```bash
+python3 scripts/targetctl.py init    --target <target-repo>
+python3 scripts/targetctl.py check   --target <target-repo> [--json]
+python3 scripts/targetctl.py upgrade --target <target-repo> [--dry-run] [--on-conflict abort|skip|backup]
+python3 scripts/targetctl.py uninstall --target <target-repo> --confirm [--dry-run]
+```
+
+- 安装落点 `<target>/.openspec-workflow/`，清单 `manifest.json` 记录 version、source revision 与每个文件 sha256；
+- `check`：缺文件 ⇒ FAIL；本地修改/版本落后 ⇒ NOT EVALUATED；干净 ⇒ PASS；
+- `upgrade`：默认遇“本地与上游都改”冲突 **abort**，不写任何文件；`backup` 先写 `.bak.<时间戳>` 再覆盖；
+  `skip` 保留冲突并返回 2；不会静默覆盖用户内容；
+- `uninstall`：只删清单内且未被本地修改的文件，保留本地修改并报告；需 `--confirm`。
+
 ## 1. 安装 / 环境诊断（只读）
 
 ```bash
@@ -33,7 +48,8 @@ python3 scripts/doctor.py --host zcode --preview-uninstall
 不声称通用支持。
 
 **不会做什么**：预览不写文件；不覆盖用户自定义配置；卸载不提供自动删除（只列目标）。
-真正挂载仍由 `scripts/install-agent-runtime.sh` 执行，且运行时副本同步需用户显式授权。
+真正挂载仍由 `scripts/install-agent-runtime.sh` 执行。本机已做窄同步（不全量覆盖），详见
+`docs/testing/evidence/flow-e2e/runtime-sync.log`；后续规则变更仍需重新同步。
 
 ## 2. CI 检查入口
 
@@ -99,4 +115,4 @@ NOT EVALUATED（退出 2），而 CI 不得把 2 当 pass。有活动 change 且
 
 - 未在 GitHub 托管环境实跑工作流（本机无 GitHub runner）；只验证了本地等价命令与 YAML 结构。
 - `doctor` 只做只读诊断；不自动修复权限/缺失依赖。
-- 运行时副本同步需授权；未授权时 `revision` 诊断会提示"运行时不生效"，这不是缺陷。
+- 运行时副本已窄同步；若后续规则变更未同步，`revision` 诊断会提示"运行时不生效"，这不是缺陷。

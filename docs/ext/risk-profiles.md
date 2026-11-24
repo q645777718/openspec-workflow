@@ -71,7 +71,10 @@
 ## 4. 使用
 
 ```bash
-# Phase 0/1：只判档位（产物尚未齐）
+# 实际入口（/sdd 必须调用）：start 会判档位 + 加载 core/phase-0 规则包并写 .flow/route.json
+python3 scripts/flow_gate.py start --change-dir openspec/changes/<name> --phase 0
+
+# 只判档位（独立排查用）
 python3 scripts/risk_profile.py check --change-dir openspec/changes/<name> --stage plan
 
 # G2/G3/G4：产物、门禁、测试证据全核对（G0–G4）

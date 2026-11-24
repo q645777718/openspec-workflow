@@ -16,7 +16,7 @@
 |---|------|--------|----------|
 | 1 | `python3 scripts/verify.py all` | **2** | `PASS=18 FAIL=0 SKIP=21`；「OpenSpec 产物齐全」= pass；「业务门禁通过」= NOT EVALUATED（0 项适用；21 SKIP，因无活动 change） |
 | 2 | `python3 scripts/verify.py selftest` | **0** | 全部坏样本被抓（含 summary 空组、coverage N/A、fault-derivation 等） |
-| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 84 tests … OK`（基线 32 + 新增 52） |
+| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 97 tests … OK`（基线 32 + 新增 65） |
 | 4 | `cd examples/order_export && python3 -m unittest discover -s tests …` | **0** | `Ran 20 tests … OK`（含 100k 行 P95 < 30s） |
 | 5 | `intent_eval.py check-leakage` | **0** | 13 个盲测输入，命中 0 |
 | 6 | `intent_eval.py validate --suite blind` | **0** | 13/13 PASS；漏检 0；无依据新增 0；可自答 0 |
@@ -67,7 +67,7 @@
 | 项 | 原因 | 影响 |
 |----|------|------|
 | 新增 holdout H01–H07 的模型运行与评分 | 未执行模型盲测（数据集已就绪） | 只能报"数据集完整性 PASS / 模型效果 NOT EVALUATED" |
-| 单 Agent vs 多 Agent 对照实验 | 未执行 3 组可比变更 | 只有 harness 与字段；不得声称多 Agent 有收益 |
+| 单 Agent vs 多 Agent 对照实验 | 已跑 1 次探索性（3 组小工具任务） | 隐藏测试均通过；multi 更慢、token 约 2.5 倍，无质量收益；未重复 ⇒ exploratory；cost 无定价 ⇒ NE |
 | GitHub Actions 实跑 | 本机无 GitHub runner | 只验证本地等价命令与 YAML 结构 |
 | Docker / 网络分区 / 多机故障 | 无 Docker；仓库自身也声明不在必选范围 | Java 组只覆盖进程内/嵌入式 Kafka 场景 |
 | 独立第三方评审 | 无外部评审资源 | 所有结论 `isolation=degraded` |
@@ -96,13 +96,17 @@
 - Wave 1 后：`risk_profile.py selftest` 10/10；`rules_pack.py verify` PASS；
   负担数据 full 52,409 → Phase 包 18,480–32,488（近似 token，−38.0%～−64.7%）。
 - Wave 2 后：`task_graph.py selftest` 8/8；`task-graph-demo` 完成态 PASS；handoff PASS。
-- Wave 3 后：`doctor.py` PASS；`ci_check.py` 12 PASS / 3 NOT EVALUATED / 0 FAIL。
+- Wave 3 后：`doctor.py` PASS；`ci_check.py` 13 PASS / 2 NOT EVALUATED / 0 FAIL。
 - Wave 4 后：holdout 数据集完整性 PASS（7 案例 / 7 类别）；模型运行与对照实验 NOT EVALUATED。
 
 - 第二轮（缺陷审计）后：修复 G5 归档前置、archived 分支、doctor 未授权判定、CI optional FAIL、
   CI strict 误加 selftest、业务仓 `workflow-verify`、worktree 前缀、隔离/串行混跑、单任务整体审查、
-  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试 84 项，CI 12 PASS/3 NE/0 FAIL。
+  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试 97 项，CI 13 PASS/2 NE/0 FAIL。
 - 第三轮（验收失败修复）：`Result` 状态改为单调升级（FAIL > NOT EVALUATED > SKIP > PASS）；
-  stale 副本 + 宿主未安装 ⇒ `NOT EVALUATED`，不再被 `SKIP` 覆盖；测试增至 84 项。
+  stale 副本 + 宿主未安装 ⇒ `NOT EVALUATED`，不再被 `SKIP` 覆盖。
+- 第四轮（入口接线）：`flow_gate` 接入 `/sdd`；`targetctl` 目标仓 init/upgrade；
+  `new_change` 脚手架；临时目标仓 E2E 跑通轻量与两任务隔离汇合；测试 97 项；
+  盲测与单/多 Agent 效果对比仍为 NOT EVALUATED。见
+  [`acceptance-report-flow-integration.md`](acceptance-report-flow-integration.md)。
 
 最终验收结论见 [`acceptance-report-capability-uplift.md`](acceptance-report-capability-uplift.md)。

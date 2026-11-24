@@ -40,6 +40,21 @@
 隔离并行模式下**不得同时运行串行写任务**（等价于共享写/伪并行）；写集冲突判定是保守的
 （前缀包含 / glob 字面匹配），宁可误报也不放过重叠。
 
+## 3.5 实际入口（/sdd 调用）
+
+有 `task-graph.json` 时，Phase 3 **只能**通过入口门禁推进：
+
+```bash
+python3 scripts/flow_gate.py dispatch  --change-dir <change> --task T01 --repo <repo>
+python3 scripts/flow_gate.py task-done --change-dir <change> --task T01 --repo <repo>
+python3 scripts/flow_gate.py merge     --change-dir <change> --repo <repo>
+```
+
+- `dispatch`：DAG/依赖/写集/伪并行/owner/worktree 检查；未完成依赖 ⇒ FAIL；
+- `task-done`：任务必须 `done`，输出文件存在、测试证据含执行结果、Spec/Quality 双轴 pass、
+  workpad 有进度记录；
+- `merge`：全部 done + 整体审查 pass + 重跑受影响 `test_command`；测试未执行 ⇒ NOT EVALUATED。
+
 ## 4. 隔离工作区流程
 
 ```bash

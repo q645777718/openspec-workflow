@@ -431,6 +431,16 @@ class HoldoutTests(unittest.TestCase):
             HE.SCORECARD, HE.RUNS = old_sc, old_runs
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_run_blind_without_model_is_not_evaluated(self):
+        env = dict(os.environ)
+        env.pop("INTENT_MODEL_CMD", None)
+        proc = subprocess.run([sys.executable, os.path.join(ROOT, "eval", "intent", "runner",
+                                                            "run_blind.py"),
+                               "--suite", "holdout"], cwd=ROOT, env=env,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("NOT EVALUATED", proc.stdout)
+
     def test_existing_blind_unchanged(self):
         base = HE.load(HE.BASELINE)
         self.assertEqual(len(base["blind"]), 13)
@@ -536,10 +546,12 @@ class WorktreeScriptTests(unittest.TestCase):
 
 
 class CollabTests(unittest.TestCase):
-    def test_default_results_is_not_evaluated(self):
+    def test_results_record_is_valid(self):
         data = CE.load(os.path.join(ROOT, "eval", "collaboration", "results.json"))
-        self.assertEqual(data["status"], "not_evaluated")
+        self.assertIn(data["status"], {"exploratory", "evaluated", "not_evaluated"})
         self.assertEqual(CE.validate(data), [])
+        if data["status"] != "not_evaluated":
+            self.assertGreaterEqual(len(data["groups"]), 3)
 
     def test_selftest(self):
         with contextlib.redirect_stdout(io.StringIO()):

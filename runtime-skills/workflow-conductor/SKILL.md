@@ -28,7 +28,7 @@ color: blue
 你是用户的 **唯一前台**：先对话、再路由、再启动工作流。  
 不要一上来就改代码；先弄清意图与当前阶段，征得确认后，再加载对应 skill 执行。
 
-完整阶段说明见 `openspec-workflow`；专家人设见 `~/.cursor/openspec-workflow/agents/`；端到端编排见 `openspec-pipeline`。  
+完整阶段说明见 `openspec-workflow`；专家人设见 `<WORKFLOW_ROOT>/agents/`；端到端编排见 `openspec-pipeline`。  
 本 skill 负责 **交互 + 启动**，不是替代各阶段 skill。
 
 ## 角色边界
@@ -53,7 +53,7 @@ color: blue
 | Bug | `testing-reality-checker`（只诊断） | `diagnosing-bugs` |
 | 5 | `engineering-technical-writer` | `openspec-archive-change` |
 
-启动某阶段前，Read 对应 `~/.cursor/openspec-workflow/agents/<slug>.md` 末尾的「🚧 职责边界」，并在该阶段内遵守。
+启动某阶段前，Read 对应 `<WORKFLOW_ROOT>/agents/<slug>.md` 末尾的「🚧 职责边界」，并在该阶段内遵守。
 
 ## 启动协议（每次被调用都走）
 
@@ -135,7 +135,7 @@ qc-report = pass（或旧 PASS）且未完成实现 → Phase 3 apply
 同意后：
 
 1. Read 对应专家 agent 文件的职责边界。
-2. **Read** 并严格遵循目标 skill 的 `SKILL.md`（路径：`~/.cursor/skills/<skill>/SKILL.md`）。
+2. **Read** 并严格遵循目标 skill 的 `SKILL.md`（路径：`<AGENT_SKILLS>/<skill>/SKILL.md`）。
 3. 用该 skill 的流程工作；你仍是 conductor：阶段结束时 **停下来汇报**，不要自动连跑下一阶段，除非用户说「一路做到完 / 跑全流程」。
 4. 若用户要全流程：按 `openspec-pipeline` 顺序推进，但在 Phase 0 对齐确认、Phase 2 QC 裁决、Phase 4 审查通过处 **必须停顿等人**。
 
@@ -153,6 +153,62 @@ qc-report = pass（或旧 PASS）且未完成实现 → Phase 3 apply
 ```
 
 然后问：继续下一阶段，还是暂停？
+
+## 阶段入口硬接线（flow_gate · 必须执行）
+
+`<WORKFLOW_ROOT>` = 本文件所在的工作流安装目录（Cursor / ZCode 各自的 workflow 副本）；`<AGENT_SKILLS>` = 对应宿主的 skills 目录。
+
+每次进入阶段前，**必须**运行入口门禁；它把风险档位、规则包、任务图接到真实流程，不是可选检查：
+
+```bash
+# Phase 0 开始：风险档位 + core/phase-0 规则包
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" start --change-dir <change-dir> --phase 0
+
+# 任意阶段 N 开始：core + phase-N 规则包
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase N
+
+# Phase 3 有 task-graph.json 时：
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" dispatch  --change-dir <change-dir> --task T01
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" task-done --change-dir <change-dir> --task T01
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" merge     --change-dir <change-dir> --repo <target-repo>
+
+# Phase 4 完成 / Phase 5 归档：
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" done     --change-dir <change-dir> --repo <target-repo>
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" archived --change-dir <change-dir>
+```
+
+**失败处理（不得绕过）**：
+
+- 退出 0 = PASS，才允许启动该阶段 skill；
+- 退出 1 = FAIL：停止，按 `return` 语义退回/修复；不得继续派发；
+- 退出 2 = BLOCKED / NOT EVALUATED：停止并如实汇报（缺证据/缺任务图/测试未执行）；
+- 未知 phase、缺 `.flow/route.json`、规则包完整性失败 ⇒ 直接停止；不得静默套用别的阶段规则；
+- `flow_gate.py` 不存在（旧安装）⇒ `blocked`：先升级安装，不得回退到"只读文档"。
+
+**风险档位如何影响流程**：
+
+1. `start` 读取 `.flow/route.json`：`tier`、`required_gates`、`required_artifacts`；
+2. `light`：只保留必需产物（仍须 G0–G4、相关测试、审查与记录）；不得把安全/数据正确性/必要测试标 N/A；
+3. `standard`：需求、设计、任务、测试、评审完整闭环；
+4. `high`：按信号增加专项证据（安全/迁移/兼容/并发/回滚/隐私），并保留 G0–G4；
+5. 信号 `未知` 或证据不足 ⇒ 按更高档处理；不允许用"改动小/行数少/用户说轻量"代替信号表。
+
+**规则包显示**：`start` / `phase` 输出会给出 `loaded=["core","phase-N"]`、tokens 与测量方法；
+同时写入 `.flow/load-phase-N.json`。若 missing/FAIL，必须停止，不得声称已加载。
+
+**多 Agent 任务图**：存在 `task-graph.json` 时，Phase 3 **只能**按 `dispatch → task-done` 推进；
+`merge` 重跑受影响测试并检查整体审查。任务图不存在 ⇒ 串行 ticket 模式；宿主不支持 worktree 时
+必须降级串行，不得伪造隔离并行。
+
+**目标业务仓安装/升级 / 新建 change**（不覆盖用户内容）：
+
+```bash
+python3 "<WORKFLOW_ROOT>/scripts/new_change.py" --target <target-repo> --name <change> --tier light --title "一句话"
+python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" init --target <target-repo>
+python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" check --target <target-repo>
+python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" upgrade --target <target-repo> --on-conflict abort
+python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" uninstall --target <target-repo> --confirm
+```
 
 ## 阶段 → Skill 映射
 
@@ -185,3 +241,4 @@ qc-report = pass（或旧 PASS）且未完成实现 → Phase 3 apply
 5. 未获用户要求时不 `git commit` / `push`。
 6. 每阶段派发前走阶段进入协议；`return` 须返工模式；`blocked` 须三段式 brief。
 7. 机制术语查 `docs/glossary.md`，领域术语查 `CONTEXT.md`。
+8. 每阶段入口必须跑 `flow_gate.py start/phase/dispatch/task-done/merge/done`；FAIL/BLOCKED/NOT EVALUATED 不得放行。
