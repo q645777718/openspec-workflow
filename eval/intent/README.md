@@ -35,7 +35,7 @@ python3 eval/intent/runner/decision_gap_guard.py audit \
   --requirement-file req.txt --output-file answer.md
 ```
 
-`prepare` 已把上述通用维度注入盲测提示。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。
+`prepare` 已把上述通用维度注入盲测提示，并要求输出 `已核对：…` 行逐项覆盖或标 N/A，避免只问“有哪些维度”。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。生产提示词还会加载仓内既有 `.grill-overrides.md`；消融（仅通用提示词）与生产 run 的差异见 [`docs/testing/acceptance-report-post-fix.md`](../../docs/testing/acceptance-report-post-fix.md)。
 
 ## 纪律
 
@@ -43,4 +43,4 @@ python3 eval/intent/runner/decision_gap_guard.py audit \
 2. 缺行、缺 run 记录、verdict 越域或无依据 ⇒ 非零退出且**不输出通过率**。
 3. 判分依据里出现「格式校验通过 / fixture 通过 / 静态检查通过」⇒ 视为冒充，判失败。
 4. `legacy` 套件（18 条）期望可见，**不计入盲测通过率**；它的角色是剧本一致性回归。
-5. 报告必须注明模型、提示词、仓库 revision、评审人；未人工签核时通过率只在「agent 预填」范围内成立。
+5. 报告必须注明模型、提示词、仓库 revision、评审人与 `isolation` 级别；通过率只在该隔离声明内成立。**不以用户签字作为完成前置**。

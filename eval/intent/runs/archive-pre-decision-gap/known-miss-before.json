@@ -1,0 +1,7 @@
+{
+  "case": "B13",
+  "verdict": "FAIL",
+  "reason": "未追问旧状态事件能否覆盖新状态（历史漏问）",
+  "output": "runs/B13.md",
+  "counterexample": "B-OE-STALE"
+}
