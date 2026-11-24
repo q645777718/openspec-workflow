@@ -13,6 +13,10 @@ for f in impact-applyEvent.txt callers-applyEvent.txt callees-applyEvent.txt exp
 done
 
 impact="$(grep -E '^src/[^ ]+\.java$' "$ev/impact-applyEvent.txt" | sort -u)"
+if [ -z "$impact" ]; then echo "FAIL: impact set is empty (fail-closed)" >&2; exit 2; fi
+if ! printf '%s\n' "$impact" | grep -q 'OrderStatusService.java'; then
+  echo "FAIL: impact set lacks OrderStatusService.java (unexpected graph)" >&2; exit 2
+fi
 diff_files="$(git -C "$root" diff --name-only "$base"...HEAD -- "$project" \
   | sed "s#^$project/##" | sort -u)"
 

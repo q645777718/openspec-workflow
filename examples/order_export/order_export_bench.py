@@ -33,7 +33,9 @@ def _pct(sorted_values: list[float], q: float) -> float:
     return sorted_values[min(idx, len(sorted_values) - 1)]
 
 
-def run_bench(samples: int = 20, rows: int = 100_000) -> dict:
+def run_bench(samples: int = 20, rows: int = 100_000, enforce_min_samples: bool = False) -> dict:
+    if enforce_min_samples and samples < 20:
+        raise ValueError("R9 requires at least 20 samples")
     data = make_rows(rows)
     params = {"tenant_id": "T-A"}
 

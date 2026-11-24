@@ -18,7 +18,7 @@
 | AS-JIE-5 | L1 | `python3 - <<'PY' ... PY`（见 `evidence/java/trait-check.md`） | 判定异步+共享状态+多消费者 | N/A 时须给理由 |
 | AS-TER-1 | L1 | `python3 scripts/verify.py test-evidence --strict` | 声明均有证据或明确 N/A/planned | 「是+planned」→ FAIL |
 | AS-TER-2 | L2 | `python3 scripts/verify.py selftest` | 新变异用例被抓 | 未捕获 → FAIL |
-| AS-OE-1 | L2 | `python3 -m unittest ... -k perf_100k` + `python3 scripts/order-export-bench.py --samples 20` | P95 ≤ 30s；样本数/分布入 JSON | 阈值收紧到 0.000001s → FAIL（`evidence/perf/red.txt`） |
+| AS-OE-1 | L2 | `python3 -m unittest ... -k perf_100k` + `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` | P95 ≤ 30s；样本数/分布入 JSON | 阈值收紧到 0.000001s → FAIL（`evidence/perf/red.txt`） |
 | AS-AGC-1 | L3 | `python3 scripts/verify.py all` | 分组三态无空格 | 任一 FAIL → 退出 1 |
 
 ## REQ ↔ AS 映射
@@ -63,7 +63,7 @@
 | QAS-1 幂等 | L2 | `mvn -B -Dtest=...duplicateDeliveryAppliedOnce test` | 单次 → 生效一次 | 重复 → 仍一次 |
 | QAS-2 乱序 | L2 | `mvn -B -Dtest=...outOfOrderKeepsNewerStatus test` | 顺序 → 最新 | 乱序 → 保持最新 |
 | QAS-3 恢复 | L3 | `mvn -B -Dtest=RestartRecoveryTest test` | 无失败 → 一次 | 失败+重启 → 一次 |
-| QAS-4 性能 | L2 | `python3 scripts/order-export-bench.py --samples 20` | 100k → P95≤30s | 阈值收紧 → FAIL（`evidence/perf/red.txt`） |
+| QAS-4 性能 | L2 | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` | 100k → P95≤30s | 阈值收紧 → FAIL（`evidence/perf/red.txt`） |
 | QAS-5 评测 | L1 | `python3 eval/intent/runner/intent_eval.py validate` | 全填 → 0 | 空缺 → 非零 |
 
 ## 走通骨架（W0）

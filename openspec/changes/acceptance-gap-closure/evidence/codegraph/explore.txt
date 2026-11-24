@@ -63,16 +63,21 @@ Found 23 symbols across 4 files.
 46	        }
 47	        if (event.version() <= current.version()) {
 48	            audit.rejected(event, "stale_version");
-49	            processed.tryInsert(event.eventId(), event.orderId());
-50	            return ApplyResult.REJECTED_STALE;
-51	        }
-52	        orders.updateStatus(event.orderId(), event.statusEnum().name(), event.version());
-53	        audit.applied(event);
-54	        interceptor.afterStateWrite(event, current);
-55	        processed.tryInsert(event.eventId(), event.orderId());
-56	        return ApplyResult.APPLIED;
-57	    }
-58	}
+49	            if (!processed.tryInsert(event.eventId(), event.orderId())) {
+50	                return ApplyResult.DUPLICATE;
+51	            }
+52	            return ApplyResult.REJECTED_STALE;
+53	        }
+54	        orders.updateStatus(event.orderId(), event.statusEnum().name(), event.version());
+55	        audit.applied(event);
+56	        interceptor.afterStateWrite(event, current);
+57	        if (!processed.tryInsert(event.eventId(), event.orderId())) {
+58	            // Lost an idempotency race: roll the transaction back instead of double-applying.
+59	            throw new IllegalStateException("duplicate event marker: " + event.eventId());
+60	        }
+61	        return ApplyResult.APPLIED;
+62	    }
+63	}
 ```
 
 **`src/main/java/com/example/orders/messaging/OrderEventConsumer.java`** — OrderEventConsumer(method), OrderEventConsumer(class), onMessage(method), com.example.orders.messaging(namespace), service(field)
@@ -217,10 +222,10 @@ Found 23 symbols across 4 files.
 - src/main/java/com/example/orders/domain/OrderStatus.java: OrderStatus:3, com.example.orders.domain:1
 - src/main/java/com/example/orders/repo/AuditRepository.java: AuditRepository:7, applied:16, rejected:22, AuditRepository:12, countRejected:35, countApplied:28, +1 more
 - src/main/java/com/example/orders/repo/DeliveryLogRepository.java: DeliveryLogRepository:6, countForOrder:21, DeliveryLogRepository:11, record:16, com.example.orders.repo:1
-- src/main/java/com/example/orders/service/ApplyInterceptor.java: ApplyInterceptor:10, afterStateWrite:11
+- src/main/java/com/example/orders/service/ApplyInterceptor.java: ApplyInterceptor:11, afterStateWrite:12
 - src/main/java/com/example/orders/domain/OrderEvent.java: statusEnum:8, com.example.orders.domain:1
 - src/main/java/com/example/orders/service/ApplyResult.java: ApplyResult:3
 - src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java: com.example.orders:1, duplicateDeliveryAppliedOnce:66, twoConsumersNoDoubleApply:99, OrderEventConsumerIntegrationTest:25
-- src/test/java/com/example/orders/RestartRecoveryTest.java: com.example.orders:1, RestartRecoveryTest:34, afterStateWrite:141
+- src/test/java/com/example/orders/RestartRecoveryTest.java: com.example.orders:1, RestartRecoveryTest:34, afterStateWrite:148
 - src/test/java/com/example/orders/TestKafka.java: timeout:41, send:29
 - src/test/java/com/example/orders/WalkingSkeletonTest.java: com.example.orders:1

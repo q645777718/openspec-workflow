@@ -89,12 +89,27 @@ status: synced
 - **WHEN** 写审计条目
 - **THEN** 字符串中不出现手机号等 PII 正文
 
+### R9 100k 性能基准（参考实现）
+
+系统 SHALL 提供可复跑基准：至少 20 个样本，报告样本数、P50/P95/max 延迟与运行环境；性能用例 SHALL 断言 P95 ≤ 30s。该指标只代表参考实现，不代表服务端/BFF P95。
+
+#### Scenario: 样本不足
+
+- **WHEN** 基准只报告单次耗时或少於 20 个样本
+- **THEN** 不满足 R9
+
+#### Scenario: 超出预算
+
+- **WHEN** P95 > 30s
+- **THEN** 性能用例失败
+
 ## Acceptance Criteria
 
 - **AC1**：20 个 unittest 全绿（含 100k 参考实现 P95 基准）。
 - **AC2**：定向变异（去掉状态版本守卫）使指定用例变红。
 - **AC3**：四个新判据在本 change 上实际 PASS。
 - **AC4**：全量校验 FAIL=0，证据含命令与输出。
+- **AC5**：100k 参考实现基准含 20 样本、P50/P95/max 与环境；红样本不覆盖绿证据。
 
 ## Validation Matrix
 
@@ -108,11 +123,13 @@ status: synced
 | OE-R6-1 | 超时与状态单调 | 测试输出 + 变异 | 408；旧事件不回退 | Phase 3 / 测试一体化 | fatal |
 | OE-R7-1 | 并发门禁 | 测试输出 | 第 6 路拒绝 | Phase 3 / 测试一体化 | fatal |
 | OE-R8-1 | 审计脱敏 | 测试输出 | 审计无 PII 正文 | Phase 3 / 测试一体化 | fatal |
+| OE-R9-1 | 100k 基准 | 测试输出 + 基准 JSON | 20 样本 P95≤30s | Phase 3 / 测试一体化 | fatal |
 
 ## Definition of Done
 
-- [x] 8 条 Requirement 都有验证行
+- [x] 9 条 Requirement 都有验证行
 - [x] 20 个 unittest 全绿（含 100k 基准）
+- [x] 100k 基准含 20 样本与 P50/P95/max
 - [x] 定向变异让指定用例变红
 - [x] 四个新判据 PASS
 - [x] 全量校验 FAIL=0，证据含命令
@@ -130,3 +147,4 @@ status: synced
 | R6 状态版本单调 | OE-R6-1 |
 | R7 并发门禁 | OE-R7-1 |
 | R8 审计脱敏 | OE-R8-1 |
+| R9 100k 性能基准 | OE-R9-1 |

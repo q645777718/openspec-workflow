@@ -40,7 +40,7 @@
 
 | 类别 | 是否适用 | 状态 | 范围与方法 / 证据或理由 |
 |------|----------|------|--------------------------|
-| 性能（参考实现 100k） | 是 | 已执行 | `python3 scripts/order-export-bench.py --samples 20` → 20 样本 P95=0.187231s、max=0.188s、5.38MB；证据 `openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` |
+| 性能（参考实现 100k） | 是 | 已执行 | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` → 20 样本 P95=0.208598s、max=0.209417s、5.38MB；证据 `openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` |
 | 安全（租户/PII/公式注入） | 是 | 已执行 | `PYTHONPATH=examples/order_export python3 -m unittest discover -s examples/order_export/tests -k pii` / `-k formula` / `-k filter`；证据 `evidence/dogfood/tests-out.txt` |
 | a11y | 否 | N/A | 导出主路径为文件下载，样例无界面组件 |
 | 契约（模块级） | 是 | 已执行 | 固定列/BOM/编码：`... -k csv_bom`；证据 `evidence/dogfood/tests-out.txt` |

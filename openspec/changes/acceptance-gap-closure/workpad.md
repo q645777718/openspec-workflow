@@ -22,7 +22,7 @@ change=acceptance-gap-closure
 | acceptance-gap-closure | 3 | engineering-software-architect | T05 | 1 | CodeGraph 取证 20 files/274 nodes；impact↔diff 对账 PASS | 2026-11-24T15:15+0800 |
 | acceptance-gap-closure | 3 | product-manager | T06,T07 | 1 | 13 条盲测 + runner + 评分表；已知漏问修前 FAIL/修后 PASS | 2026-11-24T15:20+0800 |
 | acceptance-gap-closure | 3 | engineering-technical-writer | T08 | 1 | 声明台账、活文档三态、归档勘误 | 2026-11-24T15:25+0800 |
-| acceptance-gap-closure | 3 | engineering-backend-architect | T09 | 1 | 100k 基准 20 样本 P95=0.187231s；perf unittest 绿 | 2026-11-24T15:30+0800 |
+| acceptance-gap-closure | 3 | engineering-backend-architect | T09 | 1 | 100k 基准 20 样本 P95=0.208598s；perf unittest 绿 | 2026-11-24T15:30+0800 |
 | acceptance-gap-closure | 3 | testing-integration | T10 | 1 | 校验器声明对账 + selftest 负样本 + 元测试（tail：verify-all/selftest/report 待补） | 2026-11-24T15:31+0800 |
 | acceptance-gap-closure | 2 | project-manager-senior | — | 2 | 独立 new-context QC round2：判 return（design HTTP 残留 / ADR H1 / 指针 / B- 样本 / 台账） | 2026-11-24T15:33+0800 |
 | acceptance-gap-closure | 2 | project-manager-senior | — | 3 | 独立 new-context QC round3：判 return（impact.txt 指针、AS-OE-1 的 413 冒充 P95） | 2026-11-24T15:33+0800 |

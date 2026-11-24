@@ -5069,12 +5069,12 @@ def _te_claim_problems(root, change_dir, name):
     with planned/N/A (that is the contradiction that hid unrun claims)."""
     path = os.path.join(change_dir, "test-strategy.md")
     if not os.path.isfile(path):
-        return []
+        return [f"{name}/test-strategy.md：活动 change 缺测试策略 ⇒ 声明对账不可评估"]
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
     sec = _h2_section(text, "非功能测试范围")
     if sec is None:
-        return []
+        return [f"{name}/test-strategy.md：缺「非功能测试范围」节 ⇒ 声明对账不可评估"]
     rows = _md_data_rows(sec, skip_first_cells={"类别"})
     out = []
     for r in rows:
@@ -5091,15 +5091,21 @@ def _te_claim_problems(root, change_dir, name):
             out.append(f"{name}/test-strategy.md：{cat} 适用=是 但状态={status} ⇒ 声明与证据矛盾")
             continue
         if status == "已执行":
-            if not _TE_CMD_RE.search(method):
-                refs = _TE_EVID_RE.findall(method)
-                exists = any(
-                    os.path.exists(os.path.join(root, ref))
-                    or os.path.exists(os.path.join(change_dir, ref))
-                    for ref in refs
-                )
-                if not exists:
-                    out.append(f"{name}/test-strategy.md：{cat} 标已执行但无命令且无存在的证据文件")
+            commands = [c for c in _TE_CMD_RE.findall(method) if c.strip("` ").lower() != "n/a"]
+            refs = _TE_EVID_RE.findall(method)
+            resolved = []
+            for ref in refs:
+                for base in (root, change_dir):
+                    cand = os.path.join(base, ref)
+                    if os.path.isfile(cand):
+                        resolved.append(cand)
+                        break
+            if not commands and not resolved:
+                out.append(f"{name}/test-strategy.md：{cat} 标已执行但无命令且无存在的证据文件")
+            elif refs and not resolved:
+                out.append(f"{name}/test-strategy.md：{cat} 标已执行但引用证据路径不存在")
+            elif any(os.path.getsize(p) == 0 for p in resolved):
+                out.append(f"{name}/test-strategy.md：{cat} 标已执行但证据文件为空")
         elif status == "N/A":
             if len(method) < 6 or method.upper().startswith("N/A"):
                 out.append(f"{name}/test-strategy.md：{cat} 标 N/A 但缺理由")

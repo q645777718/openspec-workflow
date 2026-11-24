@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Targeted mutation for the Java slice: prove the failing tests really depend on the guard.
-# usage: bash scripts/java-slice-mutation.sh version-guard|idempotency|transaction
+# usage: bash scripts/java-slice-mutation.sh version-guard|idempotency|idempotency-integration|transaction
 set -uo pipefail
 
 variant="${1:-}"
@@ -29,6 +29,7 @@ if variant == "version-guard":
 elif variant in ("idempotency", "idempotency-integration"):
     assert "if (processed.exists(event.eventId()))" in s
     s = s.replace("if (processed.exists(event.eventId()))", "if (false)")
+    s = s.replace("if (!processed.tryInsert(event.eventId(), event.orderId())) {", "if (false) {")
 elif variant == "transaction":
     assert "    @Transactional\n" in s
     s = s.replace("    @Transactional\n", "    // mutated: no @Transactional\n")

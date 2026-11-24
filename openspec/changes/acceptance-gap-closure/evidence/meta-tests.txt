@@ -1,28 +1,24 @@
+test_bench_requires_20_samples (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_bench_requires_20_samples) ... ok
+test_empty_evidence_file (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_empty_evidence_file) ... ok
+test_missing_evidence_path (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_evidence_path) ... ok
+test_missing_section (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_section) ... ok
+test_missing_strategy (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_strategy) ... ok
 test_acceptance_artifacts_present (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present) ... FAIL
 test_claims_ledger_backed (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_claims_ledger_backed) ... ok
 test_test_evidence_strict_passes (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_test_evidence_strict_passes) ... ok
 test_intent_rejects_empty_row (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_intent_rejects_empty_row) ... ok
 test_intent_runner_complete (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_intent_runner_complete) ... ok
-test_known_miss_before_fail_after_pass (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_known_miss_before_fail_after_pass) ... /Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py:73: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/eval/intent/runs/known-miss-before.json' mode='r' encoding='utf-8'>
-  before = json.load(open(os.path.join(runs, "known-miss-before.json"), encoding="utf-8"))
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/eval/intent/runs/known-miss-after.json' mode='r' encoding='utf-8'>
-  after = json.load(open(os.path.join(runs, "known-miss-after.json"), encoding="utf-8"))
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
-test_leakage_detects_injected_token (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_leakage_detects_injected_token) ... /Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/answer-key.json' mode='r' encoding='utf-8'>
-  key = json.load(open(os.path.join(ROOT, "eval", "intent", "key", "answer-key.json"),
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
+test_known_miss_before_fail_after_pass (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_known_miss_before_fail_after_pass) ... ok
+test_leakage_detects_injected_token (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_leakage_detects_injected_token) ... ok
 test_impact_diff_detects_missing_file (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_detects_missing_file) ... ok
 test_impact_diff_reconciles (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_reconciles) ... ok
-test_trait_check_recorded (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_trait_check_recorded) ... FAIL
+test_trait_check_recorded (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_trait_check_recorded) ... ok
 
 ======================================================================
 FAIL: test_acceptance_artifacts_present (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py", line 149, in test_acceptance_artifacts_present
+  File "/Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py", line 192, in test_acceptance_artifacts_present
     self.assertEqual(missing, [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
 AssertionError: Lists differ: ['/Users/mjl/Documents/project/openspec-wo[297 chars].md'] != []
@@ -36,16 +32,7 @@ First extra element 0:
 -  '/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/evidence/verify-selftest.txt',
 -  '/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/acceptance-report.md']
 
-======================================================================
-FAIL: test_trait_check_recorded (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_trait_check_recorded)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py", line 106, in test_trait_check_recorded
-    self.assertIn(signal, text)
-    ~~~~~~~~~~~~~^^^^^^^^^^^^^^
-AssertionError: '多实例' not found in '# 分布式特征判定（REQ-5）\n\n**Change**: `acceptance-gap-closure`\n**结论**: **有分布式特征** → 必须做乱序/重复与重启/部分失败案例；不写 N/A。\n\n| 信号 | 是否存在 | 证据 |\n|------|----------|------|\n| 异步消息 | 是 | `OrderEventConsumer` 用 `@KafkaListener` 消费真实嵌入式 broker；`evidence/java/integration-tests.txt` |\n| 共享持久状态 | 是 | `orders` / `processed_events` / `audit` 三张 H2 表；`src/main/resources/schema.sql` |\n| 多消费者（同进程） | 是 | `spring.kafka.listener.concurrency=2`；同一 eventId 投到分区 0 与 1（`twoConsumersNoDoubleApply`）；非多进程/JVM |\n| 重试/重投 | 是 | 手动 ack + `DefaultErrorHandler(FixedBackOff(0,3))`；`rollbackThenRedeliverExactlyOnce` |\n| 重启 | 是 | 文件型 H2 + 两次 Spring context 启动（`restartKeepsStateAndAppliesOnce`） |\n\n## 如果判定为 N/A，依据会是什么（本 change 未使用）\n\n- 纯同步计算、无消息、无共享可变状态、无重试 → 才可写 N/A；且必须另选一个有特征的切片补测。\n- 本切片不满足上述任一「无」的条件，因此 N/A 路径**不适用**；未为填模板虚构要求。\n\n## 判定过程的边界\n\n- 「重启」覆盖的是 **Spring context 重启**，不是 JVM 崩溃；该限制在 `RestartRecoveryTest` 注释与验收报告中声明。\n- 未覆盖：跨机房、Kafka 分区再均衡、真实网络分区（属 planned/部署依赖）。\n'
+Ran 15 tests in 0.651s
 
-----------------------------------------------------------------------
-Ran 10 tests in 0.546s
-
-FAILED (failures=2)
+FAILED (failures=1)

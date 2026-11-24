@@ -16,12 +16,12 @@
 ## 2. 关键路径时序
 
 ```text
-Producer → Kafka → Consumer(手动 ack)
+Producer → Kafka → Consumer(record delivery_log, manual ack)
   → tx begin
-    → insert processed_events(event_id)      -- 冲突 ⇒ 重复
-    → select orders.version
-    → if incoming <= current → insert audit(rejected) ; commit ; ack
-    → else update orders ; insert audit(applied) ; commit ; ack
+    → select orders ... FOR UPDATE
+    → if processed_events exists(event_id) → DUPLICATE (commit, ack)
+    → if incoming <= current → try insert marker; audit(rejected); commit; ack
+    → else update orders ; audit(applied) ; interceptor hook ; insert marker ; commit; ack
   → tx rollback on exception → no ack → redeliver
 ```
 
@@ -29,7 +29,7 @@ Producer → Kafka → Consumer(手动 ack)
 
 ## 3. 数据所有权与一致性边界
 
-`orders` 的状态写权威在 `OrderStatusService`（只由 Kafka 消费者触发）；`processed_events` 只由消费者写；`audit` 只追加。跨边界一致性模型 = 单库单事务（强一致）；无跨服务双写。
+`orders` 的状态写权威在 `OrderStatusService`（只由 Kafka 消费者触发）；`processed_events` 只由消费者写；`audit` 只追加；`delivery_log` 是投递哨兵（测试/可观测），不参与业务判定、无生产保留策略。跨边界一致性模型 = 单库单事务（强一致）；无跨服务双写。
 
 ## 4. 失败模式与降级
 
@@ -74,4 +74,4 @@ N/A: 测试库每次新建，无迁移。
 |----------|------------|----------|
 | spike | `mvn -B -Dtest=WalkingSkeletonTest test` | `Tests run: 1, Failures: 0`（`evidence/java/w0.txt`） |
 | benchmark | `python3 scripts/order-export-bench.py --samples 20` | 见 `evidence/perf/`（任务 3） |
-| CodeGraph | `codegraph init/explore/callers/impact` | 1.6.2；20 files / 274 nodes / 373 edges；原始输出入 `evidence/codegraph/` |
+| CodeGraph | `codegraph init/explore/callers/impact` | 1.6.2；20 files / 274 nodes / 379 edges；原始输出入 `evidence/codegraph/` |

@@ -5,9 +5,9 @@
 | 字段 | 值 |
 |------|----|
 | 命令 | `python3 -m unittest tests.test_acceptance_gap_closure -v`；`(cd examples/java-order-service && mvn -B test)`；`PYTHONPATH=examples/order_export python3 -m unittest discover -s examples/order_export/tests -v` |
-| 时间 | 2026-11-24T15:05+0800 |
-| 通过 | 39 |
-| 失败 | 0 |
+| 时间 | 2026-11-24T16:20+0800 |
+| 通过 | 40 |
+| 失败 | 1 |
 | 跳过 | 0 |
 
 ## 明细
@@ -35,5 +35,6 @@
 
 ## 说明
 
-- 四条 `gap` 行（T-TER-00 / T-TER-03 / T-AGC-01 / T-AGC-02）不在本明细；产物落盘后 T-AGC-02 将转 passing。
+- 四条 `gap` 行（T-TER-00 / T-TER-03 / T-AGC-01 / T-AGC-02）不在本明细；T-AGC-02 待 `acceptance-report.md` / `verify-all.txt` / `verify-selftest.txt` 落盘后转 passing。
+- 当前 meta 套件 10 条中 1 条失败（`test_acceptance_artifacts_present`）——即上句的 tail 未齐；该失败已如实计入「失败 1」，不冒充全绿。
 - Java 集成与故障用例来自真实 `mvn -B test`；Python 侧来自标准库 unittest；无 static-check 冒充 test。

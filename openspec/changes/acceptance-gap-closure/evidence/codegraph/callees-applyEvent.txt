@@ -6,11 +6,11 @@ method com.example.orders.service::OrderStatusService::applyEvent (java) — src
 method      tryInsert
   src/main/java/com/example/orders/repo/ProcessedEventRepository.java:23
 
-method      afterStateWrite
-  src/main/java/com/example/orders/service/ApplyInterceptor.java:11
-
 method      applied
   src/main/java/com/example/orders/repo/AuditRepository.java:16
+
+method      afterStateWrite
+  src/main/java/com/example/orders/service/ApplyInterceptor.java:12
 
 method      exists
   src/main/java/com/example/orders/repo/ProcessedEventRepository.java:16

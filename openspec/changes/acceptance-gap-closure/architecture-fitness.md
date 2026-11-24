@@ -19,7 +19,7 @@
 | QAS-1 幂等 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest#duplicateDeliveryAppliedOnce test` | 每次 PR；断言 `Tests run: 1, Failures: 0` 且 processed 行数=1 | `evidence/java/integration-tests.txt` |
 | QAS-2 乱序 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest#outOfOrderKeepsNewerStatus test` | 每次 PR；断言最终 status=SHIPPED、rejected 审计=1 | `evidence/java/integration-tests.txt` |
 | QAS-3 恢复 | `mvn -B -Dtest=RestartRecoveryTest test` | 每次 PR；断言副作用计数=1 | `evidence/java/restart-tests.txt` |
-| QAS-4 性能 | `python3 scripts/order-export-bench.py --samples 20` | 每次 PR；断言 P95 ≤ 30s | `evidence/perf/order-export-100k.json` |
+| QAS-4 性能 | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` | 每次 PR；断言 P95 ≤ 30s | `evidence/perf/order-export-100k.json` |
 | QAS-5 评测完整性 | `python3 eval/intent/runner/intent_eval.py validate` | 每次评测；断言空缺行=0 | `evidence/intent/runner.txt` |
 
 ## 3. Seam 影响面

@@ -43,7 +43,7 @@
 - round 1：规格内出现文件路径、任务编号在 design/human-brief 与契约不一致、ADR 编号冲突 —— 已修。
 - round 2：design 仍写 HTTP 入口、ADR H1 仍自称 0001/0002/0003、G2 追溯指向不存在的 `fault-tests.txt`/`green.txt` —— 已修。
 - round 4：性能红跑覆盖绿证据（`samples` 20→3）—— 已改为红跑 `--out ""`，绿 JSON 重录为 20 样本。
-- round 5：两份活文档仍写 `P95=0.186s` —— 已同步为 `0.187231s`，全仓 `0.186` 命中 0。
+- round 5：两份活文档仍写 `P95=0.186s` —— 已同步为 `0.208598s`，全仓 `0.186` 命中 0。
 
 ### 2. 遗漏
 
@@ -70,7 +70,7 @@
 1. **过程偏离（已披露）**：实现与 Phase 3 证据先于 G2 pass 完成；workpad 时间戳未篡改，已在 Confusions 登记并写入验收报告。后续 G3 仍以 G2 pass 为前置。
 2. **运行器文档字符串/报告 revision**：盲测报告记录执行时 commit `3e2db6e`；后续 Java/证据修复未改动盲测资产，报告已注明。
 3. **T10 依赖边**：契约与 tasks 已含 T01/T03/T04/T05/T06/T07/T08/T09 → T10。
-4. **`max=0.188s` 为三位小数舍入**：与 JSON `0.187675` 一致，不构成新漂移。
+4. **`max` 数值**：以 JSON 的 `0.209417s` 为准（三位小数 `0.209`），旧的 `0.188s` 已删除。
 5. **implement-trace 曾 10 条 ADVISORY**：已在 T05–T10 补 path:line 与「漏掉/新增」行，`--strict` 转 PASS。
 
 ## Blocking (fatal)

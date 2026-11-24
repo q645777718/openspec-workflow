@@ -19,7 +19,8 @@ KEY = os.path.join(ROOT, "eval", "intent", "key", "answer-key.json")
 
 
 def main() -> int:
-    key = json.load(open(KEY, encoding="utf-8"))
+    with open(KEY, encoding="utf-8") as fh:
+        key = json.load(fh)
     token = key["cases"]["B01"]["hidden_tokens"][0]
     with tempfile.TemporaryDirectory() as tmp:
         for fn in os.listdir(BLIND):

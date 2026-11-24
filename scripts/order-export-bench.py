@@ -19,12 +19,11 @@ def main() -> int:
     ap.add_argument("--samples", type=int, default=20)
     ap.add_argument("--rows", type=int, default=100_000)
     ap.add_argument("--max-p95", type=float, default=30.0)
-    ap.add_argument("--out", default=os.path.join(
-        ROOT, "openspec", "changes", "acceptance-gap-closure", "evidence", "perf",
-        "order-export-100k.json"))
+    ap.add_argument("--out", default="",
+                    help="write JSON here; default empty = do not write (red runs must not overwrite green evidence)")
     args = ap.parse_args()
 
-    result = run_bench(samples=args.samples, rows=args.rows)
+    result = run_bench(samples=args.samples, rows=args.rows, enforce_min_samples=True)
     text = json.dumps(result, ensure_ascii=False, indent=2)
     print(text)
     if args.out:

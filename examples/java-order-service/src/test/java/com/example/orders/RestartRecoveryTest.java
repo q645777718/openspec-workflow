@@ -50,15 +50,18 @@ class RestartRecoveryTest {
     void restartKeepsStateAndAppliesOnce() throws Exception {
         Path db = tempDir.resolve("restart-db");
         String eventId = "evt-restart-1";
+        // Same consumer group across both contexts: offsets persist in Kafka, so
+        // the restarted instance only sees the newly produced duplicate.
+        String group = "restart-" + UUID.randomUUID();
 
-        try (ConfigurableApplicationContext ctx = start(db, null, UUID.randomUUID().toString())) {
+        try (ConfigurableApplicationContext ctx = start(db, null, group)) {
             ctx.getBean(OrderRepository.class).insert("ORD-RS", "T-A", "PENDING", 1);
             TestKafka.send(TestKafka.template(brokers), "order.status.events", 0, "ORD-RS",
                     new OrderEvent(eventId, "ORD-RS", "PAID", 2));
             awaitStatus(ctx, "ORD-RS", "PAID");
         }
 
-        try (ConfigurableApplicationContext ctx = start(db, null, UUID.randomUUID().toString())) {
+        try (ConfigurableApplicationContext ctx = start(db, null, group)) {
             OrderRepository orders = ctx.getBean(OrderRepository.class);
             assertThat(orders.find("ORD-RS").status()).isEqualTo("PAID");
 
@@ -124,13 +127,17 @@ class RestartRecoveryTest {
         props.put("app.interceptor.enabled", interceptor == null ? "true" : "false");
 
         SpringApplicationBuilder builder = new SpringApplicationBuilder(OrderServiceApplication.class)
-                .web(WebApplicationType.NONE)
-                .properties(props);
+                .web(WebApplicationType.NONE);
         if (interceptor != null) {
             builder.initializers(ctx -> ctx.getBeanFactory()
                     .registerSingleton("testApplyInterceptor", interceptor));
         }
-        return builder.run();
+        // Command-line args have higher precedence than application.yml, so the
+        // per-test file database and consumer group really take effect here.
+        String[] args = props.entrySet().stream()
+                .map(e -> "--" + e.getKey() + "=" + e.getValue())
+                .toArray(String[]::new);
+        return builder.run(args);
     }
 
     /** 第一次写后注入失败，使事务回滚；重投时放行。 */

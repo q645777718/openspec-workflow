@@ -54,8 +54,9 @@ class IntentEvidenceTest(unittest.TestCase):
             os.unlink(path)
 
     def test_leakage_detects_injected_token(self):
-        key = json.load(open(os.path.join(ROOT, "eval", "intent", "key", "answer-key.json"),
-                            encoding="utf-8"))
+        with open(os.path.join(ROOT, "eval", "intent", "key", "answer-key.json"),
+                  encoding="utf-8") as fh:
+            key = json.load(fh)
         with tempfile.TemporaryDirectory() as tmp:
             src = os.path.join(ROOT, "eval", "intent", "blind")
             for fn in os.listdir(src):
@@ -70,12 +71,53 @@ class IntentEvidenceTest(unittest.TestCase):
 
     def test_known_miss_before_fail_after_pass(self):
         runs = os.path.join(ROOT, "eval", "intent", "runs")
-        before = json.load(open(os.path.join(runs, "known-miss-before.json"), encoding="utf-8"))
-        after = json.load(open(os.path.join(runs, "known-miss-after.json"), encoding="utf-8"))
+        with open(os.path.join(runs, "known-miss-before.json"), encoding="utf-8") as fh:
+            before = json.load(fh)
+        with open(os.path.join(runs, "known-miss-after.json"), encoding="utf-8") as fh:
+            after = json.load(fh)
         self.assertEqual(before["verdict"], "FAIL")
         self.assertEqual(after["verdict"], "PASS")
         proc = run([sys.executable, RUNNER, "retest", "known-miss"])
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+
+class ClaimCheckFailClosedTest(unittest.TestCase):
+    """B- samples for _te_claim_problems: each fail-closed branch must fire."""
+
+    def _problems(self, strategy_text, files=None):
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import verify  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as tmp:
+            if strategy_text is not None:
+                with open(os.path.join(tmp, "test-strategy.md"), "w", encoding="utf-8") as fh:
+                    fh.write(strategy_text)
+            for rel in (files or []):
+                path = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                open(path, "w", encoding="utf-8").close()
+            return verify._te_claim_problems(ROOT, tmp, "t")
+
+    HEADER = "## 4. 非功能测试范围\n\n| 类别 | 是否适用 | 状态 | 范围与方法 |\n|---|---|---|---|\n"
+
+    def test_missing_strategy(self):
+        self.assertTrue(self._problems(None))
+
+    def test_missing_section(self):
+        self.assertTrue(self._problems("# no section\n"))
+
+    def test_missing_evidence_path(self):
+        text = self.HEADER + "| 性能 | 是 | 已执行 | 证据 evidence/nope.txt |\n"
+        self.assertTrue(self._problems(text))
+
+    def test_empty_evidence_file(self):
+        text = self.HEADER + "| 性能 | 是 | 已执行 | 证据 evidence/empty.txt |\n"
+        self.assertTrue(self._problems(text, files=["evidence/empty.txt"]))
+
+    def test_bench_requires_20_samples(self):
+        sys.path.insert(0, os.path.join(ROOT, "examples", "order_export"))
+        from order_export_bench import run_bench
+        with self.assertRaises(ValueError):
+            run_bench(samples=3, rows=1000, enforce_min_samples=True)
 
 
 class JavaEvidenceTest(unittest.TestCase):
@@ -91,6 +133,7 @@ class JavaEvidenceTest(unittest.TestCase):
                 shutil.copy2(os.path.join(real, name), os.path.join(tmp, name))
             with open(os.path.join(tmp, "impact-applyEvent.txt"), "w", encoding="utf-8") as fh:
                 fh.write("Impact of changing \"applyEvent\"\n\n"
+                         "src/main/java/com/example/orders/service/OrderStatusService.java\n"
                          "src/main/java/com/example/orders/domain/NotInDiff.java\n")
             proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh")],
                        env={"CODEGRAPH_EVIDENCE_DIR": tmp})

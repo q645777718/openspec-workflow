@@ -33,7 +33,7 @@
 
 | 类别 | 是否适用 | 状态 | 范围与方法 / 证据或理由 |
 |------|----------|------|--------------------------|
-| 性能（参考实现 100k） | 是 | 已执行 | 20 样本 P95：`python3 scripts/order-export-bench.py --samples 20`；证据 `evidence/perf/order-export-100k.json` |
+| 性能（参考实现 100k） | 是 | 已执行 | 20 样本 P95：`python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json`；证据 `evidence/perf/order-export-100k.json` |
 | 安全（PII / 审计） | 否 | N/A | 本 change 的 Java 切片无 PII/认证面；狗粮样例侧已执行（CL-04，`evidence/dogfood/tests-out.txt`），不并入本 change 范围 |
 | a11y | 否 | N/A | 本 change 无界面 |
 | 契约（Kafka 事件四字段） | 是 | 已执行 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest test`（真实 broker 序列化/消费）；证据 `evidence/java/integration-tests.txt` |

@@ -1,18 +1,18 @@
-$ python3 scripts/order-export-bench.py --samples 3 --max-p95 0.000001 --out ""
+$ python3 scripts/order-export-bench.py --samples 3 --max-p95 0.000001
 
-P95=0.187456s samples=3 rows=100000 max_p95=1e-06s => FAIL
+P95=0.198354s samples=3 rows=100000 max_p95=1e-06s => FAIL
 {
   "rows": 100000,
   "samples": 3,
   "csv_bytes": 5377941,
-  "min_seconds": 0.174667,
-  "p50_seconds": 0.180841,
-  "p95_seconds": 0.187456,
-  "max_seconds": 0.187456,
+  "min_seconds": 0.18998,
+  "p50_seconds": 0.19409,
+  "p95_seconds": 0.198354,
+  "max_seconds": 0.198354,
   "durations_seconds": [
-    0.187456,
-    0.180841,
-    0.174667
+    0.198354,
+    0.18998,
+    0.19409
   ],
   "env": {
     "python": "3.14.0",

@@ -2,7 +2,7 @@
 
 **Change**: `acceptance-gap-closure`
 **CodeGraph 版本**: 1.6.2（`scripts/codegraph.pin`）
-**索引**: 20 files / 274 nodes / 378 edges（`evidence/codegraph/status.txt`）
+**索引**: 20 files / 274 nodes / 379 edges（`evidence/codegraph/status.txt`）
 
 ## 决策 1：事务边界放在 service，ack 放在 consumer
 

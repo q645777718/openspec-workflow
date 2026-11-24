@@ -45,14 +45,19 @@ public class OrderStatusService {
             return ApplyResult.DUPLICATE;
         }
         if (event.version() <= current.version()) {
+            if (!processed.tryInsert(event.eventId(), event.orderId())) {
+                return ApplyResult.DUPLICATE;
+            }
             audit.rejected(event, "stale_version");
-            processed.tryInsert(event.eventId(), event.orderId());
             return ApplyResult.REJECTED_STALE;
         }
         orders.updateStatus(event.orderId(), event.statusEnum().name(), event.version());
         audit.applied(event);
         interceptor.afterStateWrite(event, current);
-        processed.tryInsert(event.eventId(), event.orderId());
+        if (!processed.tryInsert(event.eventId(), event.orderId())) {
+            // Lost an idempotency race: roll the transaction back instead of double-applying.
+            throw new IllegalStateException("duplicate event marker: " + event.eventId());
+        }
         return ApplyResult.APPLIED;
     }
 }

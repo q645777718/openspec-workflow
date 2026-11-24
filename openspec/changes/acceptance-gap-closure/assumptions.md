@@ -13,5 +13,5 @@
 | A4 | 当前会话模型可代表 intent Pre-Pass 执行者 | 用户决策 D2 | 通过率仅对该模型与提示词成立 | 报告注明模型与提示词哈希 | pm | open | 2026-12-31 |
 | A5 | CodeGraph 1.6.2 可离线索引 Java 仓库 | CLI 1.6.2 且语言列表含 Java | 结构证据降级 blocked，需兜底命令 | `evidence/codegraph/status.txt`（20 files / 274 nodes） | architect | validated | 2026-12-01 |
 | A6 | 归档 `prd-input.md` 的原始需求可独立理解且不含后续答案 | 归档文件检查 | 盲测输入需人工重写 | `evidence/intent/runner.txt`（泄漏 0 命中） | pm | validated | 2026-12-01 |
-| A7 | 100k 参考实现基准在本机 P95 远低于 30s（不会因负载误判） | 纯内存 CSV 生成 | 基准可能 flaky | `evidence/perf/order-export-100k.json`（P95=0.187231s） | testing | validated | 2026-12-01 |
+| A7 | 100k 参考实现基准在本机 P95 远低于 30s（不会因负载误判） | 纯内存 CSV 生成 | 基准可能 flaky | `evidence/perf/order-export-100k.json`（P95=0.208598s） | testing | validated | 2026-12-01 |
 | A8 | 归档文档不可变（不重写历史）不影响活文档指导性 | 用户决策 D3 | 读者可能仍读归档旧值 | 归档勘误文件 | writer | validated | 2026-12-31 |

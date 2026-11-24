@@ -103,7 +103,7 @@
 | 触发？ | 是（新基础设施 Kafka/H2；跨进程事件；模块边界） |
 | 查询 | `OrderStatusService`、`OrderEventConsumer`、`applyEvent` |
 | 命令 | `codegraph init examples/java-order-service -y`；`codegraph explore "order status event consumer"`；`codegraph callers applyEvent`；`codegraph impact applyEvent` |
-| 摘要 | 索引 20 files / 274 nodes / 373 edges；`callers applyEvent` = 5（含 `onMessage`）；`callees` = 8（含 findForUpdate/updateStatus/applied/rejected/tryInsert）；`impact` = 3 files / 6 symbols。原始输出见 `evidence/codegraph/` |
+| 摘要 | 索引 20 files / 274 nodes / 379 edges；`callers applyEvent` = 5（含 `onMessage`）；`callees` = 8（含 findForUpdate/updateStatus/applied/rejected/tryInsert）；`impact` = 3 files / 6 symbols。原始输出见 `evidence/codegraph/` |
 | 对设计的含义 | 确认 entry → service → repository → consumer 的边；若 impact 集缺 diff 文件则回 §4 调 seam |
 
 ## 7. API / Contract Changes
@@ -122,12 +122,15 @@
 ```sql
 CREATE TABLE orders (order_id VARCHAR PRIMARY KEY, tenant_id VARCHAR NOT NULL,
   status VARCHAR NOT NULL, version INT NOT NULL, updated_at TIMESTAMP NOT NULL);
-CREATE TABLE processed_events (event_id VARCHAR PRIMARY KEY, processed_at TIMESTAMP NOT NULL);
+CREATE TABLE processed_events (event_id VARCHAR PRIMARY KEY, order_id VARCHAR NOT NULL,
+  processed_at TIMESTAMP NOT NULL);
 CREATE TABLE audit (id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id VARCHAR NOT NULL,
   action VARCHAR NOT NULL, detail VARCHAR, created_at TIMESTAMP NOT NULL);
+CREATE TABLE delivery_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, event_id VARCHAR NOT NULL,
+  order_id VARCHAR NOT NULL, received_at TIMESTAMP NOT NULL);
 ```
 
-幂等：`processed_events.event_id` 主键；状态写：`UPDATE ... WHERE version < :incoming`；审计只追加。
+幂等：`processed_events.event_id` 主键；状态写的版本判定在服务层（Java 守卫），`UPDATE` 本身不带版本谓词；审计只追加。`delivery_log` 只作为「每次投递都记录」的测试哨兵与可观测点，不参与业务判定，无生产保留策略。
 
 **持久化适用？** 是。
 
@@ -183,10 +186,10 @@ CREATE TABLE audit (id BIGINT AUTO_INCREMENT PRIMARY KEY, order_id VARCHAR NOT N
 
 | 步 | 输入 | 处理 / 不变量 | 输出 | 失败分支 |
 |----|------|----------------|------|----------|
-| 1 | Kafka 事件 {eventId, orderId, status, version} | 校验字段完整；进事务 | 待处理 | 反序列化失败 → 审计 + 不 ack 前记录 |
+| 1 | Kafka 事件 {eventId, orderId, status, version} | 校验字段完整；进事务 | 待处理 | 反序列化失败 → 错误处理器重试 3 次后跳过并记错误日志；无审计/DLQ（planned，见 claims-ledger） |
 | 2 | 同上 | 插入 processed_events；主键冲突即重复 | 首次/重复判定 | 重复 → 跳过并 ack |
 | 3 | 首次事件 | 读取当前 version；`incoming <= current` 则拒绝 | 应用或拒绝 | 乱序 → 审计 rejected + ack |
-| 4 | 应用事件 | 更新 orders；追加 success 审计 | 最终状态 | 异常 → 事务回滚 → 不 ack → 重投 |
+| 4 | 应用事件 | 先记 delivery_log（每次投递）；更新 orders；追加 success 审计；写幂等标记 | 最终状态 | 异常 → 事务回滚 → 不 ack → 重投 |
 | 5 | 测试断言（仓储读回） | 只读 orders | 状态记录 | 不存在 → 空 |
 
 ## 15. 设计期探针（可选）

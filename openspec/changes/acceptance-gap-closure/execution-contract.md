@@ -172,6 +172,7 @@
   - `openspec/changes/acceptance-gap-closure/evidence/mutation/version-guard.txt`
   - `openspec/changes/acceptance-gap-closure/evidence/mutation/idempotency.txt`
   - `openspec/changes/acceptance-gap-closure/evidence/mutation/transaction.txt`
+  - `openspec/changes/acceptance-gap-closure/evidence/mutation/idempotency-integration.txt`
 - **AS refs**: AS-JIE-3, AS-JIE-4
 - **Acceptance criteria**:
   - [ ] 四条变异均使对应测试失败
