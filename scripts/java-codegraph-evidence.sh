@@ -5,7 +5,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 project="examples/java-order-service"
-out="$root/openspec/changes/acceptance-gap-closure/evidence/codegraph"
+out="$root/openspec/changes/archive/2026-11-24-acceptance-gap-closure/evidence/codegraph"
 mkdir -p "$out"
 
 expected="$(sed -n 's/^version=//p' "$root/scripts/codegraph.pin")"

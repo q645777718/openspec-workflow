@@ -7,8 +7,11 @@ change=acceptance-gap-closure
 | gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |
 |---------|-----------|---------------|------|------|---------|--------|----------|
 | G2 | specs/** + execution-contract + design + acceptance-samples + equivalence-inventory + acceptance-attack-list + human-brief + constituent-depth + selection-matrix + architecture + test-strategy + requirement-trace + architecture-fitness | 0a99055e032f | return | 微调回流 | 1 | 2026-11-24T14:50+0800 | false |
-| G0 | CONTEXT.md + docs/adr/*.md + clarify.md + assumptions.md + open-questions.md | d574d470b61a | pass | — | 1 | 2026-11-24T15:52+0800 | true |
 | G2 | specs/** + execution-contract + design + acceptance-samples + equivalence-inventory + acceptance-attack-list + human-brief + constituent-depth + selection-matrix + architecture + test-strategy + requirement-trace + architecture-fitness | 74b701c8b1a8 | pass | — | 6 | 2026-11-24T15:53+0800 | true |
+| G0 | CONTEXT.md + docs/adr/*.md + clarify.md + assumptions.md + open-questions.md | 3e69ccf1eefb | pass | — | 2 | 2026-11-24T16:36+0800 | true |
+| G2 | specs/** + execution-contract + design + acceptance-samples + equivalence-inventory + acceptance-attack-list + human-brief + constituent-depth + selection-matrix + architecture + test-strategy + requirement-trace + architecture-fitness | d7f94be3c22f | pass | — | 7 | 2026-11-24T16:37+0800 | true |
+| G3 | specs/** + execution-contract + evidence/**（+ 契约落地并集） | c57903ae49af | pass | — | 1 | 2026-11-24T16:40+0800 | true |
+| G4 | 实现产物集 + 规约集（契约落地并集） | 35d9056b807a | pass | — | 1 | 2026-11-24T16:40+0800 | true |
 
 ## 进度
 

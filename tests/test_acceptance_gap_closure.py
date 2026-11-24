@@ -18,7 +18,8 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RUNNER = os.path.join(ROOT, "eval", "intent", "runner", "intent_eval.py")
-EVIDENCE = os.path.join(ROOT, "openspec", "changes", "acceptance-gap-closure", "evidence")
+EVIDENCE = os.path.join(ROOT, "openspec", "changes", "archive",
+                        "2026-11-24-acceptance-gap-closure", "evidence")
 
 
 def run(cmd, cwd=ROOT, env=None):
@@ -173,7 +174,12 @@ class ClaimsEvidenceTest(unittest.TestCase):
     def test_test_evidence_strict_passes(self):
         proc = run([sys.executable, os.path.join(ROOT, "scripts", "verify.py"),
                     "test-evidence", "--strict"])
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        # While the change is active this must be PASS (exit 0). After archiving
+        # there is no active change, so SKIP (exit 2) is the correct outcome;
+        # FAIL (exit 1) is never acceptable.
+        self.assertIn(proc.returncode, (0, 2), proc.stdout + proc.stderr)
+        if proc.returncode == 2:
+            self.assertIn("SKIP", proc.stdout)
 
     def test_acceptance_artifacts_present(self):
         expected = [
@@ -185,8 +191,8 @@ class ClaimsEvidenceTest(unittest.TestCase):
             os.path.join(EVIDENCE, "java", "restart-tests.txt"),
             os.path.join(EVIDENCE, "perf", "order-export-100k.json"),
             os.path.join(EVIDENCE, "test-results.md"),
-            os.path.join(ROOT, "openspec", "changes", "acceptance-gap-closure",
-                         "acceptance-report.md"),
+            os.path.join(ROOT, "openspec", "changes", "archive",
+                         "2026-11-24-acceptance-gap-closure", "acceptance-report.md"),
         ]
         missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) == 0]
         self.assertEqual(missing, [])

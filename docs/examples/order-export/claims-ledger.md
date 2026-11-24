@@ -6,12 +6,12 @@
 - `verified` 必须给**可复跑命令 + 实际输出/证据文件**；
 - `N/A` 必须给理由；
 - `planned` 必须给 owner 与触发条件，**不得**计为已验证；
-- 归档 change 的历史声明以 `openspec/changes/acceptance-gap-closure/evidence/archive-errata/2026-11-24-order-export-dogfood.md` 为准（归档原文不改）。
+- 归档 change 的历史声明以 `openspec/changes/archive/2026-11-24-acceptance-gap-closure/evidence/archive-errata/2026-11-24-order-export-dogfood.md` 为准（归档原文不改）。
 
 | ID | 声明 | 状态 | 证据 / 理由 | Owner | 日期 |
 |----|------|------|-------------|-------|------|
 | CL-01 | 20 个 unittest 全绿 | verified | `PYTHONPATH=examples/order_export python3 -m unittest discover -s examples/order_export/tests -v` → `Ran 20 tests ... OK`（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
-| CL-02 | 100k 参考实现 P95 ≤ 30s | verified | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` → samples=20, P50=0.195704s, P95=0.208598s, max=0.209417s（`evidence/perf/order-export-100k.json`） | testing-integration | 2026-11-24 |
+| CL-02 | 100k 参考实现 P95 ≤ 30s | verified | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/archive/2026-11-24-acceptance-gap-closure/evidence/perf/order-export-100k.json` → samples=20, P50=0.195704s, P95=0.208598s, max=0.209417s（`evidence/perf/order-export-100k.json`） | testing-integration | 2026-11-24 |
 | CL-03 | 定向变异（去掉版本守卫）被抓 | verified | `python3 scripts/dogfood-order-export-mutation.py` → `MUTATION CAUGHT`（`evidence/dogfood/mutation-out.txt`） | testing-integration | 2026-11-24 |
 | CL-04 | 租户隔离 / PII / 公式注入 | verified | `... -k pii` / `-k formula` / `-k filter` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |
 | CL-05 | 容量 100k / 100001 边界 | verified | `... -k capacity_boundary` / `-k row_cap` → OK（`evidence/dogfood/tests-out.txt`） | testing-integration | 2026-11-24 |

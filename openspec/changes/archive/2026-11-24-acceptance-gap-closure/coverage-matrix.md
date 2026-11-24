@@ -28,4 +28,4 @@
 | REQ-8 | INV-9 | 负：planned 计为通过 → selftest 抓住 | T-TER-03 | L2 | `python3 scripts/verify.py selftest`；owner=testing-integration；处置=selftest 负样本 | gap |
 | REQ-8 | INV-9 | 正：`test-evidence --strict` 绿 | T-TER-04 | L2 | `python3 scripts/verify.py test-evidence --strict` → PASS | passing |
 | REQ-9 | — | 负：有 FAIL 仍写 all pass → 不成立 | T-AGC-01 | L3 | 验收报告逐项三态 + 分组汇总；owner=testing-integration；处置=报告核对 | gap |
-| REQ-9 | — | 正：五项运行产物落盘 | T-AGC-02 | L3 | 产物落盘后由 `test_acceptance_artifacts_present` 核对；owner=testing-integration；处置=证据未齐前保持 gap | gap |
+| REQ-9 | — | 正：五项运行产物落盘 | T-AGC-02 | L3 | `... ClaimsEvidenceTest.test_acceptance_artifacts_present -v` → OK | passing |

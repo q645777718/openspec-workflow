@@ -3,7 +3,7 @@ test_empty_evidence_file (tests.test_acceptance_gap_closure.ClaimCheckFailClosed
 test_missing_evidence_path (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_evidence_path) ... ok
 test_missing_section (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_section) ... ok
 test_missing_strategy (tests.test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_strategy) ... ok
-test_acceptance_artifacts_present (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present) ... FAIL
+test_acceptance_artifacts_present (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present) ... ok
 test_claims_ledger_backed (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_claims_ledger_backed) ... ok
 test_test_evidence_strict_passes (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_test_evidence_strict_passes) ... ok
 test_intent_rejects_empty_row (tests.test_acceptance_gap_closure.IntentEvidenceTest.test_intent_rejects_empty_row) ... ok
@@ -14,25 +14,7 @@ test_impact_diff_detects_missing_file (tests.test_acceptance_gap_closure.JavaEvi
 test_impact_diff_reconciles (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_reconciles) ... ok
 test_trait_check_recorded (tests.test_acceptance_gap_closure.JavaEvidenceTest.test_trait_check_recorded) ... ok
 
-======================================================================
-FAIL: test_acceptance_artifacts_present (tests.test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present)
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/mjl/Documents/project/openspec-workflow/tests/test_acceptance_gap_closure.py", line 192, in test_acceptance_artifacts_present
-    self.assertEqual(missing, [])
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
-AssertionError: Lists differ: ['/Users/mjl/Documents/project/openspec-wo[297 chars].md'] != []
+Ran 15 tests in 0.578s
 
-First list contains 3 additional elements.
-First extra element 0:
-'/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/evidence/verify-all.txt'
-
-+ []
-- ['/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/evidence/verify-all.txt',
--  '/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/evidence/verify-selftest.txt',
--  '/Users/mjl/Documents/project/openspec-workflow/openspec/changes/acceptance-gap-closure/acceptance-report.md']
-
-----------------------------------------------------------------------
-Ran 15 tests in 0.651s
-
-FAILED (failures=1)
+OK

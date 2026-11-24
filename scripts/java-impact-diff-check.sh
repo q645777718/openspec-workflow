@@ -5,7 +5,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 project="examples/java-order-service"
-ev="${CODEGRAPH_EVIDENCE_DIR:-$root/openspec/changes/acceptance-gap-closure/evidence/codegraph}"
+ev="${CODEGRAPH_EVIDENCE_DIR:-$root/openspec/changes/archive/2026-11-24-acceptance-gap-closure/evidence/codegraph}"
 base="${1:-master}"
 
 for f in impact-applyEvent.txt callers-applyEvent.txt callees-applyEvent.txt explore.txt; do

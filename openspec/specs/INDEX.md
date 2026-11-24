@@ -22,6 +22,7 @@
 | `sdd-spec-acceleration` | `openspec/changes/archive/sdd-spec-acceleration/` | 2026-10-22 | **1**（`spec-acceleration`） | 0 | 0 | **无** | 已同步（补登记） |
 | `sdd-agent-delivery-chain` | `openspec/changes/archive/sdd-agent-delivery-chain/` | 2026-10-22 | **1**（`agent-delivery-chain`） | 0 | 0 | **无** | 已同步 |
 | `implementation-depth-adjudication` | `openspec/changes/archive/2026-11-16-implementation-depth-adjudication/` | 2026-11-16 | **1**（`implementation-depth`） | **1**（`gate-quality` R10） | 0 | **无** | 已同步 |
+| `acceptance-gap-closure` | `openspec/changes/archive/2026-11-24-acceptance-gap-closure/` | 2026-11-24 | **2**（`intent-blind-evaluation` / `java-integration-evidence`） | **2**（`test-effectiveness-and-readability` R7/R8；`order-export` R9） | 0 | **无** | 已同步 |
 
 本次（`implementation-handoff-actions-redo`）为 **D 归档收口**：无新增 capability；原 #20 保留；嵌套污染已隔离；原 D 遗留已登记。commands 40/40；**未**改上游 implement 技能。
 
@@ -100,7 +101,10 @@
 | 22 | `fault-derivation` | `openspec/specs/fault-derivation/spec.md` | `synced` | `topology-fault-derivation` | `276edc8ede54` |
 | 23 | `order-export` | `openspec/specs/order-export/spec.md` | `synced` | `order-export-dogfood` | `325509c41355` |
 | 24 | `verify-json-summary` | `openspec/specs/verify-json-summary/spec.md` | `synced` | `verify-json-summary` → **`verify-summary-not-evaluated`**（overall/segments + 退出码 0/1/2） | `e584c9f28adc` |
+| 25 | `intent-blind-evaluation` | `openspec/specs/intent-blind-evaluation/spec.md` | `synced` | `acceptance-gap-closure` | `d693d3217143` |
+| 26 | `java-integration-evidence` | `openspec/specs/java-integration-evidence/spec.md` | `synced` | `acceptance-gap-closure` | `5731473462e4` |
 
+> 同步后指纹更新：`test-effectiveness-and-readability`=`f346373f6ce6`（新增 R7/R8）· `order-export`=`325509c41355`（R9 已并入）。
 > 同步后指纹更新：`doc-config-governance`=`f9d761715503` · `gate-quality`=`add7352f7a34` · `criterion-reachability`=`6ebae886caa7` · `human-readable-layer`=`640e6a56ab26`（以本表登记时为准）。  
 > `verify-honesty` sha256 前 12 位 = `c705ae4c1171`；`capability-completeness` sha256 前 12 位 = `2edddf11ad14`（R7 presence 增补后复算；direct landing，非 archive）。
 > `requirement-ambiguity-mapping` sha256 前 12 位 = `315ed32ff8de`（sync-fix 收口后复算）。

@@ -13,4 +13,4 @@
 | REQ-6 | design §7/§9 | T08 | AS-TER-1 / `test_claims_ledger_backed` | `docs/examples/order-export/claims-ledger.md` | verified |
 | REQ-7 | design §2 | T09 | AS-OE-1 / `test_perf_100k_p95_under_30s` | `evidence/perf/order-export-100k.json` | verified |
 | REQ-8 | design §7；ADR-0009 | T10 | AS-TER-2 / `test_test_evidence_strict_passes` | `evidence/gates/test-evidence.txt` | verified |
-| REQ-9 | design §12/§14 | T10 | AS-AGC-1 / `test_acceptance_artifacts_present` | `acceptance-report.md` + `evidence/verify-all.txt` | mapped |
+| REQ-9 | design §12/§14 | T10 | AS-AGC-1 / `test_acceptance_artifacts_present` | `acceptance-report.md` + `evidence/verify-all.txt` | verified |

@@ -48,7 +48,7 @@
 | QAS-1 幂等 | 同一 eventId 重复投递 | 只生效一次 | 状态变更次数 =1；processed 行 =1 | 唯一约束 + 插入成功才应用 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest#duplicateDeliveryAppliedOnce test` |
 | QAS-2 乱序 | v3 后到 v1 | 保持 v3，拒绝审计 +1 | 最终状态 + 拒绝计数 | 版本单调守卫 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest#outOfOrderKeepsNewerStatus test` |
 | QAS-3 恢复 | 处理中失败/重启 | 重投后恰好一次 | 副作用计数 | 事务 + 手动 ack + 重试 | `mvn -B -Dtest=RestartRecoveryTest test` |
-| QAS-4 性能 | 100k 行导出 | P95 ≤ 30s（参考实现） | 20 样本 P95 | 单遍生成 | `python3 scripts/order-export-bench.py` |
+| QAS-4 性能 | 100k 行导出 | P95 ≤ 30s（参考实现） | 20 样本 P95 | 单遍生成 | `python3 scripts/order-export-bench.py --samples 20 --out openspec/changes/acceptance-gap-closure/evidence/perf/order-export-100k.json` |
 | QAS-5 评测完整性 | 评分表有空格 | runner 拒绝统计 | 空缺行数 =0 | 完备校验 | `python3 eval/intent/runner/intent_eval.py validate` |
 
 ## 3. Candidate Options and Trade-offs
@@ -187,7 +187,7 @@ CREATE TABLE delivery_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, event_id VARCHA
 | 步 | 输入 | 处理 / 不变量 | 输出 | 失败分支 |
 |----|------|----------------|------|----------|
 | 1 | Kafka 事件 {eventId, orderId, status, version} | 校验字段完整；进事务 | 待处理 | 反序列化失败 → 错误处理器重试 3 次后跳过并记错误日志；无审计/DLQ（planned，见 claims-ledger） |
-| 2 | 同上 | 行锁后查 processed_events 是否已存在；marker 最后写 | 首次/重复判定 | 重复 → 跳过并 ack |
+| 2 | 同上 | 行锁后查 processed_events 是否已存在；应用分支的 marker 最后写（stale 分支先写 marker 再审计） | 首次/重复判定 | 重复 → 跳过并 ack |
 | 3 | 首次事件 | 读取当前 version；`incoming <= current` 则拒绝 | 应用或拒绝 | 乱序 → 审计 rejected + ack |
 | 4 | 应用事件 | 先记 delivery_log（每次投递）；更新 orders；追加 success 审计；写幂等标记 | 最终状态 | 异常 → 事务回滚 → 不 ack → 重投 |
 | 5 | 测试断言（仓储读回） | 只读 orders | 状态记录 | 不存在 → 空 |

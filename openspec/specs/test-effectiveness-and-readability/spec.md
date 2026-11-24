@@ -39,6 +39,29 @@ status: spec'd
 
 校验器**必须**提供测试证据检查与质量度量检查，纳入全部检查清单与业务门禁分段；执行文档命令表与规则文档 advisory 覆盖**必须**声明二者。量具自证**必须**覆盖正样本与关键负样本（无匹配明细、实现态全计划、缺静态检查行、已通过占位证据）。
 
+### R7 测试声明 ↔ 证据对账
+
+测试策略的非功能适用性声明**必须**与证据对账：声明为「是/适用」的行**必须**指向覆盖矩阵中状态为已通过的测试标识，或指向存在的证据文件；**禁止**在「是/适用」行内同时写 `planned`/`N/A`（矛盾）。声明为 `N/A` **必须**给理由；声明为 `planned` **必须**给负责人与触发条件。活动 change 缺测试策略或缺「非功能测试范围」节时，对账不可评估，须记录问题。
+
+#### Scenario: 是 + planned
+
+- **WHEN** 适用性列写「是」而方法列写 `planned`
+- **THEN** 校验器判定矛盾并失败
+
+#### Scenario: 证据路径不存在或为空
+
+- **WHEN** 声明引用的证据文件不存在或为空
+- **THEN** 校验器失败并指出路径
+
+### R8 未执行项不计已验证
+
+未执行项**不得**进入「已验证」集合；`planned` / `N/A` **不得**被计为通过。
+
+#### Scenario: planned 计为通过
+
+- **WHEN** 汇总把 `planned` 行计作通过
+- **THEN** 违反 R8
+
 ## Acceptance Criteria
 
 - **AC1**：合规测试结果记录通过测试证据检查；已通过无匹配 + 升严 ⇒ 失败。
@@ -46,6 +69,7 @@ status: spec'd
 - **AC3**：缺固定度量行或仅占位命令 + 升严 ⇒ 失败；整表不适用且有理由 ⇒ 可通过。
 - **AC4**：命令表含两检查名；selftest 绿。
 - **AC5**：规则变更 DoD 含运行时副本同步条。
+- **AC6**：声明「是 + planned/N/A」判矛盾；缺测试策略/缺节/缺证据/空证据均可见。
 
 ## Implementation Notes
 
@@ -68,10 +92,12 @@ status: spec'd
 | TE-R4-1 | 固定度量行与命令结果 | 命令执行（质量度量检查） | 合规或合法 N/A；违例升严失败 | Phase 3 / 量具自证 | fatal |
 | TE-R5-1 | 审查模板含质量度量节 | 模板存在性 | 节存在 | Phase 2 / 质检 | fatal |
 | TE-R6-1 | 接线与 selftest | 命令表 + selftest | 差集空；selftest 绿 | Phase 3 / 量具自证 | fatal |
+| TE-R7-1 | 声明与证据对账 | 命令执行（测试证据检查） | 矛盾/缺文件/空证据即失败 | Phase 3 / testing-integration | fatal |
+| TE-R8-1 | 未执行不计已验证 | 命令执行 + 审阅 | planned/N-A 不计通过 | Phase 3 / testing-integration | fatal |
 
 ## Definition of Done
 
-- [ ] R1–R6 均有实现落点；Validation Matrix 每条 Requirement ≥ 1 行 fatal
+- [ ] R1–R8 均有实现落点；Validation Matrix 每条 Requirement ≥ 1 行 fatal
 - [ ] 双向样本覆盖本 change 新增或被修改验证项
 - [ ] 两检查已接入全部检查清单、命令表与规则文档 advisory 覆盖
 - [ ] 量具自证绿
