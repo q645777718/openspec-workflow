@@ -1,0 +1,67 @@
+{
+  "B01": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B02": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B03": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B04": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B05": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B06": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B07": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B08": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B09": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B10": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B11": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B12": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  },
+  "B13": {
+    "model": "deepseek-flash (ZCode fresh subagent; generic config, no overrides)",
+    "prompt_sha256": "5dd76ef464af69764d1baecb664fab42cc86ff0a002f91183fd8a19ccb249b2f",
+    "revision": "8efc28e"
+  }
+}

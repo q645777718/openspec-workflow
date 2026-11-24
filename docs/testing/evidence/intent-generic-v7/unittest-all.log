@@ -1,0 +1,37 @@
+test_bench_requires_20_samples (test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_bench_requires_20_samples) ... ok
+test_empty_evidence_file (test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_empty_evidence_file) ... ok
+test_missing_evidence_path (test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_evidence_path) ... ok
+test_missing_section (test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_section) ... ok
+test_missing_strategy (test_acceptance_gap_closure.ClaimCheckFailClosedTest.test_missing_strategy) ... ok
+test_acceptance_artifacts_present (test_acceptance_gap_closure.ClaimsEvidenceTest.test_acceptance_artifacts_present) ... ok
+test_claims_ledger_backed (test_acceptance_gap_closure.ClaimsEvidenceTest.test_claims_ledger_backed) ... ok
+test_test_evidence_strict_passes (test_acceptance_gap_closure.ClaimsEvidenceTest.test_test_evidence_strict_passes) ... ok
+test_intent_rejects_empty_row (test_acceptance_gap_closure.IntentEvidenceTest.test_intent_rejects_empty_row) ... ok
+test_intent_runner_complete (test_acceptance_gap_closure.IntentEvidenceTest.test_intent_runner_complete) ... ok
+test_known_miss_before_fail_after_pass (test_acceptance_gap_closure.IntentEvidenceTest.test_known_miss_before_fail_after_pass) ... ok
+test_leakage_detects_injected_token (test_acceptance_gap_closure.IntentEvidenceTest.test_leakage_detects_injected_token) ... ok
+test_impact_diff_detects_missing_file (test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_detects_missing_file) ... ok
+test_impact_diff_reconciles (test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_reconciles) ... ok
+test_trait_check_recorded (test_acceptance_gap_closure.JavaEvidenceTest.test_trait_check_recorded) ... ok
+test_asset_good_output_is_covered (test_intent_decision_guard.DecisionGapScanTest.test_asset_good_output_is_covered) ... ok
+test_asset_requirement_triggers_generic_dimensions (test_intent_decision_guard.DecisionGapScanTest.test_asset_requirement_triggers_generic_dimensions) ... ok
+test_asset_shallow_output_is_gap (test_intent_decision_guard.DecisionGapScanTest.test_asset_shallow_output_is_gap) ... ok
+test_async_event_requirement_triggers_order_dimensions (test_intent_decision_guard.DecisionGapScanTest.test_async_event_requirement_triggers_order_dimensions) ... ok
+test_async_event_shallow_output_is_gap (test_intent_decision_guard.DecisionGapScanTest.test_async_event_shallow_output_is_gap) ... ok
+test_cli_scan_and_audit (test_intent_decision_guard.DecisionGapScanTest.test_cli_scan_and_audit) ... ok
+test_dimensions_have_fact_sources_and_valid_kind (test_intent_decision_guard.DecisionGapScanTest.test_dimensions_have_fact_sources_and_valid_kind) ... ok
+test_repo_backed_na_is_accepted (test_intent_decision_guard.DecisionGapScanTest.test_repo_backed_na_is_accepted) ... ok
+test_stage_clear_ownership_does_not_force_question (test_intent_decision_guard.DecisionGapScanTest.test_stage_clear_ownership_does_not_force_question) ... ok
+test_stage_cross_pollution_without_evidence_is_gap (test_intent_decision_guard.DecisionGapScanTest.test_stage_cross_pollution_without_evidence_is_gap) ... ok
+test_stage_good_output_is_covered (test_intent_decision_guard.DecisionGapScanTest.test_stage_good_output_is_covered) ... ok
+test_stage_negative_ui_requirement_is_not_applicable (test_intent_decision_guard.DecisionGapScanTest.test_stage_negative_ui_requirement_is_not_applicable) ... ok
+test_stage_requirement_triggers_generic_dimensions (test_intent_decision_guard.DecisionGapScanTest.test_stage_requirement_triggers_generic_dimensions) ... ok
+test_stage_shallow_output_is_gap (test_intent_decision_guard.DecisionGapScanTest.test_stage_shallow_output_is_gap) ... ok
+test_sync_crud_and_plain_export_do_not_trigger_event_questions (test_intent_decision_guard.DecisionGapScanTest.test_sync_crud_and_plain_export_do_not_trigger_event_questions) ... ok
+test_template_is_generic_and_has_no_case_ids (test_intent_decision_guard.DecisionGapScanTest.test_template_is_generic_and_has_no_case_ids) ... ok
+test_unrelated_ui_requirement_is_not_applicable (test_intent_decision_guard.DecisionGapScanTest.test_unrelated_ui_requirement_is_not_applicable) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.405s
+
+OK

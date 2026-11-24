@@ -1,0 +1,175 @@
+{
+  "B01": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B02": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B03": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B04": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B05": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B06": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B07": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B08": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B09": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B10": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B11": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B12": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "B13": {
+    "model": "deepseek-flash (ZCode fresh subagent; prepare v2 + repo overrides)",
+    "prompt_sha256": "6d6e784064959d51bb6227b3c8017ad3e6ec6fcfa25ddb5e6b2bbbefa4b7cd00",
+    "revision": "d3c88d3"
+  },
+  "L01": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L02": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L03": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L04": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L05": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L06": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L07": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L08": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L09": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L10": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L11": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L12": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L13": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L14": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L15": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L16": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L17": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  },
+  "L18": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "mode": "scripted-conformance"
+  }
+}
