@@ -1,0 +1,7 @@
+$ python3 scripts/verify.py test-evidence --strict
+  ✅ test-evidence: PASS
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+exit=0

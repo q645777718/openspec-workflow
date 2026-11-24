@@ -129,12 +129,13 @@ def cmd_check_leakage(args):
     return 0
 
 
-def parse_scorecard():
-    if not os.path.isfile(SCORECARD_PATH):
+def parse_scorecard(path=None):
+    path = path or SCORECARD_PATH
+    if not os.path.isfile(path):
         fail("缺 scorecard.md")
         return {}
     rows = {}
-    with open(SCORECARD_PATH, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         for ln in fh:
             s = ln.strip()
             if not s.startswith("|"):
@@ -209,7 +210,7 @@ def summarize(cases, rows, label):
 
 def cmd_validate(args):
     cases, _ = suite_cases(args.suite)
-    rows = parse_scorecard()
+    rows = parse_scorecard(getattr(args, "scorecard", None))
     manifest = load_manifest()
     validate_rows(cases, rows, manifest)
     return summarize(cases, rows, f"validate[{args.suite}]")
@@ -217,7 +218,7 @@ def cmd_validate(args):
 
 def cmd_stats(args):
     cases, _ = suite_cases(args.suite)
-    rows = parse_scorecard()
+    rows = parse_scorecard(getattr(args, "scorecard", None))
     manifest = load_manifest()
     validate_rows(cases, rows, manifest)
     return summarize(cases, rows, f"stats[{args.suite}]")
@@ -248,6 +249,8 @@ def main():
         p = sub.add_parser(name)
         if name in ("prepare", "validate", "stats"):
             p.add_argument("--suite", choices=("blind", "legacy", "all"), default="all")
+        if name in ("validate", "stats"):
+            p.add_argument("--scorecard", default=None)
         if name == "retest":
             p.add_argument("case", nargs="?", default="known-miss")
         p.set_defaults(fn=fn)

@@ -33,14 +33,16 @@
 
 | 类别 | 是否适用 | 状态 | 范围与方法 / 证据或理由 |
 |------|----------|------|--------------------------|
-| 性能 | 是 | 已执行 | 参考实现 100k、20 样本 P95；`python3 scripts/order-export-bench.py --samples 20`；证据 `evidence/perf/` |
-| 安全 | 是 | 已执行 | 示例无认证；仅断言无 PII 与审计不写正文（沿用狗粮 T-PII/T-AUDIT）；证据 `evidence/dogfood/` |
+| 性能（参考实现 100k） | 是 | 已执行 | 20 样本 P95：`python3 scripts/order-export-bench.py --samples 20`；证据 `evidence/perf/order-export-100k.json` |
+| 安全（PII / 审计 / 公式注入） | 是 | 已执行 | `PYTHONPATH=examples/order_export python3 -m unittest discover -s examples/order_export/tests -k pii` / `-k audit` / `-k formula`；证据 `evidence/dogfood/tests-out.txt` |
 | a11y | 否 | N/A | 本 change 无界面 |
-| 契约 | 是 | 已执行 | Kafka 事件契约（四字段）由集成测试断言；HTTP/OpenAPI 契约 planned（无 HTTP 层） |
-| 故障注入 | 是 | 已执行 | 重复/乱序/重启/回滚；`mvn -B -Dtest=...`；证据 `evidence/java/` |
+| 契约（Kafka 事件四字段） | 是 | 已执行 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest test`（真实 broker 序列化/消费）；证据 `evidence/java/integration-tests.txt` |
+| 契约（HTTP / OpenAPI） | 否 | planned | 本 change 不交付 HTTP 层；owner=testing-integration；触发条件=接入 Export API/BFF 时补 OpenAPI 契约测试 |
+| 故障注入（重复 / 乱序） | 是 | 已执行 | `mvn -B -Dtest=OrderEventConsumerIntegrationTest test`；证据 `evidence/java/integration-tests.txt` |
+| 故障注入（重启 / 回滚） | 是 | 已执行 | `mvn -B -Dtest=RestartRecoveryTest test`；证据 `evidence/java/restart-tests.txt` |
+| 故障注入（副本超时 / 客户端断连） | 否 | N/A | 真实 Java 切片无只读副本与 HTTP 流式响应；服务端场景 planned（见 claims-ledger） |
 
-> 「契约」行的 Kafka 部分已执行、HTTP 部分 planned；见 `claims-ledger` 逐项状态。
-> **禁止**把 planned 写成「是」；校验器对「是 + planned」判矛盾。
+> **禁止**把 planned 写成「是」；校验器对「是 + planned/N/A」判矛盾。
 
 ## 4′. 结构性风险 → 用例 → 断言（故障推导）
 

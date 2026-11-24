@@ -5058,11 +5058,63 @@ def _parse_test_results(text):
     return False, detail, notes, problems
 
 
+_TE_CLAIM_STATUSES = ("已执行", "N/A", "planned")
+_TE_CMD_RE = re.compile(r"`[^`]+`")
+_TE_EVID_RE = re.compile(r"(?:openspec/changes/[^\s`|]+|evidence/[^\s`|]+)")
+
+
+def _te_claim_problems(root, change_dir, name):
+    """Test-strategy claim reconciliation: executed needs a command, N/A needs a
+    reason, planned needs owner+trigger, and "applicable=yes" may not coexist
+    with planned/N/A (that is the contradiction that hid unrun claims)."""
+    path = os.path.join(change_dir, "test-strategy.md")
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    sec = _h2_section(text, "非功能测试范围")
+    if sec is None:
+        return []
+    rows = _md_data_rows(sec, skip_first_cells={"类别"})
+    out = []
+    for r in rows:
+        if len(r) < 4:
+            continue
+        cat, appl = (r[0] or "").strip(), (r[1] or "").strip()
+        status, method = (r[2] or "").strip(), (r[3] or "").strip()
+        if not cat or cat == "类别":
+            continue
+        if status not in _TE_CLAIM_STATUSES:
+            out.append(f"{name}/test-strategy.md：{cat} 状态 {status!r} 越域（已执行 / N/A / planned）")
+            continue
+        if "是" in appl and status in ("N/A", "planned"):
+            out.append(f"{name}/test-strategy.md：{cat} 适用=是 但状态={status} ⇒ 声明与证据矛盾")
+            continue
+        if status == "已执行":
+            if not _TE_CMD_RE.search(method):
+                refs = _TE_EVID_RE.findall(method)
+                exists = any(
+                    os.path.exists(os.path.join(root, ref))
+                    or os.path.exists(os.path.join(change_dir, ref))
+                    for ref in refs
+                )
+                if not exists:
+                    out.append(f"{name}/test-strategy.md：{cat} 标已执行但无命令且无存在的证据文件")
+        elif status == "N/A":
+            if len(method) < 6 or method.upper().startswith("N/A"):
+                out.append(f"{name}/test-strategy.md：{cat} 标 N/A 但缺理由")
+        else:
+            if "owner" not in method.lower() or "触发" not in method:
+                out.append(f"{name}/test-strategy.md：{cat} 标 planned 但缺 owner/触发条件")
+    return out
+
+
 def check_test_evidence(root, cfg, report):
     """coverage passing ↔ test-results；仅 type=test 可 matching；汇总计数须为整数。"""
     problems, notes, found_tr, found_cov = [], [], 0, 0
     for d in change_dirs(root):
         name = os.path.basename(d)
+        problems.extend(_te_claim_problems(root, d, name))
         tr_path = next(
             (p for p in (
                 os.path.join(d, "evidence", "test-results.md"),
@@ -6516,6 +6568,15 @@ def selftest(src_root: str, cfg: dict) -> bool:
 | T-X | pass | test | selftest |
 """)
 
+        def _te_claim_contradiction(d):
+            p = os.path.join(d, "openspec/changes", CC_CHANGE, "test-strategy.md")
+            with open(p, encoding="utf-8") as fh:
+                text = fh.read()
+            text = text.replace("| 性能（参考实现 100k） | 是 | 已执行 |",
+                                "| 性能（参考实现 100k） | 是 | planned | owner=x；触发=y |")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(text)
+
         def _te_static_as_passing(d):
             p = os.path.join(d, "openspec/changes", CC_CHANGE, "evidence", "coverage-matrix.md")
             with open(p, encoding="utf-8") as fh:
@@ -6559,6 +6620,8 @@ def selftest(src_root: str, cfg: dict) -> bool:
                  "test-evidence", _te_non_numeric_pass),
                 ("static-check 冒充 passing 测试 → test-evidence strict FAIL",
                  "test-evidence", _te_static_as_passing),
+                ("声明「是 + planned」→ test-evidence strict FAIL",
+                 "test-evidence", _te_claim_contradiction),
         ):
             _cc_case(label, expect, mut, strict=True)
 
