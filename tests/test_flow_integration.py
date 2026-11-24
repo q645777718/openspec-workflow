@@ -16,6 +16,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 import verify as V  # noqa: E402
+import flow_gate as FG  # noqa: E402
 DEMO = os.path.join(ROOT, "docs", "testing", "evidence", "risk-profile-demo")
 TASK_DEMO = os.path.join(ROOT, "docs", "testing", "evidence", "task-graph-demo")
 
@@ -203,39 +204,156 @@ class TargetCtlTests(unittest.TestCase):
 
 
 class BaselineGateTests(unittest.TestCase):
-    def _set_baselines(self, change, target):
+    def _make_target(self):
+        tmp = tempfile.mkdtemp(prefix="flow-baseline-")
+        change = os.path.join(tmp, "openspec", "changes", "light-demo")
+        shutil.copytree(DEMO, change)
+        os.makedirs(os.path.join(tmp, "pkg"), exist_ok=True)
+        with open(os.path.join(tmp, "pkg", "a.py"), "w", encoding="utf-8") as fh:
+            fh.write("VALUE = 1\n")
+        contract = os.path.join(change, "execution-contract.md")
+        with open(contract, "a", encoding="utf-8") as fh:
+            fh.write("\n**落地文件集**:\n  - `pkg/a.py`\n")
+        return tmp, change
+
+    def _set_baselines(self, change, target, gate_ids=("G0", "G2", "G3", "G4", "G5")):
         paths = V.load_gate_paths(ROOT)
         pad = os.path.join(change, "workpad.md")
         with open(pad, encoding="utf-8") as fh:
             lines = fh.read().splitlines()
+        updated = []
         for i, line in enumerate(lines):
             if not line.strip().startswith("| G"):
                 continue
             cells = line.split("|")
             gid = cells[1].strip()
-            if gid not in ("G0", "G2", "G3"):
+            if gid not in gate_ids:
                 continue
             rels = V.gate_files(paths, gid, "light-demo", target)
             if not rels:
                 continue
             cells[3] = f" {V.aggregate(rels, target)} "
             lines[i] = "|".join(cells)
+            updated.append(gid)
         with open(pad, "w", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
+        return updated
 
-    def test_done_fails_when_baseline_is_stale(self):
-        tmp = tempfile.mkdtemp(prefix="flow-baseline-")
+    def _archive(self, target):
+        archive = os.path.join(target, "openspec", "changes", "archive", "light-demo")
+        os.makedirs(archive, exist_ok=True)
+        with open(os.path.join(archive, "archive-report.md"), "w", encoding="utf-8") as fh:
+            fh.write("# archive report\n")
+        return archive
+
+    def test_g4_hash_match_passes(self):
+        tmp, change = self._make_target()
         try:
-            change = os.path.join(tmp, "openspec", "changes", "light-demo")
-            shutil.copytree(DEMO, change)
-            self._set_baselines(change, tmp)
+            self._set_baselines(change, tmp, ("G0", "G2", "G3", "G4"))
             self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
-            self.assertEqual(run(["done", "--change-dir", change, "--repo", tmp]).returncode, 0)
-            with open(os.path.join(change, "design.md"), "a", encoding="utf-8") as fh:
-                fh.write("\n晚到的改动\n")
+            proc = run(["done", "--change-dir", change, "--repo", tmp])
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("G4", proc.stdout)
+            self.assertIn("一致", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_g4_hash_stale_fails(self):
+        tmp, change = self._make_target()
+        try:
+            self._set_baselines(change, tmp, ("G0", "G2", "G3", "G4"))
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            with open(os.path.join(tmp, "pkg", "a.py"), "a", encoding="utf-8") as fh:
+                fh.write("# late change\n")
             proc = run(["done", "--change-dir", change, "--repo", tmp])
             self.assertEqual(proc.returncode, 1)
-            self.assertIn("baseline-hash", proc.stdout)
+            self.assertIn("G4: baseline-hash", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_g4_unrecomputable_is_not_evaluated(self):
+        tmp, change = self._make_target()
+        try:
+            os.remove(os.path.join(tmp, "pkg", "a.py"))
+            self._set_baselines(change, tmp, ("G0", "G2", "G3"))
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            proc = run(["done", "--change-dir", change, "--repo", tmp])
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("G4: 不可复算", proc.stdout)
+            self.assertNotIn("PASS: done", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_g5_unrecomputable_is_not_evaluated(self):
+        tmp, change = self._make_target()
+        try:
+            self._set_baselines(change, tmp, ("G0", "G2", "G3", "G4"))
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            proc = run(["archived", "--change-dir", change])
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("G5: 不可复算", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_g5_with_archive_evidence_passes(self):
+        tmp, change = self._make_target()
+        try:
+            self._archive(tmp)
+            self._set_baselines(change, tmp)
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            proc = run(["archived", "--change-dir", change])
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("G5", proc.stdout)
+            self.assertIn("一致", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fail_wins_over_not_evaluated(self):
+        tmp, change = self._make_target()
+        try:
+            os.remove(os.path.join(tmp, "pkg", "a.py"))
+            self._set_baselines(change, tmp, ("G0", "G2", "G3"))
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            with open(os.path.join(change, "design.md"), "a", encoding="utf-8") as fh:
+                fh.write("\nlate design change\n")
+            proc = run(["done", "--change-dir", change, "--repo", tmp])
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("G2: baseline-hash", proc.stdout)
+            self.assertIn("G4: 不可复算", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_na_rule_with_reason_is_accepted(self):
+        tmp = tempfile.mkdtemp(prefix="flow-na-")
+        try:
+            root = os.path.join(tmp, "workflow")
+            os.makedirs(os.path.join(root, "openspec"), exist_ok=True)
+            with open(os.path.join(root, "openspec", "config.yaml"), "w", encoding="utf-8") as fh:
+                fh.write("gates:\n  G4:\n    stage: test\n    grade: fatal\n"
+                         "    artifacts: x\n    na_rule: \"仅纯文档变更可 N/A（配置声明）\"\n")
+            change = os.path.join(tmp, "openspec", "changes", "c")
+            os.makedirs(change, exist_ok=True)
+            with open(os.path.join(change, "workpad.md"), "w", encoding="utf-8") as fh:
+                fh.write("| gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |\n"
+                         "|---|---|---|---|---|---|---|---|\n"
+                         "| G4 | N/A: 纯文档变更，无实现产物 | aaaaaaaaaaaa | pass | — | 1 | t | true |\n")
+            failures, ne, notes = FG.baseline_evaluate(change, ["G4"], workflow_root=root, repo_root=tmp)
+            self.assertEqual(failures, [])
+            self.assertEqual(ne, [])
+            self.assertTrue(any("N/A 接受" in n for n in notes))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_done_fails_when_g2_baseline_is_stale(self):
+        tmp, change = self._make_target()
+        try:
+            self._set_baselines(change, tmp, ("G0", "G2", "G3", "G4"))
+            self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
+            with open(os.path.join(change, "design.md"), "a", encoding="utf-8") as fh:
+                fh.write("\nlate design change\n")
+            proc = run(["done", "--change-dir", change, "--repo", tmp])
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("G2: baseline-hash", proc.stdout)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

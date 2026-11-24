@@ -193,6 +193,9 @@ gates:
     stage: Phase 5 归档
     grade: fatal
     artifacts: 归档目录内容清单 + 同步结果
+    # 归档动作完成后，被审产物集 = 归档目录内容；使 G5 可复算（此前无 paths，flow_gate 只能报不可复算）。
+    paths:
+      - openspec/changes/archive/{name}/**
     phase_timeout: 20
   GA:
     stage: 架构体检（独立流程）
@@ -216,8 +219,10 @@ gates:
       - docs/glossary.md
     phase_timeout: 无硬超时
   # Phase 1 不单设门禁：其验收由 G2 承担；Phase 1 只有阶段预算（60 min，不是门禁条目）。
-  # 无 `paths` 的门禁（G4 / G5 / GA）⇒ **不可复算**：G4 依赖契约落地实现集；G5 按归档动作生成；
-  #   GA 路径不固定。G3 已声明 paths（+ 落地并集），可复算。校验器对无 paths 者报"不可复算"，**不判失败**。
+  # G4 无 `paths` ⇒ 依赖契约『落地文件集』动态复算；契约缺失/为空 ⇒ 不可复算。
+  # G5 已声明归档目录 paths；归档目录缺失 ⇒ 不可复算。
+  # GA 路径不固定。verify.py 对不可复算只报"不可复算"（独立检查器语义）；
+  # flow_gate 对**必需门禁**遇到不可复算 ⇒ NOT EVALUATED，不得 PASS。
 
 skills:
   # 本段只声明「各阶段引用的技能目录名」；名字必须与技能库目录一致，由 preflight 在派发前核对。

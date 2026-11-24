@@ -46,6 +46,6 @@
 python3 scripts/ext_selftest.py                     # 扩展量具自证（好样本过 / 坏样本抓）
 python3 scripts/e2e_flow_demo.py                    # 临时目标仓 E2E：轻量 + 多任务隔离 + 汇合
 python3 -m unittest tests.test_workflow_ext -v      # 扩展单测（53 项）
-python3 -m unittest tests.test_flow_integration -v  # 入口集成（12 项）
+python3 -m unittest tests.test_flow_integration -v  # 入口集成（19 项）
 python3 scripts/ci_check.py --config .openspec-ci.json
 ```

@@ -1,10 +1,5 @@
-# runtime narrow sync 2026-11-24T14:50:55Z
+# runtime narrow sync (tri-state gate fix) 2026-11-24T15:06:05Z
 backup=/tmp/openspec-runtime-backup-20261124-224736.tgz
-
-$ wc -c ~/.zcode/skills/sdd/SKILL.md ~/.cursor/skills/sdd/SKILL.md
-   13952 /Users/amireux/.zcode/skills/sdd/SKILL.md
-   13952 /Users/amireux/.cursor/skills/sdd/SKILL.md
-   27904 total
 
 $ python3 scripts/verify.py copies
   ✅ copies: PASS
@@ -58,9 +53,23 @@ $ python3 scripts/doctor.py --json
 PASS
   · 规则集 revision = 0f40d84ceb43
 
-$ installed flow_gate start (temp light change)
+# installed flow_gate positive G4/G5 sample
 PASS: start
   · 风险档位 = light（计算 light）
   · 规则包已加载：['core', 'phase-0']；27441 tokens（approx:cjk+ascii/4）
-  · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp.165HpiK7o0/openspec/changes/light-rt/.flow/route.json
-exit=0
+  · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp.uw1Dspe9Oj/openspec/changes/positive/.flow/route.json
+PASS: done
+  · 必需门禁（tier=light，done）= ['G0', 'G2', 'G3', 'G4']
+  · 门禁基准: G0: baseline-hash ac03c616b6d5 与当前产物一致
+  · 门禁基准: G2: baseline-hash 18ae4020877d 与当前产物一致
+  · 门禁基准: G3: baseline-hash b7412baf606e 与当前产物一致
+  · 门禁基准: G4: baseline-hash 79fad4bab1d2 与当前产物一致
+  · 规则包已加载：['core', 'phase-4']
+PASS: archived
+  · 必需门禁（tier=light，archived）= ['G0', 'G2', 'G3', 'G4', 'G5']
+  · 门禁基准: G0: baseline-hash ac03c616b6d5 与当前产物一致
+  · 门禁基准: G2: baseline-hash 18ae4020877d 与当前产物一致
+  · 门禁基准: G3: baseline-hash b7412baf606e 与当前产物一致
+  · 门禁基准: G4: baseline-hash 79fad4bab1d2 与当前产物一致
+  · 门禁基准: G5: baseline-hash 88af7fe2272b 与当前产物一致
+  · 规则包已加载：['core', 'phase-5']

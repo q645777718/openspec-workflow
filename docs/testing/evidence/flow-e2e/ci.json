@@ -26,7 +26,7 @@
       "command": "/Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py selftest --root /Users/amireux/Documents/project/openspec-workflow",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 27.06,
+      "duration_s": 27.51,
       "summary": "✅ selftest 抓住：coverage 空 N/A 理由 → FAIL",
       "stderr_tail": "",
       "required": true
@@ -37,9 +37,9 @@
       "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 2.23,
+      "duration_s": 3.09,
       "summary": "OK",
-      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 97 tests in 2.170s\n\nOK",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 104 tests in 3.024s\n\nOK",
       "required": true
     },
     {
@@ -48,7 +48,7 @@
       "command": "python3 scripts/ext_selftest.py",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 0.28,
+      "duration_s": 0.27,
       "summary": "ext_selftest: PASS",
       "stderr_tail": "",
       "required": true
@@ -59,7 +59,7 @@
       "command": "python3 scripts/rules_pack.py measure --json",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 0.07,
+      "duration_s": 0.06,
       "summary": "JSON output (65 lines)",
       "stderr_tail": "",
       "required": true
@@ -136,7 +136,7 @@
       "command": "cd examples/order_export && python3 -m unittest discover -s tests -p 'test_*.py'",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 3.68,
+      "duration_s": 3.54,
       "summary": "1/1 项目命令通过",
       "required": true
     },
@@ -146,7 +146,7 @@
       "command": "bash scripts/java-kafka-local.sh",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 19.16,
+      "duration_s": 18.13,
       "summary": "See docs/testing/java-kafka-local.md for prerequisites and the exact test matrix.",
       "stderr_tail": "Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
       "required": false
@@ -157,7 +157,7 @@
       "command": "python3 eval/collaboration/runner/collab_eval.py check",
       "status": "PASS",
       "exit_code": 0,
-      "duration_s": 0.03,
+      "duration_s": 0.02,
       "summary": "PASS: 对照实验记录结构（3 组）",
       "stderr_tail": "",
       "required": false

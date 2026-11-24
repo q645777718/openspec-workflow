@@ -16,7 +16,7 @@
 |---|------|--------|----------|
 | 1 | `python3 scripts/verify.py all` | **2** | `PASS=18 FAIL=0 SKIP=21`；「OpenSpec 产物齐全」= pass；「业务门禁通过」= NOT EVALUATED（0 项适用；21 SKIP，因无活动 change） |
 | 2 | `python3 scripts/verify.py selftest` | **0** | 全部坏样本被抓（含 summary 空组、coverage N/A、fault-derivation 等） |
-| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 97 tests … OK`（基线 32 + 新增 65） |
+| 3 | `python3 -m unittest discover -s tests -p 'test_*.py'` | **0** | `Ran 104 tests … OK`（基线 32 + 新增 72） |
 | 4 | `cd examples/order_export && python3 -m unittest discover -s tests …` | **0** | `Ran 20 tests … OK`（含 100k 行 P95 < 30s） |
 | 5 | `intent_eval.py check-leakage` | **0** | 13 个盲测输入，命中 0 |
 | 6 | `intent_eval.py validate --suite blind` | **0** | 13/13 PASS；漏检 0；无依据新增 0；可自答 0 |
@@ -28,7 +28,7 @@
 | 12 | `bash scripts/java-kafka-local.sh` | **0** | 6 个测试类共 13 项，Failures/Errors/Skipped 均 0（重复投递/乱序/双实例/重平衡/重启/回滚） |
 | 13 | `python3 scripts/ext_selftest.py` | **0** | risk-profile / task-graph / rules-packs 自证全 PASS |
 | 14 | `python3 scripts/doctor.py` | **0** | Python/git/文件/revision/挂载全 PASS；`tiktoken`、`docker` 未评估（可选） |
-| 15 | `python3 scripts/ci_check.py --config .openspec-ci.json` | **2** | 12 项 PASS；`verify-all`、`intent-holdout-model`、`collab-harness` = NOT EVALUATED（预期，见下） |
+| 15 | `python3 scripts/ci_check.py --config .openspec-ci.json` | **2** | 13 项 PASS；`verify-all`、`intent-holdout-model` = NOT EVALUATED（预期，见下） |
 | 16 | `python3 scripts/rules_pack.py verify` | **0** | 锚点/文件/技能/专家/门禁/核心不变量/无重复节/体积下降全 PASS |
 | 17 | `python3 scripts/risk_profile.py selftest` | **0** | 10 个正反例（light/standard/high、硬信号、未知证据、占位证据、影响面超限） |
 | 18 | `python3 scripts/task_graph.py selftest` | **0** | 8 个正反例（环、ready、写集冲突、伪并行、隔离/串行混跑、只读写集、状态链） |
@@ -101,11 +101,11 @@
 
 - 第二轮（缺陷审计）后：修复 G5 归档前置、archived 分支、doctor 未授权判定、CI optional FAIL、
   CI strict 误加 selftest、业务仓 `workflow-verify`、worktree 前缀、隔离/串行混跑、单任务整体审查、
-  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试 97 项，CI 13 PASS/2 NE/0 FAIL。
+  风险证据正则、workpad 门禁表定位、holdout manifest、指标分母等；测试 104 项，CI 13 PASS/2 NE/0 FAIL。
 - 第三轮（验收失败修复）：`Result` 状态改为单调升级（FAIL > NOT EVALUATED > SKIP > PASS）；
   stale 副本 + 宿主未安装 ⇒ `NOT EVALUATED`，不再被 `SKIP` 覆盖。
 - 第四轮（入口接线）：`flow_gate` 接入 `/sdd`；`targetctl` 目标仓 init/upgrade；
-  `new_change` 脚手架；临时目标仓 E2E 跑通轻量与两任务隔离汇合；测试 97 项；
+  `new_change` 脚手架；临时目标仓 E2E 跑通轻量与两任务隔离汇合；测试 104 项；
   盲测与单/多 Agent 效果对比仍为 NOT EVALUATED。见
   [`acceptance-report-flow-integration.md`](acceptance-report-flow-integration.md)。
 

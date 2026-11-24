@@ -1,0 +1,255 @@
+E2E base = /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target init
+  Initialized empty Git repository in /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.git/
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target config user.name e2e
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target config user.email e2e@example.invalid
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target add -A
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target commit -m init
+   create mode 100644 pkg/__init__.py
+   create mode 100644 pkg/a/__init__.py
+   create mode 100644 pkg/a/value.py
+   create mode 100644 pkg/b/__init__.py
+   create mode 100644 pkg/b/value.py
+   create mode 100644 tests/__init__.py
+   create mode 100644 tests/test_a.py
+   create mode 100644 tests/test_b.py
+  exit=0
+
+=== TARGET INIT ===
+
+$ /Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/targetctl.py init --target /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: init /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target → /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow（161 files, version=2.1.0 revision=0f40d84ceb43）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/targetctl.py check --target /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --json
+    "status": "PASS",
+    "version": "2.1.0",
+    "source_revision": "0f40d84ceb43",
+    "missing": [],
+    "modified": [],
+    "extra": [],
+    "errors": []
+  }
+  exit=0
+
+=== LIGHT CHANGE ===
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py start --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --phase 0
+  PASS: start
+    · 风险档位 = light（计算 light）
+    · 规则包已加载：['core', 'phase-0']；27441 tokens（approx:cjk+ascii/4）
+    · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo/.flow/route.json
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --phase 1
+  PASS: phase-1
+    · 规则包已加载：['core', 'phase-1']；32488 tokens（approx:cjk+ascii/4）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --phase 2
+  PASS: phase-2
+    · 规则包已加载：['core', 'phase-2']；21996 tokens（approx:cjk+ascii/4）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --phase 3
+  PASS: phase-3
+    · 规则包已加载：['core', 'phase-3']；32135 tokens（approx:cjk+ascii/4）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --phase 4
+  PASS: phase-4
+    · 规则包已加载：['core', 'phase-4']；22825 tokens（approx:cjk+ascii/4）
+  exit=0
+  baselines: G0=bd17d1b15387, G2=08d99131df5b, G3=9cad37a8db7b
+  EXPECTED: light 演示没有契约落地文件集（G4）与归档目录（G5）⇒ done/archived 必须 NOT EVALUATED
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py done --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  NOT EVALUATED: done
+    · 必需门禁（tier=light，done）= ['G0', 'G2', 'G3', 'G4']
+    · 门禁基准: G0: baseline-hash bd17d1b15387 与当前产物一致
+    · 门禁基准: G2: baseline-hash 08d99131df5b 与当前产物一致
+    · 门禁基准: G3: baseline-hash 9cad37a8db7b 与当前产物一致
+    ◻ 门禁基准: G4: 不可复算（缺产物/配置/契约落地集），且无合法 N/A 理由与规则依据
+    · 规则包已加载：['core', 'phase-4']
+  exit=2
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py archived --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/light-demo
+  NOT EVALUATED: archived
+    · 必需门禁（tier=light，archived）= ['G0', 'G2', 'G3', 'G4', 'G5']
+    · 门禁基准: G0: baseline-hash bd17d1b15387 与当前产物一致
+    · 门禁基准: G2: baseline-hash 08d99131df5b 与当前产物一致
+    · 门禁基准: G3: baseline-hash 9cad37a8db7b 与当前产物一致
+    ◻ 门禁基准: G4: 不可复算（缺产物/配置/契约落地集），且无合法 N/A 理由与规则依据
+    ◻ 门禁基准: G5: 不可复算（缺产物/配置/契约落地集），且无合法 N/A 理由与规则依据
+    · 规则包已加载：['core', 'phase-5']
+  exit=2
+
+=== STANDARD MULTI-TASK CHANGE ===
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py start --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --phase 0
+  PASS: start
+    · 风险档位 = standard（计算 standard）
+    · 软信号 2 ≥ 阈值 2
+    · 规则包已加载：['core', 'phase-0']；27441 tokens（approx:cjk+ascii/4）
+    · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo/.flow/route.json
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --phase 3 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: phase-3
+    · 规则包已加载：['core', 'phase-3']；32135 tokens（approx:cjk+ascii/4）
+    · 任务图 preflight PASS（DAG/写集/状态链）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py dispatch --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --task T01 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: dispatch-T01
+    · 可派发：owner=engineering-backend-architect mode=isolated_parallel
+    · 写集：['pkg/a/']
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py dispatch --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --task T02 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  FAIL: dispatch-T02
+    ✗ T02 依赖未完成：['T01']
+  exit=1
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh create --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --task T01 --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 --base HEAD
+  task=T01 base=HEAD path=/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01
+  HEAD is now at 563a661 init
+  OK: 只在该 worktree 内修改分配给 T01 的写集；完成后先跑本票测试。
+  写集检查：scripts/worktree_iso.sh check --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 --allow '<write_set>'
+  Preparing worktree (new branch 'iso/T01-1795532882')
+  exit=0
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh check --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 --allow pkg/a/,tests/test_1.py
+  改动文件：
+    pkg/a/value.py
+  OK: 所有改动都在声明的写集内
+  exit=0
+
+$ python3 -m unittest tests.test_a
+  .
+  ----------------------------------------------------------------------
+  Ran 1 test in 0.000s
+  
+  OK
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 add -A
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 commit -m T01 impl
+  [iso/T01-1795532882 6456fff] T01 impl
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  exit=0
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh clean --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01 --confirm
+  将删除 worktree：/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T01（不删除远端分支，不推送）
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target branch -D iso/T01-1795532882
+  Deleted branch iso/T01-1795532882 (was 6456fff).
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py dispatch --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --task T02 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: dispatch-T02
+    · 可派发：owner=engineering-backend-architect mode=isolated_parallel
+    · 写集：['pkg/b/']
+  exit=0
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh create --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --task T02 --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 --base HEAD
+  task=T02 base=HEAD path=/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02
+  HEAD is now at 563a661 init
+  OK: 只在该 worktree 内修改分配给 T02 的写集；完成后先跑本票测试。
+  写集检查：scripts/worktree_iso.sh check --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 --allow '<write_set>'
+  Preparing worktree (new branch 'iso/T02-1795532882')
+  exit=0
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh check --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 --allow pkg/b/,tests/test_2.py
+  改动文件：
+    pkg/b/value.py
+  OK: 所有改动都在声明的写集内
+  exit=0
+
+$ python3 -m unittest tests.test_b
+  .
+  ----------------------------------------------------------------------
+  Ran 1 test in 0.000s
+  
+  OK
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 add -A
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 commit -m T02 impl
+  [iso/T02-1795532882 1ef332a] T02 impl
+   1 file changed, 1 insertion(+), 1 deletion(-)
+  exit=0
+
+$ bash /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/worktree_iso.sh clean --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --path /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02 --confirm
+  将删除 worktree：/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/wt-T02（不删除远端分支，不推送）
+  exit=0
+
+$ git -C /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target branch -D iso/T02-1795532882
+  Deleted branch iso/T02-1795532882 (was 1ef332a).
+  exit=0
+  baselines: G0=203ca8712f7e, G2=ee0f3a7f1f31, G3=f9a6820bfa3e, G4=702ebe8058b0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py task-done --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --task T01 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: task-done-T01
+    · 输出文件/测试证据/双轴评审/workpad 记录均通过
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py task-done --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --task T02 --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: task-done-T02
+    · 输出文件/测试证据/双轴评审/workpad 记录均通过
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py merge --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+  PASS: merge
+    · 受影响测试通过：['python3 -m unittest tests.test_a', 'python3 -m unittest tests.test_b']（日志 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo/.flow/merge-tests.log）
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py done --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo --repo /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target
+    · 受影响测试通过：['python3 -m unittest tests.test_a', 'python3 -m unittest tests.test_b']（日志 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo/.flow/merge-tests.log）
+  PASS: done
+    · 必需门禁（tier=standard，done）= ['G0', 'G2', 'G3', 'G4']
+    · 门禁基准: G0: baseline-hash 203ca8712f7e 与当前产物一致
+    · 门禁基准: G2: baseline-hash ee0f3a7f1f31 与当前产物一致
+    · 门禁基准: G3: baseline-hash f9a6820bfa3e 与当前产物一致
+    · 门禁基准: G4: baseline-hash 702ebe8058b0 与当前产物一致
+    · 规则包已加载：['core', 'phase-4']
+  exit=0
+  archive baselines: G0=203ca8712f7e, G2=ee0f3a7f1f31, G3=f9a6820bfa3e, G4=702ebe8058b0, G5=766910867b85
+
+$ /Users/amireux/yes/bin/python3 /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/.openspec-workflow/scripts/flow_gate.py archived --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target/openspec/changes/multi-demo
+  PASS: archived
+    · 必需门禁（tier=standard，archived）= ['G0', 'G2', 'G3', 'G4', 'G5']
+    · 门禁基准: G0: baseline-hash 203ca8712f7e 与当前产物一致
+    · 门禁基准: G2: baseline-hash ee0f3a7f1f31 与当前产物一致
+    · 门禁基准: G3: baseline-hash f9a6820bfa3e 与当前产物一致
+    · 门禁基准: G4: baseline-hash 702ebe8058b0 与当前产物一致
+    · 门禁基准: G5: baseline-hash 766910867b85 与当前产物一致
+    · 规则包已加载：['core', 'phase-5']
+  exit=0
+
+$ /Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/targetctl.py check --target /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/openspec-e2e-n3i3sn3k/target --json
+    "status": "PASS",
+    "version": "2.1.0",
+    "source_revision": "0f40d84ceb43",
+    "missing": [],
+    "modified": [],
+    "extra": [],
+    "errors": []
+  }
+  exit=0
+
+RESULT=PASS（light done/archived 预期 NOT EVALUATED；standard G4/G5 正例 PASS）

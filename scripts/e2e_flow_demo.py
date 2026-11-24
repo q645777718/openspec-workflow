@@ -88,7 +88,7 @@ def setup_target(base):
 
 
 def recompute_baselines(change_dir, target):
-    """用安装后的 verify.py 复算 G0/G2/G3/G4 的 baseline-hash，写回 workpad。"""
+    """用安装后的 verify.py 复算 G0/G2/G3/G4/G5 的 baseline-hash（能复算才写）。"""
     scripts = os.path.join(target, ".openspec-workflow", "scripts")
     sys.path.insert(0, scripts)
     import verify as V  # noqa: E402
@@ -102,7 +102,7 @@ def recompute_baselines(change_dir, target):
             continue
         cells = line.split("|")
         gid = cells[1].strip()
-        if gid not in ("G0", "G2", "G3", "G4"):
+        if gid not in ("G0", "G2", "G3", "G4", "G5"):
             continue
         rels = V.gate_files(paths, gid, name, target)
         if not rels:
@@ -127,8 +127,11 @@ def light_demo(target):
             label=f"light phase {phase}")
     hashes = recompute_baselines(change, target)
     log("  baselines: " + ", ".join(hashes))
-    run(cmd + ["done", "--change-dir", change, "--repo", target], target, label="light done")
-    run(cmd + ["archived", "--change-dir", change], target, label="light archived")
+    log("  EXPECTED: light 演示没有契约落地文件集（G4）与归档目录（G5）⇒ done/archived 必须 NOT EVALUATED")
+    run(cmd + ["done", "--change-dir", change, "--repo", target], target, expect=2,
+        label="light done expected NOT EVALUATED")
+    run(cmd + ["archived", "--change-dir", change], target, expect=2,
+        label="light archived expected NOT EVALUATED")
     return change
 
 
@@ -161,6 +164,8 @@ def make_standard(target):
     write(os.path.join(change, "architecture.md"), "# Architecture\n\n两个独立模块，无共享状态。\n")
     write(os.path.join(change, "selection-matrix.md"), "# Selection\n\n| 方案 | 结论 |\n|---|---|\n| 直接改两模块 | 采用 |\n")
     write(os.path.join(change, "architecture-fitness.md"), "# Fitness\n\n| QAS | 检查 | 结果 |\n|---|---|---|\n| 可验证 | 分模块测试 | pass |\n")
+    with open(os.path.join(change, "execution-contract.md"), "a", encoding="utf-8") as fh:
+        fh.write("\n**落地文件集**:\n  - `pkg/a/value.py`\n  - `pkg/b/value.py`\n")
     log_path = os.path.join(change, "evidence")
     os.makedirs(log_path, exist_ok=True)
     return change
@@ -341,6 +346,11 @@ def multi_demo(target):
         label="multi task-done T02")
     run(cmd + ["merge", "--change-dir", change, "--repo", target], target, label="multi merge")
     run(cmd + ["done", "--change-dir", change, "--repo", target], target, label="multi done")
+    archive = os.path.join(target, "openspec", "changes", "archive", "multi-demo")
+    write(os.path.join(archive, "archive-report.md"), "# Archive report: multi-demo\n\n同步完成。\n")
+    hashes = recompute_baselines(change, target)
+    log("  archive baselines: " + ", ".join(hashes))
+    run(cmd + ["archived", "--change-dir", change], target, label="multi archived")
     return change
 
 
@@ -361,7 +371,7 @@ def main(argv=None):
     run([sys.executable, os.path.join(ROOT, "scripts", "targetctl.py"), "check", "--target", target,
          "--json"], target, label="target check after")
     status = "PASS" if not FAILS else "FAIL"
-    log(f"\nRESULT={status}")
+    log(f"\nRESULT={status}（light done/archived 预期 NOT EVALUATED；standard G4/G5 正例 PASS）")
     if FAILS:
         for f in FAILS:
             log(f"  - {f}")

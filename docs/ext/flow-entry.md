@@ -58,7 +58,10 @@ python3 scripts/flow_gate.py status --change-dir <dir>
 `baseline-hash`，与 workpad 记录比对：
 
 - 不一致 ⇒ FAIL（门禁 PASS 不是基于当前版本产物）；
-- 配置未声明 `paths` 或产物不存在 ⇒ 报"不可复算"（note，不伪造通过）。
+- 不可复算（缺产物/契约落地集/归档目录）或缺门禁记录行 ⇒ **NOT EVALUATED**，不得返回 PASS；
+- 仅当 `openspec/config.yaml` 的该门禁声明 `na_rule`，且 workpad 行有可核对 `N/A: 理由` 时，
+  才接受 N/A；缺少 paths/文件本身**不会**自动变成 N/A；
+- G4 使用契约『落地文件集』动态复算；G5 使用归档目录 `openspec/changes/archive/{name}/**` 复算。
 
 ## 4.5 创建 change 脚手架
 

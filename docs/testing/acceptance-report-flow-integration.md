@@ -29,11 +29,12 @@ D 因无独立模型调用条件 **NOT EVALUATED**；`/sdd` 已接线，并完�
 - `/sdd` 与 conductor 的「阶段入口硬接线」要求每阶段调用
   `flow_gate.py start/phase`；`start` 写 `.flow/route.json`（tier、G0–G4、archive G5、必需产物）。
 - 轻量演示：`flow_gate start` 输出 `风险档位 = light`，G0–G4 全部保留；`done` 要求 G0–G4；
-  `archived` 才要求 G5。
+  `archived` 才要求 G5。该演示没有契约落地文件集（G4）与归档目录（G5），因此
+  `done/archived` 明确预期为 **NOT EVALUATED**，不计为 PASS。
 - 标准多任务演示：`standard` 路线 + G0–G4 + 专项证据位。
 - 未评估信号：`new_change.py` 生成的脚手架默认全部信号 `未知`，`flow_gate start` 直接 FAIL，
   不允许默认走 light。
-- 证据：[`flow-e2e/run-20261124-223338.log`](evidence/flow-e2e/run-20261124-223338.log) 的 LIGHT/STANDARD 段；
+- 证据：[`flow-e2e/run-20261124-230803.log`](evidence/flow-e2e/run-20261124-230803.log) 的 LIGHT/STANDARD 段；
   单测 `test_scaffold_defaults_to_unknown_and_start_rejects`、
   `test_scaffold_after_assessment_can_start`。
 
@@ -54,8 +55,9 @@ D 因无独立模型调用条件 **NOT EVALUATED**；`/sdd` 已接线，并完�
   workpad 有进度记录。
 - `merge`：全部 done + 整体审查 pass + 重跑受影响 `test_command`；测试失败 ⇒ FAIL；
   测试未执行 ⇒ NOT EVALUATED。
-- `done/archived`：复算 G0/G2/G3/G4（及 G5）`baseline-hash`；不一致 ⇒ FAIL；
-  不可复算 ⇒ note，不伪造通过。
+- `done/archived`：按风险档位取必需门禁（G0/G2/G3/G4；归档加 G5）并复算 `baseline-hash`；
+  不一致 ⇒ FAIL；不可复算/缺记录 ⇒ **NOT EVALUATED**，不得 PASS；仅 config 声明 `na_rule`
+  且 workpad 有可核对 `N/A: 理由` 时才接受 N/A。
 - 证据：单测 `test_task_done_rejects_missing_output`、`test_merge_reruns_tests_and_fails_on_red`、
   `test_done_fails_when_baseline_is_stale`、`test_dispatch_blocks_on_unfinished_dependency`；
   E2E 日志中 T02 依赖未完成 dispatch FAIL、worktree 测试、merge PASS。
@@ -93,7 +95,8 @@ D 因无独立模型调用条件 **NOT EVALUATED**；`/sdd` 已接线，并完�
 - 每个任务记录目标/输入版本/输出/验收/负责人/依赖/写集/测试/状态/阻塞/交接；双轴评审 + 整体审查。
 - **未实现自动 Agent 调度**：宿主没有可靠 Agent 启动/回收接口；只提供可运行状态机、命令入口、
   worktree 与交接流程。不得声称“自动并行”。
-- 证据：E2E 日志第 100–230 行；`docs/ext/multi-agent-tasks.md` §3.5；单测 12 项。
+- 证据：E2E 日志的 STANDARD MULTI-TASK 段（含 G4/G5 哈希一致）；`docs/ext/multi-agent-tasks.md` §3.5；
+  单测 19 项（含 G4/G5 三态）。
 
 ### G. 单 Agent vs 多 Agent 真实效果 —— **EXPLORATORY（已跑 1 次）**
 
@@ -118,11 +121,12 @@ D 因无独立模型调用条件 **NOT EVALUATED**；`/sdd` 已接线，并完�
 
 | 命令 | 退出码 | 结果 |
 |------|--------|------|
-| `python3 -m unittest tests.test_flow_integration -v` | 0 | 12 项 OK |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | **97 项 OK**（原 32 + 新 65） |
-| `python3 scripts/e2e_flow_demo.py` | 0 | 临时目标仓：init + 轻量 + 标准两任务 + 汇合，RESULT=PASS |
+| `python3 -m unittest tests.test_flow_integration -v` | 0 | 19 项 OK |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | **104 项 OK**（原 32 + 新 72） |
+| `python3 scripts/e2e_flow_demo.py` | 0 | 临时目标仓：轻量 done/archived **预期 NE**；标准两任务 + 完整 G4/G5 证据，done/archived PASS |
 | `python3 scripts/targetctl.py init/check`（E2E 内） | 0 | 160 files；version 2.1.0；revision 0f40d84ceb43 |
-| `python3 scripts/flow_gate.py start/phase/done/archived`（E2E 内） | 0 | 规则包 `core+phase-N`；G0/G2/G3 baseline 一致 |
+| `flow_gate start/phase`（E2E 内） | 0 | 规则包 `core+phase-N` |
+| `flow_gate done/archived`（E2E 内） | 0 或 2 | 标准变更 G4/G5 一致 ⇒ PASS；轻量缺 G4/G5 ⇒ NOT EVALUATED |
 | `python3 eval/intent/runner/run_blind.py --suite holdout` | 2 | **NOT EVALUATED**（未设置 `INTENT_MODEL_CMD`） |
 | `python3 eval/collaboration/runner/collab_eval.py check` | 0 | 3 组 exploratory 记录结构 PASS |
 | `python3 eval/collaboration/runner/collab_eval.py compare` | 0 | 3 组 single/multi 对比（小任务 multi 更慢/更贵，无质量收益） |
@@ -131,8 +135,9 @@ D 因无独立模型调用条件 **NOT EVALUATED**；`/sdd` 已接线，并完�
 | `python3 scripts/verify.py all` | 2 | 18 PASS / 0 FAIL / 21 SKIP（无活动 change ⇒ 业务组 NE，预期） |
 | `python3 scripts/ci_check.py --config .openspec-ci.json --json` | 2 | 13 PASS / 0 FAIL / 2 NE（verify-all / holdout） |
 
-证据目录：`docs/testing/evidence/flow-e2e/`（E2E 完整日志、12 项入口测试、97 项全量测试、
-verify all、CI JSON、runtime-sync.log）。
+证据目录：`docs/testing/evidence/flow-e2e/`（E2E 完整日志、19 项入口测试、104 项全量测试、
+verify all、CI JSON、runtime-sync.log）。`RESULT=PASS` 表示**所有预期成立**（含 light 的预期 NE），
+不是所有命令退出 0。
 
 ---
 
@@ -140,7 +145,7 @@ verify all、CI JSON、runtime-sync.log）。
 
 **PASS**：风险 route、规则包加载、未知 phase 拒绝、任务 dispatch/task-done/merge、输出存在性、
 baseline 复算、target init/check/upgrade 冲突/卸载、worktree 写集、E2E 轻量与两任务汇合、
-`/sdd` 接线字符串与 12 项入口单测、运行时窄同步（revision/pinned/安装副本 flow_gate）。
+`/sdd` 接线字符串与 19 项入口单测、运行时窄同步（revision/pinned/安装副本 flow_gate）。
 
 **FAIL**：无（本轮没有保留失败项）。
 
@@ -162,7 +167,7 @@ baseline 复算、target init/check/upgrade 冲突/卸载、worktree 写集、E2
 **E2E**：`scripts/e2e_flow_demo.py`、`docs/testing/evidence/flow-e2e/`。
 **运行时接线**：`runtime-skills/sdd/SKILL.md`、`runtime-skills/workflow-conductor/SKILL.md`。
 **评测**：`eval/intent/runner/run_blind.py`、`eval/collaboration/README.md`。
-**测试**：`tests/test_flow_integration.py`（12 项）、`tests/test_workflow_ext.py`（新增 run_blind NE）。
+**测试**：`tests/test_flow_integration.py`（19 项）、`tests/test_workflow_ext.py`（新增 run_blind NE）。
 **文档**：`docs/ext/flow-entry.md`、`docs/ext/install-and-ci.md`、`docs/ext/risk-profiles.md`、
 `docs/ext/rule-packs.md`、`docs/ext/multi-agent-tasks.md`、`docs/ext/README.md`、`eval/intent/README.md`。
 

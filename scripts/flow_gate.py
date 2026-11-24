@@ -146,30 +146,117 @@ def load_rules(change_dir, phase):
     return payload, None
 
 
-def baseline_problems(change_dir, gate_ids):
-    """复算门禁 baseline-hash：门禁 PASS 必须基于当前版本产物。"""
-    target_root = default_repo(change_dir)
+def load_gate_na_rules(root):
+    """读取配置清单中每个门禁的可选 `na_rule`（单行文本）。
+
+    不存在 `na_rule` 的门禁不得因缺 paths/产物而自动视为 N/A。
+    """
+    path = os.path.join(root, "openspec", "config.yaml")
+    if not os.path.isfile(path):
+        return {}
+    out, cur = {}, None
+    in_gates = False
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if re.match(r"^gates:\s*$", line):
+                in_gates = True
+                continue
+            if in_gates and re.match(r"^\S", line):
+                break
+            if not in_gates:
+                continue
+            m = re.match(r"^  ([A-Za-z0-9_]+):\s*$", line)
+            if m:
+                cur = m.group(1)
+                continue
+            m = re.match(r"^    na_rule:\s*(.+?)\s*$", line)
+            if cur and m:
+                out[cur] = m.group(1).strip().strip("'\"")
+    return {k: v for k, v in out.items() if v}
+
+
+def _na_reason_from_row(row):
+    cell = (row or {}).get("被审产物集", "")
+    m = re.search(r"N/A\s*[:：]\s*(.+)", cell)
+    if not m:
+        return ""
+    reason = m.group(1).strip()
+    return reason if len(reason) >= 8 and not C.is_placeholder(reason) else ""
+
+
+def required_gates_for(change_dir, archived=False):
+    """按当前风险档位 + 配置清单取必需门禁；route 与当前档位不一致时 fail closed。"""
+    cfg = RP.load_config(WORKFLOW_ROOT)
+    tier, _route = risk_route(change_dir)
+    route_path = os.path.join(change_dir, FLOW_DIR, "route.json")
+    if os.path.isfile(route_path):
+        saved = C.load_json(route_path)
+        if saved.get("tier") != tier:
+            raise ValueError(
+                f"route.json 的 tier={saved.get('tier')!r} 与当前风险档位 {tier!r} 不一致 ⇒ 重跑 start")
+    gates = list(cfg["required_gates"][tier])
+    if archived and cfg.get("archive_gate"):
+        gates.append(cfg["archive_gate"])
+    return tier, gates
+
+
+def baseline_evaluate(change_dir, gate_ids, workflow_root=None, repo_root=None):
+    """复算必需门禁 baseline-hash，返回 (failures, not_evaluated, notes)。
+
+    规则：
+    - 可复算且匹配 ⇒ note（通过）；
+    - 可复算但不匹配 ⇒ failures；
+    - 不可复算/缺记录 ⇒ not_evaluated，**不得**静默通过；
+    - 仅当 config 声明 `na_rule` 且 workpad 行有可核对 `N/A: 理由` 时，才接受 N/A。
+    """
+    root = workflow_root or WORKFLOW_ROOT
+    target_root = repo_root or default_repo(change_dir)
     name = os.path.basename(os.path.normpath(change_dir))
     gates = RP.parse_gates(os.path.join(change_dir, "workpad.md"))
-    paths = V.load_gate_paths(WORKFLOW_ROOT)
-    problems = []
-    notes = []
+    paths = V.load_gate_paths(root)
+    na_rules = load_gate_na_rules(root)
+    failures, not_evaluated, notes = [], [], []
     for gid in gate_ids:
         row = gates.get(gid)
         if not row:
-            problems.append(f"{gid}: 缺门禁记录行")
+            not_evaluated.append(f"{gid}: 缺门禁记录行 ⇒ 必需门禁未评估")
             continue
         rels = V.gate_files(paths, gid, name, target_root)
         if not rels:
-            notes.append(f"{gid}: 不可复算（配置未声明 paths 或产物不存在）")
+            reason = _na_reason_from_row(row)
+            rule = na_rules.get(gid, "")
+            if rule and reason:
+                notes.append(f"{gid}: N/A 接受（理由：{reason}；规则依据：{rule}）")
+            else:
+                not_evaluated.append(
+                    f"{gid}: 不可复算（缺产物/配置/契约落地集），且无合法 N/A 理由与规则依据")
             continue
         want = V.aggregate(rels, target_root)
         got = row.get("baseline-hash", "")
         if got != want:
-            problems.append(f"{gid}: baseline-hash 过期/不符（台账 {got or '空'} ≠ 复算 {want}）")
+            failures.append(f"{gid}: baseline-hash 过期/不符（台账 {got or '空'} ≠ 复算 {want}）")
         else:
             notes.append(f"{gid}: baseline-hash {want} 与当前产物一致")
-    return problems, notes
+    return failures, not_evaluated, notes
+
+
+def _apply_baseline(res, change_dir, archived=False):
+    try:
+        tier, gates = required_gates_for(change_dir, archived=archived)
+    except ValueError as exc:
+        res.add(False, str(exc))
+        return
+    res.note(f"必需门禁（tier={tier}，{'archived' if archived else 'done'}）= {gates}")
+    failures, ne, notes = baseline_evaluate(change_dir, gates)
+    for note in notes:
+        res.note(f"门禁基准: {note}")
+    for failure in failures:
+        res.add(False, f"门禁基准: {failure}")
+    for item in ne:
+        res.ne(f"门禁基准: {item}")
 
 
 def build_res(name):
@@ -391,11 +478,7 @@ def cmd_done(args):
         if line.strip().startswith("✗"):
             res.add(False, f"风险/完成态: {line.strip('  ✗')}")
     if risk_res.status == C.PASS:
-        problems, notes = baseline_problems(change_dir, ["G0", "G2", "G3", "G4"])
-        for note in notes:
-            res.note(note)
-        for problem in problems:
-            res.add(False, f"门禁基准: {problem}")
+        _apply_baseline(res, change_dir, archived=False)
     rules, err = load_rules(change_dir, "4")
     if err:
         res.add(False, err)
@@ -414,16 +497,15 @@ def cmd_done(args):
 def cmd_archived(args):
     res = build_res("archived")
     change_dir = os.path.abspath(args.change_dir)
+    if not os.path.isfile(os.path.join(change_dir, FLOW_DIR, "route.json")):
+        res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start")
+        return emit(res, args.json)
     risk_res = RP.check_change(change_dir, WORKFLOW_ROOT, "archived")
     for line in risk_res.lines:
         if line.strip().startswith("✗"):
             res.add(False, f"归档态: {line.strip('  ✗')}")
     if risk_res.status == C.PASS:
-        problems, notes = baseline_problems(change_dir, ["G0", "G2", "G3", "G4", "G5"])
-        for note in notes:
-            res.note(note)
-        for problem in problems:
-            res.add(False, f"门禁基准: {problem}")
+        _apply_baseline(res, change_dir, archived=True)
     rules, err = load_rules(change_dir, "5")
     if err:
         res.add(False, err)

@@ -17,12 +17,12 @@
 |---|------|------|------|
 | 1 | 轻/标/高三档有可执行判定与正反例；轻量不削弱安全与正确性门禁 | **本地通过** | `risk_profile.py selftest` 10/10；done/archived 端到端 demo；3 个持久示例；硬信号拦截；轻量必需测试证据与正/负样本；G0–G4 完成态、G5 仅归档态 |
 | 2 | 阶段化规则加载可运行，核心/阶段包过完整性检查，有负担数据 | **本地通过** | `rules_pack.py verify`：锚点/文件/技能/专家/门禁/核心不变量/无重复节/体积下降全 PASS；`docs/testing/rule-pack-burden.json` |
-| 3 | 子任务含结构化输入/输出/验收/依赖/写集/状态；DAG 与写集冲突可运行 | **本地通过** | `task-graph.schema.json`；`task_graph.py selftest` 8/8；`test_workflow_ext` 53 项 + 入口集成 12 项含 DAG/写集/状态链 |
+| 3 | 子任务含结构化输入/输出/验收/依赖/写集/状态；DAG 与写集冲突可运行 | **本地通过** | `task-graph.schema.json`；`task_graph.py selftest` 8/8；`test_workflow_ext` 53 项 + 入口集成 19 项含 DAG/写集/状态链 |
 | 4 | 三种协作模式、隔离工作区、集成复审有可执行步骤；宿主不足正确降级 | **本地通过** | `worktree_iso.sh` 端到端 create→check→clean；越界修改被抓；伪并行 FAIL；`integration_review` 形状 |
 | 5 | 任务级规格/质量审查与最终整体审查有证据格式与自动化边界 | **本地通过** | `templates/task-review.md`、`templates/handoff.md`、完成态 demo PASS；`docs/ext/mechanical-constraints.md` 写明边界 |
 | 6 | 安装/诊断与 CI/PR 有本地可复跑入口；未支持宿主/依赖如实列出 | **部分通过** | `doctor.py` PASS；`ci_check.py` 13 PASS / 0 FAIL / 2 NOT EVALUATED；业务仓用 `workflow-verify` 不依赖业务仓带工作流脚本；GitHub runner 未实跑；运行时副本已窄同步（revision/pinned/安装副本 flow_gate 通过） |
 | 7 | 评测报告区分自动规则/模型运行/独立评审/探索性实验 | **通过（以未评估呈现）** | holdout 数据集完整性 PASS；模型运行 NOT EVALUATED；`isolation=degraded`；对照实验 NOT EVALUATED |
-| 8 | `verify.py all`、`selftest`、全部现有与新增测试均运行；失败/跳过/未评估分别报告 | **通过** | 见 §3；`verify all` 18 PASS/0 FAIL/21 SKIP（退出 2）；selftest 0；单测 97/20；新测试 65 |
+| 8 | `verify.py all`、`selftest`、全部现有与新增测试均运行；失败/跳过/未评估分别报告 | **通过** | 见 §3；`verify all` 18 PASS/0 FAIL/21 SKIP（退出 2）；selftest 0；单测 104/20；新测试 72 |
 | 9 | 不把生产规模/多机分区/真实发布作为强制条件 | **通过** | 未引入 Docker/集群；Java 仅嵌入式 Kafka；未发布 |
 | 10 | 资源不足无法完成 Wave 4 时，代码可验收但结论须注明未评估 | **通过** | 本条即按此执行：Wave 4 模型评测与对照均 NOT EVALUATED |
 
@@ -93,7 +93,7 @@ NOT EVALUATED。按第 10 条，代码可验收，但**最终结论不得写成�
 |------|--------|------|
 | `python3 scripts/verify.py all` | 2 | 18 PASS / 0 FAIL / 21 SKIP；业务组 NOT EVALUATED（无活动 change） |
 | `python3 scripts/verify.py selftest` | 0 | 全坏样本被抓 |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | 97 tests OK（原 32 + 新 65） |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | 104 tests OK（原 32 + 新 72） |
 | 订单导出示例 unittest | 0 | 20 tests OK |
 | eval leakage / blind（生产）/ blind（通用）/ legacy / stats / known-miss | 0 | 0 命中；13/13；13/13；18/18；31/31；FAIL→PASS |
 | 两个变异脚本 | 0 | 均被抓 |
@@ -134,7 +134,7 @@ NOT EVALUATED。按第 10 条，代码可验收，但**最终结论不得写成�
 - `risk_profile.py selftest`：10/10 PASS。
 - `task_graph.py selftest`：8/8 PASS。
 - `rules_pack.py verify`：全 PASS。
-- `test_workflow_ext`：53 项 + `test_flow_integration` 12 项（含 flow_gate 入口、targetctl 冲突/卸载、基线过期、盲测 NE、/sdd 接线）。
+- `test_workflow_ext`：53 项 + `test_flow_integration` 19 项（含 flow_gate 入口、targetctl 冲突/卸载、基线过期、盲测 NE、/sdd 接线）。
 
 ---
 
