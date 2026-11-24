@@ -1,0 +1,6 @@
+schema: spec-driven
+name: acceptance-gap-closure
+status: in-progress
+created: 2026-11-24
+branch: fix/acceptance-gap-closure
+base_revision: 2194f07
