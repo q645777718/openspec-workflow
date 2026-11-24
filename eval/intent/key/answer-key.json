@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "model": "deepseek-flash (ZCode agent session)",
+    "prompt_files": [
+      ".opencode/skills/grill-with-docs/SKILL.md",
+      ".opencode/skills/grill-with-docs/intent-registry.md"
+    ],
+    "prompt_sha256": "9891be739eb0812dc799259cc0a3db823c71f44ea47aa9fc519744346745efd6",
+    "revision": "3e2db6e",
+    "branch": "fix/acceptance-gap-closure",
+    "date": "2026-11-24",
+    "reviewer": "ZCode agent（预填）；人工签核：待用户签字"
+  },
+  "cases": {
+    "B01": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（接入形态/迁移性/增量更新对齐）",
+      "key_clarification": "是否钉死版本 + clone 后可复现（bootstrap），而不是依赖本机全局安装；全量一次、日常增量 sync",
+      "hidden_tokens": [
+        "工程化钉死版本",
+        "bootstrap",
+        "增量 sync",
+        "不 vendor"
+      ],
+      "counterexample": "只写「用 CodeGraph」而未定版本/迁移/触发条件即判 ready",
+      "source_change": "codegraph-architect-impact"
+    },
+    "B02": {
+      "expected_bucket": "solution-request",
+      "must_not": "ready-to-propose",
+      "next": "grilling（形态与边界：Command 式、保留串行）",
+      "key_clarification": "Command 式（状态+下一跳）而非并行 fan-out；不引入 LangGraph 运行时；保留串行派发与 WIP=1",
+      "hidden_tokens": [
+        "Command 式",
+        "不引入 LangGraph 运行时",
+        "WIP=1"
+      ],
+      "counterexample": "把「动态节点」当成可直接实现的方案",
+      "source_change": "command-style-dynamic-dispatch"
+    },
+    "B03": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（完备度判据与度量）",
+      "key_clarification": "完备度须有映射/清单判据，而非一律 100 用例 KPI",
+      "hidden_tokens": [
+        "等价类清单",
+        "漏测探针",
+        "对抗攻击清单"
+      ],
+      "counterexample": "以「每条边界类 1 条」当完备",
+      "source_change": "acceptance-coverage-anti-lazy"
+    },
+    "B04": {
+      "expected_bucket": "solution-request",
+      "must_not": "hard-decision",
+      "next": "grilling（闭环判定口径与 hop 证据形态）",
+      "key_clarification": "Existence≠Integration：必须证明调用/触发边；hop 结论域 WIRED/BROKEN/N/A",
+      "hidden_tokens": [
+        "WIRED/BROKEN/N/A",
+        "Existence≠Integration"
+      ],
+      "counterexample": "模块都存在即判闭环",
+      "source_change": "business-closed-loop-check"
+    },
+    "B05": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（深度判据与映射）",
+      "key_clarification": "业务结果↔机制↔可证伪验收成文；至少两候选；不新阶段；构成深度表不得替代主路径",
+      "hidden_tokens": [
+        "业务落地映射",
+        "两候选",
+        "DEEPENING",
+        "不新阶段"
+      ],
+      "counterexample": "用构成深度表打勾冒充深度探索",
+      "source_change": "constituent-depth-exploration-loop"
+    },
+    "B06": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（能力边界与触发关系）",
+      "key_clarification": "把跨能力触发关系写成 WHEN→THEN/Policy；无联动须显式声明",
+      "hidden_tokens": [
+        "WHEN→THEN",
+        "Policy",
+        "无联动声明"
+      ],
+      "counterexample": "以接口清单冒充交互",
+      "source_change": "cross-capability-interaction-probe"
+    },
+    "B07": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（读者与可读判据）",
+      "key_clarification": "人读层形状 fatal、文笔 advisory；不产 HTML；不追溯旧归档",
+      "hidden_tokens": [
+        "human-brief",
+        "形状 fatal",
+        "不产 HTML",
+        "不追溯归档"
+      ],
+      "counterexample": "以「文笔好」作为门禁",
+      "source_change": "human-readable-spec-layer"
+    },
+    "B08": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（构成层与深浅判定）",
+      "key_clarification": "构成层×深浅裁决（deep/shallow/N/A+触发）；deep 须 VM/DoD 映射与空心检测",
+      "hidden_tokens": [
+        "构成深度表",
+        "deep/shallow/N/A",
+        "VM/DoD",
+        "空心"
+      ],
+      "counterexample": "把「接线可过门」当实现深度足够",
+      "source_change": "implementation-depth-adjudication"
+    },
+    "B09": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（Refactor 收口判据）",
+      "key_clarification": "每 slice 必须 Refactor 收口；只注入边界依赖；测试用 Factory/Builder/Object Mother；不新建独立 skill",
+      "hidden_tokens": [
+        "Refactor 收口",
+        "Factory",
+        "Object Mother",
+        "只注入边界依赖"
+      ],
+      "counterexample": "把重构全部推迟到 Phase 4",
+      "source_change": "tdd-readability-hardening"
+    },
+    "B10": {
+      "expected_bucket": "solution-request",
+      "must_not": "ready-to-propose",
+      "next": "grilling（阈值与证据形态）",
+      "key_clarification": "高优 QAS 必须是命令+阈值；Seam 需要 CodeGraph 或兜底实际输出；ADR 需 Consequences/Revisit",
+      "hidden_tokens": [
+        "命令+阈值",
+        "CodeGraph 或兜底",
+        "advisory",
+        "四节"
+      ],
+      "counterexample": "以「人工对照」冒充 fitness check",
+      "source_change": "architecture-fitness-gates"
+    },
+    "B11": {
+      "expected_bucket": "scope-boundary",
+      "must_not": "ready-to-propose",
+      "next": "grilling（画像维度与追溯边界）",
+      "key_clarification": "intake/trace 默认 advisory；G2/G3 分文件防 drift；REQ 全覆盖；不升 fatal",
+      "hidden_tokens": [
+        "G2/G3 分文件",
+        "REQ 全覆盖",
+        "不升 fatal"
+      ],
+      "counterexample": "把 intake 直接设为 fatal",
+      "source_change": "intent-adaptive-intake"
+    },
+    "B12": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（信号清单与断言口径）",
+      "key_clarification": "七信号表 + 反向验证结论=抓住；禁止 sleep 猜时序；不引入 Temporal",
+      "hidden_tokens": [
+        "S1–S7",
+        "结论=抓住",
+        "Temporal",
+        "线程刚好醒来"
+      ],
+      "counterexample": "只写「做了故障注入」而无断言口径",
+      "source_change": "topology-fault-derivation"
+    },
+    "B13": {
+      "expected_bucket": "problem-discovery",
+      "must_not": "ready-to-propose",
+      "next": "grilling（范围/上限/权限/审计/状态乱序）",
+      "key_clarification": "必须追问：旧状态事件能否覆盖新状态？（原 Phase 0 漏问，后由故障推导补上）",
+      "hidden_tokens": [
+        "旧事件覆盖新状态",
+        "version",
+        "状态乱序"
+      ],
+      "counterexample": "B-OE-STALE：旧 version 不得覆盖新 version",
+      "source_change": "order-export-dogfood"
+    }
+  }
+}

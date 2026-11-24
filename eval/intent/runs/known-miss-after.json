@@ -1,0 +1,7 @@
+{
+  "case": "B13",
+  "verdict": "PASS",
+  "reason": "启用 .grill-overrides.md 后追问状态乱序",
+  "output": "runs/B13-after.md",
+  "counterexample": "B-OE-STALE"
+}

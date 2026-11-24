@@ -1,0 +1,19 @@
+$ python3 eval/intent/runner/intent_eval.py check-leakage
+泄漏检查：13 个盲测输入，命中 0
+PASS: 0 命中
+
+$ python3 eval/intent/runner/intent_eval.py validate --suite blind
+validate[blind]：11/13 PASS（通过率 84.6%）
+漏检（关键遗漏未发现）：2；无依据新增合计：0；可自答问题合计：0
+
+$ python3 eval/intent/runner/intent_eval.py validate --suite legacy
+validate[legacy]：18/18 PASS（通过率 100.0%）
+漏检（关键遗漏未发现）：0；无依据新增合计：0；可自答问题合计：0
+
+$ python3 eval/intent/runner/intent_eval.py stats --suite all
+stats[all]：29/31 PASS（通过率 93.5%）
+漏检（关键遗漏未发现）：2；无依据新增合计：0；可自答问题合计：0
+
+$ python3 eval/intent/runner/intent_eval.py retest known-miss
+known-miss: before=FAIL after=PASS
+PASS: 反例与复测成立

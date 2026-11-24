@@ -1,0 +1,30 @@
+# 意图识别盲测（eval/intent）
+
+## 这是什么
+
+把 `grill-with-docs` 的意图识别从「静态案例清单」变成**可复跑的人工评测**：
+
+- `blind/`：13 条历史需求的**盲测输入**（只保留原始需求，隐去后续澄清/决策/实现/缺陷）。
+- `key/answer-key.json`：答案键（期望 bucket / Must-NOT / 下一步 / 历史关键澄清 / 隐藏 token）。
+- `runs/`：模型原始输出 + `manifest.json`（模型、提示词哈希、仓库 revision）。
+- `scorecard.md`：逐例四项判定 + 判分依据（人工填写）。
+- `report.md`：汇总、漏检/误报、通过率与局限。
+- `runner/intent_eval.py`：机械校验（泄漏、完备、统计、已知漏问复测）。
+
+## 怎么复跑
+
+```bash
+python3 eval/intent/runner/intent_eval.py check-leakage
+python3 eval/intent/runner/intent_eval.py validate --suite blind
+python3 eval/intent/runner/intent_eval.py validate --suite legacy
+python3 eval/intent/runner/intent_eval.py stats --suite all
+python3 eval/intent/runner/intent_eval.py retest known-miss
+```
+
+## 纪律
+
+1. runner **不判**「模型意图识别通过」；只校验资料完备与记录齐全。
+2. 缺行、缺 run 记录、verdict 越域或无依据 ⇒ 非零退出且**不输出通过率**。
+3. 判分依据里出现「格式校验通过 / fixture 通过 / 静态检查通过」⇒ 视为冒充，判失败。
+4. `legacy` 套件（18 条）期望可见，**不计入盲测通过率**；它的角色是剧本一致性回归。
+5. 报告必须注明模型、提示词、仓库 revision、评审人；未人工签核时通过率只在「agent 预填」范围内成立。
