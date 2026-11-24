@@ -23,10 +23,10 @@ python3 eval/intent/runner/intent_eval.py retest known-miss
 
 ## 决策缺口扫描（通用规则实现）
 
-B01/B11 的教训不能只写成案例答案。仓库提供一套**通用**的 Phase 0 预检：
+B01/B11/B13 的教训不能只写成案例答案。仓库提供一套**通用**的 Phase 0 预检：
 
-- [`templates/intent-decision-gap.md`](../../templates/intent-decision-gap.md)：资产/索引类与阶段产物类的通用决策维度、事实来源、风险/fatal 区分。
-- [`runner/decision_gap_guard.py`](runner/decision_gap_guard.py)：`scan` 判断需求是否触发缺口；`audit` 检查模型输出是否覆盖适用维度。
+- [`templates/intent-decision-gap.md`](../../templates/intent-decision-gap.md)：资产/索引类、阶段产物类、异步事件/批量长任务类的通用决策维度、事实来源、风险/fatal 区分、N/A 证据纪律。
+- [`runner/decision_gap_guard.py`](runner/decision_gap_guard.py)：`scan` 判断需求是否触发缺口；`audit` 检查模型输出是否覆盖适用维度，并抓「无仓库证据的 N/A」。
 - [`tests/test_intent_decision_guard.py`](../../tests/test_intent_decision_guard.py)：正例（应识别）与反例（不应机械追问）的自动化测试。
 
 ```bash
@@ -35,7 +35,21 @@ python3 eval/intent/runner/decision_gap_guard.py audit \
   --requirement-file req.txt --output-file answer.md
 ```
 
-`prepare` 已把上述通用维度注入盲测提示，并要求输出 `已核对：…` 行逐项覆盖或标 N/A，避免只问“有哪些维度”。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。生产提示词还会加载仓内既有 `.grill-overrides.md`；消融（仅通用提示词）与生产 run 的差异见 [`docs/testing/acceptance-report-post-fix.md`](../../docs/testing/acceptance-report-post-fix.md)。
+`prepare` 已把上述通用维度注入盲测提示，并要求输出 `已核对：…` 行逐项覆盖或标 N/A；N/A 必须带仓库证据，否则按未决决策提问。**规则测试通过 ≠ 模型盲测通过**；两者在报告中必须分开统计。
+
+两套配置分别验收：
+
+```bash
+# 通用配置：不加载 override
+INTENT_RUNS_DIR=eval/intent/runs/generic-v7 \
+  python3 eval/intent/runner/intent_eval.py validate --suite blind \
+  --scorecard eval/intent/scorecard-generic-v7.md
+
+# 生产配置：加载 .grill-overrides.md
+python3 eval/intent/runner/intent_eval.py validate --suite blind
+```
+
+通用配置结果见 [`scorecard-generic-v7.md`](scorecard-generic-v7.md) 与 [`docs/testing/acceptance-report-generic-intent.md`](../../docs/testing/acceptance-report-generic-intent.md)；生产配置见 [`scorecard.md`](scorecard.md)。
 
 ## 纪律
 

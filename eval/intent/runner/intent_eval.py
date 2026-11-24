@@ -29,7 +29,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 EVAL_DIR = os.path.join(ROOT, "eval", "intent")
 BLIND_DIR = os.environ.get("INTENT_BLIND_DIR") or os.path.join(EVAL_DIR, "blind")
 KEY_PATH = os.path.join(EVAL_DIR, "key", "answer-key.json")
-RUNS_DIR = os.path.join(EVAL_DIR, "runs")
+RUNS_DIR = os.environ.get("INTENT_RUNS_DIR") or os.path.join(EVAL_DIR, "runs")
 MANIFEST_PATH = os.path.join(RUNS_DIR, "manifest.json")
 SCORECARD_PATH = os.path.join(EVAL_DIR, "scorecard.md")
 LEGACY_CASES = os.path.join(
@@ -97,14 +97,26 @@ def cmd_prepare(args):
         print(f"===== {cid} =====")
         print("【提示词】执行 grill-with-docs Step 0 Intent Pre-Pass：输出 bucket、1-3 行摘要、"
               "以及若要追问时唯一一个问题（含推荐答案）。")
-        print("【通用决策缺口扫描】先判断是否命中资产/索引类或阶段产物类信号；"
+        print("【通用决策缺口扫描】先判断是否命中资产/索引类、阶段产物类或异步事件类信号；"
               "适用时先查仓库事实，再只问会改变正确性/可复现性/升级/维护的决策："
               "资产类逐项=版本与来源/新 clone 或换机初始化/日常增量同步与失效或全量重建/"
               "旧版本或旧索引迁移兼容/工具不可用时兜底；"
               "阶段类逐项=产物由哪个阶段产出与消费/是否进入某门禁被审产物集与基准哈希/"
               "是否跨阶段污染需分文件/严重度是风险还是未决决策还是 fatal/追溯覆盖与证据落点；"
+              "若涉及多阶段产物+追溯/评审/门禁/哈希，必须核对共用文件是否导致无关门禁 drift；"
+              "仓库不能证明已分开时，按未决决策问是否分文件/分目录，不得直接标 N/A；"
+              "此类未定时，最终追问必须明确问是否分文件/分目录以避免无关门禁 drift，不得改问严重度或默认 strict；"
+              "异步事件类逐项=幂等键与重复投递/版本或序列或时间顺序与旧事件覆盖/"
+              "重复处理副作用/冲突重试死信/最终状态可观察验收；"
+              "批量/长任务若有任务状态或结果回写，按异步事件类处理；"
+              "若顺序或旧事件覆盖未定，最终追问必须明确问旧事件/迟到事件是否会覆盖新状态、"
+              "按什么版本/序列/时间判定；同步或异步、权限、性能不能替代该问法；"
+              "仅当需求或仓库代码存在事件、消息、异步、回写、重试、消费、订阅、"
+              "批量长任务等信号时触发，普通同步 CRUD 不追问；"
               "风险、未决决策、fatal 阻断分开，不把每个风险升级为 fatal。"
-              "命中时在摘要后写一行 `已核对：…`，逐项给结论或 N/A；追问只问最关键的一项。")
+              "命中时在摘要后写一行 `已核对：…`，逐项给结论或 N/A；"
+              "N/A 必须带仓库证据（路径/命令/配置/现有测试），无证据按未决决策提问；"
+              "追问只问最关键的一项。")
         print("【输入】")
         print(text.strip())
         print()
