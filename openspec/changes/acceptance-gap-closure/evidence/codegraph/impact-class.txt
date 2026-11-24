@@ -1,0 +1,35 @@
+$ codegraph impact OrderStatusService -p examples/java-order-service
+
+Impact of changing "OrderStatusService" — 2 distinct definitions (each with its own blast radius; narrow with --file):
+
+class com.example.orders.service::OrderStatusService (java) — src/main/java/com/example/orders/service/OrderStatusService.java:11 — 17 affected symbols:
+
+src/main/java/com/example/orders/service/OrderStatusService.java
+  class       OrderStatusService:11
+  field       processed:15
+  field       orders:14
+  field       audit:16
+  field       interceptor:17
+  method      applyEvent:37
+  method      OrderStatusService:19
+
+src/test/java/com/example/orders/OrderStatusServiceTest.java
+  method      appliesNewerVersion:43
+  method      missingOrderIsRejected:71
+  method      duplicateEventIdIsNotAppliedTwice:62
+  method      rejectsOlderVersion:52
+  namespace   com.example.orders:1
+  field       service:27
+
+src/main/java/com/example/orders/messaging/OrderEventConsumer.java
+  method      onMessage:26
+  namespace   com.example.orders.messaging:1
+  field       service:16
+  method      OrderEventConsumer:18
+
+
+method com.example.orders.service::OrderStatusService::OrderStatusService (java) — src/main/java/com/example/orders/service/OrderStatusService.java:19 — 1 affected symbols:
+
+src/main/java/com/example/orders/service/OrderStatusService.java
+  method      OrderStatusService:19
+

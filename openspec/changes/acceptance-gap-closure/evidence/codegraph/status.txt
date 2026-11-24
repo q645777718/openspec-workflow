@@ -1,0 +1,35 @@
+$ codegraph status examples/java-order-service
+
+CodeGraph Status
+
+Project: /Users/mjl/Documents/project/openspec-workflow/examples/java-order-service
+
+Index Statistics:
+  Files:     20
+  Nodes:     274
+  Edges:     373
+  DB Size:   0.79 MB
+  Backend:   node:sqlite — built-in (full WAL)
+  Journal:   wal
+
+Nodes by Kind:
+  import          114
+  method          47
+  field           26
+  constant        22
+  file            19
+  namespace       18
+  class           15
+  enum_member     8
+  enum            2
+  function        1
+  interface       1
+  route           1
+
+Files by Language:
+  java            18
+  xml             1
+  yaml            1
+
+✓ Index is up to date
+

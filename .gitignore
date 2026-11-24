@@ -15,3 +15,6 @@ __pycache__/
 
 # CodeGraph local index
 .codegraph/
+
+# Java build artifacts
+examples/java-order-service/target/

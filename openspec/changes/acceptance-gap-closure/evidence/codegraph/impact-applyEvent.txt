@@ -1,0 +1,17 @@
+$ codegraph impact applyEvent -p examples/java-order-service
+
+Impact of changing "applyEvent" — 6 affected symbols:
+
+method com.example.orders.service::OrderStatusService::applyEvent (java) — src/main/java/com/example/orders/service/OrderStatusService.java:37
+src/main/java/com/example/orders/service/OrderStatusService.java
+  method      applyEvent:37
+
+src/test/java/com/example/orders/OrderStatusServiceTest.java
+  method      appliesNewerVersion:43
+  method      missingOrderIsRejected:71
+  method      duplicateEventIdIsNotAppliedTwice:62
+  method      rejectsOlderVersion:52
+
+src/main/java/com/example/orders/messaging/OrderEventConsumer.java
+  method      onMessage:26
+
