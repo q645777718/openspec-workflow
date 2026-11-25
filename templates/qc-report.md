@@ -32,6 +32,18 @@
 | AS 同轮非空 | pass / fail |
 | design §0 无 stale 入 G2 | pass / fail |
 | 术语入表 | advisory |
+| 意图↔REQ↔设计/任务/AS 追溯 | pass / advisory（缺口须列明） |
+
+## 追踪链（意图 → 需求 → 设计/选型 → 任务 → 测试）
+
+> 机械核 = `python3 scripts/verify.py trace`（advisory；`--strict` 升 FAIL）。语义冲突仍由本裁判判断并给依据。
+
+| 链路 | 结论 | 证据 / 缺口 |
+|------|------|-------------|
+| INT → REQ 映射完整 | pass / fail / advisory | `verify.py trace` 输出 / 缺口 |
+| REQ → design / ADR / selection | pass / fail / advisory | … |
+| REQ → task → AS / 测试 | pass / fail / advisory | … |
+| 缺失 / 冲突处置 | … | 落到哪份产物 / 哪条返工 |
 
 ## 语义对抗（默认 advisory；导致不可测或范围漂移 → Blocking）
 

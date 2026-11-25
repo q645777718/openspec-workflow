@@ -1,5 +1,7 @@
 # 意图识别盲测报告（通用机制 v7）
 
+> **2026-11-25 注**：本报告的 13/13 是 v1 blind prompt 的历史结果，**不代表** intent-v2 候选能力，也不能替代新的独立运行/评分。intent-v2 当前状态为 `NOT EVALUATED`；见 [`docs/testing/acceptance-report-intent-loop.md`](../../docs/testing/acceptance-report-intent-loop.md) 与 [`scorecard-v2.md`](scorecard-v2.md)。
+
 **Change**: 通用意图识别：阶段产物漂移 + 异步事件乱序（不依赖案例 override）
 **日期**: 2026-11-22
 **模型**: deepseek-flash（ZCode 独立上下文 subagent 生成；评分由主 agent 完成）

@@ -3340,6 +3340,43 @@ INTAKE_PROFILE_FIELDS = (
     "需求类型", "变更面", "风险等级", "未知度", "必答维度",
     "可 N/A 维度及理由", "本轮问题预算", "停止条件",
 )
+INTENT_CARD_REQUIRED = (
+    ("INT-",),
+    ("用户", "角色"),
+    ("核心流程",),
+    ("约束",),
+    ("非目标",),
+    ("已确认事实",),
+    ("Agent 推断",),
+    ("假设",),
+    ("未决决策",),
+    ("风险",),
+    ("验收条件",),
+    ("测试维度",),
+    ("风险档位",),
+)
+INTENT_SOURCE_TOKENS = (
+    "用户确认", "仓库事实", "Agent 推断", "假设", "未知", "N/A",
+    "已确认", "已接受", "待确认", "阻断", "blocked",
+    "risk-profile", "assumptions", "open-questions", "Q-", "A-",
+)
+INTENT_TEST_DIMS = ("normal", "exception", "boundary", "extreme", "distributed")
+INTENT_UNAMBIGUOUS_CLOSE = re.compile(r"(Q\d|OQ\d|A\d|blocked|N/A)", re.I)
+INTENT_EVIDENCE = re.compile(
+    r"`|https?://|\.md\b|\.py\b|\.java\b|\.json\b|\.ya?ml\b|"
+    r"(?:^|\s)(?:docs|scripts|openspec|templates|eval|examples|src|tests|"
+    r"config|\.opencode|\.flow)/|配置|命令|脚本|仓库|路径|证据[:：]|risk-profile",
+    re.I,
+)
+
+
+def _intent_row(rows, *needles):
+    for r in rows:
+        key = (r[0] or "").strip()
+        if all(n.lower() in key.lower() for n in needles):
+            return r
+    return None
+
 _CC_NA_RE = re.compile(r"^>\s*N/A\s*[:：]\s*(.*)$", re.M)
 _PRESENCE_REQ = {
     "aligned": ("clarify.md", "assumptions.md"),
@@ -4165,7 +4202,9 @@ def check_fault_derivation(root, cfg, report):
                     problems.append(_ew(f"{label} §4′ {sid} 断言含反 flaky 禁语",
                                         why="禁止「线程刚好醒来」类表述",
                                         fix="改为可观察最终状态/计数/时延"))
-                elif re.search(r"方法返回成功|返回成功即可|只断言成功", assertion):
+                elif re.search(
+                        r"方法返回成功|返回成功即可|只断言成功|验证成功|^(成功|通过|ok|OK)$",
+                        assertion):
                     problems.append(_ew(f"{label} §4′ {sid} 断言不可只写返回成功",
                                         fix="写可观察最终状态等"))
                 if level not in _FAULT_LEVELS:
@@ -4212,8 +4251,85 @@ def check_fault_derivation(root, cfg, report):
                         problems.append(_ew(f"{label} §4″ 实际结果为空",
                                             fix="写命令+输出"))
 
+        # §4‴ 分布式/并发场景推导：risk-profile 的 concurrency-distributed=是 时强制
+        distributed = False
+        rp_path = os.path.join(d, "risk-profile.md")
+        if os.path.isfile(rp_path):
+            for ln in open(rp_path, encoding="utf-8"):
+                if "concurrency-distributed" in ln:
+                    cells = _cells(ln)
+                    if len(cells) >= 3 and cells[2].strip() == "是":
+                        distributed = True
+        sec43 = (_h2_section(text, "分布式") or _h2_section(text, "并发场景")
+                 or _h2_section(text, "并发 / 分布式"))
+        if distributed:
+            if sec43 is None:
+                problems.append(_ew(
+                    f"{label} 分布式信号命中但缺 §4‴ 分布式/并发场景推导",
+                    fix="补 ## 4‴. 分布式 / 并发场景推导"))
+            else:
+                na43, _ = _cc_na_marker(sec43)
+                if na43:
+                    problems.append(_ew(f"{label} §4‴ 分布式信号命中却 N/A",
+                                        fix="删 N/A 并逐场景推导"))
+                else:
+                    drows = [
+                        r for r in _md_data_rows(sec43, skip_first_cells={"场景 ID"})
+                        if r and re.match(r"^D[1-7]$", (r[0] or "").strip(), re.I)
+                    ]
+                    by_d = {(r[0] or "").strip().upper(): r for r in drows}
+                    for did in ("D1", "D2", "D3", "D4", "D5", "D6", "D7"):
+                        r = by_d.get(did)
+                        if not r:
+                            problems.append(_ew(f"{label} §4‴ 缺 {did} 行",
+                                                fix="固定 D1–D7 逐行"))
+                            continue
+                        if len(r) < 9:
+                            problems.append(_ew(f"{label} §4‴ {did} 列不足（须 9）",
+                                                fix="场景|触发证据|用例|断言|层次|环境|AS|状态"))
+                            continue
+                        evid = (r[2] or "").strip()
+                        case = (r[3] or "").strip()
+                        assertion = (r[4] or "").strip()
+                        level = (r[5] or "").strip().upper()
+                        as_id = (r[7] or "").strip()
+                        state = (r[8] or "").strip()
+                        if _empty(evid):
+                            problems.append(_ew(f"{label} §4‴ {did} 触发信号/证据为空",
+                                                fix="写触发证据或 未触发: 理由"))
+                        elif re.search(r"未触发", evid) and not re.search(
+                                r"未触发\s*[:：]\s*\S", evid):
+                            problems.append(_ew(f"{label} §4‴ {did} 未触发须写理由",
+                                                fix="未触发: <理由>"))
+                        elif not re.search(r"未触发", evid):
+                            if _empty(case):
+                                problems.append(_ew(f"{label} §4‴ {did} 应推导用例为空",
+                                                    fix="填用例"))
+                            if _empty(assertion) or re.search(
+                                    r"方法返回成功|返回成功即可|只断言成功|验证成功|"
+                                    r"^(成功|通过|ok|OK)$", assertion):
+                                problems.append(_ew(f"{label} §4‴ {did} 断言不可观察",
+                                                    fix="写最终状态/计数/积压恢复时间"))
+                            if level not in _FAULT_LEVELS:
+                                problems.append(_ew(f"{label} §4‴ {did} 层次 {level!r} 非法",
+                                                    fix="L1 / L2 / L3"))
+                            if not re.search(r"AS-|N/A", as_id, re.I):
+                                problems.append(_ew(f"{label} §4‴ {did} 绑定 AS-id 不可解析",
+                                                    fix="写 AS-… 或 N/A: 理由"))
+                            if state.lower() not in ("planned", "passing", "gap", "n/a"):
+                                problems.append(_ew(f"{label} §4‴ {did} 状态 {state!r} 非法",
+                                                    fix="planned / passing / gap / N/A"))
+        elif sec43 is not None:
+            na43, _ = _cc_na_marker(sec43)
+            if not na43:
+                for r in _md_data_rows(sec43, skip_first_cells={"场景 ID"}):
+                    if r and re.match(r"^D[1-7]$", (r[0] or "").strip(), re.I) and len(r) < 9:
+                        problems.append(_ew(f"{label} §4‴ {r[0]} 列不足（须 9）",
+                                            fix="场景|触发证据|用例|断言|层次|环境|AS|状态"))
+
         notes.append(f"{label}: fault-derivation checked"
-                     f"（触发 {len(triggered)}/{len(_FAULT_SIGNALS)}）")
+                     f"（触发 {len(triggered)}/{len(_FAULT_SIGNALS)}"
+                     f"{'；分布式场景已核对' if distributed else ''}）")
 
     if not found:
         report.add("fault-derivation", SKIP,
@@ -4844,6 +4960,96 @@ def check_intake(root, cfg, report):
                         why=f"surfaces={surfaces} type={rtype} profile必答={must_raw!r}",
                         fix="将该维 Clear/Partial，或 Missing 并写问题/假设/N/A"))
 
+        # §0″ 意图理解卡（意图预检）。light 可精简，但每个必填项须有内容或
+        # 「无（已核对：<证据>）」；Agent 推断不得写成用户确认。
+        card = _h2_section(text, "意图理解卡")
+        if card is None:
+            problems.append(_ew(f"{label} 缺 §0″ 意图理解卡",
+                                fix="按模板补 ## 0″. 意图理解卡（Intent Preflight）"))
+        else:
+            rows = _md_data_rows(card, skip_first_cells={"项"})
+            risk_level = (profile.get("风险等级") or "").strip().lower()
+            for needles in INTENT_CARD_REQUIRED:
+                row = _intent_row(rows, *needles)
+                name = "/".join(needles)
+                if row is None:
+                    problems.append(_ew(f"{label} 意图卡缺「{name}」行",
+                                        fix="按模板补该行"))
+                    continue
+                if len(row) < 3:
+                    problems.append(_ew(f"{label} 意图卡「{name}」列不足（须 ≥3）",
+                                        fix="项|内容|来源/状态|证据/去向"))
+                    continue
+                content = (row[1] or "").strip()
+                source = (row[2] or "").strip()
+                evidence = (row[3] if len(row) > 3 else "").strip()
+                if _empty(content):
+                    problems.append(_ew(f"{label} 意图卡「{name}」内容为空",
+                                        fix="填内容，或写「无（已核对：<证据>）」"))
+                    continue
+                if not any(t.lower() in source.lower() for t in INTENT_SOURCE_TOKENS):
+                    problems.append(_ew(
+                        f"{label} 意图卡「{name}」来源/状态 {source!r} 越域",
+                        fix="∈ {用户确认, 仓库事实, Agent 推断, 假设, 未知, N/A, "
+                            "risk-profile, assumptions, open-questions}"))
+                if needles == ("Agent 推断",):
+                    if "无" not in content[:3] and _empty(evidence):
+                        problems.append(_ew(
+                            f"{label} 意图卡 Agent 推断缺验证方式/去向",
+                            fix="写验证命令或转 A-id/Q-id；不得当已确认事实"))
+                    if "已确认" in source and _empty(evidence):
+                        problems.append(_ew(
+                            f"{label} 意图卡 Agent 推断不得标已确认（无证据）",
+                            fix="改为「Agent 推断」并附验证方式"))
+                if needles == ("未决决策",):
+                    if (not re.search(r"无\s*[（(]\s*已核对", content)
+                            and not INTENT_UNAMBIGUOUS_CLOSE.search(content + " " + evidence)):
+                        problems.append(_ew(
+                            f"{label} 意图卡未决决策未标 Q/OQ/A/N/A",
+                            fix="挂 Q-id/OQ-id/A-id，或写「无（已核对：<证据>）」"))
+                if needles == ("非目标",):
+                    if content.strip() in ("无", "N/A", "—", "-") or (
+                            content.startswith("无") and "已核对" not in content):
+                        problems.append(_ew(
+                            f"{label} 意图卡非目标写「无」但无理由",
+                            fix="写「无（已核对：<证据>）」或列出非目标"))
+                if needles == ("风险",):
+                    if risk_level in ("high", "critical") and not INTENT_EVIDENCE.search(
+                            content):
+                        problems.append(_ew(
+                            f"{label} 意图卡风险行缺证据（高/严重风险）",
+                            fix="逐类写 是/否/未知 + 路径/命令/配置证据（不能只链 risk-profile）"))
+                    if "未知" in content and not INTENT_UNAMBIGUOUS_CLOSE.search(
+                            content + " " + evidence):
+                        problems.append(_ew(
+                            f"{label} 意图卡风险未知项未挂决策/假设/阻断",
+                            fix="未知项须有 Q-id/OQ-id/A-id/blocked 或证据"))
+                if needles == ("测试维度",):
+                    low = content.lower()
+                    if not any(d in low for d in INTENT_TEST_DIMS) and not re.search(
+                            r"N/A\s*[:：]\s*\S", content, re.I):
+                        problems.append(_ew(
+                            f"{label} 意图卡测试维度未列 "
+                            "normal/exception/boundary/extreme/distributed",
+                            fix="列维度；不适用写 N/A: 理由"))
+                    risk_row = _intent_row(rows, "风险")
+                    risk_text = " ".join(risk_row or []).lower()
+                    if (("并发" in risk_text or "分布式" in risk_text)
+                            and ("是" in risk_text or "未知" in risk_text)
+                            and "distributed" not in low
+                            and not re.search(r"N/A\s*[:：]\s*\S", content, re.I)):
+                        problems.append(_ew(
+                            f"{label} 意图卡命中并发/分布式风险但测试维度缺 distributed",
+                            fix="补 distributed 场景推导或写 N/A: 理由"))
+                if needles == ("风险档位",):
+                    if not re.search(r"light|standard|high", content, re.I):
+                        problems.append(_ew(f"{label} 意图卡风险档位缺档位值",
+                                            fix="light / standard / high"))
+                    if (not INTENT_EVIDENCE.search(content + " " + evidence)
+                            and "risk-profile" not in source.lower()):
+                        problems.append(_ew(f"{label} 意图卡风险档位缺证据/去向",
+                                            fix="链到 risk-profile.md 或写依据"))
+
         reqs = _parse_req_rows(text)
         if not reqs:
             problems.append(_ew(f"{label} 需求条目 < 1",
@@ -4888,14 +5094,79 @@ def check_trace(root, cfg, report):
             continue
         clarify = os.path.join(d, "clarify.md")
         req_ids = []
+        clarify_text = ""
         if os.path.isfile(clarify):
-            req_ids = [(r[0] or "").strip() for r in _parse_req_rows(
-                open(clarify, encoding="utf-8").read())]
+            clarify_text = open(clarify, encoding="utf-8").read()
+            req_ids = [(r[0] or "").strip() for r in _parse_req_rows(clarify_text)]
+        card = _h2_section(clarify_text, "意图理解卡") if clarify_text else None
+        card_ints = []
+        if card is not None:
+            for r in _md_data_rows(card, skip_first_cells={"项"}):
+                key = (r[0] or "").strip()
+                m = re.match(r"(INT-[A-Za-z0-9_-]+)", key)
+                if m:
+                    card_ints.append(m.group(1))
         for path, phase in paths:
             found += 1
             text = open(path, encoding="utf-8").read()
             label = os.path.relpath(path, root)
-            rows = _md_data_rows(text, skip_first_cells={"REQ-ID", "REQ ID", "ID"})
+
+            # 0. 意图 → 需求映射（有新意图卡时强制）
+            intent_sec = _h2_section(text, "意图")
+            intent_rows = []
+            if intent_sec is not None:
+                intent_rows = [
+                    r for r in _md_data_rows(intent_sec, skip_first_cells={"INT-ID", "INT ID"})
+                    if r and re.match(r"^INT-", (r[0] or "").strip(), re.I)
+                ]
+            map_reqs = set()
+            map_ints = set()
+            if card is not None and not intent_rows:
+                problems.append(_ew(f"{label} 有意图理解卡但缺「意图 → 需求映射」",
+                                    fix="补 ## 0. 意图 → 需求映射 表"))
+            for r in intent_rows:
+                if len(r) < 5:
+                    problems.append(_ew(f"{label} 意图映射行列不足（须 5）",
+                                        fix="INT-ID|业务结果|REQ-ID|状态|证据"))
+                    continue
+                iid, _goal, req_col, st, ev = [c.strip() for c in r[:5]]
+                if not re.match(r"^INT-", iid, re.I):
+                    problems.append(_ew(f"{label} 意图映射 ID {iid!r} 非法",
+                                        fix="INT-<编号>"))
+                map_ints.add(iid)
+                if st.lower() not in {x.lower() for x in CC_TRACE_STATUS}:
+                    problems.append(_ew(f"{label} 意图 {iid} 状态 {st!r} 非法",
+                                        fix=f"∈ {sorted(CC_TRACE_STATUS)}"))
+                if _empty(ev):
+                    problems.append(_ew(f"{label} 意图 {iid} 缺证据/备注",
+                                        fix="链到 clarify §0″ 或 REQ 行"))
+                if re.match(r"^N/A\s*[:：]\s*\S", req_col, re.I):
+                    continue
+                for tok in re.split(r"[,/;，、\s]+", req_col):
+                    rid = tok.strip()
+                    if not rid:
+                        continue
+                    if not rid.upper().startswith("REQ"):
+                        problems.append(_ew(f"{label} 意图 {iid} 的 REQ {rid!r} 非法",
+                                            fix="REQ-<编号> 或 N/A: 理由"))
+                        continue
+                    map_reqs.add(rid)
+                    if req_ids and rid not in req_ids:
+                        problems.append(_ew(f"{label} 意图 {iid} 引用未登记 REQ {rid}",
+                                            fix="在 clarify §1′ 登记或改正映射"))
+            if card is not None:
+                for iid in card_ints:
+                    if iid not in map_ints:
+                        problems.append(_ew(f"{label} 意图卡 {iid} 未映射到任何 REQ",
+                                            fix="在映射表补行"))
+                for rid in req_ids:
+                    if rid not in map_reqs:
+                        problems.append(_ew(f"{label} REQ {rid} 未回溯意图",
+                                            fix="在映射表补 INT-ID 或 N/A: 理由"))
+
+            trace_sec = (_h2_section(text, "REQ 追溯")
+                         or _h2_section(text, "需求追溯") or text)
+            rows = _md_data_rows(trace_sec, skip_first_cells={"REQ-ID", "REQ ID", "ID"})
             rows = [r for r in rows if r and (r[0] or "").strip().upper().startswith("REQ")]
             if not rows:
                 problems.append(_ew(f"{label} 无 REQ 追溯行", fix="按模板补追溯表"))
@@ -4931,6 +5202,18 @@ def check_trace(root, cfg, report):
                 if rid not in traced:
                     problems.append(_ew(f"{label} 未覆盖 REQ {rid}",
                                         fix="trace 补齐该 REQ 行"))
+            # 架构决策/选型追溯：有选型矩阵时，设计列须链接到 selection/ADR/architecture
+            sel_path = os.path.join(d, "selection-matrix.md")
+            if phase == "G2" and os.path.isfile(sel_path):
+                sel_text = open(sel_path, encoding="utf-8").read()
+                sel_na, _ = _cc_na_marker(sel_text)
+                if not sel_na:
+                    design_cells = " ".join(
+                        (r[1] or "") for r in traced.values() if len(r) > 1).lower()
+                    if not re.search(r"selection|adr|architecture|架构|选型", design_cells):
+                        problems.append(_ew(
+                            f"{label} 有选型矩阵但 trace 设计列未链接架构决策/选型",
+                            fix="在设计/ADR 列写 selection-matrix / ADR-xxxx"))
             # 孤儿 AS：acceptance-samples 中 AS 引用未出现在任何 trace AS 列
             as_path = os.path.join(d, "acceptance-samples.md")
             if os.path.isfile(as_path) and as_seen:

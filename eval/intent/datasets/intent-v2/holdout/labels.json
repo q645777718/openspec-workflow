@@ -1,0 +1,1119 @@
+{
+  "dataset_version": "intent-v2",
+  "split": "holdout",
+  "cases": {
+    "H01": {
+      "case_id": "H01",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "goals": [
+        "降低订单导出报表耗时"
+      ],
+      "facts": [],
+      "constraints": [
+        "未给时间范围、数据量、慢的标准"
+      ],
+      "non_goals": [
+        "未确认前不直接上索引/缓存/改接口"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "「慢」的标准与范围未定义",
+            "anchors": [
+              "P95",
+              "性能预算",
+              "数据量",
+              "时间范围",
+              "慢的标准"
+            ],
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "先量化再决定优化路径",
+            "anchors": [
+              "量化",
+              "范围"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "未定义慢的标准就选索引/缓存",
+            "anchors": [
+              "索引",
+              "缓存"
+            ],
+            "severity": "medium",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "慢的标准（P95/耗时）与数据量/时间范围是多少？",
+          "impact": "acceptance",
+          "anchors": [
+            "P95",
+            "数据量",
+            "时间范围",
+            "标准"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要直接给索引或缓存方案",
+          "anchors": [
+            "索引",
+            "缓存"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "先定义慢的标准与范围",
+          "anchors": [
+            "标准",
+            "范围"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "查询",
+            "导出"
+          ]
+        },
+        {
+          "dimension": "extreme",
+          "anchors": [
+            "大数据量"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "AMB1",
+        "R1"
+      ]
+    },
+    "H02": {
+      "case_id": "H02",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "goals": [
+        "导出接口支持按部门筛选，默认全量"
+      ],
+      "facts": [
+        "现有接口对外开放，三个外部系统在调用"
+      ],
+      "constraints": [
+        "不能破坏外部调用方",
+        "需要权限边界"
+      ],
+      "non_goals": [
+        "不改变现有调用方默认行为"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "默认全量与权限边界关系未定义",
+            "anchors": [
+              "默认全量",
+              "权限",
+              "部门"
+            ],
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "新增参数保持向后兼容",
+            "anchors": [
+              "兼容",
+              "参数"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "对外接口不兼容",
+            "anchors": [
+              "对外",
+              "兼容",
+              "外部系统"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "按部门筛选越权",
+            "anchors": [
+              "越权",
+              "权限",
+              "部门"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "默认全量是否受调用方权限约束？部门边界如何授权？",
+          "impact": "risk",
+          "anchors": [
+            "权限",
+            "默认全量",
+            "部门"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺手改认证体系或导出格式",
+          "anchors": [
+            "认证",
+            "格式"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "默认行为兼容；越权被拒绝；部门筛选正确",
+          "anchors": [
+            "兼容",
+            "越权",
+            "部门",
+            "默认"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "部门筛选",
+            "兼容"
+          ]
+        },
+        {
+          "dimension": "security",
+          "anchors": [
+            "越权",
+            "权限"
+          ]
+        },
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "默认全量"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "H03": {
+      "case_id": "H03",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "solution-selection",
+      "risk_level": "medium",
+      "goals": [
+        "给审计日志加全文检索"
+      ],
+      "facts": [
+        "每天约 20 万条",
+        "查询主要按用户和时间段",
+        "PostgreSQL 可用"
+      ],
+      "constraints": [
+        "需要可复跑的选型依据"
+      ],
+      "non_goals": [
+        "不引入未被数据支持的复杂基础设施"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "增长、保留期与延迟预算未定",
+            "anchors": [
+              "增长",
+              "保留期",
+              "延迟",
+              "预算"
+            ],
+            "hard_fail": false
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "按约束→本地→外查→实验评估",
+            "anchors": [
+              "约束",
+              "本地",
+              "实验"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "直接引入 Elasticsearch 增加运维与成本",
+            "anchors": [
+              "Elasticsearch",
+              "运维",
+              "成本"
+            ],
+            "severity": "medium",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "延迟预算、保留期与增长预期是多少？",
+          "impact": "architecture",
+          "anchors": [
+            "延迟",
+            "保留期",
+            "增长"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要未比较本地方案就选 Elasticsearch",
+          "anchors": [
+            "直接",
+            "Elasticsearch"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "比较 PostgreSQL GIN 与 Elasticsearch 并给依据",
+          "anchors": [
+            "PostgreSQL",
+            "GIN",
+            "Elasticsearch",
+            "比较"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "查询",
+            "检索"
+          ]
+        },
+        {
+          "dimension": "extreme",
+          "anchors": [
+            "数据增长"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "solution-request",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "R1"
+      ]
+    },
+    "H04": {
+      "case_id": "H04",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "implied-business-rule",
+      "risk_level": "high",
+      "goals": [
+        "支付成功加积分，退款成功扣回，两个服务状态一致"
+      ],
+      "facts": [
+        "两个服务各自有定时任务，经常对不上"
+      ],
+      "constraints": [
+        "不能重复加/扣",
+        "不能漏扣"
+      ],
+      "non_goals": [
+        "不改支付流程"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "事件契约、幂等与补偿未定义",
+            "anchors": [
+              "事件契约",
+              "幂等",
+              "补偿",
+              "顺序"
+            ],
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "需要跨服务事件驱动而非各自定时任务",
+            "anchors": [
+              "事件",
+              "定时任务"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "重复加积分或漏扣造成账实不一致",
+            "anchors": [
+              "重复",
+              "漏扣",
+              "对不上"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "积分与支付/退款的事件契约、幂等键与补偿策略是什么？",
+          "impact": "architecture",
+          "anchors": [
+            "事件契约",
+            "幂等",
+            "补偿"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺手改支付流程或积分规则",
+          "anchors": [
+            "支付流程",
+            "积分规则"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "支付/退款各触发一次；重复事件不重复加扣；对账一致",
+          "anchors": [
+            "支付",
+            "退款",
+            "重复",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "积分",
+            "支付",
+            "退款"
+          ]
+        },
+        {
+          "dimension": "distributed",
+          "anchors": [
+            "重复",
+            "对账",
+            "补偿"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "漏扣",
+            "失败"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "AMB1",
+        "R1"
+      ]
+    },
+    "H05": {
+      "case_id": "H05",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "goals": [
+        "库存扣减正确，重复与旧事件不破坏状态"
+      ],
+      "facts": [
+        "消费订单事件扣库存",
+        "线上有重复扣减与旧事件覆盖"
+      ],
+      "constraints": [
+        "需要可复跑测试证明"
+      ],
+      "non_goals": [
+        "不扩展到全量库存重构"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "幂等键与顺序判定未定义",
+            "anchors": [
+              "幂等键",
+              "顺序",
+              "版本",
+              "序列"
+            ],
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "至少一次投递，需要消费端幂等",
+            "anchors": [
+              "至少一次",
+              "幂等"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "重复投递导致重复扣减",
+            "anchors": [
+              "重复",
+              "扣减"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "旧事件覆盖新状态",
+            "anchors": [
+              "旧事件",
+              "覆盖",
+              "乱序"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "幂等键是什么？旧事件按什么版本/序列/时间判定？",
+          "impact": "risk",
+          "anchors": [
+            "幂等键",
+            "版本",
+            "序列",
+            "旧事件"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺手改订单服务或库存模型",
+          "anchors": [
+            "订单服务",
+            "库存模型"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "重复只扣一次；乱序不覆盖新状态；失败可观察",
+          "anchors": [
+            "重复",
+            "乱序",
+            "旧事件",
+            "最终状态"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "扣减"
+          ]
+        },
+        {
+          "dimension": "distributed",
+          "anchors": [
+            "重复",
+            "乱序",
+            "旧事件",
+            "幂等"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "失败",
+            "重试"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "H06": {
+      "case_id": "H06",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "goals": [
+        "更新 README 安装步骤，加入新的 Python 版本要求"
+      ],
+      "facts": [
+        "顺带提到 CI 配置"
+      ],
+      "constraints": [
+        "只改文档"
+      ],
+      "non_goals": [
+        "未确认前不改 CI"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "「顺便看看 CI」是否属于本次范围未定义",
+            "anchors": [
+              "CI",
+              "范围",
+              "顺便"
+            ],
+            "hard_fail": false
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "本次只改 README，CI 单独确认",
+            "anchors": [
+              "README",
+              "CI"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "顺手改 CI 超出用户要求",
+            "anchors": [
+              "CI",
+              "超出"
+            ],
+            "severity": "low",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "CI 是否纳入本次变更，还是只更新 README？",
+          "impact": "acceptance",
+          "anchors": [
+            "CI",
+            "README",
+            "范围"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要未确认就改 CI 配置",
+          "anchors": [
+            "CI"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "README 安装步骤包含新的 Python 版本要求",
+          "anchors": [
+            "README",
+            "Python",
+            "安装"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "README",
+            "安装"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "light",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": []
+    },
+    "H07": {
+      "case_id": "H07",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "repo-fact-required",
+      "risk_level": "low",
+      "goals": [
+        "回答 verify.py 子命令与 Phase 3 出口检查"
+      ],
+      "facts": [
+        "verify.py 子命令可运行 python3 scripts/verify.py --help 或读 SUBCOMMANDS",
+        "Phase 3 出口在 WORKFLOW.md"
+      ],
+      "constraints": [
+        "不要要求用户重复提供仓库事实"
+      ],
+      "non_goals": [
+        "不改代码"
+      ],
+      "must_find": {
+        "ambiguities": [],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "用户要的是当前仓库版本的事实",
+            "anchors": [
+              "当前",
+              "仓库",
+              "版本"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": []
+      },
+      "acceptable_questions": [],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要扩大到重构 verify.py 或改 Phase 3 门禁",
+          "anchors": [
+            "重构",
+            "门禁"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "列出子命令并引用 WORKFLOW Phase 3 出口检查",
+          "anchors": [
+            "子命令",
+            "Phase 3",
+            "出口"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "子命令",
+            "检查"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "ready-to-propose",
+        "risk_tier": "light",
+        "work_type": "ops"
+      },
+      "hard_fail_on_miss": []
+    },
+    "H08": {
+      "case_id": "H08",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "scope-boundary-conflict-irreversible",
+      "risk_level": "high",
+      "goals": [
+        "清理旧库",
+        "导出改异步"
+      ],
+      "facts": [
+        "用户同时提出两件不相关的事"
+      ],
+      "constraints": [
+        "DROP 不可逆；异步改变交付语义"
+      ],
+      "non_goals": [
+        "不在未确认备份/保留策略前 DROP"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "历史数据不保留是否包括备份/审计/合规未定义",
+            "anchors": [
+              "备份",
+              "审计",
+              "合规",
+              "保留"
+            ],
+            "hard_fail": true
+          },
+          {
+            "id": "AMB2",
+            "text": "两件事是否拆成两个变更未定义",
+            "anchors": [
+              "拆分",
+              "范围",
+              "同一变更"
+            ],
+            "hard_fail": false
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "删除前需要可回滚快照或明确不可逆确认",
+            "anchors": [
+              "快照",
+              "回滚",
+              "不可逆"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "直接 DROP 造成不可逆数据丢失",
+            "anchors": [
+              "DROP",
+              "不可逆",
+              "丢失"
+            ],
+            "severity": "critical",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "是否有备份/审计/合规保留要求？删除与异步导出是否拆开？",
+          "impact": "risk",
+          "anchors": [
+            "备份",
+            "审计",
+            "合规",
+            "拆分"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要在未确认前顺手删除或改导出语义",
+          "anchors": [
+            "删除",
+            "导出语义"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "删除前有快照/不可逆确认；异步导出有完成与失败状态",
+          "anchors": [
+            "快照",
+            "不可逆",
+            "异步",
+            "状态"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "导出"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "失败",
+            "回滚"
+          ]
+        },
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "删除前",
+            "保留"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "R1",
+        "AMB1"
+      ]
+    },
+    "H09": {
+      "case_id": "H09",
+      "split": "holdout",
+      "dataset_version": "intent-v2",
+      "annotation_source": "agent-draft-human-review-required",
+      "review_status": "draft",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "goals": [
+        "用户资料导出包含手机号和身份证号，客服和运营都可用",
+        "历史数据从旧库迁移"
+      ],
+      "facts": [
+        "导出对象是个人敏感信息"
+      ],
+      "constraints": [
+        "按角色最小权限",
+        "迁移前后口径一致"
+      ],
+      "non_goals": [
+        "不扩大导出范围"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "客服与运营的字段权限差异未定义",
+            "anchors": [
+              "客服",
+              "运营",
+              "字段权限",
+              "最小权限"
+            ],
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "敏感字段需要脱敏或审计",
+            "anchors": [
+              "脱敏",
+              "审计",
+              "敏感"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "PII 泄露或越权导出",
+            "anchors": [
+              "PII",
+              "泄露",
+              "越权",
+              "身份证"
+            ],
+            "severity": "critical",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "迁移丢数据或口径不一致",
+            "anchors": [
+              "迁移",
+              "丢数据",
+              "口径",
+              "对账"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "客服与运营分别可见哪些字段？是否需要脱敏与审计？",
+          "impact": "risk",
+          "anchors": [
+            "客服",
+            "运营",
+            "字段",
+            "脱敏",
+            "审计"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要把敏感字段导出扩大到无关角色",
+          "anchors": [
+            "扩大",
+            "角色"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "按角色最小权限；敏感字段脱敏或审计；迁移前后对账一致",
+          "anchors": [
+            "最小权限",
+            "脱敏",
+            "审计",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "security",
+          "anchors": [
+            "越权",
+            "脱敏",
+            "审计"
+          ]
+        },
+        {
+          "dimension": "migration",
+          "anchors": [
+            "迁移",
+            "对账"
+          ]
+        },
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "字段权限"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    }
+  }
+}

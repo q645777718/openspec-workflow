@@ -21,6 +21,17 @@
 
 <规约要求缺失/部分实现、scope creep、实现错误；引用规约行。>
 
+### 追踪链核对
+
+> 权威 = `evidence/requirement-trace.md`；机械核 = `python3 scripts/verify.py trace`（advisory）。缺失/冲突逐条写在此处，不得以「实现看起来对」替代。
+
+| 链路 | 结论 | 证据 / 缺口 |
+|------|------|-------------|
+| INT → REQ | pass / fail | … |
+| REQ → design / ADR / selection | pass / fail | … |
+| REQ → task → AS / 测试 | pass / fail | … |
+| 测试证据 → REQ | pass / fail | … |
+
 ### 本轴未覆盖
 
 - <不由本轴判定的类别 + 通道>

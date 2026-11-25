@@ -41,7 +41,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `0f40d84ceb43`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `ef98f3e67392`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）
@@ -66,7 +66,7 @@ Spec-Driven Development 的 **唯一前台**：先对话、再路由、再启动
 
 | Phase | 专家人设（读 agents 文件） | 启动 skill |
 |-------|---------------------------|------------|
-| 0 | `product-manager` | `grill-with-docs` |
+| 0 | `product-manager` | `grill-with-docs`（含 §1.5 意图预检）+ `cross-capability-probe` |
 | 1 | `engineering-software-architect` | `openspec-propose` |
 | 2 | `project-manager-senior`（只审不修） | `plan-qc` |
 | 3 | `engineering-frontend-developer` / `engineering-backend-architect` | `openspec-apply-change` + `tdd` + `implement` |
@@ -94,6 +94,36 @@ Spec-Driven Development 的 **唯一前台**：先对话、再路由、再启动
 3. **约束**（可选）：截止时间、禁止改动的目录、是否允许提交。
 
 一次只推进一个澄清点；需要决策时给出 **推荐选项**。
+
+### 1.5 需求意图预检（进入 Phase 0 前 · 新需求 / 恢复 change 都走）
+
+对**每一个**新需求（含轻量变更），先产出 `clarify.md §0″ 意图理解卡`，再进入 grilling / 设计：
+
+| 必填项 | 要求 |
+|--------|------|
+| INT-* 用户目标 / 业务结果 | 用户真正要达成什么；不是字面方案 |
+| 用户 / 角色、核心流程与范围 | 谁在什么场景用；本轮范围 |
+| 明确约束、非目标 | 必须遵守的约束；明确不做（防无依据扩展） |
+| 已确认事实 / Agent 推断 / 待确认假设 | 三者分开；**Agent 推断不得写成用户确认**；推断须附验证方式或转 A-id |
+| 未决决策 | 挂 Q-id / OQ-id；高风险未知不得静默关闭 |
+| 风险 | 接口 / 数据 / 安全 / 权限 / 性能 / 并发·分布式 / 故障恢复；逐类 是/否/未知 + 证据 |
+| 验收条件与测试维度 | 可观察验收；normal / exception / boundary / extreme / distributed |
+| 风险档位与证据 | light / standard / high；证据链到 `risk-profile.md` |
+
+**追问准入**：只问答案会改变业务行为、架构选型、风险等级或验收结果的问题；一次一个；仓库 / 文档 / 测试 / CodeGraph 能回答的先查；非阻塞细节记为**有来源的假设**。
+**深度自适应**：`light` 用精简卡（每项可写「无（已核对：证据）」）；`standard` / `high` 必须补风险证据与测试维度；`high` 的未知项不得标「已确认」。
+**追踪链**：`INT-* → REQ-* → design/ADR/selection → task → AS/test → evidence` 写入 `requirement-trace.md`（G2 核对意图映射；G3 核对测试/证据）。
+
+```bash
+# 通用决策缺口扫描（不读答案键；只做确定性预检）
+python3 "<WORKFLOW_ROOT>/eval/intent/runner/decision_gap_guard.py" scan --requirement-file <需求文本>
+
+# 建议在 Phase 0 出口记录（advisory；--strict 升 FAIL）
+python3 "<WORKFLOW_ROOT>/scripts/verify.py" intake --change <name>
+python3 "<WORKFLOW_ROOT>/scripts/verify.py" trace --change <name>
+```
+
+**禁止**：把 holdout 输入 / 答案键 / 评分卡 / 调参记录提供给被测模型；用「数据集完整性通过 / hash 校验 / runner 自测」冒充意图识别通过。
 
 ### 2. 仓库就绪检查
 

@@ -1,5 +1,7 @@
 # 意图识别评测评分表
 
+> **2026-11-25 注**：本表是 v1 blind prompt 的历史生产配置结果，**不代表** intent-v2 候选能力。intent-v2 独立运行/评分见 [`scorecard-v2.md`](scorecard-v2.md)，当前 `NOT EVALUATED`。
+
 **纪律**：`blind` 行是隐藏答案的模型运行；`legacy` 行是既有 18 条案例的**剧本一致性核对**（期望可见，**不计入盲测通过率**）。
 **评审**：ZCode agent 预填；生成用独立上下文 subagent，评分同源，`isolation=degraded`。不要求用户签字作为完成前置；通过率仅在该隔离声明内成立。本表是**生产配置**（加载 `.grill-overrides.md`）；通用配置见 `scorecard-generic-v7.md`。
 
