@@ -104,7 +104,7 @@ python3 scripts/verify.py pinned-skills
 | 技能位置 | `.opencode/skills/`（内置）+ `runtime-skills/`（固定斜杠） | 全局 `~/.cursor/skills/` | 必须跑 `install-agent-runtime.sh`；`pinned-skills` 核对挂载 |
 | `grill-with-docs` | 上游 stub（委派 grilling + domain-modeling） | Cursor 增强版（Intent Pre-Pass + Phase 0 流程） | **有意保留**本机增强；不同步上游 stub |
 | 台账/简报模板 | `.superpowers/` | `templates/superpowers/` | 已同步模板 |
-| 运行时副本 | 用户作用域多处 | 正式比对点 = `~/.zcode/skills/openspec-sdd/SKILL.md`（见 `invariants.json`）；Cursor `sdd` 亦含派生标记 | `revision` 与规则集比对 **PASS**；`copies` 因 ZCode 路径改写与 Cursor 字节不同而常 **SKIP**（有意，非漏同步） |
+| 运行时副本 | 用户作用域多处 | 正式比对点 = `~/.zcode/skills/openspec-sdd/SKILL.md` + `~/.cursor/skills/sdd/SKILL.md`（`invariants.json` 用 `~` 相对路径，校验器展开） | `revision` 与规则集比对 **PASS**；两份副本逐字节一致时 `copies` **PASS**；若 ZCode 路径改写造成字节差异则 `copies` **FAIL**（需排查，不再是「常 SKIP」） |
 
 > **机械核对现状**（2026-11-16）：在规则集仓库根跑 `python3 scripts/verify.py all` → **17/17 通过**（含 `revision` / `pinned-skills` / `closed-loop`）。  
 > Cursor 本机若只扫全局 skills 基线，`skills` 子命令可能因布局不可比而 SKIP/FAIL —— 以**仓库根**核对为准。

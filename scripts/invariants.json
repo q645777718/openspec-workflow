@@ -12,12 +12,13 @@
   ],
   "_runtime_copies_note": [
     "运行时副本位于用户作用域（仓库之外），是派生副本。",
+    "路径用 ~ 表示用户目录，由校验器展开（expanduser）—— 不得写死具体用户名。",
     "路径缺失时校验器报 SKIP（不判失败）—— 因为模板被他人克隆时这些路径不存在。",
     "可用环境变量 OPENSPEC_RUNTIME_COPIES 覆盖（路径分隔符分隔，macOS/Linux 用 ':'）。"
   ],
   "runtime_copies": [
-    "/Users/amireux/.zcode/skills/sdd/SKILL.md",
-    "/Users/amireux/.cursor/skills/sdd/SKILL.md"
+    "~/.zcode/skills/openspec-sdd/SKILL.md",
+    "~/.cursor/skills/sdd/SKILL.md"
   ],
   "allowlist": {
     "_note": "技能计数的允许清单（唯一定义点 = AGENTS.md §技能清单；片段提取规则 = doc-config-governance R2）。",

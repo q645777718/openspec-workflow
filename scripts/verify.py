@@ -308,9 +308,8 @@ def load_cfg(root: str):
 
 def runtime_copies(cfg):
     env = os.environ.get("OPENSPEC_RUNTIME_COPIES")
-    if env:
-        return [p for p in env.split(os.pathsep) if p]
-    return list(cfg.get("runtime_copies", []))
+    paths = [p for p in env.split(os.pathsep) if p] if env else list(cfg.get("runtime_copies", []))
+    return [os.path.expanduser(p) for p in paths]
 
 
 REVISION_RE = re.compile(r"派生自\s*`revision`\s*=\s*`([0-9a-f]{12})`")
