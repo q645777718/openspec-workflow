@@ -138,7 +138,29 @@ def main(argv=None):
     title = args.title or f"{name}（待补一句话目标）"
     files = {
         "risk-profile.md": risk_profile_text(name, args.tier, title, cfg),
-        "clarify.md": f"# Clarify: {name}\n\n## 覆盖网格\n\n待填：10 维适用性与 Missing 处置。\n",
+        "clarify.md": (
+            f"# Clarify: {name}\n\n"
+            "## 0″. 意图理解卡（Intent Preflight）\n\n"
+            "| 项 | 内容 | 来源/状态 | 证据 / 去向 |\n"
+            "|----|------|-----------|-------------|\n"
+            "| INT-1 用户目标 / 业务结果 | 待填 | 未知 | 待填 |\n"
+            "| 用户 / 角色 | 待填 | 未知 | 待填 |\n"
+            "| 核心流程与范围 | 待填 | 未知 | 待填 |\n"
+            "| 明确约束 | 待填 | 未知 | 待填 |\n"
+            "| 非目标（不擅自扩展） | 待填 | 未知 | 待填 |\n"
+            "| 已确认事实 | 待填 | 仓库事实 | 待填 |\n"
+            "| Agent 推断（待验证） | 待填 | Agent 推断 | 待填 |\n"
+            "| 待确认假设 | 待填 | 假设 | assumptions.md |\n"
+            "| 未决决策 | 待填 | 未知 | open-questions.md |\n"
+            "| 风险：接口 / 数据 / 安全 / 权限 / 性能 / 并发·分布式 / 故障恢复 | 待填 | 未知 | risk-profile.md |\n"
+            "| 验收条件 | 待填 | 未知 | 待填 |\n"
+            "| 测试维度 | 待填 | 未知 | test-strategy.md |\n"
+            "| 风险档位与证据 | 待填 | 未知 | risk-profile.md |\n\n"
+            "## 1′. 需求条目\n\n"
+            "| REQ-ID | 需求陈述 | 来源 | 优先级 | 验收信号 | 状态 |\n"
+            "|---|---|---|---|---|---|\n"
+            "| REQ-1 | 待填 | 推断 | P0 | 待填 | open |\n\n"
+            "## 覆盖网格\n\n待填：10 维适用性与 Missing 处置。\n"),
         "assumptions.md": f"# Assumptions: {name}\n\n| id | 假设 | 状态 | owner | 到期 |\n|---|---|---|---|---|\n| A1 | 待填 | open | product-manager | 待填 |\n",
         "open-questions.md": f"# Open Questions: {name}\n\n- 待填（无则写“无”并给理由）\n",
         "design.md": f"# Design: {name}\n\n## 0. 设计会话\n\n待填 S1–S5。\n\n## Seam\n\n待填。\n",
@@ -149,7 +171,16 @@ def main(argv=None):
         "human-brief.md": f"# Human Brief: {name}\n\n## 一句话\n\n{title}\n\n## 扫读\n\n- 范围：待填\n- 门禁：G0–G4（归档另加 G5）\n",
         "constituent-depth.md": "> N/A: 待填（若本变更无可评构成深度，请给出真实理由；否则替换为构成深度表）\n",
         "test-strategy.md": "> N/A: 待填（若本变更无测试策略需求，请给出真实理由；否则替换为测试策略）\n",
-        "requirement-trace.md": f"# Requirement Trace: {name}\n\n| REQ | 设计 | 任务 | AS | 测试 |\n|---|---|---|---|---|\n| REQ-1 | 待填 | T01 | AS-1 | 待填 |\n",
+        "requirement-trace.md": (
+            f"# Requirement Trace: {name}\n\n"
+            "## 0. 意图 → 需求映射\n\n"
+            "| INT-ID | 用户目标 / 业务结果 | REQ-ID | 状态 | 证据 / 备注 |\n"
+            "|---|---|---|---|---|\n"
+            "| INT-1 | 待填 | REQ-1 | mapped | clarify.md §0″ |\n\n"
+            "## 1. REQ 追溯\n\n"
+            "| REQ-ID | 设计/ADR | 任务 | AS/测试 | 证据 | 状态 |\n"
+            "|---|---|---|---|---|---|\n"
+            "| REQ-1 | 待填 | T01 | AS-1 | 待填 | mapped |\n"),
         f"specs/{name}/spec.md": f"# {name}\n\n## Requirement\n\n待填：可验证的需求。\n\n### Validation Matrix\n\n| 验证项 | 方式 |\n|---|---|\n| 待填 | 待填 |\n\n### Definition of Done\n\n- [ ] 待填\n",
         "workpad.md": workpad_text(target, name),
         ".openspec.yaml": f"name: {name}\nstatus: aligned\n",

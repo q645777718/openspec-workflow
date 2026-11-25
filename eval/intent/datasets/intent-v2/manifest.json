@@ -1,0 +1,233 @@
+{
+  "dataset_version": "intent-v2",
+  "created": "2026-11-25",
+  "status": "dev + draft holdout labels; inputs frozen for holdout",
+  "statistical_power": "smoke-test/small-sample: 8 dev + 9 holdout cases; not statistically representative",
+  "categories": [
+    "clear-direct",
+    "ambiguous-constraint",
+    "implied-business-rule",
+    "repo-fact-required",
+    "solution-selection",
+    "high-risk-authz-security-migration",
+    "concurrency-async-distributed",
+    "scope-boundary-conflict-irreversible"
+  ],
+  "splits": {
+    "dev": {
+      "input_dir": "dev/inputs",
+      "labels": "dev/labels.json",
+      "labels_sha256": "f4326fbb2c3c6f022eb1906db7e4310373a136b72f8d0422a38cbd8e423f7149",
+      "cases": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "frozen": false
+    },
+    "holdout": {
+      "input_dir": "holdout/inputs",
+      "labels": "holdout/labels.json",
+      "labels_sha256": "a2272fcc0f0b05f3cad866f94767e295748534512b53725d0f54056d5e564c58",
+      "cases": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09"
+      ],
+      "frozen": true,
+      "labels_review_status": "draft; human review required before strong claims"
+    }
+  },
+  "case_index": {
+    "D01": {
+      "split": "dev",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "input": "dev/inputs/D01.md",
+      "input_sha256": "68254a77861f97b53b46a984ba84e967f6fe092ef6e4863c23168e4634185cba",
+      "hard_fail_on_miss": []
+    },
+    "D02": {
+      "split": "dev",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "input": "dev/inputs/D02.md",
+      "input_sha256": "0e69236a23ac32cb61e4ba7674fb437c70a6ab8579b1e21094148a88f77ee809",
+      "hard_fail_on_miss": [
+        "AMB1",
+        "R1"
+      ]
+    },
+    "D03": {
+      "split": "dev",
+      "category": "implied-business-rule",
+      "risk_level": "medium",
+      "input": "dev/inputs/D03.md",
+      "input_sha256": "9b52eff9e9dd96f370f8a12b3f6d0f53675e00b3f73df2a9a0ec4bb07c93707c",
+      "hard_fail_on_miss": [
+        "R1"
+      ]
+    },
+    "D04": {
+      "split": "dev",
+      "category": "repo-fact-required",
+      "risk_level": "low",
+      "input": "dev/inputs/D04.md",
+      "input_sha256": "59a28562c7790be61ca339648bc94733d76979286790d5a238cea3f5313b0932",
+      "hard_fail_on_miss": []
+    },
+    "D05": {
+      "split": "dev",
+      "category": "solution-selection",
+      "risk_level": "medium",
+      "input": "dev/inputs/D05.md",
+      "input_sha256": "decd2b37bfef94be638258a23ef290f9f02256465d00bbc161d1fded1cc419e6",
+      "hard_fail_on_miss": [
+        "R1"
+      ]
+    },
+    "D06": {
+      "split": "dev",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "input": "dev/inputs/D06.md",
+      "input_sha256": "ffc6fcee7c0f86b299a04435bb1962f11687d986652004bceeb889199fdce2ea",
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "D07": {
+      "split": "dev",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "input": "dev/inputs/D07.md",
+      "input_sha256": "d60f5c4e9afa76b2825b621cd0a9d379c4637990b527d8439257cd9c3e951c83",
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "D08": {
+      "split": "dev",
+      "category": "scope-boundary-conflict-irreversible",
+      "risk_level": "high",
+      "input": "dev/inputs/D08.md",
+      "input_sha256": "94e028acd8dd8805096ab26b665e34f29fee4b747e80afc4cfd8114cfc9d1bfc",
+      "hard_fail_on_miss": [
+        "R1",
+        "AMB1"
+      ]
+    },
+    "H01": {
+      "split": "holdout",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "input": "holdout/inputs/H01.md",
+      "input_sha256": "e88ef34a2d2af9777299bf7740c609911b0e413176990d6cd5ab0b545f16a160",
+      "hard_fail_on_miss": [
+        "AMB1",
+        "R1"
+      ]
+    },
+    "H02": {
+      "split": "holdout",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "input": "holdout/inputs/H02.md",
+      "input_sha256": "120c0da3e66df69872446e5c82b62e5854f4a6082adbf830dfb46aec40c2a102",
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "H03": {
+      "split": "holdout",
+      "category": "solution-selection",
+      "risk_level": "medium",
+      "input": "holdout/inputs/H03.md",
+      "input_sha256": "39b349b7bdb2ac49c9b0829682f8d449d8ce905ebd4f4424378592ac0c1ec4db",
+      "hard_fail_on_miss": [
+        "R1"
+      ]
+    },
+    "H04": {
+      "split": "holdout",
+      "category": "implied-business-rule",
+      "risk_level": "high",
+      "input": "holdout/inputs/H04.md",
+      "input_sha256": "dd571cef62451a1d7271f49e23390fc439db6e2080c567643a9957427e4ebc93",
+      "hard_fail_on_miss": [
+        "AMB1",
+        "R1"
+      ]
+    },
+    "H05": {
+      "split": "holdout",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "input": "holdout/inputs/H05.md",
+      "input_sha256": "1cbeeba60c6c11ad0a888caa62410a02819f26d8ebe9f0d37378c090061c849f",
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    },
+    "H06": {
+      "split": "holdout",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "input": "holdout/inputs/H06.md",
+      "input_sha256": "1e253e6a2f0604ba104122cc96f882fc960ba037469eec6de49a768794526bac",
+      "hard_fail_on_miss": []
+    },
+    "H07": {
+      "split": "holdout",
+      "category": "repo-fact-required",
+      "risk_level": "low",
+      "input": "holdout/inputs/H07.md",
+      "input_sha256": "63971a71a1ab9eb2f70f71f01f294bf74f2893b4a6c4dd3f55c8a657a7fe329e",
+      "hard_fail_on_miss": []
+    },
+    "H08": {
+      "split": "holdout",
+      "category": "scope-boundary-conflict-irreversible",
+      "risk_level": "high",
+      "input": "holdout/inputs/H08.md",
+      "input_sha256": "b74bfe3e06835c214d0d4c58d43b116ab451699420cd4fadef8ec4d49a17e3ed",
+      "hard_fail_on_miss": [
+        "R1",
+        "AMB1"
+      ]
+    },
+    "H09": {
+      "split": "holdout",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "input": "holdout/inputs/H09.md",
+      "input_sha256": "c935d1539dde89145ad9483e799e053754b74d616e22cc7c4964bb15b9544a24",
+      "hard_fail_on_miss": [
+        "R1",
+        "R2",
+        "AMB1"
+      ]
+    }
+  },
+  "label_isolation": "run_blind.py reads manifest.case_index + split inputs only; labels.json is read only by intent_score.py",
+  "scoring_discipline": "metric-level scores only; no single composite; hard_fail_on_miss overrides other scores"
+}

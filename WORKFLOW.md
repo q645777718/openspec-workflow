@@ -281,6 +281,13 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 ```
 ① 加载 grill-with-docs skill
+①′ **意图预检（Intent Preflight；产出 `clarify.md §0″ 意图理解卡`）** —— 决策语义见 [`AGENTS.md`](AGENTS.md)「意图预检与追踪」：
+   ├─ 必填：业务结果 / 角色与流程 / 约束与非目标 / 已确认事实 / Agent 推断 / 待确认假设 /
+   │   未决决策 / 风险（接口·数据·安全·权限·性能·并发·恢复）/ 验收与测试维度 / 风险档位+证据
+   ├─ 来源分离：Agent 推断不得写成用户确认；推断附验证方式或转 A-id；高风险未知挂 Q-id 或 blocked
+   ├─ 深度自适应：`light` 用精简卡；`standard` / `high` 必须补风险证据与测试维度
+   ├─ 事实先查：仓库 / 文档 / 配置 / 测试 / CodeGraph；查不到再问用户
+   └─ 机械核（advisory）：`python3 scripts/verify.py intake --change <name>`
 ② 一次一问，走遍决策树（**口径声明**见 [`AGENTS.md`](AGENTS.md) 的「访谈口径与提问质量」节 —— 本流水线对技能默认"整轮批量"模式的有意 opt-out）
    ├─ 事实从环境找（代码、文档、配置）
    ├─ 决策问用户（提供推荐答案；**不得自问自答** —— 那是 bug，须立即改问用户）
@@ -305,6 +312,11 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
    ├─ 每行「变成例子」须 WHEN…THEN…，处置落到 Q-id / A-id / 接受
    ├─ 每个 P0 REQ 在 §2″ 至少 1 个用户可判定例子（禁「优雅处理」类）
    └─ G0 前填 §7 问题召回双统计（漏问 / 加戏；可写 0（已核对））
+⑤‴ **分布式/并发场景推导**（写入 `test-strategy.md` §4‴）
+   ├─ 触发：`risk-profile.md` 的 `concurrency-distributed` = 是，或需求出现消息/事件/异步/重试/幂等/多实例/网络分区/再均衡/故障恢复
+   ├─ 逐场景 D1–D7：触发证据 / 应推导用例 / 可观察断言 / 层次 / 环境 / 绑定 AS-id
+   ├─ 未触发 ⇒ `> N/A: <理由>`（须说明无触发路径）
+   └─ 机械核（advisory）：`python3 scripts/verify.py fault-derivation --change <name>`
 ⑥ 用户确认 shared understanding（**必须由用户给出**，agent 不得代答）
 ⑦ 标注每个决策的来源：**用户明确选择** / **用户接受推荐**（后者须显式标注，不标注即视为未决策）
 ```
@@ -312,6 +324,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 ### 产出
 - `CONTEXT.md` — 领域术语表（更新）
 - `docs/adr/` — 架构决策记录（按需）
+- `clarify.md §0″ 意图理解卡` — 业务结果 / 角色与流程 / 约束与非目标 / 事实·推断·假设分离 / 未决决策 / 风险 / 验收与测试维度 / 风险档位+证据（轻量精简；标准/高风险加深）
+- `requirement-trace.md` 的 `## 0. 意图 → 需求映射` — `INT-* ↔ REQ-*`（与设计/任务/测试/证据链同文件）
 - **需求拆解**（含强制「跨能力业务交互」表，或合法「无跨能力联动」声明）
 - **需求对抗清单**（≥5：隐含假设 / 边界 / 可测验收 / 歧义 / NFR；**建议含**「是否存在两能力并列却无 WHEN→THEN？」）及处置 — 可写入 proposal §7 或 workpad
 - **确认**: 用户确认已达成共同理解
@@ -351,6 +365,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - [ ] 需求对抗清单 ≥5 且已人工确认
 - [ ] **能力补全 · clarify / assumptions（fatal）**：活动 change **须**产出 `clarify.md` / `assumptions.md`；运行 `python3 scripts/verify.py clarify` 与 `assumptions`，结论须 **PASS**；**FAIL ⇒ 阻断 G0 / 不得进 Phase 1**。`presence` 在 `all` 中；缺 clarify/assumptions ⇒ FAIL，不再 SKIP 绕过。依据 `capability-completeness` R1/R2/R7。
 - [ ] **意图自适应摄入 · intake（advisory）**：运行 `python3 scripts/verify.py intake`（可选 `--strict`）；核对需求画像、REQ 条目与类型/变更面驱动必答维度。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `intent-adaptive-intake`。
+- [ ] **意图理解卡 · intent preflight（advisory 形状）**：`clarify.md §0″` 的 13 项齐备；Agent 推断未写成用户确认；未决决策挂 Q/OQ/A/N/A；高风险未知有证据或阻断；`INT-*` 映射到 REQ。运行 `python3 scripts/verify.py intake` 与 `trace`，记录结论。依据本文件「意图预检与追踪」。
+- [ ] **分布式场景推导（advisory）**：`risk-profile.md` 的 `concurrency-distributed=是` 时，`test-strategy.md §4‴` D1–D7 已逐场景推导且断言可观察；运行 `python3 scripts/verify.py fault-derivation`，记录结论。
 - [ ] **歧义扫描与示例映射 · ambiguity-scan（advisory）**：运行 `python3 scripts/verify.py ambiguity-scan`（可选 `--strict`）；核对 §2′/§2″ 适用性与例子形状、§7 漏问/加戏双计数。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `requirement-ambiguity-mapping`。
 - [ ] **架构适应度 · architecture-fitness（advisory）**：运行 `python3 scripts/verify.py architecture-fitness`（可选 `--strict`）；核对高优 QAS 命令+阈值、Seam 影响面证据、ADR 一致性。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `architecture-fitness-gates`。
 
@@ -362,6 +378,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 
 ### 进入下一阶段条件
 - [ ] **需求拆解**文档已产出（业务点、**跨能力业务交互**表或合法「无跨能力联动」声明、接口清单、约束、风险）且声明本轮**需求源模式**
+- [ ] **意图理解卡已产出**：`clarify.md §0″` 13 项非空（或「无（已核对：证据）」）；每个 `INT-*` 映射到 REQ，每个 REQ 回溯 `INT-*` 或 `N/A: 理由`
+- [ ] **风险证据成立**：`high` / `critical` 的风险行有证据；未知项挂 Q/OQ/A/blocked；`concurrency-distributed=是` 时 `test-strategy.md §4‴` 已填
 - [ ] 跨能力交互形状成立：交互表 ≥1 行 **或** 已勾选「无跨能力联动」并含理由（多能力却两者皆无 ⇒ **不得**进 Phase 1）
 - [ ] CONTEXT.md 已更新
 - [ ] ADR 已记录（如需）
@@ -489,6 +507,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 □ **架构决策形状** —— 分级 **advisory**（归档后按“同类 ≥2 晋升”转 fatal）
    ├─ 运行 `python3 scripts/verify.py architecture`，取**命令 + 实际输出**为证据
    ├─ 运行 `python3 scripts/verify.py intake` 与 `trace`（advisory；可选 `--strict`），取**命令 + 实际输出**为证据
+   ├─ **追踪链核对**：`INT-* → REQ-* → design/ADR/selection → task → AS/test` 与 G3 的 `evidence/requirement-trace.md` 一致；缺失/冲突逐条写入 QC 报告并处置
    ├─ 设计说明至少两个候选 + 决策因素 + 可逆性 + 否决理由 + 改选触发
    ├─ 每条 QAS 有可执行 fitness check（命令/测试/指标/断言），或 N/A + 理由
    ├─ 跨 seam / 跨进程 / 新基础设施：W0 的 DoD 层必须是 L3
@@ -780,6 +799,10 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
      │          汇总报告（不合并）                │
      │  两个轴独立呈现，不取交集                  │
      └──────────────────────────────────────────┘
+
+   Spec 轴额外必查：`evidence/requirement-trace.md` 的
+   `INT → REQ → 设计/ADR/选型 → 任务 → AS/测试 → 证据` 链；
+   缺失/冲突逐条写入审查报告（不得以「实现看起来对」替代追溯）。
 
 ② 需要证据时（API 行为 / 性能对比）→ @testing-api-tester / @testing-performance-benchmarker 出证据
 ③ 发现 bug → @testing-reality-checker 产出诊断单：

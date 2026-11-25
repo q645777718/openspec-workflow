@@ -1,0 +1,6 @@
+$ /Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py start --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/intent-loop-demo-iy5uu0s8/openspec/changes/intent-light --phase 0
+exit=0
+PASS: start
+  · 风险档位 = light（计算 light）
+  · 规则包已加载：['core', 'phase-0']；29175 tokens（approx:cjk+ascii/4）
+  · route -> /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/intent-loop-demo-iy5uu0s8/openspec/changes/intent-light/.flow/route.json

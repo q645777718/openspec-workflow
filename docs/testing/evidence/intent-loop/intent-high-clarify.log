@@ -1,0 +1,38 @@
+$ /Users/amireux/yes/bin/python3 /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py clarify --root /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/intent-loop-demo-iy5uu0s8 --change intent-high --json
+exit=0
+{
+  "change_filter": "intent-high",
+  "overall": "pass",
+  "segments": {
+    "openspec": {
+      "status": "not_evaluated",
+      "pass": 0,
+      "fail": 0,
+      "skip": 0,
+      "evaluated": 0,
+      "failed_checks": [],
+      "skipped_checks": []
+    },
+    "business": {
+      "status": "pass",
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "evaluated": 1,
+      "failed_checks": [],
+      "skipped_checks": []
+    }
+  },
+  "pass": 1,
+  "fail": 0,
+  "skip": 0,
+  "rows": [
+    {
+      "check": "clarify",
+      "status": "PASS",
+      "lines": [
+        "intent-high/clarify.md: checked"
+      ]
+    }
+  ]
+}

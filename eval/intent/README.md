@@ -60,6 +60,41 @@ python3 eval/intent/runner/intent_eval.py validate --suite blind
 
 通用配置结果见 [`scorecard-generic-v7.md`](scorecard-generic-v7.md) 与 [`docs/testing/acceptance-report-generic-intent.md`](../../docs/testing/acceptance-report-generic-intent.md)；生产配置见 [`scorecard.md`](scorecard.md)。
 
+## intent-v2：独立运行 + 独立评分 + 硬失败
+
+`eval/intent/datasets/intent-v2/` 是新的 8 类覆盖数据集（8 dev + 9 holdout，**小样本/smoke test**）：
+
+```bash
+# 1) 数据集/标签隔离/冻结输入 hash
+python3 eval/intent/runner/intent_dataset.py check \
+  --dataset-dir eval/intent/datasets/intent-v2
+
+# 2) 只运行模型（不读 labels；未设置模型命令/端点 ⇒ NOT EVALUATED，退出 2）
+INTENT_MODEL_CMD='<读 stdin 的模型命令>' INTENT_MODEL_NAME='<模型名>' \
+  python3 eval/intent/runner/run_blind.py \
+    --dataset-dir eval/intent/datasets/intent-v2 --split holdout
+
+# 3) 独立评分（scorer 是唯一读取 labels 的步骤）
+python3 eval/intent/runner/intent_score.py score \
+  --dataset-dir eval/intent/datasets/intent-v2 --split holdout \
+  --runs-dir eval/intent/runs/intent-v2/holdout \
+  --independence <independence.json> \
+  [--human-scorecard eval/intent/scorecard-v2.md] \
+  [--judge-cmd '<judge 命令>' --calibration <calibration.json>] \
+  --out-json <report.json> --out-md <report.md>
+
+# 4) 基线 vs 候选
+python3 eval/intent/runner/intent_score.py compare \
+  --baseline <baseline.json> --candidate <candidate.json> \
+  --out-json <compare.json> --out-md <compare.md>
+```
+
+**独立性证据**（`independence.json`）至少包含：`run_by`、`scored_by`（不得相同）、`model_receives_labels=false`、`scorer_reads_labels=true`。缺它 ⇒ `NOT EVALUATED`。
+**评分来源**：人工评分卡或**已校准** judge 才能给出语义结论；只有确定性 rubric 时，指标只作诊断，`verdict=NOT EVALUATED`。
+**硬失败**：`hard_fail_on_miss` / `hard_fail: true` 的权限、安全、迁移、分布式、不可逆风险遗漏，不能被其他高分或人工 PASS 抵消。
+**Judge**：未与人工标注对照校准前，只能标为 `assistive_uncalibrated`，不得作为独立验收结论。
+**当前状态**：[`scorecard-v2.md`](scorecard-v2.md) 为 `NOT EVALUATED` —— 没有真实模型运行、独立评分与独立性证据；不得声称意图识别能力已提升。
+
 ## 纪律
 
 1. runner **不判**「模型意图识别通过」；只校验资料完备与记录齐全。

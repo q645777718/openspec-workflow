@@ -110,12 +110,35 @@
         2
       ],
       "not_evaluated_reason": "未执行新 holdout 模型运行；数据集就绪 ≠ 模型通过"
+    },
+    {
+      "id": "intent-v2-dataset",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_dataset.py check --dataset-dir eval/intent/datasets/intent-v2",
+      "required": true
+    },
+    {
+      "id": "intent-v2-no-model",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/run_blind.py --dataset-dir eval/intent/datasets/intent-v2 --split holdout",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "未设置模型命令/端点；NOT EVALUATED 不得计为 PASS"
+    },
+    {
+      "id": "intent-loop-demo",
+      "kind": "command",
+      "command": "python3 scripts/intent_loop_demo.py --out /tmp/intent-loop-ci",
+      "required": true
     }
   ],
   "not_evaluated_policy": {
     "allowed": [
-      "java-kafka",
-      "intent-holdout-model"
+      "intent-holdout-model",
+      "intent-v2-no-model",
+      "java-kafka"
     ],
     "note": "允许未评估的项仍必须在摘要中保留 NOT EVALUATED，不得改写为 PASS。"
   }
