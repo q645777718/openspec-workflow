@@ -1,6 +1,9 @@
 # intent-v2 dataset (dev + holdout)
 
 **Status**: dataset inputs frozen for holdout; labels are `draft` pending human review.
+**评测资格**: `NOT ELIGIBLE` —— manifest `labels_review_status` 为 draft，且所有标签缺
+`reviewer` / `reviewed_at`。评分器（`intent_score.py`）对这些标签只输出 `NOT EVALUATED`，
+不会产出 `EVALUATED` 或 `PASS`，即使评分卡全 PASS、隔离字段自报 VERIFIED 也一样。
 **Statistical power**: **smoke test / small sample** — 8 dev + 9 holdout cases. Not statistically representative. Do not use it to claim a broad capability improvement.
 
 ## Layout

@@ -1,0 +1,20 @@
+{
+  "kind": "label-review-packet",
+  "dataset": "intent-v3",
+  "split": "holdout",
+  "label_review_version": "label-review-v1",
+  "cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "contains_model_output": false,
+  "contains_runner": false,
+  "created_at": "2026-11-25T06:21:08Z"
+}

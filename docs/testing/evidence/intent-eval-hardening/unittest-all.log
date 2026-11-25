@@ -1,0 +1,153 @@
+.............../Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-u8x3ptzr/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-acxd__1q/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-x_m56e67/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-us038lx5/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-__1urqjz/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-nx_05vwu/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:1435: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-baseline-6m621700/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/mjl/Documents/project/openspec-workflow/tests/test_flow_integration.py:122: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/flow-dispatch-6wopicov/change/workpad.md' mode='w' encoding='utf-8'>
+  open(os.path.join(change, "workpad.md"), "w", encoding="utf-8").write("T01 T02\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./Users/mjl/Documents/project/openspec-workflow/tests/test_flow_integration.py:383: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/openspec/ext/risk-profiles.json' mode='r' encoding='utf-8'>
+  cfg = json.load(open(os.path.join(ROOT, "openspec", "ext", "risk-profiles.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....................................................................................BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+......./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4128: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpzuupeqbf/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4257: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpzuupeqbf/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4128: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpe8gw012t/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4257: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpe8gw012t/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4128: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpru9ua8o2/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4257: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpru9ua8o2/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpenyitjuv/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpd7seogvq/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpfum5x0ro/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpkfjjzb1j/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp0s2rzkkm/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:4872: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpdirdtdq8/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5098: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp4l4yj0l9/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp4l4yj0l9/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp4l4yj0l9/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5098: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpq_5icbfc/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpq_5icbfc/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpq_5icbfc/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5098: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpneiiylpa/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmpneiiylpa/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5098: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp0k8lzamx/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/scripts/verify.py:5110: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/tmp0k8lzamx/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............................./Users/mjl/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  text = open(SCORECARD, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/mjl/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Users/mjl/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/holdout-manifest-0vx256vn/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/holdout-metrics-k9wlxv7h/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:113: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/risk-arch-s55jfrzv/demo/workpad.md' mode='r' encoding='utf-8'>
+  text = open(pad, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:115: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/risk-arch-s55jfrzv/demo/workpad.md' mode='w' encoding='utf-8'>
+  open(pad, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:136: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/risk-test-bty_vvhj/risk-profile.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read().replace("- 升级理由: `保守升级`", "- 升级理由: `—`")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:137: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/risk-test-bty_vvhj/risk-profile.md' mode='w' encoding='utf-8'>
+  open(path, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........../Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-4gaqvqkb/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-4gaqvqkb/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-4gaqvqkb/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-wq8ucrg5/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-wq8ucrg5/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-wq8ucrg5/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-z0d6pmhl/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-z0d6pmhl/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/rules-pack-test-z0d6pmhl/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/mjl/Documents/project/openspec-workflow/tests/test_workflow_ext.py:291: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/mjl/Documents/project/openspec-workflow/docs/testing/evidence/task-graph-demo/task-graph.json' mode='r' encoding='utf-8'>
+  res = TG.validate_graph(ROOT, json.load(open(os.path.join(base, "task-graph.json"))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................
+----------------------------------------------------------------------
+Ran 208 tests in 8.254s
+
+OK

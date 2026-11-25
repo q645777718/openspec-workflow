@@ -1,0 +1,23 @@
+{
+  "status": "BLOCKED",
+  "reviewer": "<independent-reviewer-id>",
+  "reviewed_at": "<ISO-8601>",
+  "approved_cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "rejected_cases": [],
+  "edited_cases": [],
+  "problems": [
+    "review.reviewer 缺失或仍是模板占位",
+    "review.reviewed_at 缺失或非 ISO-8601"
+  ],
+  "applied": false
+}

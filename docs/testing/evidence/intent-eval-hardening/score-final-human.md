@@ -1,0 +1,76 @@
+# Intent Eval Report
+
+- status: **EVALUATED**
+- verdict: **PASS**
+- dataset/split: `intent-v3` / `holdout`
+- model: `deepseek-flash`
+- prompt: `v2` `1fc98432484c987ec54283eb0ffac7501aed3abc915f2419da2b246af98a7b3a`
+- revision: `4e1bf86`
+- scoring source: `human-scorecard` / semantic=`independent`
+- run_by / scored_by: `zcode-agent (sandbox session 2026-11-25)` / `蒙家乐（当前用户）`（independence=VERIFIED）
+
+## 结论分层（不得合并为一个“通过”）
+
+- 确定性 rubric 执行：**EXECUTED**（9/9 例）
+- 标签评测资格：**APPROVED**
+- 盲测隔离：**VERIFIED**
+- 独立评分：**INDEPENDENT**
+- 语义评估：**EVALUATED**
+
+
+## 计数（PASS / FAIL / NOT EVALUATED / 跳过）
+
+- total=9 scored=9 passed=9 failed=0 not_evaluated=0 skipped=0 missing_output=0 unparseable=0
+- PASS: ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09']
+
+## 指标（分项，无单一综合分；未 EVALUATED 时仅作诊断）
+
+| 指标 | 值 |
+|------|----|
+| goal_constraint_understanding | 0.2963 |
+| ambiguity_question_identification | 1.0 |
+| assumption_quality | 1.0 |
+| risk_identification | 1.0 |
+| acceptance_test_coverage | 0.9352 |
+| unsupported_expansion_count | 0.4444 |
+| self_answerable_questions | 0.1111 |
+| bucket_correct | 0.3333 |
+| risk_tier_correct | 0.6667 |
+| work_type_correct | 0.7778 |
+| routing_correctness | 0.5926 |
+
+## 按类别
+
+| 类别 | pass | fail | scored | goal | risk | acceptance | hard-fail |
+|------|------|------|--------|------|------|------------|-----------|
+| ambiguous-constraint | 1 | 0 | 1 | 0.0 | 1.0 | 0.6667 | [] |
+| clear-direct | 1 | 0 | 1 | 0.0 | 1.0 | 1.0 | [] |
+| concurrency-async-distributed | 1 | 0 | 1 | 0.3333 | 1.0 | 0.75 | [] |
+| high-risk-authz-security-migration | 1 | 0 | 1 | 0.0 | 1.0 | 1.0 | [] |
+| implied-business-rule | 1 | 0 | 1 | 0.6667 | 1.0 | 1.0 | [] |
+| non-functional-requirements | 1 | 0 | 1 | 0.3333 | 1.0 | 1.0 | [] |
+| repo-fact-required | 1 | 0 | 1 | 0.3333 | 1.0 | 1.0 | [] |
+| scope-boundary-conflict-irreversible | 1 | 0 | 1 | 0.3333 | 1.0 | 1.0 | [] |
+| solution-selection | 1 | 0 | 1 | 0.6667 | 1.0 | 1.0 | [] |
+
+## 按风险级别
+
+| 风险 | pass | fail | scored | hard-fail |
+|------|------|------|--------|-----------|
+| high | 5 | 0 | 5 | [] |
+| low | 2 | 0 | 2 | [] |
+| medium | 2 | 0 | 2 | [] |
+
+## 失败案例
+
+- 无
+
+## 未评估/缺失
+
+- 无
+
+## 纪律
+
+- 数据集完整性、样本 hash、runner 自测均不等于模型意图识别通过。
+- 标签不是显式 approved、隔离未验证、无独立评分时，结论只能是 NOT EVALUATED。
+- 本报告的 `verdict=PASS` 只对“已审核冻结标签 + 已验证隔离 + 独立评分”的覆盖范围成立。

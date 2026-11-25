@@ -1,0 +1,10 @@
+{
+  "run_by": "zcode-agent (sandbox session 2026-11-25)",
+  "scored_by": "蒙家乐（当前用户）",
+  "model_receives_labels": false,
+  "scorer_reads_labels": false,
+  "blind_scoring": true,
+  "owner_unblinds": true,
+  "independence_status": "VERIFIED",
+  "reason": "运行者为 agent；评分者为独立人类用户，只读取匿名输出；解盲与标签比较由负责人执行"
+}

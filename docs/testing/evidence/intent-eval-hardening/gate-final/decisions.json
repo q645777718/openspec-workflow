@@ -1,0 +1,27 @@
+{
+  "request_id": "gate-eda5ce6e6811",
+  "decisions": [
+    {
+      "request_id": "gate-eda5ce6e6811",
+      "request_sha256": "b750c917fc5c853ce9a5fa2d85d769e28a89834cae238301a7072c479d869d11",
+      "gate": "scoring",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:42:43Z",
+      "reason": "盲评 9/9 已导入，独立性 VERIFIED；与标签派生 rubric 的 9 条分歧已在报告中保留",
+      "gate_state": "SCORING_COMPLETE",
+      "review_file": null
+    },
+    {
+      "request_id": "gate-eda5ce6e6811",
+      "request_sha256": "b750c917fc5c853ce9a5fa2d85d769e28a89834cae238301a7072c479d869d11",
+      "gate": "final",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:43:05Z",
+      "reason": "批准 9 条 holdout 试点结果；保留 rubric 9 条分歧、H04 未直接回答、无第二评审人等限制；不声称版本提升",
+      "gate_state": "EVALUATED",
+      "review_file": null
+    }
+  ]
+}

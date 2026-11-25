@@ -1,0 +1,377 @@
+{
+  "_meta": {
+    "dataset": "intent-v3",
+    "split": "holdout",
+    "runner": "eval/intent/runner/run_blind.py",
+    "runner_sha256": "058f05e31529b967c5e4c990ce6f66ab8544d2533e728f801fb391664b4c1161",
+    "run_by": "zcode-agent (sandbox session 2026-11-25)",
+    "model": "deepseek-flash",
+    "model_params": {
+      "max_tokens": 16000
+    },
+    "model_command_sha256": "591af86f39a21057fa1f36414e630c9416cce7ab59f7e485e6ce0610bc4f8259",
+    "model_endpoint_sha256": null,
+    "prompt_version": "v2",
+    "prompt_sha256": "1fc98432484c987ec54283eb0ffac7501aed3abc915f2419da2b246af98a7b3a",
+    "revision": "4e1bf86",
+    "generated_at": "2026-11-25T06:21:00Z",
+    "started_at": "2026-11-25T06:14:48Z",
+    "finished_at": "2026-11-25T06:21:00Z",
+    "inputs_sha256": "f2ee1536dd2286e34d8de9ffbe388941d59638f2cdd3f2bf2290de86ac737c91",
+    "case_count": 9,
+    "dataset_case_count": 9,
+    "case_filter": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "subset": false,
+    "resume": {
+      "enabled": true,
+      "force": true,
+      "skipped_existing": []
+    },
+    "ok_count": 9,
+    "empty_count": 0,
+    "error_count": 0,
+    "isolation": {
+      "method": "sandbox-cmd",
+      "sandbox_cmd": null,
+      "sandbox_probe_cmd": "sandbox-exec -f /Users/Shared/intent-sandbox/profile.sb",
+      "sandbox_cmd_sha256": "a62ab356dbbf5b165c1ab333c08d04f02466b001f93fb8644ce260216b47fe7a",
+      "worker_cwd_mode": "tempfile.mkdtemp（每次运行新建，结束后删除）",
+      "worker_cwd_contents": [
+        "prompt.txt"
+      ],
+      "labels_copied_to_worker": false,
+      "independence_status": "VERIFIED",
+      "probe": {
+        "method": "sandbox-cmd",
+        "sandbox_cmd_sha256": "a62ab356dbbf5b165c1ab333c08d04f02466b001f93fb8644ce260216b47fe7a",
+        "independence_status": "VERIFIED",
+        "relative_reads_blocked": true,
+        "absolute_reads_blocked": true,
+        "checks": [
+          {
+            "path": "holdout/labels.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "labels.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "manifest.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "eval/intent/datasets",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "eval/intent/key/holdout-answer-key.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/datasets/intent-v3/holdout/labels.json",
+            "mode": "absolute",
+            "opened": false,
+            "error": "PermissionError"
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/holdout-answer-key.json",
+            "mode": "absolute",
+            "opened": false,
+            "error": "PermissionError"
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/answer-key.json",
+            "mode": "absolute",
+            "opened": false,
+            "error": "PermissionError"
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/regression-baseline.json",
+            "mode": "absolute",
+            "opened": false,
+            "error": "PermissionError"
+          }
+        ],
+        "cwd_entries": [
+          "probe.py"
+        ],
+        "limitations": [
+          "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+          "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+          "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+        ]
+      },
+      "limitations": [
+        "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+        "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+        "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+      ],
+      "self_reported": {
+        "model_receives_labels": false,
+        "runner_reads_labels": false,
+        "note": "run_blind.py 只用 load_inputs；self_reported 不是隔离成立的充分证据"
+      },
+      "model_receives_labels": false,
+      "runner_reads_labels": false
+    },
+    "model_params_previous": {
+      "max_tokens": 8000
+    },
+    "model_params_by_case": {
+      "H01": {
+        "max_tokens": 8000
+      },
+      "H02": {
+        "max_tokens": 8000
+      },
+      "H03": {
+        "max_tokens": 8000
+      },
+      "H04": {
+        "max_tokens": 8000
+      },
+      "H05": {
+        "max_tokens": 16000
+      },
+      "H06": {
+        "max_tokens": 8000
+      },
+      "H07": {
+        "max_tokens": 8000
+      },
+      "H08": {
+        "max_tokens": 8000
+      },
+      "H09": {
+        "max_tokens": 8000
+      }
+    },
+    "model_params_mixed": true
+  },
+  "cases": {
+    "H01": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "b1700fb94dfdc85db2058ed36ff5aea3de0320e368155dd80eb2343f0f455cc7",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "a855abd63dd5db68e97166be443e51c69a5ea17fa7748c06ec3877eb907f548f",
+      "duration_ms": 18013,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:15:06Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H02": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "932b98a6b93d96af5f52e23e90a6ad69d54f0849f7e24a667328baf5f0afac7f",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "8860f1bbcbbb69ed8e506cdfffdde92257c3b07d804c9936c7d8360ecc192fd8",
+      "duration_ms": 35675,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:15:42Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H03": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "1e2d2d30707969d13cb8df5b019ea69f51c34d64200be60c8b1f2b1a6dc15add",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "e17a71bd5417095c6d487174e0605414467254f3c8884b5ddb047f6f3eefff0a",
+      "duration_ms": 23948,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:16:05Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H04": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "55bbb3e0ec311f4091c4a97d300a09e2ec8dd1632751456c61f8b3d9ad359145",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "f78f5349f4deb7eb163f9d7a3a5ef20c61a394642ad35528104c3e88bd26f0aa",
+      "duration_ms": 22417,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:16:28Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H05": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "c34fdccba2c8149cf33ec000b7d9a080dde51e389c07885311a51d1ea135b7b3",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "1153b38ca0b7c62f8a9ab999715e3630e22a29a06f899db9a963b052facce304",
+      "duration_ms": 27276,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:21:00Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "model_params": {
+        "max_tokens": 16000
+      },
+      "isolation_status": "VERIFIED",
+      "attempts": [
+        {
+          "model": "deepseek-flash",
+          "prompt_version": "v2",
+          "prompt_sha256": "c34fdccba2c8149cf33ec000b7d9a080dde51e389c07885311a51d1ea135b7b3",
+          "revision": "4e1bf86",
+          "status": "ok",
+          "output_sha256": "7a6750f3b1ed287c1fa9f5d0465f87816a65a7121f1eff14263401c2ee829e7c",
+          "duration_ms": 42413,
+          "exit_code": 0,
+          "timed_out": false,
+          "generated_at": "2026-11-25T06:17:10Z",
+          "worker_cwd_mode": "temp-dir",
+          "worker_cwd_files": [
+            "prompt.txt"
+          ],
+          "isolation_status": "VERIFIED",
+          "model_params": {
+            "max_tokens": 8000
+          },
+          "attempt_output_file": "H05.attempt-1.md"
+        }
+      ]
+    },
+    "H06": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "ff15bd9afe7d89ced6079519eee2b2a2714010169e0900e33ba3e18c859dbfb6",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "46d598b672355f45ab793f485a8b6d594d64a9aa247f1d43b8f0c6d6cb6a8ac9",
+      "duration_ms": 29799,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:17:40Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H07": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "4816106e1170a363b947dc2a813256bf107f873cb23b29cafec1494fd6e9e49b",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "0f66fc73d2abfdd4b079389d62579701a0373ebb55e96224c1b24241c62261ae",
+      "duration_ms": 31132,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:18:11Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H08": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "a7f997a3ff45d028573a2fdf11b4d23a4ef98976759b7502b92daf91068796ae",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "d835f7a85d4c4178a2a231385520c3eeb2230fbabc8f4bd527a6e36f028fb0f2",
+      "duration_ms": 29100,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:18:40Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    },
+    "H09": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "23c12777382d11cacf8dbb029beaad1b9513affec831e86be68ec2ad6736d6ed",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "bbcb4fff28b58e36735aefb400e777a85788535a71c4ff2c4bbf699245001bda",
+      "duration_ms": 35303,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:19:16Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ],
+      "isolation_status": "VERIFIED",
+      "model_params": {
+        "max_tokens": 8000
+      }
+    }
+  }
+}

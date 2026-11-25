@@ -1,0 +1,11 @@
+{
+  "mechanism": "macos-sandbox-exec",
+  "sandbox_exec": "/usr/bin/sandbox-exec",
+  "root": "/Users/Shared/intent-sandbox",
+  "tmpdir": "/Users/Shared/intent-sandbox/tmp",
+  "profile": "/Users/Shared/intent-sandbox/profile.sb",
+  "profile_sha256": "2135e48544c8eb87c7ff649bb5e279c05c404efd45f86ec477010dfd89154a28",
+  "adapter_source_sha256": "dfc552b5e99bf70f3e2ab98b0aed8385966127002d41746ac518e2aeb70683b8",
+  "adapter_staged_sha256": "dfc552b5e99bf70f3e2ab98b0aed8385966127002d41746ac518e2aeb70683b8",
+  "key_transport": "env only (INTENT_ZCODE_API_KEY), never written to disk"
+}

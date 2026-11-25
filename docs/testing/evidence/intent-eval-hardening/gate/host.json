@@ -1,0 +1,25 @@
+{
+  "host": "zcode",
+  "confidence": "high",
+  "evidence": [
+    "ZCode env/process markers",
+    "current ZCode session exposes a structured question tool"
+  ],
+  "parent_chain": [
+    "/bin/zsh",
+    "zcode-cli",
+    "zcode-host-local-1",
+    "ZCode",
+    "/sbin/launchd"
+  ],
+  "popup": "supported",
+  "adapter": "zcode-question-tool",
+  "approval_mode": "host-popup",
+  "instruction": "由 Agent 调用宿主的结构化提问工具（AskUserQuestion）弹出 gate 选项",
+  "fallback": "gate-request.json + chat/CLI decide; 无人类通道则保持 BLOCKED",
+  "identity": {
+    "suggested_reviewer": "蒙家乐",
+    "identity_verified": false,
+    "note": "弹窗/CLI 都不是密码学身份认证；reviewer 仍为自述"
+  }
+}

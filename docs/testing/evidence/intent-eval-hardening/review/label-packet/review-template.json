@@ -1,0 +1,54 @@
+{
+  "dataset_version": "intent-v3",
+  "split": "holdout",
+  "label_review_version": "label-review-v1",
+  "reviewer": "<independent-reviewer-id>",
+  "reviewed_at": "<ISO-8601>",
+  "cases": {
+    "H01": {
+      "decision": "approve",
+      "label_sha256": "414ed0be18cb97aa9e2e5f80398693476217536dd713c1af407f0bca98b4494b",
+      "notes": ""
+    },
+    "H02": {
+      "decision": "approve",
+      "label_sha256": "b3e60153f1f7e3a71bf20b6f26a32a1c117e8f82cf9222b7ddd42bcff3350288",
+      "notes": ""
+    },
+    "H03": {
+      "decision": "approve",
+      "label_sha256": "83fe998d800fb8426a2e732e74f668a80bba0b56b03d2d49234ee038b69835a6",
+      "notes": ""
+    },
+    "H04": {
+      "decision": "approve",
+      "label_sha256": "2ed333f5df9a9f3e453953c9f385c95bdf623184db3efdf7596ff3bc8d2dfe1d",
+      "notes": ""
+    },
+    "H05": {
+      "decision": "approve",
+      "label_sha256": "6cedca6c6431d736a64df396fe75a8606bce16a5568c860eb3f57ce2dd9b983c",
+      "notes": ""
+    },
+    "H06": {
+      "decision": "approve",
+      "label_sha256": "d35aa58615846482232a669102ca78550bf3e05fa33acb6a70958bf576a5b8dd",
+      "notes": ""
+    },
+    "H07": {
+      "decision": "approve",
+      "label_sha256": "f029122c962609f4acd1244e46fcbc43f8535d24b2ac15b78aeaa0fbb38084f8",
+      "notes": ""
+    },
+    "H08": {
+      "decision": "approve",
+      "label_sha256": "db3af1000f5902416fbdc5b1ed3fec44aba97ef3064069bb9c94805d9d1ecf37",
+      "notes": ""
+    },
+    "H09": {
+      "decision": "approve",
+      "label_sha256": "aa80817a7a35db1854edf6f767eb91e710e3f6ca9e581f3cd1ed957fbbdb9848",
+      "notes": ""
+    }
+  }
+}

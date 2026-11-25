@@ -1,6 +1,11 @@
 # Intent Eval Scorecard v2 (intent-v2)
 
 **Status**: `NOT EVALUATED` — no model run + independent scoring + independence evidence yet.
+**Label eligibility**: `NOT ELIGIBLE` — manifest `labels_review_status=draft`; every label is
+`review_status=draft` with `reviewer=null` / `reviewed_at=null`. The scorer refuses
+`EVALUATED`/`PASS` for this dataset until the labels are reviewed and marked `approved`.
+**Isolation**: `NOT VERIFIED` — same-user processes can still read absolute paths; a sandbox
+(`--sandbox-cmd`) plus probe evidence is required before any isolation claim.
 **Dataset**: `eval/intent/datasets/intent-v2` (8 dev / 9 holdout; small sample).
 **Rule**: this scorecard is human/independent-scorer input. A model must not fill it. Do not write a pass rate before a real run exists.
 **Routing**: the machine report separates `bucket_correct` / `risk_tier_correct` / `work_type_correct`; the single `Routing` column here is only a summary.
@@ -45,3 +50,13 @@
 - Isolation: `degraded` until the fields above are filled.
 
 **不得**把本表当作已通过；空表/未运行必须保持 `NOT EVALUATED`。
+
+## intent-v3 run status（2026-11-25 最终）
+
+- 运行：`RUN_COMPLETE`（9/9，macOS sandbox-exec，隔离 VERIFIED；H05 16000 重试保留 attempt-1）。
+- 标签：**`LABELS_APPROVED`（holdout 9/9）**；reviewer=`蒙家乐`，2026-11-25T06:37:49Z。dev 仍 draft。
+- 独立评分：**`SCORING_COMPLETE`**（人工盲评 9/9，scorer=蒙家乐，run_by=agent）；
+  但与标签派生 rubric **9/9 分歧**（人工全 PASS，rubric 全 FAIL）。
+- 总体：**`EVALUATED / PASS`（仅 9 条 holdout 试点）**，final 门禁已于 2026-11-25T06:43:05Z 批准。
+- 限制：H04（仓库事实问答）输出未直接回答却被判 PASS；标签审核与评分同一人，无第二评审人；
+  **不声称版本提升**。

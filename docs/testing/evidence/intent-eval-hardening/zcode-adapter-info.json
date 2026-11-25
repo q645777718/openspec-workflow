@@ -1,0 +1,9 @@
+{
+  "provider_id": "c8414dbd…",
+  "provider_name": "deepseek",
+  "kind": "anthropic",
+  "endpoint": "https://api.deepseek.com/anthropic",
+  "model": "deepseek-flash",
+  "api_key_present": true,
+  "ca_bundle": "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/certifi/cacert.pem"
+}

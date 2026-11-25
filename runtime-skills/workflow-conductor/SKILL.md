@@ -21,7 +21,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `ef98f3e67392`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `cebaf9060f87`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 # Workflow Conductor（主 Agent · v2.1.0 · 2026-10-10）
 
@@ -73,6 +73,21 @@ color: blue
 3. **约束**（可选）：截止时间、禁止改动的目录、是否允许提交。
 
 一次只推进一个澄清点；需要决策时给出 **推荐选项**。
+
+### 1.4 审批通道 bootstrap（每个项目首次 / 宿主变化时）
+
+进入任何阶段前先确认审批通道：
+
+```bash
+python3 "<WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py" bootstrap --target . --action request --runner '<runner>'
+```
+
+- `PENDING` + `host-popup`：**必须**调用宿主结构化提问工具，让人类确认审批通道与 reviewer；
+  批准后执行 `bootstrap --action confirm --reviewer '<human>' --decision approve --smoke-ok --runner '<runner>'`。
+  未完成弹窗 smoke 不得写 `READY`。
+- `PENDING` + `fallback`：不得声称已弹窗；人类确认后执行 `bootstrap --action confirm --reviewer '<human>' --decision approve --runner '<runner>'`（不要 --smoke-ok），再按 gate-request + CLI 处理。
+- `BLOCKED`（CI/无人类）：停止，不派发。
+- profile 不是 workpad 状态源；`identity_verified` 只有 hmac/command/oidc/github 验证通过才为 true。
 
 ### 1.5 需求意图预检（进入 Phase 0 前 · 新需求 / 恢复 change 都走）
 

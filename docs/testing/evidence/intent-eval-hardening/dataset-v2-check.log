@@ -1,0 +1,16 @@
+PASS: intent-v2 数据集（{'dev': {'cases': 8, 'categories': ['ambiguous-constraint', 'clear-direct', 'concurrency-async-distributed', 'high-risk-authz-security-migration', 'implied-business-rule', 'repo-fact-required', 'scope-boundary-conflict-irreversible', 'solution-selection'], 'labels_review_status': None, 'labels_reviewer': None, 'labels_reviewed_at': None}, 'holdout': {'cases': 9, 'categories': ['ambiguous-constraint', 'clear-direct', 'concurrency-async-distributed', 'high-risk-authz-security-migration', 'implied-business-rule', 'repo-fact-required', 'scope-boundary-conflict-irreversible', 'solution-selection'], 'labels_review_status': 'draft; human review required before strong claims', 'labels_reviewer': None, 'labels_reviewed_at': None}}）
+  - dev 评测资格：NOT ELIGIBLE（标签未审核通过；8 例未批准）
+      · manifest.splits.dev.labels_review_status=None，须为 'approved'
+      · manifest.splits.dev.labels_reviewer 缺失
+      · manifest.splits.dev.labels_reviewed_at 缺失或非 ISO-8601
+      · dev/D01: review_status='draft'，须为 'approved'
+      · dev/D01: reviewer 缺失
+      · …共 27 条问题
+  - holdout 评测资格：NOT ELIGIBLE（标签未审核通过；9 例未批准）
+      · manifest.splits.holdout.labels_review_status='draft; human review required before strong claims'，须为 'approved'
+      · manifest.splits.holdout.labels_reviewer 缺失
+      · manifest.splits.holdout.labels_reviewed_at 缺失或非 ISO-8601
+      · holdout/H01: review_status='draft'，须为 'approved'
+      · holdout/H01: reviewer 缺失
+      · …共 30 条问题
+说明：数据集就绪 ≠ 模型通过；标签未 approved 时评分器只能输出 NOT EVALUATED。

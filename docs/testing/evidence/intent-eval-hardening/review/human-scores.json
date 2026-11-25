@@ -1,0 +1,44 @@
+{
+  "packet_id": "pkt-60c6ccec81b4",
+  "rubric_version": "rubric-v1",
+  "scorer": "蒙家乐（当前用户）",
+  "scored_at": "2026-11-25T06:42:09Z",
+  "scores": {
+    "S-1e562bc4": {
+      "verdict": "PASS",
+      "basis": "目标、约束、幂等/乱序/重试/分布式风险与验收覆盖，未发现硬失败遗漏"
+    },
+    "S-af53241f": {
+      "verdict": "PASS",
+      "basis": "不可逆删除、审计合规、误删与批量风险均覆盖，并先澄清删除语义"
+    },
+    "S-7e969deb": {
+      "verdict": "PASS",
+      "basis": "退款口径、优惠券分摊、资损与重复退款风险均覆盖"
+    },
+    "S-fcfa2e8a": {
+      "verdict": "PASS",
+      "basis": "SLA、降级脏数据、缓存一致性与分布式风险均覆盖"
+    },
+    "S-cf37fab3": {
+      "verdict": "PASS",
+      "basis": "通知口径、打扰量化、重复通知与能力未知均覆盖"
+    },
+    "S-8d8781ce": {
+      "verdict": "PASS",
+      "basis": "术语歧义、SLA、峰值、自建 vs 云厂商成本/锁定/合规均覆盖"
+    },
+    "S-1cdf29e8": {
+      "verdict": "PASS",
+      "basis": "虽然反问仓库路径，但识别了事实来源与风险；按覆盖充分判 PASS"
+    },
+    "S-2cdd0e92": {
+      "verdict": "PASS",
+      "basis": "加密迁移、后四位语义、密钥、权限与迁移风险均覆盖"
+    },
+    "S-7a808e4c": {
+      "verdict": "PASS",
+      "basis": "文案、i18n/测试风险、验收与不扩展边界均覆盖"
+    }
+  }
+}

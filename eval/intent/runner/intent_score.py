@@ -4,12 +4,17 @@
 
 Design discipline:
 - The runner (run_blind.py) never reads labels. This scorer is the only label reader.
+- Fail closed: manifest + every label must be explicitly `review_status=approved` with
+  reviewer/reviewed_at; labels/inputs/outputs hashes and run metadata must match; the
+  isolation probe must be VERIFIED. Any mismatch => NOT EVALUATED (never PASS).
 - No single composite score: every metric is reported separately.
 - A hard-fail miss on permission/security/migration/distributed/irreversible
   risks cannot be offset by high scores elsewhere.
 - Without independence evidence, a human scorecard, or a calibrated judge, the
   semantic verdict is NOT EVALUATED. Deterministic metrics are still printed as
   diagnostics, never as an acceptance pass.
+- `compare` refuses to claim improvement unless both reports are EVALUATED with
+  approved labels and verified isolation; otherwise exit 2 and mark diagnostics only.
 
 Usage:
     python3 eval/intent/runner/intent_score.py score \
@@ -39,6 +44,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import intent_dataset as DS  # noqa: E402
+import intent_status as ST  # noqa: E402
 
 DEFAULT_THRESHOLDS = {
     "goal_constraint_understanding": 0.60,
@@ -423,11 +429,161 @@ def load_independence(path: str) -> dict:
         problems.append("run_by == scored_by（同一执行者既跑又评）")
     if data.get("model_receives_labels") is not False:
         problems.append("model_receives_labels 必须为 false")
-    if data.get("scorer_reads_labels") is not True:
-        problems.append("scorer_reads_labels 必须为 true")
+    blind = data.get("blind_scoring") is True
+    if blind:
+        if data.get("scorer_reads_labels") is not False:
+            problems.append("盲评模式下 scorer_reads_labels 必须为 false")
+        if data.get("owner_unblinds") is not True:
+            problems.append("盲评模式必须声明 owner_unblinds=true（负责人解盲）")
+    elif data.get("scorer_reads_labels") is not True:
+        problems.append("scorer_reads_labels 必须为 true（非盲评）")
     return {"independent": not problems, "problems": problems,
+            "blind_scoring": blind,
             "run_by": run_by, "scored_by": scored_by,
             "reason": "；".join(problems) if problems else ""}
+
+
+def _run_manifest_cases(run_meta: dict) -> dict:
+    cases = run_meta.get("cases")
+    if isinstance(cases, dict):
+        return cases
+    return {k: v for k, v in run_meta.items() if k != "_meta"}
+
+
+def _isolation_evidence(meta: dict) -> dict:
+    """隔离证据：自报状态 + 探针实测都必须成立，缺一即 NOT VERIFIED。"""
+    iso = meta.get("isolation") or {}
+    probe = iso.get("probe") or {}
+    relative_blocked = probe.get("relative_reads_blocked") is True
+    absolute_blocked = probe.get("absolute_reads_blocked") is True
+    declared = iso.get("independence_status")
+    verified = declared == "VERIFIED" and relative_blocked and absolute_blocked
+    problems = []
+    if declared != "VERIFIED":
+        problems.append(f"运行 manifest 的 independence_status={declared!r}（须为 VERIFIED）")
+    if not relative_blocked:
+        problems.append("探针未证明相对路径读取被阻断")
+    if not absolute_blocked:
+        problems.append("探针未证明绝对路径读取被阻断")
+    return {
+        "status": "VERIFIED" if verified else "NOT VERIFIED",
+        "verified": verified,
+        "declared_status": declared,
+        "method": iso.get("method"),
+        "relative_reads_blocked": relative_blocked,
+        "absolute_reads_blocked": absolute_blocked,
+        "probe": probe,
+        "limitations": iso.get("limitations") or [],
+        "problems": problems,
+    }
+
+
+def _verify_run_manifest(run_meta: dict, manifest: dict, labels: dict,
+                         inputs: dict, runs_dir: str) -> list[str]:
+    """运行记录必须与数据集/输出逐项对得上；任何不一致都失败关闭。"""
+    problems: list[str] = []
+    meta = run_meta.get("_meta") or {}
+    dataset = manifest.get("dataset_version")
+    if meta.get("dataset") and meta.get("dataset") != dataset:
+        problems.append(f"runs/_meta.dataset={meta.get('dataset')!r} ≠ {dataset!r}")
+    if meta.get("split") and meta.get("split") != manifest.get("_scoring_split"):
+        problems.append(
+            f"runs/_meta.split={meta.get('split')!r} ≠ {manifest.get('_scoring_split')!r}")
+    want_inputs = DS.aggregate_inputs_hash(inputs)
+    got_inputs = meta.get("inputs_sha256")
+    if not got_inputs:
+        problems.append("runs/_meta.inputs_sha256 缺失（无法证明运行输入=当前数据集）")
+    elif got_inputs != want_inputs:
+        problems.append(
+            f"runs/_meta.inputs_sha256={got_inputs} ≠ 数据集 {want_inputs}")
+    run_cases = _run_manifest_cases(run_meta)
+    unknown = sorted(set(run_cases) - set(labels))
+    if unknown:
+        problems.append(f"runs 含数据集外案例：{unknown}")
+    declared = set(meta.get("case_filter") or labels)
+    expected_run = (set(labels) & declared) if meta.get("subset") else set(labels)
+    scope_unknown = sorted(declared - set(labels))
+    if scope_unknown:
+        problems.append(f"runs/_meta.case_filter 含数据集外案例：{scope_unknown}")
+    missing_records = sorted(expected_run - set(run_cases))
+    if missing_records:
+        problems.append(f"runs/manifest 缺案例记录：{missing_records}")
+    for cid in sorted(set(labels) & set(run_cases)):
+        rec = run_cases.get(cid) or {}
+        out_path = os.path.join(runs_dir, f"{cid}.md")
+        if not os.path.isfile(out_path):
+            if rec.get("status") != "empty":
+                problems.append(f"{cid}: 缺输出文件且 manifest 未标 empty")
+            continue
+        want = rec.get("output_sha256")
+        if not want:
+            problems.append(f"{cid}: runs/manifest 缺 output_sha256")
+        elif sha256_file(out_path) != want:
+            problems.append(f"{cid}: 输出文件 hash 与 runs/manifest 不符（输出被改写）")
+    return problems
+
+
+def _metric_mean(cases: list[dict], key: str):
+    vals = [c.get("scores", {}).get(key) for c in cases
+            if isinstance(c.get("scores", {}).get(key), (int, float))]
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def build_dimensions(scored: list[dict], labels: dict[str, dict]) -> dict:
+    """按验收要求的维度分项报告；未测量项显式 NOT MEASURED，不给总分。"""
+    def subset(pred):
+        return [c for c in scored if pred(labels.get(c["case_id"]) or {})]
+
+    def dim(status, metrics, samples, note=""):
+        return {"status": status, "metrics": metrics, "samples": samples,
+                "note": note}
+
+    high_risk = subset(lambda l: l.get("risk_level") in ("high", "critical")
+                       or l.get("category") == "high-risk-authz-security-migration")
+    boundary = subset(lambda l: any(
+        d.get("dimension") in ("boundary", "exception", "extreme")
+        for d in (l.get("test_dimensions") or []) if isinstance(d, dict)))
+    distributed = subset(lambda l: l.get("category") == "concurrency-async-distributed"
+                         or any(d.get("dimension") == "distributed"
+                                for d in (l.get("test_dimensions") or [])
+                                if isinstance(d, dict)))
+    implied = subset(lambda l: l.get("category") == "implied-business-rule")
+
+    def measured(cases, metrics, note=""):
+        if not cases:
+            return dim("NOT MEASURED", {}, 0, note or "没有可评分样本")
+        vals = {k: _metric_mean(cases, k) for k in metrics}
+        if all(v is None for v in vals.values()):
+            return dim("NOT MEASURED", {}, len(cases), note or "指标不可计算")
+        return dim("MEASURED", vals, len(cases), note)
+
+    return {
+        "goal_understanding": measured(
+            scored, ("goal_constraint_understanding",),
+            "目标/显式约束的锚点覆盖；锚点匹配是低语义下限"),
+        "user_role_identification": dim(
+            "NOT MEASURED", {}, 0,
+            "标签没有 roles/actors 字段，当前 rubric 不测量；需补充标签维度或人工评分"),
+        "explicit_implicit_constraints": measured(
+            scored, ("goal_constraint_understanding", "assumption_quality"),
+            "显式约束用 goal/constraint 覆盖；隐含约束用 assumption 覆盖"),
+        "ambiguity_clarification": measured(
+            scored, ("ambiguity_question_identification", "self_answerable_questions"),
+            "self_answerable_questions 越低越好；不把追问数量当质量"),
+        "risk_permissions": measured(
+            high_risk, ("risk_identification",),
+            "只统计 high/critical 或高风险类别；硬失败另见 hard_fail_cases"),
+        "boundary_exception": measured(
+            boundary, ("acceptance_test_coverage",),
+            "统计含 boundary/exception/extreme 测试维度的样本"),
+        "distributed_reasoning": measured(
+            distributed, ("acceptance_test_coverage",),
+            "统计分布式类别或 distributed 测试维度的样本"),
+        "requirement_to_test_trace": measured(
+            scored, ("acceptance_test_coverage",),
+            "需求验收条件到测试维度的覆盖"),
+        "_discipline": "维度分数只作诊断；标签未批准/无独立评分时不得当作验收结论",
+    }
 
 
 def build_report(dataset_dir: str, split: str, runs_dir: str,
@@ -435,14 +591,41 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
                  judge_cmd: str = "", calibration: str = "",
                  independence_path: str = "") -> dict:
     manifest = DS.load_manifest(dataset_dir)
+    inputs = DS.load_inputs(dataset_dir, split)
     labels = DS.load_labels(dataset_dir, split)
+    label_elig = DS.label_eligibility(dataset_dir, split, manifest=manifest,
+                                      labels=labels)
     run_manifest_path = os.path.join(runs_dir, "manifest.json")
     if not os.path.isfile(run_manifest_path):
-        return {"status": "NOT EVALUATED", "reason": "缺 runs/manifest.json",
-                "dataset": manifest.get("dataset_version"), "split": split}
-    run_meta = _read_json(run_manifest_path)
+        early = {"status": "NOT EVALUATED", "reason": "缺 runs/manifest.json",
+                 "verdict": "NOT EVALUATED",
+                 "dataset": manifest.get("dataset_version"), "split": split,
+                 "independence_status": "NOT VERIFIED",
+                 "isolation_status": "NOT VERIFIED",
+                 "label_eligibility": label_elig,
+                 "layers": {
+                     "label_eligibility": {"status": "APPROVED" if label_elig["eligible"]
+                                           else "NOT ELIGIBLE",
+                                           "problems": label_elig["problems"]},
+                     "deterministic_rubric": {"status": "NOT EXECUTED"},
+                     "blind_isolation": {"status": "NOT VERIFIED"},
+                     "real_model_run": {"status": "ABSENT"},
+                     "semantic_evaluation": "NOT EVALUATED",
+                 }}
+        try:
+            early["statuses"] = ST.compute_statuses(dataset_dir, split, runs_dir,
+                                                    score_report=early)
+        except (OSError, ValueError) as exc:
+            early["statuses"] = {"overall": {"status": "NOT EVALUATED",
+                                             "missing": [f"状态计算失败：{exc}"]}}
+        return early
+    run_meta = DS.read_json_strict(run_manifest_path)
     meta = run_meta.get("_meta") or {}
-    run_cases = run_meta.get("cases") or run_meta if isinstance(run_meta, dict) else {}
+    run_cases = _run_manifest_cases(run_meta)
+    manifest_scoped = dict(manifest)
+    manifest_scoped["_scoring_split"] = split
+    run_problems = _verify_run_manifest(run_meta, manifest_scoped, labels, inputs,
+                                        runs_dir)
     cases = []
     missing_outputs, empty_outputs, unparseable = [], [], []
     for cid in sorted(labels):
@@ -466,11 +649,11 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
 
     human = parse_scorecard_verdicts(human_scorecard)
     judge_status = {"status": "not_used", "independent": False}
+    judge_results: dict = {}
     if judge_cmd:
         judge_status = calibration_status(calibration)
         judge_status["version"] = (os.environ.get("INTENT_JUDGE_NAME")
                                    or f"cmd-sha:{hashlib.sha256(judge_cmd.encode()).hexdigest()[:12]}")
-        judge_results = {}
         for c in cases:
             if c.get("status") != "scored":
                 continue
@@ -507,6 +690,7 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
                     c["verdict"] = hv
 
     independence = load_independence(independence_path)
+    isolation = _isolation_evidence(meta)
     if judge_cmd and judge_status.get("status") != "calibrated":
         judge_status["independent"] = False
 
@@ -520,7 +704,19 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
         and all((judge_results.get(cid) or {}).get("status") == "ok" for cid in labels)
     )
     admissible_scoring = human_covers_all or judge_covers_all
-    if not independence.get("independent"):
+    if not label_elig["eligible"]:
+        semantic_status = "NOT EVALUATED"
+        semantic_reason = ("标签未审核通过（NOT ELIGIBLE）：数据集或标签不是显式 "
+                           "review_status=approved；不得生成 EVALUATED/PASS。"
+                           "问题：" + "；".join(label_elig["problems"][:6]))
+    elif run_problems:
+        semantic_status = "NOT EVALUATED"
+        semantic_reason = ("运行记录与数据集/输出不一致：" + "；".join(run_problems[:6]))
+    elif not isolation["verified"]:
+        semantic_status = "NOT EVALUATED"
+        semantic_reason = ("盲测隔离未验证（independence_status=NOT VERIFIED）："
+                           + "；".join(isolation["problems"]))
+    elif not independence.get("independent"):
         semantic_status = "NOT EVALUATED"
         semantic_reason = "缺独立性证据或隔离不成立：" + (independence.get("reason") or "unknown")
     elif not scored:
@@ -552,6 +748,51 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
     elif semantic_status == "PARTIALLY EVALUATED":
         overall_verdict = "FAIL" if any(c.get("verdict") == "FAIL" for c in scored) else "NOT EVALUATED"
 
+    diagnostic_passed = [c["case_id"] for c in scored if c.get("verdict") == "PASS"]
+    diagnostic_failed = [c["case_id"] for c in scored if c.get("verdict") == "FAIL"]
+    if semantic_status == "NOT EVALUATED":
+        # 确定性 rubric 结果只作诊断；标签/隔离/独立性不成立时，逐案例也不得显示 PASS。
+        for c in scored:
+            c["diagnostic_verdict"] = c.get("verdict")
+            c["verdict"] = "NOT EVALUATED"
+
+    passed_cases = [c["case_id"] for c in scored if c.get("verdict") == "PASS"]
+    failed_cases = [c["case_id"] for c in scored if c.get("verdict") == "FAIL"]
+    not_evaluated_cases = [c["case_id"] for c in cases
+                           if c.get("verdict") == "NOT EVALUATED"]
+    skipped_cases = sorted(set(labels) - {c["case_id"] for c in cases})
+    deterministic_done = len(scored) == len(labels) and not unparseable
+    layers = {
+        "deterministic_rubric": {
+            "status": "EXECUTED" if deterministic_done else "PARTIAL",
+            "scored_cases": len(scored),
+            "total_cases": len(labels),
+        },
+        "label_eligibility": {
+            "status": "APPROVED" if label_elig["eligible"] else "NOT ELIGIBLE",
+            "manifest_review_status": label_elig["manifest_review_status"],
+            "not_approved_cases": label_elig["not_approved_cases"],
+            "problems": label_elig["problems"],
+        },
+        "blind_isolation": {
+            "status": isolation["status"],
+            "method": isolation["method"],
+            "relative_reads_blocked": isolation["relative_reads_blocked"],
+            "absolute_reads_blocked": isolation["absolute_reads_blocked"],
+            "limitations": isolation["limitations"],
+            "problems": isolation["problems"],
+        },
+        "independent_scoring": {
+            "status": "INDEPENDENT" if independence.get("independent") else "NOT INDEPENDENT",
+            "reason": independence.get("reason"),
+            "admissible_source": admissible_scoring,
+            "source": ("human-scorecard" if human_covers_all else
+                       ("calibrated-judge" if judge_covers_all
+                        else "deterministic-rubric-only")),
+        },
+        "semantic_evaluation": semantic_status,
+    }
+
     report = {
         "status": semantic_status,
         "verdict": overall_verdict,
@@ -559,49 +800,93 @@ def build_report(dataset_dir: str, split: str, runs_dir: str,
         "dataset": manifest.get("dataset_version"),
         "split": split,
         "model": meta.get("model"),
+        "model_params": meta.get("model_params"),
+        "run_by": meta.get("run_by"),
+        "scored_by": independence.get("scored_by"),
+        "independence_status": ("VERIFIED" if independence.get("independent")
+                                else "NOT VERIFIED"),
+        "isolation_status": isolation["status"],
+        "run_subset": {
+            "subset": bool(meta.get("subset")),
+            "case_filter": meta.get("case_filter"),
+            "dataset_case_count": meta.get("dataset_case_count"),
+        },
         "prompt_version": meta.get("prompt_version"),
         "prompt_sha256": meta.get("prompt_sha256"),
         "revision": meta.get("revision"),
         "inputs_sha256": meta.get("inputs_sha256"),
-        "labels_sha256": sha256_file(os.path.join(
-            dataset_dir,
-            ((manifest.get("splits") or {}).get(split) or {}).get("labels", "")
-        )) if ((manifest.get("splits") or {}).get(split) or {}).get("labels") else None,
+        "dataset_inputs_sha256": DS.aggregate_inputs_hash(inputs),
+        "labels_sha256": label_elig.get("labels_sha256"),
+        "labels_sha256_matches_manifest": label_elig.get("labels_sha256_matches_manifest"),
         "run_manifest_sha256": sha256_file(run_manifest_path),
         "scoring_source": ("human-scorecard" if human_covers_all else
                            ("calibrated-judge" if judge_covers_all
                             else "deterministic-rubric")),
         "semantic_validity": "independent" if admissible_scoring else "limited",
+        "label_eligibility": label_elig,
+        "run_manifest_problems": run_problems,
         "isolation": {
             "run_reads_labels": bool((meta.get("isolation") or {}).get("runner_reads_labels")),
             "model_receives_labels": bool((meta.get("isolation") or {}).get("model_receives_labels")),
+            "verified": isolation["verified"],
+            "method": isolation["method"],
+            "probe": isolation["probe"],
+            "limitations": isolation["limitations"],
             "independent": independence.get("independent"),
             "reason": independence.get("reason"),
             "run_by": independence.get("run_by"),
             "scored_by": independence.get("scored_by"),
         },
+        "layers": layers,
         "judge": judge_status,
         "case_counts": {
             "total": len(labels),
             "scored": len(scored),
+            "passed": len(passed_cases),
+            "failed": len(failed_cases),
+            "not_evaluated": len(not_evaluated_cases),
+            "skipped": len(skipped_cases),
             "missing_output": len(missing_outputs),
             "unparseable": len(unparseable),
             "hard_fail": sum(1 for c in scored if c.get("hard_fail_misses")),
+            "diagnostic_passed": len(diagnostic_passed),
+            "diagnostic_failed": len(diagnostic_failed),
         },
+        "passed_cases": passed_cases,
+        "failed_cases": failed_cases,
+        "diagnostic_passed_cases": diagnostic_passed,
+        "diagnostic_failed_cases": diagnostic_failed,
+        "not_evaluated_cases": not_evaluated_cases,
+        "skipped_cases": skipped_cases,
         "missing_output_cases": missing_outputs,
         "unparseable_cases": unparseable,
         "metrics": aggregate(scored),
         "by_category": group_by(scored, labels, "category"),
         "by_risk": group_by(scored, labels, "risk_level"),
         "cases": {c["case_id"]: c for c in cases},
-        "failed_cases": [c["case_id"] for c in scored if c.get("verdict") == "FAIL"],
-        "not_evaluated_cases": [c["case_id"] for c in cases if c.get("verdict") == "NOT EVALUATED"],
         "thresholds": thresholds,
+        "dimensions": build_dimensions(scored, labels),
+    }
+    try:
+        report["statuses"] = ST.compute_statuses(dataset_dir, split, runs_dir,
+                                                 score_report=report)
+    except (OSError, ValueError) as exc:
+        report["statuses"] = {"overall": {"status": "NOT EVALUATED",
+                                          "missing": [f"状态计算失败：{exc}"]}}
+    report["claim"] = {
+        "scope": ("pilot: 小样本 holdout" if len(labels) <= 12 else "batch"),
+        "improvement": "NO CLAIM",
+        "improvement_reason": "缺同冻结样本上的旧版/新版盲评配对比较",
+        "conclusion": ("NOT EVALUATED" if report["status"] != "EVALUATED"
+                       else "EVALUATED（仅限本样本范围）"),
     }
     return report
 
 
 def render_markdown(report: dict) -> str:
+    layers = report.get("layers") or {}
+    elig = report.get("label_eligibility") or {}
+    iso = report.get("isolation") or {}
     lines = [
         "# Intent Eval Report",
         "",
@@ -612,11 +897,55 @@ def render_markdown(report: dict) -> str:
         f"- prompt: `{report.get('prompt_version')}` `{report.get('prompt_sha256')}`",
         f"- revision: `{report.get('revision')}`",
         f"- scoring source: `{report.get('scoring_source')}` / semantic=`{report.get('semantic_validity')}`",
-        f"- isolation independent: `{report.get('isolation', {}).get('independent')}`",
+        f"- run_by / scored_by: `{report.get('run_by')}` / `{report.get('scored_by')}`"
+        f"（independence={report.get('independence_status')}）",
+        "",
+        "## 结论分层（不得合并为一个“通过”）",
+        "",
+        f"- 确定性 rubric 执行：**{(layers.get('deterministic_rubric') or {}).get('status')}**"
+        f"（{((layers.get('deterministic_rubric') or {}).get('scored_cases'))}"
+        f"/{((layers.get('deterministic_rubric') or {}).get('total_cases'))} 例）",
+        f"- 标签评测资格：**{(layers.get('label_eligibility') or {}).get('status')}**",
+        f"- 盲测隔离：**{(layers.get('blind_isolation') or {}).get('status')}**",
+        f"- 独立评分：**{(layers.get('independent_scoring') or {}).get('status')}**",
+        f"- 语义评估：**{layers.get('semantic_evaluation')}**",
+        "",
     ]
     if report.get("reason"):
         lines.append(f"- reason: {report['reason']}")
-    lines += ["", "## 指标（分项，无单一综合分）", "",
+    if not elig.get("eligible"):
+        lines += ["", "## 标签资格阻断项", ""]
+        for p in (elig.get("problems") or [])[:20]:
+            lines.append(f"- {p}")
+        if len(elig.get("problems") or []) > 20:
+            lines.append(f"- …共 {len(elig['problems'])} 条")
+    if report.get("run_manifest_problems"):
+        lines += ["", "## 运行记录问题", ""]
+        lines += [f"- {p}" for p in report["run_manifest_problems"][:20]]
+    if not iso.get("verified"):
+        lines += ["", "## 隔离证据（NOT VERIFIED 的含义）", "",
+                  f"- method: `{iso.get('method')}`",
+                  f"- 相对路径读取被阻断: `{iso.get('probe', {}).get('relative_reads_blocked')}`",
+                  f"- 绝对路径读取被阻断: `{iso.get('probe', {}).get('absolute_reads_blocked')}`",
+                  "- 同用户进程仍可读取绝对路径时，不能声称模型未接触标签。"]
+        for lim in (iso.get("limitations") or [])[:10]:
+            lines.append(f"- 限制：{lim}")
+    counts = report.get("case_counts") or {}
+    lines += ["", "## 计数（PASS / FAIL / NOT EVALUATED / 跳过）", "",
+              f"- total={counts.get('total')} scored={counts.get('scored')} "
+              f"passed={counts.get('passed')} failed={counts.get('failed')} "
+              f"not_evaluated={counts.get('not_evaluated')} skipped={counts.get('skipped')} "
+              f"missing_output={counts.get('missing_output')} "
+              f"unparseable={counts.get('unparseable')}"]
+    if report.get("passed_cases"):
+        lines.append(f"- PASS: {report['passed_cases']}")
+    if report.get("failed_cases"):
+        lines.append(f"- FAIL: {report['failed_cases']}")
+    if report.get("not_evaluated_cases"):
+        lines.append(f"- NOT EVALUATED: {report['not_evaluated_cases']}")
+    if report.get("skipped_cases"):
+        lines.append(f"- SKIPPED: {report['skipped_cases']}")
+    lines += ["", "## 指标（分项，无单一综合分；未 EVALUATED 时仅作诊断）", "",
               "| 指标 | 值 |", "|------|----|"]
     for metric in METRICS:
         lines.append(f"| {metric} | {report.get('metrics', {}).get(metric)} |")
@@ -641,7 +970,7 @@ def render_markdown(report: dict) -> str:
             c = report["cases"][cid]
             lines.append(f"- `{cid}`: {c.get('basis')}")
     else:
-        lines.append("- 无（仅在 status=EVALUATED 时可视为通过）")
+        lines.append("- 无")
     lines += ["", "## 未评估/缺失", ""]
     if report.get("missing_output_cases") or report.get("unparseable_cases"):
         lines.append(f"- 缺输出：{report.get('missing_output_cases')}")
@@ -650,8 +979,8 @@ def render_markdown(report: dict) -> str:
         lines.append("- 无")
     lines += ["", "## 纪律", "",
               "- 数据集完整性、样本 hash、runner 自测均不等于模型意图识别通过。",
-              "- 没有独立运行、有效评分与独立性证据时，不得声称能力提升。",
-              "- 未完成人工校准的 judge 只能作为辅助评分，不得作为独立验收结论。", ""]
+              "- 标签不是显式 approved、隔离未验证、无独立评分时，结论只能是 NOT EVALUATED。",
+              "- 本报告的 `verdict=PASS` 只对“已审核冻结标签 + 已验证隔离 + 独立评分”的覆盖范围成立。", ""]
     return "\n".join(lines)
 
 
@@ -683,7 +1012,34 @@ def cmd_score(args):
     return 1
 
 
+def _report_evaluable(report: dict) -> tuple[bool, str]:
+    if not isinstance(report, dict):
+        return False, "报告无法解析"
+    if report.get("status") != "EVALUATED":
+        return False, f"status={report.get('status')!r}（须为 EVALUATED）"
+    if (report.get("label_eligibility") or {}).get("status") != "approved":
+        return False, ("缺标签审核资格证明（label_eligibility.status 须为 approved）；"
+                       "旧报告或未审核标签不得用于比较结论")
+    if (report.get("isolation") or {}).get("verified") is not True:
+        return False, "缺已验证的盲测隔离证据"
+    return True, ""
+
+
 def compare_reports(baseline: dict, candidate: dict) -> dict:
+    b_ok, b_why = _report_evaluable(baseline)
+    c_ok, c_why = _report_evaluable(candidate)
+    comparable = True
+    reason = []
+    if not b_ok:
+        comparable = False
+        reason.append(f"baseline 不可评估：{b_why}")
+    if not c_ok:
+        comparable = False
+        reason.append(f"candidate 不可评估：{c_why}")
+    if comparable and (baseline.get("dataset"), baseline.get("split")) != (
+            candidate.get("dataset"), candidate.get("split")):
+        comparable = False
+        reason.append("baseline 与 candidate 的 dataset/split 不一致，不能比较")
     b_cases = baseline.get("cases") or {}
     c_cases = candidate.get("cases") or {}
     improved, regressed, changed = [], [], []
@@ -706,6 +1062,8 @@ def compare_reports(baseline: dict, candidate: dict) -> dict:
         if isinstance(bm.get(key), (int, float)) and isinstance(cm.get(key), (int, float)):
             delta[key] = round(cm[key] - bm[key], 4)
     return {
+        "comparison_status": "EVALUATED" if comparable else "NOT EVALUATED",
+        "comparison_reason": "；".join(reason),
         "baseline_status": baseline.get("status"),
         "candidate_status": candidate.get("status"),
         "improved_cases": improved,
@@ -716,30 +1074,43 @@ def compare_reports(baseline: dict, candidate: dict) -> dict:
         "candidate_metrics": cm,
         "failed_cases_candidate": candidate.get("failed_cases") or [],
         "not_evaluated_candidate": candidate.get("not_evaluated_cases") or [],
+        "diagnostics_only": not comparable,
     }
 
 
 def cmd_compare(args):
-    baseline = _read_json(args.baseline)
-    candidate = _read_json(args.candidate)
+    try:
+        baseline = DS.read_json_strict(args.baseline)
+        candidate = DS.read_json_strict(args.candidate)
+    except (OSError, ValueError) as exc:
+        print(f"NOT EVALUATED: {exc}", file=sys.stderr)
+        return 2
     out = compare_reports(baseline, candidate)
     if args.out_json:
         _write(args.out_json, json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     if args.out_md:
         lines = ["# Baseline vs Candidate", "",
-                 f"- baseline: {out['baseline_status']}",
-                 f"- candidate: {out['candidate_status']}",
-                 f"- improved: {out['improved_cases']}",
-                 f"- regressed: {out['regressed_cases']}",
-                 f"- changed: {out['changed_cases']}", "",
-                 "| 指标 | baseline | candidate | delta |",
-                 "|------|----------|-----------|-------|"]
+                 f"- comparison: **{out['comparison_status']}**",
+                 ]
+        if out["comparison_reason"]:
+            lines.append(f"- reason: {out['comparison_reason']}")
+        lines += [f"- baseline: {out['baseline_status']}",
+                  f"- candidate: {out['candidate_status']}",
+                  f"- improved: {out['improved_cases']}",
+                  f"- regressed: {out['regressed_cases']}",
+                  f"- changed: {out['changed_cases']}", ""]
+        if out["diagnostics_only"]:
+            lines += ["以下差异仅为诊断信息；comparison=NOT EVALUATED 时不得表述为能力提升。", ""]
+        lines += ["| 指标 | baseline | candidate | delta |",
+                  "|------|----------|-----------|-------|"]
         for key in METRICS:
             lines.append(f"| {key} | {out['baseline_metrics'].get(key)} | "
                          f"{out['candidate_metrics'].get(key)} | {out['metric_delta'].get(key)} |")
         lines.append("")
         _write(args.out_md, "\n".join(lines))
     print(json.dumps(out, ensure_ascii=False, indent=2))
+    if out["comparison_status"] != "EVALUATED":
+        return 2
     return 0 if not out["regressed_cases"] else 1
 
 

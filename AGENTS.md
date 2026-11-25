@@ -92,6 +92,16 @@
 
 ---
 
+## 审批通道与身份（首次启动 bootstrap · 决策）
+
+- **首次进入 `/sdd` 必须先 bootstrap**：每个项目一次；宿主变化或 `.flow/approval-profile.json` 失效时重跑。未 `READY` 不得宣称审批通道可用。
+- **`host-popup`（仅已验证支持结构化提问的宿主，如 ZCode）**：Agent **必须**调用宿主提问工具，让人类确认审批通道与 reviewer，并完成一次弹窗 smoke；未完成 smoke 不得写 `READY`。
+- **`fallback`（Cursor / Claude Code / Codex / 未知）**：**不得**声称已弹窗；走 `gate-request` + chat/CLI，reviewer 必须非 runner。
+- **`blocked`（CI / 无人类）**：停在 `BLOCKED`，不得自动批准。
+- **身份**：`identity_verified` 只有在 `hmac` / `command` / `oidc` / `github` 验证通过时为 `true`；默认 `none` 一律 `false`。要求强身份时，`final` 不得通过。
+- **禁止**：Agent 代填 reviewer、自批、或把 `PENDING` 当 `READY`。
+- 操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md)「首次启动 bootstrap」；profile 形状见 [`templates/approval-profile.json`](templates/approval-profile.json)。
+
 ## 门禁分级（fatal / advisory）：判定规则与适用范围
 
 每个门禁必须声明分级，取值域只有两个。**分级判定属决策，权威落点 = 本节**；具体门禁表、被审产物集与超时预算的字段形状落在**配置清单**，**超时数值**落在**执行文档**（本文件不写超时数值）。

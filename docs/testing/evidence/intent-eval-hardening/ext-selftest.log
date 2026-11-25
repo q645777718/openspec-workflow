@@ -1,0 +1,18 @@
+PASS risk-profile exit=0
+  ✅ 命中但证据占位 ⇒ 视为未知并升级 high（plan 可继续）（期望 pass，实际 pass）
+  risk-profile selftest: PASS
+PASS task-graph exit=0
+  ✅ 状态日志末态与 status 不一致 → FAIL（期望 fail，实际 fail）
+  task-graph selftest: PASS
+PASS rules-packs exit=0
+    ✓ Phase 5 包 18551 tokens < 全量 54935 tokens
+    · 语义边界（禁读 / 中间推理隔离）不做机判：由 Phase 2/4 独立审查与 context-manifest 人工核对。
+PASS rules-packs-measure exit=0
+  phase 4: lines=1082 chars=45619 tokens=23079 ↓58.0%
+  phase 5: lines=730 chars=35405 tokens=18551 ↓66.2%
+PASS holdout-dataset exit=0
+  PASS: holdout 数据集完整性（7 案例 / 7 类别 / 既有 B01–B13 字节未变）
+PASS collab-harness exit=0
+  ✅ not_evaluated + reason 合法
+  collab_eval selftest: PASS
+ext_selftest: PASS

@@ -1,0 +1,20 @@
+{
+  "status": "VALID",
+  "reviewer": "蒙家乐（当前用户）",
+  "reviewed_at": "2026-11-25T06:37:36Z",
+  "approved_cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "rejected_cases": [],
+  "edited_cases": [],
+  "problems": [],
+  "applied": false
+}

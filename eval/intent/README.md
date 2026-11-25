@@ -74,6 +74,10 @@ INTENT_MODEL_CMD='<读 stdin 的模型命令>' INTENT_MODEL_NAME='<模型名>' \
   python3 eval/intent/runner/run_blind.py \
     --dataset-dir eval/intent/datasets/intent-v2 --split holdout
 
+# 2b) 只跑隔离探针：未提供 --sandbox-cmd ⇒ NOT VERIFIED，退出 2
+python3 eval/intent/runner/run_blind.py \
+  --dataset-dir eval/intent/datasets/intent-v2 --split holdout --probe
+
 # 3) 独立评分（scorer 是唯一读取 labels 的步骤）
 python3 eval/intent/runner/intent_score.py score \
   --dataset-dir eval/intent/datasets/intent-v2 --split holdout \
@@ -90,10 +94,148 @@ python3 eval/intent/runner/intent_score.py compare \
 ```
 
 **独立性证据**（`independence.json`）至少包含：`run_by`、`scored_by`（不得相同）、`model_receives_labels=false`、`scorer_reads_labels=true`。缺它 ⇒ `NOT EVALUATED`。
+**标签审核门槛（fail-closed）**：数据集 manifest 的 `labels_review_status` 与**每条**标签的
+`review_status` 必须都是显式 `approved`，且带 `reviewer` / `reviewed_at`；任何 draft / reviewed /
+frozen、审核人缺失、案例 ID 重复、labels 或输入 hash 不匹配 ⇒ 评分器只输出 `NOT EVALUATED`
+（不是 FAIL，也不是 PASS）。报告新增 `label_eligibility` 与 `layers` 字段，分别记录
+“确定性 rubric 执行 / 标签资格 / 盲测隔离 / 独立评分 / 语义评估”。
 **评分来源**：人工评分卡或**已校准** judge 才能给出语义结论；只有确定性 rubric 时，指标只作诊断，`verdict=NOT EVALUATED`。
 **硬失败**：`hard_fail_on_miss` / `hard_fail: true` 的权限、安全、迁移、分布式、不可逆风险遗漏，不能被其他高分或人工 PASS 抵消。
 **Judge**：未与人工标注对照校准前，只能标为 `assistive_uncalibrated`，不得作为独立验收结论。
-**当前状态**：[`scorecard-v2.md`](scorecard-v2.md) 为 `NOT EVALUATED` —— 没有真实模型运行、独立评分与独立性证据；不得声称意图识别能力已提升。
+**盲测隔离**：`run_blind.py` 把模型命令放进只含 `prompt.txt` 的临时工作目录，并运行隔离探针实测
+相对/绝对路径能否读到标签与答案键。没有 OS 级沙箱（`--sandbox-cmd`）时，同用户进程仍可读绝对路径
+⇒ 运行 manifest 标 `independence_status: NOT VERIFIED`，评分器据此输出 `NOT EVALUATED`。
+自报的 `model_receives_labels: false` **不是**隔离成立的充分证据。
+**compare**：只有双方报告都 `status=EVALUATED`、`label_eligibility=approved`、`isolation.verified=true`
+且 dataset/split 相同时才给 `comparison_status=EVALUATED`；否则退出 2，差异只作诊断。
+**当前状态**：[`scorecard-v2.md`](scorecard-v2.md) 为 `NOT EVALUATED` —— 标签未审核、
+没有真实模型运行、独立评分与已验证隔离；不得声称意图识别能力已提升。
+
+## intent-v3：候选新样本（未审核）
+
+`eval/intent/datasets/intent-v3/` 新增 **3 dev + 9 holdout** 的新写需求，覆盖 8 个既有类别 +
+`non-functional-requirements`（SLA / 延迟 / 降级 / 容量）。标签由本 agent 草拟（`draft`），
+编写者与标签作者同源，**不构成独立标注**；当前评测资格同样为 `NOT ELIGIBLE`。
+逐类数量、新旧样本口径与审核清单见 [`datasets/STATS.md`](datasets/STATS.md) 与
+[`intent-v3/README.md`](datasets/intent-v3/README.md)。
+
+## 真实模型运行入口：ZCode / DeepSeek
+
+**接口现状（2026-11-25 实测）**：ZCode 桌面版**没有** PATH 上的 `zcode` CLI，应用包内无 `bin`
+入口，也没有本地监听端口；`~/.zcode/cli/exec/` 是内部会话日志，不是批量任务/导出接口。
+可用入口是 ZCode 配置里的 **Anthropic 兼容 provider**（实测：`name=deepseek`，
+`endpoint=https://api.deepseek.com/anthropic`，`model=deepseek-flash`）。
+
+```bash
+# 0) 只打印非敏感配置（provider / endpoint / model / CA 路径；不打印 key）
+python3 eval/intent/runner/zcode_model_adapter.py --info
+
+# 1) 真实运行：从 stdin 读 prompt，调用已配置 provider（key 只在内存中使用）
+INTENT_MODEL_CMD="python3 $(pwd)/eval/intent/runner/zcode_model_adapter.py" \
+INTENT_MODEL_NAME='deepseek-flash' \
+INTENT_RUN_BY='<运行者标识>' \
+INTENT_MODEL_MAX_TOKENS=8000 \
+python3 eval/intent/runner/run_blind.py \
+  --dataset-dir eval/intent/datasets/intent-v3 --split holdout \
+  --case H01 --runs-dir eval/intent/runs/intent-v3/holdout
+
+# 2) 独立评分（另一个步骤；缺独立性证据 ⇒ NOT EVALUATED）
+python3 eval/intent/runner/intent_score.py score \
+  --dataset-dir eval/intent/datasets/intent-v3 --split holdout \
+  --runs-dir eval/intent/runs/intent-v3/holdout \
+  --independence <independence.json> \
+  --out-json <report.json> --out-md <report.md>
+```
+
+配置来源：`INTENT_ZCODE_CONFIG`（默认 `~/.zcode/v2/config.json`）、`INTENT_ZCODE_PROVIDER`
+（默认 `deepseek`）、`INTENT_ZCODE_MODEL`、`INTENT_ZCODE_BASE_URL`、`INTENT_ZCODE_API_KEY`、
+`INTENT_ZCODE_CA_BUNDLE`（内网代理 CA；默认优先 certifi / 系统 bundle）。**适配器不会打印或写入
+API Key**；错误信息会脱敏。`deepseek-flash` 是推理型模型，`max_tokens` 过小可能只返回思考内容；
+评测建议 ≥ 8000。
+
+`--case` / `--limit` 只用于 smoke 子集；**子集运行永远不能判 PASS**（其余案例计为缺输出）。
+运行与评分必须是两个步骤；若同一执行者既跑又评，`independence_status` 只能是 `NOT VERIFIED`。
+本次实测 1 条（H01）：运行与导入成功，但因标签 draft、隔离 NOT VERIFIED、同一执行者评分，
+最终仍是 `NOT EVALUATED`（详见 `docs/testing/acceptance-report-intent-eval-hardening.md`）。
+
+## OS 级隔离（macOS sandbox-exec）与状态机
+
+本轮实测：Docker daemon 不可用；`/usr/bin/sandbox-exec` 可用。`zcode_sandbox.py` 生成严格白名单
+profile（只允许沙箱根、系统运行时与网络，拒绝 `/Users`、keychain、`/private/etc/ssh`），
+并把适配器放入沙箱根；API Key 仅经环境变量传入。
+
+```bash
+python3 eval/intent/runner/zcode_sandbox.py setup --root /Users/Shared/intent-sandbox
+python3 eval/intent/runner/zcode_sandbox.py check --root /Users/Shared/intent-sandbox \
+  --label "$(pwd)/eval/intent/datasets/intent-v3/holdout/labels.json"
+```
+
+`check` 的 `independence_status=VERIFIED` 才表示相对与绝对读取都被阻断。运行完整 holdout：
+
+```bash
+# 外层只负责把 key 放进环境，不打印
+eval "$(python3 - <<'PY'
+import os, shlex, sys
+sys.path.insert(0, "eval/intent/runner")
+import zcode_model_adapter as Z
+p = Z.resolve_provider(os.path.expanduser("~/.zcode/v2/config.json"), "deepseek")
+print("export INTENT_ZCODE_API_KEY=" + shlex.quote(p["api_key"]))
+print("export INTENT_ZCODE_BASE_URL=" + shlex.quote(p["base_url"]))
+print("export INTENT_ZCODE_MODEL=" + shlex.quote(p["model"]))
+PY
+)"
+TMPDIR=/Users/Shared/intent-sandbox/tmp \
+INTENT_MODEL_CMD="sandbox-exec -f /Users/Shared/intent-sandbox/profile.sb python3 /Users/Shared/intent-sandbox/zcode_model_adapter.py" \
+INTENT_MODEL_NAME=deepseek-flash INTENT_RUN_BY='<runner>' INTENT_MODEL_MAX_TOKENS=16000 \
+python3 eval/intent/runner/run_blind.py --dataset-dir eval/intent/datasets/intent-v3 --split holdout \
+  --runs-dir <runs> --sandbox-probe-cmd "sandbox-exec -f /Users/Shared/intent-sandbox/profile.sb"
+```
+
+**状态机**：`intent_status.py` 把运行（RUN_NOT_STARTED/PARTIAL/COMPLETE）、标签（LABELS_NOT_APPROVED/
+APPROVED）、评分（SCORING_NOT_STARTED/PARTIAL/COMPLETE）、独立性、隔离与总体（NOT EVALUATED/EVALUATED）
+分开输出并逐项给原因。
+
+**审核/盲评**：`intent_review.py` 生成标签审核包与匿名评分包；导入校验会拒绝模板/缺审核人/
+hash 不符/reviewer=runner/标签未批准。Agent 不得自行把 draft 改成 approved。
+
+**人工审批门禁**：`intent_gate.py` 在自动流程后生成审批请求，由人类对 `run` / `labels` /
+`scoring` / `final` 做 `approve` 或 `reject`：
+
+```bash
+python3 eval/intent/runner/intent_gate.py request \
+  --dataset-dir eval/intent/datasets/intent-v3 --split holdout \
+  --runs-dir <runs> --score-report <report.json> --out <gate-dir>
+python3 eval/intent/runner/intent_gate.py decide \
+  --request <gate-dir>/gate-request.json --gate run \
+  --decision approve --reviewer '<human-id>' --reason '<理由>' --out <gate-dir>
+```
+
+宿主探测（决定弹窗还是回退）：
+
+```bash
+python3 eval/intent/runner/intent_gate.py host
+```
+
+`host=zcode` 时 Agent 应调用结构化提问工具弹窗审批；cursor/claude-code/codex 未验证则回退到
+`gate-request` + chat/CLI；CI 保持 `BLOCKED`。非 TTY 环境可用 `decide-interactive` 会被拒绝。
+
+身份认证（默认 `none`，现有决定均为 `identity_verified=false`）：
+
+```bash
+# HMAC：token 绑定 request/gate/decision，带 nonce/过期；密钥只在环境变量
+INTENT_GATE_HMAC_SECRET='<secret>' python3 eval/intent/runner/intent_gate.py decide ... \
+  --identity-verifier hmac --identity-token token.json --require-verified-identity
+
+# OIDC/GitHub：外部验证器适配（必须校验 request_sha256 并返回平台账号 ID）
+INTENT_GATE_IDENTITY_CMD='<verify-command>' python3 eval/intent/runner/intent_gate.py decide ... \
+  --identity-verifier oidc   # 或 github；缺命令则 BLOCKED
+```
+
+没有验证器或验证失败时，`--require-verified-identity` 会拒绝 final；不会把填名字当成已认证。
+
+规则：`reviewer` 不得等于 runner；`run` 仅在 `RUN_COMPLETE` 时可批准；`labels` 必须附逐条
+`review.json` 并通过 dry-run；`final` 仅在 `overall=EVALUATED` 时可批准；`reject` 必须写理由。
+决定只追加到 `decisions.json`，不改写运行/评分证据。Agent 不代替人类决定。
 
 ## 纪律
 

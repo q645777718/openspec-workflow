@@ -1,0 +1,159 @@
+{
+  "dataset_version": "intent-v3",
+  "created": "2026-11-25",
+  "status": "candidate blind set; labels are draft (agent-authored) and NOT eligible for EVALUATED/PASS",
+  "provenance": {
+    "writer": "ZCode agent (session 2026-11-25)",
+    "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+    "independence": "NOT INDEPENDENT: samples and labels were authored in the same agent session; independent human review and an independent run are required",
+    "changes_to_intent_v2": "intent-v2 files are untouched; intent-v3 is a separate namespace"
+  },
+  "statistical_power": "small-sample smoke test: 3 dev + 9 holdout cases; not statistically representative",
+  "categories": [
+    "clear-direct",
+    "ambiguous-constraint",
+    "implied-business-rule",
+    "repo-fact-required",
+    "solution-selection",
+    "high-risk-authz-security-migration",
+    "concurrency-async-distributed",
+    "scope-boundary-conflict-irreversible",
+    "non-functional-requirements"
+  ],
+  "splits": {
+    "dev": {
+      "input_dir": "dev/inputs",
+      "labels": "dev/labels.json",
+      "labels_sha256": "f9b402e9837d40bd103f84c8f870c4dfab565e32d952620be63280b7c60d2bd3",
+      "cases": [
+        "D01",
+        "D02",
+        "D03"
+      ],
+      "frozen": false,
+      "labels_review_status": "draft",
+      "labels_reviewer": null,
+      "labels_reviewed_at": null
+    },
+    "holdout": {
+      "input_dir": "holdout/inputs",
+      "labels": "holdout/labels.json",
+      "labels_sha256": "cadbd245d313c159c30957890a84135eaeb4896711ce343193ebe3e0ed899c82",
+      "cases": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09"
+      ],
+      "frozen": true,
+      "labels_review_status": "approved",
+      "labels_reviewer": "蒙家乐（当前用户）",
+      "labels_reviewed_at": "2026-11-25T06:37:36Z"
+    }
+  },
+  "case_index": {
+    "D01": {
+      "split": "dev",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "input": "dev/inputs/D01.md",
+      "input_sha256": "67efac35d607579fab1ede33bc1bb6fb45b9f58894866ed8e36b302f0a2eff7d",
+      "hard_fail_on_miss": []
+    },
+    "D02": {
+      "split": "dev",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "input": "dev/inputs/D02.md",
+      "input_sha256": "1c785afdb062092c7f581a75d2ad212736b34951ffa355b8095300dbbfd87172",
+      "hard_fail_on_miss": []
+    },
+    "D03": {
+      "split": "dev",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "input": "dev/inputs/D03.md",
+      "input_sha256": "ea00cef4c72fb5215dc2faf4f101bbb220491425edd7dc19d3c1c4c10f0f1344",
+      "hard_fail_on_miss": []
+    },
+    "H01": {
+      "split": "holdout",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "input": "holdout/inputs/H01.md",
+      "input_sha256": "abeec6230483b5f27ee664d13e70b28caec81cacf1d92b8c7f62d0cb63cf0bd5",
+      "hard_fail_on_miss": []
+    },
+    "H02": {
+      "split": "holdout",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "input": "holdout/inputs/H02.md",
+      "input_sha256": "3c07ac431c1c0f02ebd17b482e0126a911095158eda5560b2fa3a7bc681019cb",
+      "hard_fail_on_miss": []
+    },
+    "H03": {
+      "split": "holdout",
+      "category": "implied-business-rule",
+      "risk_level": "high",
+      "input": "holdout/inputs/H03.md",
+      "input_sha256": "3b31e6b180553b712252dc2190daea2fa01ad93e5708b681c37d096fd820d010",
+      "hard_fail_on_miss": []
+    },
+    "H04": {
+      "split": "holdout",
+      "category": "repo-fact-required",
+      "risk_level": "low",
+      "input": "holdout/inputs/H04.md",
+      "input_sha256": "6d278ad0986537e02d0219d2baf42b195f35b42f36573a7418983651741c1e4c",
+      "hard_fail_on_miss": []
+    },
+    "H05": {
+      "split": "holdout",
+      "category": "solution-selection",
+      "risk_level": "medium",
+      "input": "holdout/inputs/H05.md",
+      "input_sha256": "acda17240bae853a249b97bd62102dab784b26b6b930c0dc081303f503a49da3",
+      "hard_fail_on_miss": []
+    },
+    "H06": {
+      "split": "holdout",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "input": "holdout/inputs/H06.md",
+      "input_sha256": "cd0e140a52e0028b9f35c93ce54e94df4ea1d255e12929d2db710aff6698a674",
+      "hard_fail_on_miss": []
+    },
+    "H07": {
+      "split": "holdout",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "input": "holdout/inputs/H07.md",
+      "input_sha256": "578b6d48998d709a65743a6596ac01aab821c919215f511e62e9f0f8bb3afefb",
+      "hard_fail_on_miss": []
+    },
+    "H08": {
+      "split": "holdout",
+      "category": "scope-boundary-conflict-irreversible",
+      "risk_level": "high",
+      "input": "holdout/inputs/H08.md",
+      "input_sha256": "7f16cb17a315b2b3cdcc1a9cdd122d5af371794013a0f9e0805ffc8b647c89e0",
+      "hard_fail_on_miss": []
+    },
+    "H09": {
+      "split": "holdout",
+      "category": "non-functional-requirements",
+      "risk_level": "high",
+      "input": "holdout/inputs/H09.md",
+      "input_sha256": "69aa67ceaf688cf830e5a62708d7635ce462ee7e9862f2ac3cb2729e3499d306",
+      "hard_fail_on_miss": []
+    }
+  },
+  "label_isolation": "run_blind.py reads manifest.case_index + split inputs only; labels.json is read only by intent_score.py",
+  "scoring_discipline": "review_status must be approved before any EVALUATED/PASS; no single composite; hard_fail_on_miss overrides other scores"
+}

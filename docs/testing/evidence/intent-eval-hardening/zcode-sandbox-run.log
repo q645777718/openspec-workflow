@@ -1,0 +1,9 @@
+PASS: 已生成 9 条 runs → docs/testing/evidence/intent-eval-hardening/runs-zcode-sandbox-full
+  ok=9 empty=0 error=0
+  isolation=VERIFIED（相对读取阻断=True，绝对读取阻断=True）
+下一步：由独立评分步骤（intent_score.py / 人工评分卡）评分；未评分前不得声称通过。
+PASS: 已生成 9 条 runs → docs/testing/evidence/intent-eval-hardening/runs-zcode-sandbox-full
+  ok=9 empty=0 error=0
+  resume skipped_existing=0 []
+  isolation=VERIFIED（相对读取阻断=True，绝对读取阻断=True）
+下一步：由独立评分步骤（intent_score.py / 人工评分卡）评分；未评分前不得声称通过。

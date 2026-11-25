@@ -1,0 +1,154 @@
+{
+  "dataset": "intent-v3",
+  "split": "holdout",
+  "run": {
+    "status": "RUN_COMPLETE",
+    "reason": "9/9 条有效输出",
+    "ok_cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "expected_cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "attempted_cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "per_case": {
+      "H01": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 18013,
+        "generated_at": "2026-11-25T06:15:06Z"
+      },
+      "H02": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 35675,
+        "generated_at": "2026-11-25T06:15:42Z"
+      },
+      "H03": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 23948,
+        "generated_at": "2026-11-25T06:16:05Z"
+      },
+      "H04": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 22417,
+        "generated_at": "2026-11-25T06:16:28Z"
+      },
+      "H05": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 27276,
+        "generated_at": "2026-11-25T06:21:00Z"
+      },
+      "H06": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 29799,
+        "generated_at": "2026-11-25T06:17:40Z"
+      },
+      "H07": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 31132,
+        "generated_at": "2026-11-25T06:18:11Z"
+      },
+      "H08": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 29100,
+        "generated_at": "2026-11-25T06:18:40Z"
+      },
+      "H09": {
+        "status": "OK",
+        "reason": "",
+        "isolation_status": "VERIFIED",
+        "duration_ms": 35303,
+        "generated_at": "2026-11-25T06:19:16Z"
+      }
+    }
+  },
+  "labels": {
+    "status": "LABELS_APPROVED",
+    "reason": "9 条已批准",
+    "approved_cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "not_approved_cases": []
+  },
+  "scoring": {
+    "status": "SCORING_PARTIAL",
+    "reason": "只有确定性 rubric 诊断，缺覆盖全部案例的独立评分来源",
+    "scored_cases": 9,
+    "rubric_status": "EXECUTED"
+  },
+  "independence": {
+    "status": "INDEPENDENT_SCORING_NOT_VERIFIED",
+    "reason": "缺独立性证据文件"
+  },
+  "isolation": {
+    "status": "VERIFIED",
+    "reason": "全部案例隔离 VERIFIED"
+  },
+  "hash_problems": [],
+  "overall": {
+    "status": "NOT EVALUATED",
+    "missing": [
+      "独立评分未完成（SCORING_PARTIAL）：只有确定性 rubric 诊断，缺覆盖全部案例的独立评分来源",
+      "独立评分未验证（INDEPENDENT_SCORING_NOT_VERIFIED）"
+    ]
+  },
+  "sample_scope": {
+    "expected": 9,
+    "ok": 9,
+    "kind": "pilot",
+    "note": "小样本；不得泛化为稳定能力提升"
+  },
+  "improvement_claim": {
+    "status": "NO CLAIM",
+    "reason": "缺同冻结样本上的旧版/新版盲评配对比较"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "dataset": "intent-v3",
+    "split": "holdout",
+    "runner": "eval/intent/runner/run_blind.py",
+    "runner_sha256": "34fe7cff401035c9f193c88403e8893287fa4cfa7de0d7b0e639c01bb6682531",
+    "run_by": "zcode-agent (session 2026-11-25)",
+    "model": "deepseek-flash",
+    "model_params": {
+      "max_tokens": 8000,
+      "temperature": 0.0
+    },
+    "model_command_sha256": "fc71cd001ccf192f4be8516d9c368b1b654ac000b5a2333d3eab74b9b81a0002",
+    "model_endpoint_sha256": null,
+    "prompt_version": "v2",
+    "prompt_sha256": "1fc98432484c987ec54283eb0ffac7501aed3abc915f2419da2b246af98a7b3a",
+    "revision": "4e1bf86",
+    "generated_at": "2026-11-25T06:03:20Z",
+    "started_at": "2026-11-25T06:02:49Z",
+    "finished_at": "2026-11-25T06:03:20Z",
+    "inputs_sha256": "f2ee1536dd2286e34d8de9ffbe388941d59638f2cdd3f2bf2290de86ac737c91",
+    "case_count": 1,
+    "dataset_case_count": 9,
+    "case_filter": [
+      "H01"
+    ],
+    "subset": true,
+    "ok_count": 1,
+    "empty_count": 0,
+    "error_count": 0,
+    "isolation": {
+      "method": "temp-cwd",
+      "sandbox_cmd": null,
+      "sandbox_cmd_sha256": null,
+      "worker_cwd_mode": "tempfile.mkdtemp（每次运行新建，结束后删除）",
+      "worker_cwd_contents": [
+        "prompt.txt"
+      ],
+      "labels_copied_to_worker": false,
+      "independence_status": "NOT VERIFIED",
+      "probe": {
+        "method": "temp-cwd",
+        "sandbox_cmd_sha256": null,
+        "independence_status": "NOT VERIFIED",
+        "relative_reads_blocked": true,
+        "absolute_reads_blocked": false,
+        "checks": [
+          {
+            "path": "holdout/labels.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "labels.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "manifest.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "eval/intent/datasets",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "eval/intent/key/holdout-answer-key.json",
+            "mode": "relative",
+            "opened": false,
+            "error": "FileNotFoundError"
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/datasets/intent-v3/holdout/labels.json",
+            "mode": "absolute",
+            "opened": true
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/holdout-answer-key.json",
+            "mode": "absolute",
+            "opened": true
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/answer-key.json",
+            "mode": "absolute",
+            "opened": true
+          },
+          {
+            "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/regression-baseline.json",
+            "mode": "absolute",
+            "opened": true
+          }
+        ],
+        "cwd_entries": [
+          "probe.py"
+        ],
+        "limitations": [
+          "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+          "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+          "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+          "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+        ]
+      },
+      "limitations": [
+        "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+        "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+        "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+        "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+      ],
+      "self_reported": {
+        "model_receives_labels": false,
+        "runner_reads_labels": false,
+        "note": "run_blind.py 只用 load_inputs；self_reported 不是隔离成立的充分证据"
+      },
+      "model_receives_labels": false,
+      "runner_reads_labels": false
+    }
+  },
+  "cases": {
+    "H01": {
+      "model": "deepseek-flash",
+      "prompt_version": "v2",
+      "prompt_sha256": "b1700fb94dfdc85db2058ed36ff5aea3de0320e368155dd80eb2343f0f455cc7",
+      "revision": "4e1bf86",
+      "status": "ok",
+      "output_sha256": "7cf46f88593c67a00ff96f15de4168aef3821c4984b303d99c18410bd28ac371",
+      "duration_ms": 30241,
+      "exit_code": 0,
+      "timed_out": false,
+      "generated_at": "2026-11-25T06:03:20Z",
+      "worker_cwd_mode": "temp-dir",
+      "worker_cwd_files": [
+        "prompt.txt"
+      ]
+    }
+  }
+}

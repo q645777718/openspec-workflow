@@ -1,0 +1,53 @@
+{
+  "request_id": "gate-eda5ce6e6811",
+  "gates": {
+    "run": {
+      "state": "RUN_COMPLETE",
+      "approve_precondition": "run.status == RUN_COMPLETE",
+      "can_approve": true,
+      "reason": "9/9 条有效输出"
+    },
+    "labels": {
+      "state": "LABELS_APPROVED",
+      "approve_precondition": "提供逐条 review.json 且 import-labels dry-run 通过",
+      "can_approve": false,
+      "reason": "标签已批准"
+    },
+    "scoring": {
+      "state": "SCORING_COMPLETE",
+      "approve_precondition": "独立盲评导入完成（SCORING_COMPLETE）",
+      "can_approve": true,
+      "reason": "覆盖 9/9"
+    },
+    "final": {
+      "state": "EVALUATED",
+      "approve_precondition": "overall == EVALUATED",
+      "can_approve": true,
+      "reason": "全部前置条件成立"
+    }
+  },
+  "decisions": [
+    {
+      "request_id": "gate-eda5ce6e6811",
+      "request_sha256": "b750c917fc5c853ce9a5fa2d85d769e28a89834cae238301a7072c479d869d11",
+      "gate": "scoring",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:42:43Z",
+      "reason": "盲评 9/9 已导入，独立性 VERIFIED；与标签派生 rubric 的 9 条分歧已在报告中保留",
+      "gate_state": "SCORING_COMPLETE",
+      "review_file": null
+    },
+    {
+      "request_id": "gate-eda5ce6e6811",
+      "request_sha256": "b750c917fc5c853ce9a5fa2d85d769e28a89834cae238301a7072c479d869d11",
+      "gate": "final",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:43:05Z",
+      "reason": "批准 9 条 holdout 试点结果；保留 rubric 9 条分歧、H04 未直接回答、无第二评审人等限制；不声称版本提升",
+      "gate_state": "EVALUATED",
+      "review_file": null
+    }
+  ]
+}

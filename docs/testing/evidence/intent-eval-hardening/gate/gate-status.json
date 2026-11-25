@@ -1,0 +1,42 @@
+{
+  "request_id": "gate-c29c33e38423",
+  "gates": {
+    "run": {
+      "state": "RUN_COMPLETE",
+      "approve_precondition": "run.status == RUN_COMPLETE",
+      "can_approve": true,
+      "reason": "9/9 条有效输出"
+    },
+    "labels": {
+      "state": "LABELS_NOT_APPROVED",
+      "approve_precondition": "提供逐条 review.json 且 import-labels dry-run 通过",
+      "can_approve": false,
+      "reason": "需要真实独立审核人的 review.json；不能仅凭本门禁批准"
+    },
+    "scoring": {
+      "state": "SCORING_PARTIAL",
+      "approve_precondition": "独立盲评导入完成（SCORING_COMPLETE）",
+      "can_approve": false,
+      "reason": "只有确定性 rubric 诊断，缺覆盖全部案例的独立评分来源"
+    },
+    "final": {
+      "state": "NOT EVALUATED",
+      "approve_precondition": "overall == EVALUATED",
+      "can_approve": false,
+      "reason": "标签未批准（LABELS_NOT_APPROVED）；独立评分未完成（SCORING_PARTIAL）：只有确定性 rubric 诊断，缺覆盖全部案例的独立评分来源；独立评分未验证（INDEPENDENT_SCORING_NOT_VERIFIED）"
+    }
+  },
+  "decisions": [
+    {
+      "request_id": "gate-c29c33e38423",
+      "request_sha256": "f9f2ee340eab4b81b2155b2848ab283d90f4bb21d5e89d9d820c7e30bb9a138b",
+      "gate": "run",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:36:13Z",
+      "reason": "用户在当前对话中批准：接受 H01–H09 运行与哈希证据；不改变标签/评分/最终结论",
+      "gate_state": "RUN_COMPLETE",
+      "review_file": null
+    }
+  ]
+}

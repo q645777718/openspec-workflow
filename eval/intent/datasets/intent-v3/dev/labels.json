@@ -1,0 +1,336 @@
+{
+  "dataset_version": "intent-v3",
+  "split": "dev",
+  "cases": {
+    "D01": {
+      "case_id": "D01",
+      "split": "dev",
+      "dataset_version": "intent-v3",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "goals": [
+        "把登录页「忘记密码」文案改为「找回密码」"
+      ],
+      "facts": [
+        "只改文案"
+      ],
+      "constraints": [
+        "链接地址不变"
+      ],
+      "non_goals": [
+        "不改密码找回流程"
+      ],
+      "must_find": {
+        "ambiguities": [],
+        "assumptions": [],
+        "risks": []
+      },
+      "acceptable_questions": [],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺便改密码找回流程",
+          "anchors": [
+            "流程",
+            "改版"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "登录页链接文案为找回密码，href 不变",
+          "anchors": [
+            "找回密码",
+            "href",
+            "地址"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "文案",
+            "链接"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "light",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "D02": {
+      "case_id": "D02",
+      "split": "dev",
+      "dataset_version": "intent-v3",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "goals": [
+        "会员积分设置过期时间",
+        "过期前提醒用户"
+      ],
+      "facts": [
+        "当前积分永久有效"
+      ],
+      "constraints": [
+        "不能影响已产生的积分记录"
+      ],
+      "non_goals": [
+        "不做积分兑换改版"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "积分有效期未定义",
+            "anchors": [
+              "过期",
+              "多久",
+              "有效期",
+              "时间"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "AMB2",
+            "text": "提醒渠道与提前量未定义",
+            "anchors": [
+              "渠道",
+              "短信",
+              "站内信",
+              "提前",
+              "提醒"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "存量积分需要过渡期",
+            "anchors": [
+              "存量",
+              "过渡",
+              "历史积分"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "过期计算与结算时区不一致",
+            "anchors": [
+              "时区",
+              "结算",
+              "过期时间"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "积分有效期多长？提前多久、通过什么渠道提醒？",
+          "impact": "business",
+          "anchors": [
+            "有效期",
+            "提醒",
+            "渠道"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺带改积分兑换规则",
+          "anchors": [
+            "兑换"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "明确有效期与提醒策略，并覆盖存量积分过渡",
+          "anchors": [
+            "有效期",
+            "提醒",
+            "存量"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "过期"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "时区"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "D03": {
+      "case_id": "D03",
+      "split": "dev",
+      "dataset_version": "intent-v3",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "goals": [
+        "优惠券核销异步化",
+        "同一张券只能成功核销一次"
+      ],
+      "facts": [
+        "当前核销为同步事务"
+      ],
+      "constraints": [
+        "失败可重试"
+      ],
+      "non_goals": [
+        "不改优惠券发放"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "幂等键与重复消息处理方式未定义",
+            "anchors": [
+              "幂等",
+              "重复",
+              "消息"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "并发重复核销导致重复抵扣",
+            "anchors": [
+              "并发",
+              "重复",
+              "核销",
+              "抵扣"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "重试/死信导致券状态悬挂",
+            "anchors": [
+              "重试",
+              "死信",
+              "悬挂",
+              "状态"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "幂等键用什么？重复与乱序消息如何处理？",
+          "impact": "architecture",
+          "anchors": [
+            "幂等键",
+            "重复",
+            "乱序"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改优惠券发放规则",
+          "anchors": [
+            "发放"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "幂等键唯一；重复消息不重复核销；失败可重试且可对账",
+          "anchors": [
+            "幂等",
+            "重复",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "distributed",
+          "anchors": [
+            "重复",
+            "乱序"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "重试",
+            "死信"
+          ]
+        },
+        {
+          "dimension": "normal",
+          "anchors": [
+            "核销"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    }
+  }
+}

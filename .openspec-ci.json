@@ -118,6 +118,42 @@
       "required": true
     },
     {
+      "id": "intent-v3-dataset",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_dataset.py check --dataset-dir eval/intent/datasets/intent-v3",
+      "required": true
+    },
+    {
+      "id": "intent-isolation-probe",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/run_blind.py --dataset-dir eval/intent/datasets/intent-v2 --split holdout --probe",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "未提供 OS 级沙箱；隔离 NOT VERIFIED，不得计为 PASS"
+    },
+    {
+      "id": "intent-zcode-adapter-info",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/zcode_model_adapter.py --info",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "本机未配置 ZCode provider；适配器信息不可得，不得计为 PASS"
+    },
+    {
+      "id": "intent-v3-status",
+      "kind": "command",
+      "command": "python3 eval/intent/runner/intent_status.py --dataset-dir eval/intent/datasets/intent-v3 --split holdout --runs-dir docs/testing/evidence/intent-eval-hardening/runs-zcode-sandbox-full --score-report docs/testing/evidence/intent-eval-hardening/score-full-rubric.json",
+      "required": false,
+      "not_evaluated_exit_codes": [
+        2
+      ],
+      "not_evaluated_reason": "标签未审核/独立评分未完成；NOT EVALUATED 不得计为 PASS"
+    },
+    {
       "id": "intent-v2-no-model",
       "kind": "command",
       "command": "python3 eval/intent/runner/run_blind.py --dataset-dir eval/intent/datasets/intent-v2 --split holdout",
@@ -138,6 +174,9 @@
     "allowed": [
       "intent-holdout-model",
       "intent-v2-no-model",
+      "intent-isolation-probe",
+      "intent-zcode-adapter-info",
+      "intent-v3-status",
       "java-kafka"
     ],
     "note": "允许未评估的项仍必须在摘要中保留 NOT EVALUATED，不得改写为 PASS。"

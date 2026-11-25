@@ -1,0 +1,8 @@
+{
+  "run_by": "zcode-agent (session 2026-11-25)",
+  "scored_by": "zcode-agent (session 2026-11-25)",
+  "model_receives_labels": false,
+  "scorer_reads_labels": true,
+  "independence_status": "NOT VERIFIED",
+  "reason": "同一 agent 会话既发起模型运行又执行评分；没有独立第二评审人，也没有独立运行者"
+}

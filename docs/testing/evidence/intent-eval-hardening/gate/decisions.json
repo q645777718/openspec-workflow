@@ -1,0 +1,27 @@
+{
+  "request_id": "gate-c29c33e38423",
+  "decisions": [
+    {
+      "request_id": "gate-c29c33e38423",
+      "request_sha256": "f9f2ee340eab4b81b2155b2848ab283d90f4bb21d5e89d9d820c7e30bb9a138b",
+      "gate": "run",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:36:13Z",
+      "reason": "用户在当前对话中批准：接受 H01–H09 运行与哈希证据；不改变标签/评分/最终结论",
+      "gate_state": "RUN_COMPLETE",
+      "review_file": null
+    },
+    {
+      "request_id": "gate-c29c33e38423",
+      "request_sha256": "f9f2ee340eab4b81b2155b2848ab283d90f4bb21d5e89d9d820c7e30bb9a138b",
+      "gate": "labels",
+      "decision": "approve",
+      "reviewer": "蒙家乐（当前用户）",
+      "decided_at": "2026-11-25T06:37:49Z",
+      "reason": "逐条审核 H01–H09 后批准，review.json 校验通过",
+      "gate_state": "LABELS_NOT_APPROVED",
+      "review_file": "/Users/mjl/Documents/project/openspec-workflow/docs/testing/evidence/intent-eval-hardening/review/label-review.json"
+    }
+  ]
+}

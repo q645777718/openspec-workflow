@@ -1,0 +1,31 @@
+{
+  "status": "BLOCKED",
+  "packet_id": "pkt-60c6ccec81b4",
+  "scorer": "<scorer-id>",
+  "scored_at": "<ISO-8601>",
+  "run_by": "zcode-agent (sandbox session 2026-11-25)",
+  "independent_scoring": "VERIFIED",
+  "coverage": {
+    "items": 9,
+    "scored": 0,
+    "missing": [],
+    "extra": []
+  },
+  "disagreements": [],
+  "problems": [
+    "scores.scorer 缺失或仍是占位",
+    "scores.scored_at 缺失或非 ISO-8601",
+    "S-1e562bc4: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-af53241f: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-7e969deb: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-fcfa2e8a: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-cf37fab3: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-8d8781ce: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-1cdf29e8: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-2cdd0e92: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "S-7a808e4c: verdict 越域 'PASS|FAIL|NOT EVALUATED'",
+    "标签未 approved：评分导入阻塞（不得解盲/生成正式评分卡）"
+  ],
+  "label_eligibility": "not_approved",
+  "unblinded_verdicts": {}
+}

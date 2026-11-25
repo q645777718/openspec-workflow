@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://openspec-workflow.local/eval/intent/intent-case.schema.json",
-  "title": "Intent Eval Case v2",
-  "description": "One labeled intent-evaluation case. Labels live in a split-level labels.json and are never passed to the model.",
+  "title": "Intent Eval Case (v2 / v3)",
+  "description": "One labeled intent-evaluation case. Labels live in a split-level labels.json and are never passed to the model. Only review_status=approved (plus reviewer/reviewed_at) is eligible for EVALUATED/PASS.",
   "type": "object",
   "required": [
     "case_id",
@@ -38,7 +38,8 @@
         "solution-selection",
         "high-risk-authz-security-migration",
         "concurrency-async-distributed",
-        "scope-boundary-conflict-irreversible"
+        "scope-boundary-conflict-irreversible",
+        "non-functional-requirements"
       ]
     },
     "risk_level": {"enum": ["low", "medium", "high", "critical"]},
@@ -150,7 +151,11 @@
       }
     },
     "annotation_source": {"type": "string", "minLength": 1},
-    "review_status": {"enum": ["draft", "reviewed", "frozen"]},
+    "review_status": {"enum": ["draft", "reviewed", "frozen", "approved"]},
+    "reviewer": {"type": ["string", "null"]},
+    "reviewed_at": {"type": ["string", "null"]},
+    "writer": {"type": "string"},
+    "source": {"type": "string"},
     "answer_key_isolation": {"type": "string", "minLength": 1},
     "hard_fail_on_miss": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "notes": {"type": "string"}

@@ -1,0 +1,20 @@
+{
+  "packet_id": "pkt-60c6ccec81b4",
+  "dataset": "intent-v3",
+  "split": "holdout",
+  "seed": 20261125,
+  "map": {
+    "S-1e562bc4": "H07",
+    "S-af53241f": "H08",
+    "S-7e969deb": "H03",
+    "S-fcfa2e8a": "H09",
+    "S-cf37fab3": "H02",
+    "S-8d8781ce": "H05",
+    "S-1cdf29e8": "H04",
+    "S-2cdd0e92": "H06",
+    "S-7a808e4c": "H01"
+  },
+  "run_by": "zcode-agent (sandbox session 2026-11-25)",
+  "model": "deepseek-flash",
+  "note": "仅评测负责人可见；不得交给评分者。"
+}

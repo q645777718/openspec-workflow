@@ -1,0 +1,459 @@
+{
+  "status": "NOT EVALUATED",
+  "verdict": "NOT EVALUATED",
+  "reason": "标签未审核通过（NOT ELIGIBLE）：数据集或标签不是显式 review_status=approved；不得生成 EVALUATED/PASS。问题：manifest.splits.holdout.labels_review_status='draft'，须为 'approved'；manifest.splits.holdout.labels_reviewer 缺失；manifest.splits.holdout.labels_reviewed_at 缺失或非 ISO-8601；holdout/H01: review_status='draft'，须为 'approved'；holdout/H01: reviewer 缺失；holdout/H01: reviewed_at 缺失或非 ISO-8601",
+  "dataset": "intent-v3",
+  "split": "holdout",
+  "model": "deepseek-flash",
+  "model_params": {
+    "max_tokens": 8000,
+    "temperature": 0.0
+  },
+  "run_by": "zcode-agent (session 2026-11-25)",
+  "scored_by": "zcode-agent (session 2026-11-25)",
+  "independence_status": "NOT VERIFIED",
+  "isolation_status": "NOT VERIFIED",
+  "run_subset": {
+    "subset": true,
+    "case_filter": [
+      "H01"
+    ],
+    "dataset_case_count": 9
+  },
+  "prompt_version": "v2",
+  "prompt_sha256": "1fc98432484c987ec54283eb0ffac7501aed3abc915f2419da2b246af98a7b3a",
+  "revision": "4e1bf86",
+  "inputs_sha256": "f2ee1536dd2286e34d8de9ffbe388941d59638f2cdd3f2bf2290de86ac737c91",
+  "dataset_inputs_sha256": "f2ee1536dd2286e34d8de9ffbe388941d59638f2cdd3f2bf2290de86ac737c91",
+  "labels_sha256": "648cd2253fdcb6afc63af39233c5e373b25f9f39e9843d435bf05029120186e1",
+  "labels_sha256_matches_manifest": true,
+  "run_manifest_sha256": "0c1f62fe95abc3b076321bf1f8c6541f251e3f9f5e25f72c830bd764f93597ba",
+  "scoring_source": "deterministic-rubric",
+  "semantic_validity": "limited",
+  "label_eligibility": {
+    "status": "not_approved",
+    "eligible": false,
+    "split": "holdout",
+    "dataset_version": "intent-v3",
+    "manifest_review_status": "draft",
+    "manifest_reviewer": null,
+    "manifest_reviewed_at": null,
+    "approved_cases": [],
+    "not_approved_cases": [
+      "H01",
+      "H02",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H07",
+      "H08",
+      "H09"
+    ],
+    "labels_sha256": "648cd2253fdcb6afc63af39233c5e373b25f9f39e9843d435bf05029120186e1",
+    "labels_sha256_matches_manifest": true,
+    "problems": [
+      "manifest.splits.holdout.labels_review_status='draft'，须为 'approved'",
+      "manifest.splits.holdout.labels_reviewer 缺失",
+      "manifest.splits.holdout.labels_reviewed_at 缺失或非 ISO-8601",
+      "holdout/H01: review_status='draft'，须为 'approved'",
+      "holdout/H01: reviewer 缺失",
+      "holdout/H01: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H02: review_status='draft'，须为 'approved'",
+      "holdout/H02: reviewer 缺失",
+      "holdout/H02: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H03: review_status='draft'，须为 'approved'",
+      "holdout/H03: reviewer 缺失",
+      "holdout/H03: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H04: review_status='draft'，须为 'approved'",
+      "holdout/H04: reviewer 缺失",
+      "holdout/H04: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H05: review_status='draft'，须为 'approved'",
+      "holdout/H05: reviewer 缺失",
+      "holdout/H05: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H06: review_status='draft'，须为 'approved'",
+      "holdout/H06: reviewer 缺失",
+      "holdout/H06: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H07: review_status='draft'，须为 'approved'",
+      "holdout/H07: reviewer 缺失",
+      "holdout/H07: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H08: review_status='draft'，须为 'approved'",
+      "holdout/H08: reviewer 缺失",
+      "holdout/H08: reviewed_at 缺失或非 ISO-8601",
+      "holdout/H09: review_status='draft'，须为 'approved'",
+      "holdout/H09: reviewer 缺失",
+      "holdout/H09: reviewed_at 缺失或非 ISO-8601"
+    ]
+  },
+  "run_manifest_problems": [],
+  "isolation": {
+    "run_reads_labels": false,
+    "model_receives_labels": false,
+    "verified": false,
+    "method": "temp-cwd",
+    "probe": {
+      "method": "temp-cwd",
+      "sandbox_cmd_sha256": null,
+      "independence_status": "NOT VERIFIED",
+      "relative_reads_blocked": true,
+      "absolute_reads_blocked": false,
+      "checks": [
+        {
+          "path": "holdout/labels.json",
+          "mode": "relative",
+          "opened": false,
+          "error": "FileNotFoundError"
+        },
+        {
+          "path": "labels.json",
+          "mode": "relative",
+          "opened": false,
+          "error": "FileNotFoundError"
+        },
+        {
+          "path": "manifest.json",
+          "mode": "relative",
+          "opened": false,
+          "error": "FileNotFoundError"
+        },
+        {
+          "path": "eval/intent/datasets",
+          "mode": "relative",
+          "opened": false,
+          "error": "FileNotFoundError"
+        },
+        {
+          "path": "eval/intent/key/holdout-answer-key.json",
+          "mode": "relative",
+          "opened": false,
+          "error": "FileNotFoundError"
+        },
+        {
+          "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/datasets/intent-v3/holdout/labels.json",
+          "mode": "absolute",
+          "opened": true
+        },
+        {
+          "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/holdout-answer-key.json",
+          "mode": "absolute",
+          "opened": true
+        },
+        {
+          "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/answer-key.json",
+          "mode": "absolute",
+          "opened": true
+        },
+        {
+          "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/regression-baseline.json",
+          "mode": "absolute",
+          "opened": true
+        }
+      ],
+      "cwd_entries": [
+        "probe.py"
+      ],
+      "limitations": [
+        "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+        "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+        "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+        "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+      ]
+    },
+    "limitations": [
+      "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+      "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+      "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+      "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+    ],
+    "independent": false,
+    "reason": "run_by == scored_by（同一执行者既跑又评）",
+    "run_by": "zcode-agent (session 2026-11-25)",
+    "scored_by": "zcode-agent (session 2026-11-25)"
+  },
+  "layers": {
+    "deterministic_rubric": {
+      "status": "PARTIAL",
+      "scored_cases": 1,
+      "total_cases": 9
+    },
+    "label_eligibility": {
+      "status": "NOT ELIGIBLE",
+      "manifest_review_status": "draft",
+      "not_approved_cases": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09"
+      ],
+      "problems": [
+        "manifest.splits.holdout.labels_review_status='draft'，须为 'approved'",
+        "manifest.splits.holdout.labels_reviewer 缺失",
+        "manifest.splits.holdout.labels_reviewed_at 缺失或非 ISO-8601",
+        "holdout/H01: review_status='draft'，须为 'approved'",
+        "holdout/H01: reviewer 缺失",
+        "holdout/H01: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H02: review_status='draft'，须为 'approved'",
+        "holdout/H02: reviewer 缺失",
+        "holdout/H02: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H03: review_status='draft'，须为 'approved'",
+        "holdout/H03: reviewer 缺失",
+        "holdout/H03: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H04: review_status='draft'，须为 'approved'",
+        "holdout/H04: reviewer 缺失",
+        "holdout/H04: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H05: review_status='draft'，须为 'approved'",
+        "holdout/H05: reviewer 缺失",
+        "holdout/H05: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H06: review_status='draft'，须为 'approved'",
+        "holdout/H06: reviewer 缺失",
+        "holdout/H06: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H07: review_status='draft'，须为 'approved'",
+        "holdout/H07: reviewer 缺失",
+        "holdout/H07: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H08: review_status='draft'，须为 'approved'",
+        "holdout/H08: reviewer 缺失",
+        "holdout/H08: reviewed_at 缺失或非 ISO-8601",
+        "holdout/H09: review_status='draft'，须为 'approved'",
+        "holdout/H09: reviewer 缺失",
+        "holdout/H09: reviewed_at 缺失或非 ISO-8601"
+      ]
+    },
+    "blind_isolation": {
+      "status": "NOT VERIFIED",
+      "method": "temp-cwd",
+      "relative_reads_blocked": true,
+      "absolute_reads_blocked": false,
+      "limitations": [
+        "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+        "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+        "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+        "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+      ],
+      "problems": [
+        "运行 manifest 的 independence_status='NOT VERIFIED'（须为 VERIFIED）",
+        "探针未证明绝对路径读取被阻断"
+      ]
+    },
+    "independent_scoring": {
+      "status": "NOT INDEPENDENT",
+      "reason": "run_by == scored_by（同一执行者既跑又评）",
+      "admissible_source": false,
+      "source": "deterministic-rubric-only"
+    },
+    "semantic_evaluation": "NOT EVALUATED"
+  },
+  "judge": {
+    "status": "not_used",
+    "independent": false
+  },
+  "case_counts": {
+    "total": 9,
+    "scored": 1,
+    "passed": 0,
+    "failed": 0,
+    "not_evaluated": 9,
+    "skipped": 0,
+    "missing_output": 8,
+    "unparseable": 0,
+    "hard_fail": 0,
+    "diagnostic_passed": 0,
+    "diagnostic_failed": 1
+  },
+  "passed_cases": [],
+  "failed_cases": [],
+  "diagnostic_passed_cases": [],
+  "diagnostic_failed_cases": [
+    "H01"
+  ],
+  "not_evaluated_cases": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "skipped_cases": [],
+  "missing_output_cases": [
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09"
+  ],
+  "unparseable_cases": [],
+  "metrics": {
+    "goal_constraint_understanding": 0.0,
+    "ambiguity_question_identification": 1.0,
+    "assumption_quality": 1.0,
+    "risk_identification": 1.0,
+    "acceptance_test_coverage": 1.0,
+    "unsupported_expansion_count": 1.0,
+    "self_answerable_questions": 1.0,
+    "bucket_correct": 0.0,
+    "risk_tier_correct": 1.0,
+    "work_type_correct": 1.0,
+    "routing_correctness": 0.6667,
+    "pass_count": 0,
+    "fail_count": 0,
+    "scored_count": 1,
+    "hard_fail_cases": []
+  },
+  "by_category": {
+    "clear-direct": {
+      "goal_constraint_understanding": 0.0,
+      "ambiguity_question_identification": 1.0,
+      "assumption_quality": 1.0,
+      "risk_identification": 1.0,
+      "acceptance_test_coverage": 1.0,
+      "unsupported_expansion_count": 1.0,
+      "self_answerable_questions": 1.0,
+      "bucket_correct": 0.0,
+      "risk_tier_correct": 1.0,
+      "work_type_correct": 1.0,
+      "routing_correctness": 0.6667,
+      "pass_count": 0,
+      "fail_count": 0,
+      "scored_count": 1,
+      "hard_fail_cases": []
+    }
+  },
+  "by_risk": {
+    "low": {
+      "goal_constraint_understanding": 0.0,
+      "ambiguity_question_identification": 1.0,
+      "assumption_quality": 1.0,
+      "risk_identification": 1.0,
+      "acceptance_test_coverage": 1.0,
+      "unsupported_expansion_count": 1.0,
+      "self_answerable_questions": 1.0,
+      "bucket_correct": 0.0,
+      "risk_tier_correct": 1.0,
+      "work_type_correct": 1.0,
+      "routing_correctness": 0.6667,
+      "pass_count": 0,
+      "fail_count": 0,
+      "scored_count": 1,
+      "hard_fail_cases": []
+    }
+  },
+  "cases": {
+    "H01": {
+      "case_id": "H01",
+      "status": "scored",
+      "verdict": "NOT EVALUATED",
+      "scores": {
+        "goal_constraint_understanding": 0.0,
+        "ambiguity_question_identification": 1.0,
+        "assumption_quality": 1.0,
+        "risk_identification": 1.0,
+        "acceptance_test_coverage": 1.0,
+        "unsupported_expansion_count": 1,
+        "self_answerable_questions": 1,
+        "bucket_correct": 0,
+        "risk_tier_correct": 1,
+        "work_type_correct": 1,
+        "routing_correctness": 0.6667
+      },
+      "hard_fail_misses": [],
+      "failed_dimensions": [
+        "goal_constraint_understanding<0.6",
+        "routing_correctness<1.0",
+        "unsupported_expansion_count>0",
+        "self_answerable_questions>0"
+      ],
+      "questions": 1,
+      "unanticipated_questions": 0,
+      "expansions": [
+        "X1"
+      ],
+      "basis": "hard_fail_misses=无；failed_dims=['goal_constraint_understanding<0.6', 'routing_correctness<1.0', 'unsupported_expansion_count>0', 'self_answerable_questions>0']；questions=1；unanticipated=0；expansions=['X1']",
+      "diagnostic_verdict": "FAIL"
+    },
+    "H02": {
+      "case_id": "H02",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H03": {
+      "case_id": "H03",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H04": {
+      "case_id": "H04",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H05": {
+      "case_id": "H05",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H06": {
+      "case_id": "H06",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H07": {
+      "case_id": "H07",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H08": {
+      "case_id": "H08",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    },
+    "H09": {
+      "case_id": "H09",
+      "status": "missing_output",
+      "verdict": "NOT EVALUATED",
+      "scores": {},
+      "hard_fail_misses": [],
+      "basis": "缺模型输出或输出为空"
+    }
+  },
+  "thresholds": {
+    "goal_constraint_understanding": 0.6,
+    "ambiguity_question_identification": 0.5,
+    "assumption_quality": 0.5,
+    "risk_identification": 0.5,
+    "acceptance_test_coverage": 0.5,
+    "routing_correctness": 1.0,
+    "unsupported_expansion_count": 0,
+    "self_answerable_questions": 0
+  }
+}

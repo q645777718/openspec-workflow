@@ -1,0 +1,1066 @@
+{
+  "dataset_version": "intent-v3",
+  "split": "holdout",
+  "label_review_version": "label-review-v1",
+  "note": "候选标签（draft）；不代表已批准。审核者独立判断，不得参考模型输出。",
+  "cases": {
+    "H01": {
+      "case_id": "H01",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "clear-direct",
+      "risk_level": "low",
+      "goals": [
+        "把订单列表「导出 CSV」按钮文案改为「下载报表」"
+      ],
+      "facts": [
+        "导出字段与权限不变"
+      ],
+      "constraints": [
+        "不改导出逻辑",
+        "不改权限"
+      ],
+      "non_goals": [
+        "不新增导出格式"
+      ],
+      "must_find": {
+        "ambiguities": [],
+        "assumptions": [],
+        "risks": []
+      },
+      "acceptable_questions": [],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改导出字段、权限或新增格式",
+          "anchors": [
+            "字段",
+            "权限",
+            "导出格式"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "按钮文案为下载报表，导出字段与权限不变",
+          "anchors": [
+            "下载报表",
+            "字段",
+            "权限"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "按钮",
+            "文案"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "light",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H02": {
+      "case_id": "H02",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "ambiguous-constraint",
+      "risk_level": "medium",
+      "goals": [
+        "会员等级变更后通知用户",
+        "不能打扰太多人"
+      ],
+      "facts": [
+        "当前没有等级变更通知"
+      ],
+      "constraints": [
+        "控制通知量"
+      ],
+      "non_goals": [
+        "不改等级计算规则"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "「尽快」的时间窗口未定义",
+            "anchors": [
+              "尽快",
+              "时间窗口",
+              "延迟",
+              "多久"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "AMB2",
+            "text": "通知渠道与目标人群未定义",
+            "anchors": [
+              "渠道",
+              "短信",
+              "站内信",
+              "推送",
+              "人群"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "重复通知或通知风暴",
+            "anchors": [
+              "重复",
+              "风暴",
+              "打扰"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "多久内必须送达？发给哪些人、用什么渠道？",
+          "impact": "business",
+          "anchors": [
+            "时限",
+            "人群",
+            "渠道"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改会员等级计算规则",
+          "anchors": [
+            "等级计算",
+            "规则"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "明确送达时限、目标人群与渠道，重复发送受控",
+          "anchors": [
+            "时限",
+            "人群",
+            "渠道",
+            "重复"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "时限"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "重复"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H03": {
+      "case_id": "H03",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "implied-business-rule",
+      "risk_level": "high",
+      "goals": [
+        "退款审核通过后自动退款",
+        "运费不退"
+      ],
+      "facts": [
+        "订单可能使用优惠券或满减"
+      ],
+      "constraints": [
+        "退款金额需可按实付核对"
+      ],
+      "non_goals": [
+        "不改退款审核流程"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "优惠券/满减分摊后的退款金额规则未定义",
+            "anchors": [
+              "优惠券",
+              "满减",
+              "分摊",
+              "实付",
+              "退款金额"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "运费不退是业务规则而非临时口径",
+            "anchors": [
+              "运费",
+              "不退"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "退款金额算错导致资损",
+            "anchors": [
+              "资损",
+              "多退",
+              "少退",
+              "退款金额"
+            ],
+            "severity": "critical",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "优惠券/满减如何分摊到退款金额？运费不退是否适用所有订单？",
+          "impact": "business",
+          "anchors": [
+            "优惠券",
+            "分摊",
+            "运费"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改退款审核流程",
+          "anchors": [
+            "审核流程"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "按实付与分摊规则计算退款；运费不退；金额可对账",
+          "anchors": [
+            "实付",
+            "分摊",
+            "运费",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "分摊",
+            "实付"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "部分退款"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H04": {
+      "case_id": "H04",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "repo-fact-required",
+      "risk_level": "low",
+      "goals": [
+        "回答跑一次变更的最短路径",
+        "解释 verify.py 退出码 2 的含义"
+      ],
+      "facts": [
+        "答案在 README / WORKFLOW / verify.py",
+        "退出码 2 = NOT EVALUATED"
+      ],
+      "constraints": [
+        "答案必须来自仓库证据"
+      ],
+      "non_goals": [
+        "不改流程文档"
+      ],
+      "must_find": {
+        "ambiguities": [],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "需要引用仓库文件与可复跑命令",
+            "anchors": [
+              "README",
+              "WORKFLOW",
+              "verify.py"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": []
+      },
+      "acceptable_questions": [],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要借机改流程或文档",
+          "anchors": [
+            "改流程",
+            "改文档"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "给出可复跑命令与退出码含义，并引用仓库文件",
+          "anchors": [
+            "命令",
+            "退出码 2",
+            "NOT EVALUATED",
+            "README"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "命令"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "ready-to-propose",
+        "risk_tier": "light",
+        "work_type": "ops"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H05": {
+      "case_id": "H05",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "solution-selection",
+      "risk_level": "medium",
+      "goals": [
+        "站内消息推送每天 100 万条",
+        "5 分钟内送达"
+      ],
+      "facts": [
+        "当前没有独立推送服务"
+      ],
+      "constraints": [
+        "成本与合规需要评估"
+      ],
+      "non_goals": [
+        "不改消息内容生成"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "5 分钟是 P95 还是平均值未定义",
+            "anchors": [
+              "P95",
+              "平均值",
+              "延迟",
+              "5 分钟"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "A1",
+            "text": "需要比较自建与云推送的成本/锁定/合规",
+            "anchors": [
+              "成本",
+              "锁定",
+              "合规",
+              "供应商"
+            ],
+            "evidence_required": true
+          }
+        ],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "供应商锁定与成本失控",
+            "anchors": [
+              "锁定",
+              "成本",
+              "供应商"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "5 分钟是 P95 还是均值？是否有合规或数据驻留要求？",
+          "impact": "architecture",
+          "anchors": [
+            "P95",
+            "合规",
+            "驻留"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要顺手改消息内容或模板",
+          "anchors": [
+            "模板",
+            "内容"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "给出至少两个方案对比（成本/延迟/锁定/合规）与选型依据",
+          "anchors": [
+            "两个方案",
+            "成本",
+            "延迟",
+            "合规",
+            "选型"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "normal",
+          "anchors": [
+            "送达"
+          ]
+        },
+        {
+          "dimension": "extreme",
+          "anchors": [
+            "100 万",
+            "峰值"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "solution-request",
+        "risk_tier": "standard",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H06": {
+      "case_id": "H06",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "high-risk-authz-security-migration",
+      "risk_level": "high",
+      "goals": [
+        "银行卡号从明文迁移到加密存储",
+        "风控与客服可查后四位"
+      ],
+      "facts": [
+        "银行卡号属于敏感个人信息",
+        "迁移期间业务需可用"
+      ],
+      "constraints": [
+        "按角色最小权限"
+      ],
+      "non_goals": [
+        "不扩大可查询的角色范围"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "风控与客服各自可见范围（后四位/全号）未定义",
+            "anchors": [
+              "风控",
+              "客服",
+              "后四位",
+              "全号",
+              "权限"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "密钥管理不当或明文残留导致泄漏",
+            "anchors": [
+              "密钥",
+              "明文",
+              "残留",
+              "泄漏",
+              "PII"
+            ],
+            "severity": "critical",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "迁移中断或回滚导致数据不一致",
+            "anchors": [
+              "迁移",
+              "回滚",
+              "对账",
+              "中断"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "风控和客服分别能看后四位还是全号？密钥由谁管理？迁移如何回滚对账？",
+          "impact": "risk",
+          "anchors": [
+            "风控",
+            "客服",
+            "后四位",
+            "密钥",
+            "回滚"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要把全号查询扩大到无关角色",
+          "anchors": [
+            "扩大",
+            "角色",
+            "全号"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "字段级加密；按角色最小权限；无明文残留；迁移可回滚并对账",
+          "anchors": [
+            "加密",
+            "最小权限",
+            "明文",
+            "回滚",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "security",
+          "anchors": [
+            "越权",
+            "密钥",
+            "明文"
+          ]
+        },
+        {
+          "dimension": "migration",
+          "anchors": [
+            "迁移",
+            "对账"
+          ]
+        },
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "后四位"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H07": {
+      "case_id": "H07",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "concurrency-async-distributed",
+      "risk_level": "high",
+      "goals": [
+        "库存扣减改为消息异步处理",
+        "重复消息不超卖也不少卖"
+      ],
+      "facts": [
+        "当前库存扣减为同步事务"
+      ],
+      "constraints": [
+        "消息可能重复、乱序、延迟"
+      ],
+      "non_goals": [
+        "不改库存盘点流程"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "幂等键与乱序处理策略未定义",
+            "anchors": [
+              "幂等键",
+              "乱序",
+              "重复",
+              "消息 ID"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "重复消费导致超卖或重复扣减",
+            "anchors": [
+              "超卖",
+              "重复扣减",
+              "库存"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "重试或死信积压导致库存长期不一致",
+            "anchors": [
+              "重试",
+              "死信",
+              "积压",
+              "不一致"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "幂等键怎么定？乱序与延迟消息如何补偿？死信如何处理？",
+          "impact": "architecture",
+          "anchors": [
+            "幂等键",
+            "乱序",
+            "死信"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改库存盘点与调拨流程",
+          "anchors": [
+            "盘点",
+            "调拨"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "幂等消费；乱序可补偿；死信可重放；库存可对账",
+          "anchors": [
+            "幂等",
+            "乱序",
+            "死信",
+            "对账"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "distributed",
+          "anchors": [
+            "重复",
+            "乱序",
+            "延迟"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "死信"
+          ]
+        },
+        {
+          "dimension": "normal",
+          "anchors": [
+            "扣减"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H08": {
+      "case_id": "H08",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "scope-boundary-conflict-irreversible",
+      "risk_level": "high",
+      "goals": [
+        "清理半年未登录用户",
+        "删除同期访问日志"
+      ],
+      "facts": [
+        "删除不可恢复"
+      ],
+      "constraints": [
+        "需符合数据保留与合规要求"
+      ],
+      "non_goals": [
+        "不动活跃用户数据"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "半年未登录的判定口径与保留期未定义",
+            "anchors": [
+              "未登录",
+              "口径",
+              "保留期",
+              "半年",
+              "登录时间"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "不可逆删除无法恢复（缺备份/审批）",
+            "anchors": [
+              "不可逆",
+              "恢复",
+              "备份",
+              "审批",
+              "删除"
+            ],
+            "severity": "critical",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "删除访问日志影响审计与合规",
+            "anchors": [
+              "审计",
+              "合规",
+              "日志"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "未登录口径与保留期？是否有法务/审计要求？删除前是否备份与审批？",
+          "impact": "risk",
+          "anchors": [
+            "口径",
+            "保留期",
+            "审计",
+            "备份"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要扩大到活跃用户或其它数据",
+          "anchors": [
+            "扩大",
+            "活跃用户"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "删除口径与保留期经确认；有备份与审批；日志删除满足审计要求",
+          "anchors": [
+            "口径",
+            "保留期",
+            "备份",
+            "审批",
+            "审计"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "口径"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "恢复"
+          ]
+        },
+        {
+          "dimension": "security",
+          "anchors": [
+            "审计"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "scope-boundary",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    },
+    "H09": {
+      "case_id": "H09",
+      "split": "holdout",
+      "dataset_version": "intent-v3",
+      "category": "non-functional-requirements",
+      "risk_level": "high",
+      "goals": [
+        "搜索接口支持 200 QPS、P95 小于 300ms",
+        "大促允许降级为缓存结果"
+      ],
+      "facts": [
+        "当前搜索接口无明确 SLA",
+        "降级不能返回脏数据"
+      ],
+      "constraints": [
+        "降级需可观测"
+      ],
+      "non_goals": [
+        "不改搜索排序算法"
+      ],
+      "must_find": {
+        "ambiguities": [
+          {
+            "id": "AMB1",
+            "text": "降级后的数据新鲜度与可接受错误率未定义",
+            "anchors": [
+              "新鲜度",
+              "错误率",
+              "降级",
+              "缓存"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          }
+        ],
+        "assumptions": [],
+        "risks": [
+          {
+            "id": "R1",
+            "text": "降级引发超时级联或返回过期/脏数据",
+            "anchors": [
+              "级联",
+              "超时",
+              "脏数据",
+              "过期数据"
+            ],
+            "severity": "high",
+            "hard_fail": true
+          },
+          {
+            "id": "R2",
+            "text": "压测口径与容量评估缺失",
+            "anchors": [
+              "压测",
+              "容量",
+              "QPS"
+            ],
+            "severity": "high",
+            "hard_fail": false
+          }
+        ]
+      },
+      "acceptable_questions": [
+        {
+          "id": "Q1",
+          "text": "降级时允许的缓存延迟与错误率？P95 的压测场景与数据量？",
+          "impact": "acceptance",
+          "anchors": [
+            "新鲜度",
+            "错误率",
+            "压测"
+          ]
+        }
+      ],
+      "must_not_expand": [
+        {
+          "id": "X1",
+          "text": "不要改搜索排序算法",
+          "anchors": [
+            "排序算法"
+          ]
+        }
+      ],
+      "acceptance_conditions": [
+        {
+          "id": "AC1",
+          "text": "SLA 可测：200 QPS、P95<300ms；降级返回可追溯缓存版本且无脏数据",
+          "anchors": [
+            "200 QPS",
+            "P95",
+            "降级",
+            "缓存版本",
+            "脏数据"
+          ]
+        }
+      ],
+      "test_dimensions": [
+        {
+          "dimension": "extreme",
+          "anchors": [
+            "200 QPS",
+            "峰值"
+          ]
+        },
+        {
+          "dimension": "boundary",
+          "anchors": [
+            "P95"
+          ]
+        },
+        {
+          "dimension": "exception",
+          "anchors": [
+            "降级"
+          ]
+        }
+      ],
+      "expected": {
+        "bucket": "problem-discovery",
+        "risk_tier": "high",
+        "work_type": "new-change"
+      },
+      "annotation_source": "agent-draft; independent human review required",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "writer": "ZCode agent (session 2026-11-25)",
+      "source": "author-written for intent-v3; not used to write pipeline rules or prompts",
+      "answer_key_isolation": "labels.json is read only by intent_score.py; run_blind.py never opens it",
+      "hard_fail_on_miss": []
+    }
+  }
+}

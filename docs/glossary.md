@@ -66,6 +66,20 @@ _Avoid_: 小改、迭代
 一种返工模式：方向性重做，废弃旧产物、重新走 kickoff，attempt 归 1。
 _Avoid_: 重做、打回
 
+## 审批通道与身份（approval-gate-bootstrap）
+
+- **approval-profile**：`.flow/approval-profile.json`，记录宿主、审批模式（`host-popup`/`fallback`/`blocked`）、
+  `popup_verified`、reviewer、`identity_verified` 与 `identity_policy`。它是审批通道档案，不是 workpad 状态源。
+- **bootstrap**：首次 `/sdd` 的 Step 0；`request` 写 `PENDING`，人类确认后 `confirm` 才写 `READY`。
+- **host-popup**：宿主提供结构化提问工具（当前实测为 ZCode），Agent 必须调用它弹窗审批。
+- **fallback**：宿主没有已验证的提问工具；用 `gate-request` + chat/CLI，不得声称已弹窗。
+- **blocked**：无人类/CI 通道；审批不得继续。
+- **popup_verified**：人类实际完成一次弹窗确认后才为 `true`；它不等于身份已认证。
+- **identity_verified**：只有 HMAC 签名或外部 command 验证器返回 `verified=true`（OIDC/GitHub 适配）才为 `true`；
+  默认 `none` 为 `false`。`reviewer` 字符串本身不是认证。
+- **reviewer_source**：`host-popup-confirmed` / `fallback-confirmed` / `hmac` / `command` 等，说明身份来源。
+- **BLOCKED**：缺人类通道、身份验证失败或 profile 未 READY；不得自动降级为通过。
+
 ## 门禁质量
 
 **gate（门禁）**:

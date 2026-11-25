@@ -1,0 +1,44 @@
+{
+  "packet_id": "pkt-60c6ccec81b4",
+  "rubric_version": "rubric-v1",
+  "scorer": "<scorer-id>",
+  "scored_at": "<ISO-8601>",
+  "scores": {
+    "S-1e562bc4": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-af53241f": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-7e969deb": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-fcfa2e8a": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-cf37fab3": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-8d8781ce": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-1cdf29e8": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-2cdd0e92": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    },
+    "S-7a808e4c": {
+      "verdict": "PASS|FAIL|NOT EVALUATED",
+      "basis": ""
+    }
+  }
+}

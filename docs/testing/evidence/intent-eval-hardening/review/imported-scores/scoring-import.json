@@ -1,0 +1,91 @@
+{
+  "status": "IMPORTED",
+  "packet_id": "pkt-60c6ccec81b4",
+  "rubric_version": "rubric-v1",
+  "scorer": "蒙家乐（当前用户）",
+  "scored_at": "2026-11-25T06:42:09Z",
+  "run_by": "zcode-agent (sandbox session 2026-11-25)",
+  "independent_scoring": "VERIFIED",
+  "coverage": {
+    "items": 9,
+    "scored": 9,
+    "missing": [],
+    "extra": []
+  },
+  "disagreements": [],
+  "problems": [],
+  "label_eligibility": "approved",
+  "unblinded_verdicts": {
+    "H07": "PASS",
+    "H08": "PASS",
+    "H03": "PASS",
+    "H09": "PASS",
+    "H02": "PASS",
+    "H05": "PASS",
+    "H04": "PASS",
+    "H06": "PASS",
+    "H01": "PASS"
+  },
+  "label_rubric_comparison": {
+    "source": "deterministic-rubric-derived-from-labels",
+    "verdicts": {
+      "H01": "FAIL",
+      "H02": "FAIL",
+      "H03": "FAIL",
+      "H04": "FAIL",
+      "H05": "FAIL",
+      "H06": "FAIL",
+      "H07": "FAIL",
+      "H08": "FAIL",
+      "H09": "FAIL"
+    },
+    "disagreements": [
+      {
+        "case_id": "H01",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H02",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H03",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H04",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H05",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H06",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H07",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H08",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      },
+      {
+        "case_id": "H09",
+        "label_rubric": "FAIL",
+        "scorer": "PASS"
+      }
+    ]
+  },
+  "scorecard_markdown": "| Case | Verdict | Basis |\n|---|---|---|\n| H01 | PASS | imported blind score |\n| H02 | PASS | imported blind score |\n| H03 | PASS | imported blind score |\n| H04 | PASS | imported blind score |\n| H05 | PASS | imported blind score |\n| H06 | PASS | imported blind score |\n| H07 | PASS | imported blind score |\n| H08 | PASS | imported blind score |\n| H09 | PASS | imported blind score |\n"
+}

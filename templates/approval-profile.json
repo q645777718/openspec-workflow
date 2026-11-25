@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "kind": "approval-profile",
+  "target": "<absolute project path>",
+  "host": {
+    "host": "zcode|cursor|claude-code|codex|ci|unknown",
+    "confidence": "high|medium|low",
+    "evidence": ["<env/process/home marker evidence>"],
+    "popup": "supported|unknown|unsupported",
+    "adapter": "zcode-question-tool|null",
+    "approval_mode": "host-popup|fallback|blocked",
+    "instruction": "<how to obtain human approval on this host>",
+    "fallback": "gate-request.json + chat/CLI; no human => BLOCKED"
+  },
+  "approval_mode": "host-popup|fallback|blocked",
+  "popup": "supported|unknown|unsupported",
+  "popup_verified": false,
+  "reviewer": "<human reviewer name or null>",
+  "reviewer_source": "host-popup-confirmed|fallback-confirmed|hmac|command|null",
+  "identity_verified": false,
+  "identity_policy": {
+    "verifier": "none|hmac|command|oidc|github",
+    "require_verified": false
+  },
+  "runner": "<agent/runner identity>",
+  "status": "PENDING|READY|BLOCKED|REJECTED",
+  "profile_sha256": "<sha256 of profile without this field>",
+  "bootstrapped_at": "<ISO-8601>",
+  "confirmed_at": "<ISO-8601 or null>",
+  "notes": ["<non-secret notes>"]
+}

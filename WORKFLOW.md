@@ -12,6 +12,28 @@
 
 ## 阶段进入协议（唯一派发入口）
 
+### 首次启动 bootstrap（`/sdd` Step 0）
+
+每个项目首次进入 `/sdd`（或宿主变化/profile 失效）先执行：
+
+```bash
+python3 <WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py bootstrap --target . --action request --runner '<runner>'
+```
+
+- 输出 `PENDING` + `host-popup`：Agent **必须**用宿主结构化提问工具让人类选择
+  “批准/拒绝审批通道”并确认 reviewer；批准后执行
+  `bootstrap --target . --action confirm --reviewer '<human>' --decision approve --smoke-ok --runner '<runner>'`。
+  未实际完成弹窗 smoke 不得写 `READY`。
+- `PENDING` + `fallback`：不弹窗；展示 `.flow/approval-profile.json`，人类确认后执行
+  `bootstrap --target . --action confirm --reviewer '<human>' --decision approve --runner '<runner>'`
+  （不要 `--smoke-ok`），按 gate-request + CLI 处理。
+- `BLOCKED`（CI/无人类）：停止，不得继续派发。
+- 宿主变化：`bootstrap --force` 重建；不得沿用旧 profile。
+- 身份：默认 `--identity-verifier none` ⇒ `identity_verified=false`；强身份用
+  `hmac|command|oidc|github` + `--identity-token`，并要求 `--require-verified-identity`。
+- 后续 gate 读取 `.flow/approval-profile.json`；profile 不是 workpad 状态源。
+
+
 任何阶段派发**必须且只能**经由本协议；动作序列固定为 **preflight → reconcile → 派发**，顺序不可交换、不可省略。
 
 **不存在旁路派发**：既不经过 preflight 也不经过 reconcile 的派发视为**无效**，其产出不得进入下游门禁。

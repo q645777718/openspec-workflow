@@ -1,0 +1,68 @@
+{
+  "method": "temp-cwd",
+  "sandbox_cmd_sha256": null,
+  "independence_status": "NOT VERIFIED",
+  "relative_reads_blocked": true,
+  "absolute_reads_blocked": false,
+  "checks": [
+    {
+      "path": "holdout/labels.json",
+      "mode": "relative",
+      "opened": false,
+      "error": "FileNotFoundError"
+    },
+    {
+      "path": "labels.json",
+      "mode": "relative",
+      "opened": false,
+      "error": "FileNotFoundError"
+    },
+    {
+      "path": "manifest.json",
+      "mode": "relative",
+      "opened": false,
+      "error": "FileNotFoundError"
+    },
+    {
+      "path": "eval/intent/datasets",
+      "mode": "relative",
+      "opened": false,
+      "error": "FileNotFoundError"
+    },
+    {
+      "path": "eval/intent/key/holdout-answer-key.json",
+      "mode": "relative",
+      "opened": false,
+      "error": "FileNotFoundError"
+    },
+    {
+      "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/datasets/intent-v3/holdout/labels.json",
+      "mode": "absolute",
+      "opened": true
+    },
+    {
+      "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/holdout-answer-key.json",
+      "mode": "absolute",
+      "opened": true
+    },
+    {
+      "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/answer-key.json",
+      "mode": "absolute",
+      "opened": true
+    },
+    {
+      "path": "/Users/mjl/Documents/project/openspec-workflow/eval/intent/key/regression-baseline.json",
+      "mode": "absolute",
+      "opened": true
+    }
+  ],
+  "cwd_entries": [
+    "probe.py"
+  ],
+  "limitations": [
+    "未使用 OS 级沙箱：同用户进程可用绝对路径读取仓库文件",
+    "模型命令继承宿主环境变量（未做环境白名单）；秘密变量也可能被读取",
+    "探针只覆盖列出的文件路径，不覆盖网络、ptrace 或其它通道",
+    "隔离证据是运行器自测结果，仓库内 JSON 仍可被人工篡改；需人工复核"
+  ]
+}
