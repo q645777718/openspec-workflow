@@ -41,6 +41,10 @@ install_one_root() {
       echo "ERROR: 缺源技能 $src/SKILL.md" >&2
       exit 1
     fi
+    if [[ "$(head -n1 "$src/SKILL.md")" != "---" ]]; then
+      echo "ERROR: $src/SKILL.md 首行必须是 ---（frontmatter 必须在文件首行，否则 Cursor 不识别该 skill）" >&2
+      exit 1
+    fi
     if ! grep -q 'disable-model-invocation:[[:space:]]*true' "$src/SKILL.md"; then
       echo "ERROR: $src/SKILL.md 必须含 disable-model-invocation: true（否则斜杠不稳定）" >&2
       exit 1

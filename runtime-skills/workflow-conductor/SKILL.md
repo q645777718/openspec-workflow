@@ -1,11 +1,3 @@
-**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`eda8abd798d8`。
-
-**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
-
-**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`e5bb02328ae8`。
-
-**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`e5bb02328ae8`。
-
 ---
 name: workflow-conductor
 description: >-
@@ -18,6 +10,14 @@ disable-model-invocation: true
 icon: rocket
 color: blue
 ---
+
+**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`eda8abd798d8`。
+
+**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
+
+**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`e5bb02328ae8`。
+
+**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`e5bb02328ae8`。
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；handoff≠workpad；retro/pr/wizard；implement-spec 非默认。
 

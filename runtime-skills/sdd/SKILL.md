@@ -1,3 +1,16 @@
+---
+name: sdd
+description: >-
+  Main interactive agent for Spec-Driven Development (OpenSpec expert-paired pipeline v2.1.0).
+  Talks with the user, classifies intent, detects current phase from repo artifacts,
+  confirms the plan, then starts the correct workflow skill. Use when the user runs /sdd,
+  wants a main agent to drive SDD, says 启动工作流 / 开始变更 / 主 agent, or wants
+  one entry point instead of picking phases manually.
+disable-model-invocation: true
+icon: rocket
+color: blue
+---
+
 **2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`eda8abd798d8`。
 
 **2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
@@ -19,19 +32,6 @@
 **2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据；CodeGraph 钉版本 bootstrap；技能 31=24+5+2。
 
 **2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`e5bb02328ae8`。
-
----
-name: sdd
-description: >-
-  Main interactive agent for Spec-Driven Development (OpenSpec expert-paired pipeline v2.1.0).
-  Talks with the user, classifies intent, detects current phase from repo artifacts,
-  confirms the plan, then starts the correct workflow skill. Use when the user runs /sdd,
-  wants a main agent to drive SDD, says 启动工作流 / 开始变更 / 主 agent, or wants
-  one entry point instead of picking phases manually.
-disable-model-invocation: true
-icon: rocket
-color: blue
----
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；会话边界；retro/pr/wizard；implement-spec 非默认。
 
