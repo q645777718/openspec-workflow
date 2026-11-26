@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "change": "tool-evidence-hygiene",
+  "authority": "workpad",
+  "collaboration": {
+    "mode": "serial",
+    "rationale": "默认串行；只有写集不重叠且契约清楚时才改 isolated_parallel。",
+    "platform_supports_parallel": false
+  },
+  "integration_review": {
+    "reviewer": "engineering-code-reviewer",
+    "verdict": "not_evaluated",
+    "scope": [
+      "T01"
+    ],
+    "cross_task_checks": [
+      "跨任务接口",
+      "共享状态",
+      "重复实现",
+      "契约兼容",
+      "完整测试结果"
+    ],
+    "findings": [],
+    "basis": "任务未完成，尚未整体审查。",
+    "not_evaluated_reason": "等待任务完成"
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "tool-evidence-hygiene 子任务 1",
+      "goal": "交付 tool-evidence-hygiene 的第 1 个可独立验收切片",
+      "scope": "待填：本票范围内 / 范围外",
+      "inputs": [
+        {
+          "artifact": "execution-contract.md",
+          "version": "revision:待填"
+        }
+      ],
+      "outputs": [
+        "src/tool-evidence-hygiene/task1/__init__.py"
+      ],
+      "acceptance": [
+        "待填：可判定的验收条件"
+      ],
+      "owner": "engineering-backend-architect",
+      "depends_on": [],
+      "write_set": [
+        "src/tool-evidence-hygiene/task1/",
+        "tests/tool-evidence-hygiene/task1/"
+      ],
+      "test_command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+      "expected_evidence": [
+        "evidence/T01-test-results.md"
+      ],
+      "collaboration": "serial",
+      "status": "pending",
+      "status_log": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "任务创建"
+        }
+      ]
+    }
+  ]
+}

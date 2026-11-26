@@ -2,6 +2,8 @@
 
 本机 OpenSpec 专家配对工作流已从 `openspec-workflow`（zip `openspec-workflow-master`，package `2.1.0`）同步。
 
+**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；挂入 core 规则包；不 hook Cursor Shell。权威：`AGENTS.md` / `WORKFLOW.md` / `docs/glossary.md`。
+
 **2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop（WIRED/BROKEN）+ `business-closed-loop-check`；技能口径 32=24+5+3；`verify.py closed-loop`。已 rsync Cursor/ZCode；`install-agent-runtime.sh` 挂载固定斜杠；派生 revision=`07b74a6ec903`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 强制「跨能力业务交互」WHEN→THEN；自建 skill `cross-capability-probe`；`delivery-chain` 核对模板与活动拆解形状。已随上条同步。

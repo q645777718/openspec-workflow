@@ -1,3 +1,5 @@
+**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`eda8abd798d8`。
+
 **2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`e5bb02328ae8`。
 
 **2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`e5bb02328ae8`。
@@ -21,7 +23,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `cebaf9060f87`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `eda8abd798d8`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 # Workflow Conductor（主 Agent · v2.1.0 · 2026-10-10）
 
@@ -287,3 +289,4 @@ python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" uninstall --target <target-repo> 
 6. 每阶段派发前走阶段进入协议；`return` 须返工模式；`blocked` 须三段式 brief。
 7. 机制术语查 `docs/glossary.md`，领域术语查 `CONTEXT.md`。
 8. 每阶段入口必须跑 `flow_gate.py start/phase/dispatch/task-done/merge/done`；FAIL/BLOCKED/NOT EVALUATED 不得放行。
+9. 开 Shell / 跑约定脚本前遵守「工具取证卫生」（够用即停、Aborted 规避）；操作权威落点 = `openspec-workflow` 的 `WORKFLOW.md`「工具取证卫生（Shell / 脚本触发前）」。

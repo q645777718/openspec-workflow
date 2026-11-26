@@ -23,6 +23,10 @@
       },
       {
         "file": "AGENTS.md",
+        "heading": "工具取证卫生（硬约束）"
+      },
+      {
+        "file": "AGENTS.md",
         "heading": "判据可达性"
       },
       {
@@ -39,6 +43,10 @@
       },
       {
         "file": "WORKFLOW.md",
+        "heading": "工具取证卫生（Shell / 脚本触发前）"
+      },
+      {
+        "file": "WORKFLOW.md",
         "heading": "门禁质量（preflight 校验、门禁清单与超时预算）"
       },
       {
@@ -48,6 +56,10 @@
       {
         "file": "docs/glossary.md",
         "heading": "门禁质量"
+      },
+      {
+        "file": "docs/glossary.md",
+        "heading": "工具取证卫生"
       }
     ],
     "files": [
