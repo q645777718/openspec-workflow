@@ -25,19 +25,26 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 WORKFLOW_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 INSTALL_DIR = ".openspec-workflow"
 MANIFEST = "manifest.json"
 
-INCLUDE_DIRS = ["docs/ext", "openspec/ext", "templates", ".opencode/agents", ".opencode/skills"]
+INCLUDE_DIRS = ["docs/ext", "openspec/ext", "templates", ".opencode/agents", ".opencode/skills",
+                "scripts/wf"]
 INCLUDE_FILES = [
     "AGENTS.md", "WORKFLOW.md", "docs/glossary.md", "openspec/config.yaml",
     "standards/java.md", "review-checklist-java.md", "package.json",
     "scripts/_ext_common.py", "scripts/risk_profile.py", "scripts/rules_pack.py",
     "scripts/task_graph.py", "scripts/flow_gate.py", "scripts/new_change.py",
     "scripts/verify.py", "scripts/invariants.json", "scripts/worktree_iso.sh",
+    "scripts/workflow_run.py", "scripts/workflow_ctl.py",
+    # Runtime files are listed explicitly: never vendor runtime/cline/node_modules.
+    "runtime/cline/worker.mjs", "runtime/cline/protocol.mjs", "runtime/cline/sdk-adapter.mjs",
+    "runtime/cline/package.json", "runtime/cline/package-lock.json",
+    "runtime/cline/worker.test.mjs", "runtime/cline/protocol.test.mjs",
 ]
 
 
@@ -365,6 +372,65 @@ def cmd_status(args):
     return 0
 
 
+
+def cmd_doctor(args):
+    """Install + runtime prerequisite doctor. Never claims PASS when deps are missing."""
+    target = os.path.abspath(args.target)
+    install = install_root(target)
+    checks = []
+
+    def add(name, ok, detail):
+        checks.append({"check": name, "ok": bool(ok), "detail": str(detail)})
+
+    manifest = load_manifest(target)
+    add("install-dir", os.path.isdir(install), install)
+    add("manifest", bool(manifest), manifest_path(target))
+    if manifest:
+        add("version", manifest.get("version") == source_version(),
+            f"installed={manifest.get('version')} source={source_version()}")
+        add("revision", manifest.get("source_revision") == source_revision(),
+            f"installed={manifest.get('source_revision')} source={source_revision()}")
+    node = shutil.which("node")
+    version = ""
+    if node:
+        try:
+            version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
+        except OSError:
+            version = ""
+    add("node>=22", bool(node) and int(version.lstrip("v").split(".")[0]) >= 22, version or "missing")
+    runtime = os.path.join(install, "runtime", "cline")
+    add("runtime", os.path.isdir(runtime), runtime)
+    add("runtime-deps", os.path.isdir(os.path.join(runtime, "node_modules")),
+        "run: cd %s && npm ci --ignore-scripts" % runtime)
+    try:
+        import tempfile
+        from pathlib import Path as _Path
+        from wf import sandbox as _sandbox
+        info = _sandbox.probe()
+        usable = False
+        detail = f"{info.get('mechanism')} ({info.get('note') or 'available'})"
+        if info.get("enforced") and info.get("available"):
+            with tempfile.TemporaryDirectory() as td:
+                probe_file = _Path(td) / "probe.py"
+                probe_file.write_text("X = 1\n", encoding="utf-8")
+                spec = _sandbox.SandboxSpec(allow_network=False, write_roots=(_Path(td),))
+                res = _sandbox.readable_under_sandbox(spec, _Path(td), "python", [probe_file])
+            usable = res["ok"]
+            detail = (f"{info.get('mechanism')} readable" if usable
+                      else f"{info.get('mechanism')} present but sandboxed reads BLOCKED: {res['detail']}")
+        add("os-sandbox", usable, detail)
+    except Exception as exc:  # noqa: BLE001
+        add("os-sandbox", False, f"probe failed: {type(exc).__name__}")
+    add("codegraph", bool(shutil.which("codegraph")),
+        shutil.which("codegraph") or "missing (optional; structural queries degrade to NE)")
+    ok = all(c["ok"] for c in checks)
+    if getattr(args, "json", False):
+        print(json.dumps({"ok": ok, "checks": checks}, ensure_ascii=False, indent=2))
+    else:
+        for c in checks:
+            print(f"{'PASS' if c['ok'] else 'FAIL'} {c['check']}: {c['detail']}")
+    return 0 if ok else 2
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="目标仓工作流安装/检查/升级/卸载")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -384,9 +450,13 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("status")
     p.add_argument("--target", required=True)
+    p = sub.add_parser("doctor")
+    p.add_argument("--target", required=True)
+    p.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     return {"init": cmd_init, "check": cmd_check, "upgrade": cmd_upgrade,
-            "uninstall": cmd_uninstall, "status": cmd_status}[args.cmd](args)
+            "uninstall": cmd_uninstall, "status": cmd_status,
+            "doctor": cmd_doctor}[args.cmd](args)
 
 
 if __name__ == "__main__":

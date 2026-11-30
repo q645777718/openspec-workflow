@@ -1,0 +1,12 @@
+{
+  "name": "openspec-cline-runtime",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0",
+  "engines": {"node": ">=22"},
+  "dependencies": {"@cline/sdk": "0.2.2"},
+  "scripts": {
+    "test": "node --test worker.test.mjs protocol.test.mjs",
+    "probe": "node sdk-adapter.mjs --probe"
+  }
+}

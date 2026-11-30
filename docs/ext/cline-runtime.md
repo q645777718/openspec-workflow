@@ -1,0 +1,190 @@
+# Cline Runtime 集成（控制面 + 执行面）
+
+本文件是 **Cline 作为可替换 Agent Runtime** 的接入说明与真实验收现状。
+规则层权威仍是 [`AGENTS.md`](../../AGENTS.md)（决策）与 [`WORKFLOW.md`](../../WORKFLOW.md)（操作）；
+本接入**复用**这些门禁与状态机，不另造工作流、不 fork Cline 进仓库。
+
+> 结论先行：**功能链路已真实跑通**（真实 `@cline/sdk@0.2.2` + 真实模型 + 真实 Git
+> 工作区 + 真实测试），但 **OS 强隔离在本机为 NOT EVALUATED**（宿主安全代理拦截
+> 沙箱内进程读文件），**完整六阶段人类审批/独立评审未执行**。因此本提交**不是**
+> 整套 D01–D12 验收通过，状态为 `WAITING_INDEPENDENT_REVIEW`，不得推送。
+
+## 1. 分层与权威
+
+| 层 | 位置 | 职责 |
+|----|------|------|
+| 控制面（Python） | `scripts/flow_gate.py`、`scripts/task_graph.py`、`scripts/verify.py`、`scripts/workflow_run.py`、`scripts/workflow_ctl.py`、`scripts/wf/` | 意图/门禁/状态机/DAG/上下文/预算/审计/恢复；**唯一写业务状态** |
+| 执行面（Node） | `runtime/cline/`（`worker.mjs`、`protocol.mjs`、`sdk-adapter.mjs`） | 单次、单任务、无内建文件/终端工具的 SDK worker |
+| 协议 | `runtime/cline/protocol.mjs`（版本 1） | stdin 单条 JSON 请求 → stdout 单条 JSON 响应；日志走 stderr |
+| 状态源 | 目标 change 的 `workpad.md` + 门禁记录行 | 运行日志/队列/租约/checkpoint **只是执行元数据**，不是第二状态源 |
+
+`worker` 只暴露三个虚拟工具（`list_snapshot` / `read_snapshot` / `write_candidate`），
+**从不**接触 Git、门禁、workpad、其他工作区或任意路径浏览。返回的只是**候选**；
+`status=CANDIDATE` 与 `businessGate=NOT_EVALUATED` 强制分离。
+
+## 2. 真实 SDK API（已核验，非示例假设）
+
+针对本机安装的 `@cline/sdk@0.2.2`（`@cline/core@0.2.2`）实跑核验，真实接口是：
+
+```js
+const agent = new Agent({ providerId, modelId, apiKey, baseUrl, systemPrompt, tools, maxIterations });
+agent.subscribe(event => { /* run-started, usage-updated, tool-started, ... */ });
+const result = await agent.run(prompt);
+// result: { status, iterations, outputText, usage:{inputTokens,outputTokens,cacheReadTokens,...}, messages }
+agent.abort(reason); agent.snapshot(); agent.restore(messages);
+const tool = createTool({ name, description, inputSchema, execute });
+```
+
+随交接包提供的候选切片假设 `new Agent({ onEvent })` 与 `result.text`，**在真实包上不存在**；
+本实现改用 `subscribe()` 与 `result.outputText`。`runtime/cline/package-lock.json` 锁定
+全部传递依赖；`npm --prefix runtime/cline run probe` 输出 SDK 版本与能力探测。
+
+## 3. 安装
+
+```bash
+# Node >= 22, Python >= 3.10
+cd runtime/cline
+npm ci --ignore-scripts            # 使用 package-lock.json，锁定 @cline/sdk 0.2.2
+npm test                           # 18 个协议/策略测试（不需要网络）
+npm run probe                      # SDK 版本 + 能力
+cd ../..
+python3 scripts/workflow_ctl.py doctor --from-zcode deepseek   # 环境/依赖/沙箱/凭据（不打印密钥）
+```
+
+目标业务仓安装（复用原流程）：
+
+```bash
+python3 scripts/targetctl.py init    --target /abs/business-repo
+python3 scripts/targetctl.py doctor  --target /abs/business-repo
+python3 scripts/targetctl.py upgrade --target /abs/business-repo --on-conflict backup
+# 然后在 /abs/business-repo/.openspec-workflow/runtime/cline 内 npm ci
+```
+
+`runtime/cline/node_modules` **不会**被复制进目标仓；安装清单只含源码、锁文件与测试。
+
+## 4. 运行
+
+### 4.1 单任务候选（不落盘到业务树）
+
+在已有 **G0/G2 已验证通过**且 `task-graph.json` 合法的活动 change 上：
+
+```bash
+python3 scripts/workflow_run.py \
+  --target /abs/business-repo \
+  --change-dir /abs/business-repo/openspec/changes/<name> \
+  --task T01 --read src/a.py --write src/a.py \
+  --from-zcode deepseek \
+  --out /abs/outside/candidate-T01.json \
+  --run-dir /abs/outside/run-T01 \
+  --sandbox auto --tokens 250000 --tool-calls 8 --timeout 600
+```
+
+退出码：`0` 候选生成（**不是**门禁 PASS）；`1` 拒绝（策略/身份/预算/结果非法）；
+`2` 未评估/阻塞/环境失败。候选写入**独占创建**，绝不覆盖旧证据。
+
+### 4.2 六阶段控制器
+
+```bash
+python3 scripts/workflow_ctl.py status --target T --change-dir C [--json]
+python3 scripts/workflow_ctl.py run    --target T --change-dir C --phase 3 \
+        --from-zcode deepseek --run-dir /abs/outside/run --sandbox auto --json
+python3 scripts/workflow_ctl.py resume --target T --change-dir C --run-dir /abs/outside/run
+python3 scripts/workflow_ctl.py verify --run-dir /abs/outside/run --json
+python3 scripts/workflow_ctl.py gate   --target T --change-dir C --action task-done --task T01
+```
+
+- `run --phase 3`：按 DAG 模式派发 → 真实 `flow_gate start/phase/dispatch` → worker →
+  候选 → **隔离 worktree** 原子应用 → 受控测试 → 证据/成本/checkpoint → 任务停在
+  `review`。**绝不自判 `done`，绝不写 `verified=true`。**
+- `run --phase 0|1|2|4|5`：只驱动真实门禁并报告缺口；人类审批与独立评审不会被伪造。
+- `verify`：复算审计哈希链、证据索引哈希、成本账本一致性。
+
+### 4.3 真实模型端到端（业务样例）
+
+```bash
+python3 scripts/cline_e2e_real.py --from-zcode deepseek \
+        --evidence-dir /abs/outside/evidence --json
+```
+
+它构造一个“订单导出加币种列”的临时业务仓（初始测试失败），驱动上述控制器，验证：
+真实模型产出候选、原子应用到独立 worktree、声明测试转绿、基树未被改动、审计/证据可复算、
+任务停在 `review`。**这是真实模型测试，不是 mock。**
+
+## 5. 权限与隔离
+
+- **应用层强制**：写路径必须在 `--write` 与 task-graph `write_set` 内；拒绝绝对路径、
+  `..`、隐藏路径、符号链接、保护目录（`openspec/`、`scripts/`、`runtime/`、`WORKFLOW.md`、
+  `workpad.md`、`task-graph.json` 等）；只接受有界 UTF-8；写任务必须产生真实改变。
+- **OS 层**：macOS 用 `sandbox-exec` 生成 SBPL 配置（默认拒绝、写集限定、网络按需、
+  拒绝读取凭据目录）；控制器先把运行时**暂存**为沙箱可读副本并做**可读性探测**。
+- **本机限制（如实登记）**：宿主内容加密/DLP 代理会向沙箱内进程返回 `EACCES`
+  （探测证据见 `docs/testing/evidence/cline-runtime/summary.json` 的
+  `worker_isolation.read_probe`）。因此真实模型 E2E **在无 OS 隔离下运行**，
+  `runtime.sandbox.enforced=false` 且 `reason` 明确写 `isolation NOT EVALUATED`。
+  **不得**把该模式标记为强隔离 PASS。换到无此拦截的宿主或容器后应按 `--sandbox on` 复验。
+- **凭据**：只从既有凭据库（`--from-zcode`）或环境变量读取，经子进程环境变量
+  `OPENSPEC_MODEL_API_KEY` 传给 worker；不写入请求、候选、审计、日志或提交。
+  审计日志按 key 名与 `sk-`/`Bearer` 模式脱敏。
+
+## 6. 调度、成本、观测、恢复
+
+- **DAG 三模式**：`serial`、`read_only_parallel`、`isolated_parallel`。
+  `wf/dag.py` 规划波次、检测环、按写集冲突排布；`isolated_parallel` 要求每任务独立
+  worktree。并行时 **worker 阶段并发**（独立进程），**应用/测试/提交串行**（单一写者），
+  租约防重入。
+- **成本**：角色→模型路由（`--role-map`），任务/阶段/变更级预算，预留→提交/释放，
+  账本哈希可复算。供应商不提供硬限额时，只在调用边界拒绝/取消，不声称绝对硬上限。
+- **观测**：`audit.jsonl` 哈希链（篡改可检测、脱敏）；`evidence.json` 记录候选/测试
+  产物的 SHA-256；`cost-ledger.json` 逐笔 usage。三者由 `workflow_ctl verify` 复算。
+- **恢复/幂等**：`checkpoints/*.json` 带自校验；`idempotency` 以输入哈希 + 候选哈希判定
+  可复用；失败分类（transient/auth/budget/invalid/permanent）+ 有限重试；上游门禁漂移
+  一律拒绝并丢弃候选。
+
+## 7. 真实证据（本机，2026-11-30）
+
+| 项 | 证据 |
+|----|------|
+| 真实 SDK + 工具调用 + usage | `tests/test_cline_real_sdk.py`（`OPENSPEC_REAL_MODEL=1`）3/3 通过；worker 返回 `modelInfo.sdk=0.2.2`、`usageEvents>=1` |
+| 真实模型端到端（业务样例） | `scripts/cline_e2e_real.py` → `docs/testing/evidence/cline-runtime/summary.json`（`status=PASS`，`task_status=review`，`base_tree_untouched=true`，`audit_verified=true`，`evidence_verified=true`） |
+| 候选（真实模型输出） | `docs/testing/evidence/cline-runtime/candidates/T01-1.json`（`src/order_export.py`，usage 见文件） |
+| 测试日志 | `docs/testing/evidence/cline-runtime/tests/T01-1.log` |
+| 审计链 / 证据索引 / 成本账本 | `docs/testing/evidence/cline-runtime/{audit.jsonl,evidence.json,cost-ledger.json}`，均已复算通过 |
+| 确定性回归 | `python3 -m unittest discover -s tests` → 269 通过（3 个真实模型用例默认 skip）；`(cd runtime/cline && npm test)` → 18 通过 |
+
+## 8. 冻结验收对照（A01–A12）
+
+判定：PASS / FAIL / NOT_EVALUATED（NE）。**总体不得判 PASS**，因为存在 NE 项。
+
+| ID | 结论 | 依据 / 缺口 |
+|----|------|-------------|
+| A01 审计与复用 | PASS | 复用 `flow_gate`/`task_graph`/`risk_profile`/`verify`；无第二状态源；本文件与 README 记录影响面 |
+| A02 SDK/协议/锁文件 | PASS | `npm ci` 锁 0.2.2；真实工具调用/usage；非法协议/身份/预算拒绝有测试 |
+| A03 六阶段控制器 | NE | 控制器驱动真实 `start/phase/dispatch` 与 Phase 3 闭环；人类 G0/G2 审批与 G3–G5 独立门禁未在本轮执行 |
+| A04 DAG/并行 | PASS(确定性) / NE(真实) | 三模式规划、写集冲突、租约、独立 worktree、并行 worker 重叠有测试；真实模型双写任务并行未跑 |
+| A05 上下文/CodeGraph | NE | 分层上下文 + 真实 CodeGraph 查询已实现；本机目标仓未建索引，E2E 未启用 CodeGraph |
+| A06 权限/强隔离 | FAIL/NE | 应用层策略 PASS；OS 强隔离被宿主 DLP 阻断 → NE；未标记为 PASS |
+| A07 恢复/幂等 | PARTIAL→NE | checkpoint/幂等/失败分类/有限重试有测试；apply/merge 边界崩溃注入未跑 |
+| A08 成本/模型 | PASS | 角色路由、预留/提交/释放、真实预算拒绝、usage 记账、账本复算 |
+| A09 审计/评审 | NE | 脱敏哈希链与证据索引可复算；**独立评审会话未执行** |
+| A10 兼容/安装 | PASS | 原入口保留；`targetctl init/upgrade/doctor`；安装含 runtime 源码+锁文件（排除 node_modules） |
+| A11 真实业务 E2E | PARTIAL→NE | 真实模型“订单导出”E2E 通过；Java/IoT 业务仓未提供；多任务真实失败恢复未跑 |
+| A12 独立验收/发布 | NE | 需全新独立会话复跑冻结 commit；本轮不得 push |
+
+## 9. 已知空白（不得静默省略）
+
+1. **OS 强隔离**：本机不可用（宿主 DLP）。换宿主/容器后按 `--sandbox on` 复验；在此之前
+   任何“强隔离 PASS”声明都是伪造。
+2. **完整六阶段闭环**：G0/G2 人类审批、Phase 4 三轴独立评审、G3/G4/G5 结论需由人类/
+   独立会话完成；控制器只准备候选与证据。
+3. **Java / IoT / Kafka 真实业务**：未提供环境，NE。
+4. **真实多任务并行 + 失败恢复**：确定性测试覆盖并行重叠；真实模型并行与崩溃恢复未跑。
+5. **预算**：未配置用户级硬预算；真实调用按小样本执行（见 usage），供应商侧无硬限额。
+6. **运行时协议副本**：本接入未改动规则层（`AGENTS.md`/`WORKFLOW.md`/词汇表），故不触发
+   “运行时副本派生同步”；若后续把这些命令并入规则层，须按规则层 change 处理并显式声明副本状态。
+
+## 10. 独立验收交接
+
+在新会话中仅提供：冻结 commit、本文件 + [`01-architecture` 摘要]、原始需求、运行环境；
+**不要**提供开发会话记忆或自评。验收者应自行 `npm ci`、跑新增与全量测试、用真实模型跑
+正/反向样本、复算 `workflow_ctl verify`，并逐项给出 commit/SDK/模型/命令/退出码/证据/
+PASS/FAIL/NE。缺真实模型或无独立会话 ⇒ NE。**独立验收通过前禁止 push。**

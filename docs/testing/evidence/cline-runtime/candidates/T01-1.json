@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "status": "CANDIDATE",
+  "businessGate": "NOT_EVALUATED",
+  "taskId": "T01",
+  "attemptId": "986be782b931476486b2501a6a69f141",
+  "provider": "anthropic",
+  "model": "deepseek-flash",
+  "runtime": {
+    "name": "cline",
+    "sdk": "0.2.2",
+    "sandbox": {
+      "enforced": false,
+      "mechanism": "none",
+      "staged": true,
+      "reason": "sandboxed child cannot read runtime files (host security agent/DLP); isolation NOT EVALUATED",
+      "read_probe": {
+        "ok": false,
+        "detail": "DENIED /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/openspec-cline-rt-0ee0a3769e3806da/package.json:EACCES",
+        "returncode": 9
+      }
+    }
+  },
+  "inputHashes": {
+    "change:workpad.md": "f08c034358581bdcdd8e6f0baedc4c965e74b6b154b495db85e251cddc5dacfd",
+    "change:task-graph.json": "70b54aa51b32d3d87bf2158d4b154063be4c7a4034eba726e2ec62f5240ee95c",
+    "change:risk-profile.md": "68cb0045a9f5036e4568b9803d57cb8969bc466f44722f58cddf4d6bc8b26436",
+    "change:execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "file:src/order_export.py": "67e0f20b883c6a179b4222bae71f3bc56485105a53f2ea22ac2aae34386221ee",
+    "gate:openspec/changes/order-export-currency/assumptions.md": "2fa81a6ff29f2b891b3dfa82d0f6d856caec6efef3cd16109d2d8a235e3be479",
+    "gate:openspec/changes/order-export-currency/clarify.md": "0a23151d51a650811f2e31c79ac6397b9baabae940c9fde25d509d642d8eaaae",
+    "gate:openspec/changes/order-export-currency/open-questions.md": "31a72283b927642fb1b465b548d16548a2759d86eb49fb3dab7e87095a950567",
+    "gate:openspec/changes/order-export-currency/acceptance-attack-list.md": "aad8c3b868a964eae5bd29e9ff316ef9513c00d824d5b70bea6c283793fc49ec",
+    "gate:openspec/changes/order-export-currency/acceptance-samples.md": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+    "gate:openspec/changes/order-export-currency/constituent-depth.md": "ebad7864159a5428344972f9e6ca86ba936a0f94d5c55e09a422ab2a765f5228",
+    "gate:openspec/changes/order-export-currency/design.md": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+    "gate:openspec/changes/order-export-currency/equivalence-inventory.md": "bfcb665e7947d42a1d21a3b6e6373b55f3f20a95f943df378ece0aacf6a3e843",
+    "gate:openspec/changes/order-export-currency/execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "gate:openspec/changes/order-export-currency/human-brief.md": "a526468a7acb5fe87fbffa1daf39d931653e5449295403e70a1e5dc71765564c",
+    "gate:openspec/changes/order-export-currency/requirement-trace.md": "c684bb07a9ab161e078f25db743c4bae96fa9f647e883a91da37e7eb58d9e38f",
+    "gate:openspec/changes/order-export-currency/specs/demo/spec.md": "c959775a24b1c6dbad886401061623b076d779b27bcac31387255fb860a5e955",
+    "gate:openspec/changes/order-export-currency/test-strategy.md": "00a98eab4f72f5fdce1c646b6cefa3153e9a10c2e1df41d3b98a432bc9c8a250"
+  },
+  "requestSha256": "39abb6682be97198dada9faf1c5ce1bfa47944c35cba1f768f5fccff4d5c8003",
+  "preflight": [],
+  "usage": {
+    "inputTokens": 147941,
+    "outputTokens": 593,
+    "cacheReadTokens": 147072,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 335,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 3
+  },
+  "changes": [
+    {
+      "path": "src/order_export.py",
+      "beforeSha256": "67e0f20b883c6a179b4222bae71f3bc56485105a53f2ea22ac2aae34386221ee",
+      "afterSha256": "06b4124a4076e7628fcfa664d8dd4f35b06b492f0c3dbe37633b182f04662272",
+      "content": "\"\"\"Order export formatting.\"\"\"\n\nDEFAULT_CURRENCY = \"CNY\"\n\n\ndef export_row(order):\n    \"\"\"Render one order as a CSV row: ``<id>,<amount>,<currency>``.\"\"\"\n    return f\"{order['id']},{order['amount']},{order.get('currency', DEFAULT_CURRENCY)}\"\n"
+    }
+  ],
+  "analysis": "I proposed a candidate edit; stopping here per instructions.\n\n**What I changed (`src/order_export.py`, the only permitted path, which matches the ticket scope `src/order_export.py only`):**\n\n- `export_row` now emits `<id>,<amount>,<currency>`, satisfying the ticket acceptance `export_row({'id':1,'amount':2}) == '1,2,CNY'` via a `DEFAULT_CURRENCY = \"CNY\"` fallback when the order carries no `currency` key.\n\n**Explicitly not done (no claims made):**\n\n- **No TDD red phase recorded.** The contract's `test_command` targets `tests.test_order_export`, and `tests/` is not present in the workspace manifest, so I could not author or run a failing test first. That gap is real and belongs to whoever holds the `tests/` write path — I am not asserting red→green occurred.\n- **No verification run.** I did not execute the test command, so there is no \"命令 + 输出\" evidence, and per Pass-state gating / Maker ≠ Checker I am not marking the ticket `done`, not ticking acceptance criteria, and not writing anything to the workpad, G3, or `verified`.\n- **No `attempt`/status transition** applied to the ticket; `evidence/T01.md` was not produced.\n\n**Open items for the integrator:**\n\n1. The test for `export_row` must be written and run against the contract's command to produce `evidence/T01.md`.\n2. If the real domain rule is that currency is mandatory rather than defaulting, my `order.get('currency', ...)` fallback would mask a missing field — that decision is not derivable from the contract's single acceptance sample, so it is flagged rather than invented.",
+  "stateHash": "53519e7a8d7c04cbe805c67e0ae8f477aeef55a79812610b5382174d211404cf"
+}

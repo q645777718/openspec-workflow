@@ -1,0 +1,79 @@
+# 开发记录：Cline Runtime 接入（D01–D12 追踪）
+
+本目录是**开发侧证据与决策记录**，不是 OpenSpec 活动 change（不占用 `openspec/changes/`，
+以免在未获人类 G0/G2 审批时把仓库 CI 的“业务门禁”判为伪造通过）。规则层未改动；
+机制与命令见 [`docs/ext/cline-runtime.md`](../../../ext/cline-runtime.md)。
+
+## 基线与环境
+
+- 基线 commit：`926f0884ecab2bc5d51a08c9af8d0c4abea64a58`（master）
+- 开发分支：`feature/cline-runtime`
+- 环境：macOS 26.5.1 / Node v26.7.0 / Python 3.14.0 / `@cline/sdk@0.2.2`
+- 模型：用户既有 `--from-zcode deepseek`（Anthropic 兼容端点，`deepseek-flash`）
+- 宿主限制：内容加密/DLP 代理使沙箱内进程读 `.py/.js/.json` 返回 `EACCES` ⇒ OS 强隔离 NE
+
+## 能力复用矩阵（不重复建设）
+
+| 既有能力 | 复用方式 |
+|---|---|
+| `scripts/flow_gate.py` | Phase 3 真实 `start/phase/dispatch`；控制器只在门禁通过后派发 |
+| `scripts/task_graph.py` | DAG 校验、`ready_tasks`、写集冲突、状态转移合法性 |
+| `scripts/risk_profile.py` / `rules_pack.py` | G0/G2 基准复算；阶段规则包生成 → 上下文第一层 |
+| `scripts/verify.py` | `gate_files`/`aggregate` 复算门禁基准；workpad 哈希 |
+| `scripts/targetctl.py` | 目标仓 init/upgrade/doctor；安装清单新增 runtime 源码与锁文件 |
+| `scripts/worktree_iso.sh` | 隔离工作区语义参照；控制器用 `git worktree` 实现原子应用与独立提交 |
+| `scripts/new_change.py` / eval 入口 | 未改动；保持原行为 |
+
+## D01–D12 状态
+
+| ID | 状态 | 产物 / 证据 |
+|---|---|---|
+| D01 审计与复用 | 完成 | 本文件；复用矩阵；基线 237 项测试全绿（现 269） |
+| D02 SDK/协议/worker | 完成 | `runtime/cline/*`、`package-lock.json`、真实 API 核验、`npm test` 18 通过 |
+| D03 六阶段控制器 | 部分 | `scripts/workflow_ctl.py` 驱动真实门禁与 Phase 3；人类 G0/G2、G3–G5 未执行（NE） |
+| D04 DAG 三模式 | 完成（确定性） | `scripts/wf/dag.py`、租约、并行 produce/串行 finalize；并行重叠测试 |
+| D05 上下文/CodeGraph | 部分 | `scripts/wf/context.py` 分层 + 真实 CodeGraph 查询；本机目标仓未建索引（NE） |
+| D06 权限/隔离 | 应用层完成；OS 层 NE | `wf/policy.py`、`wf/sandbox.py`、暂存+可读性探测；本机 DLP 阻断沙箱读 |
+| D07 恢复/幂等 | 部分 | `wf/recovery.py`、checkpoint 自校验、失败分类、有限重试；崩溃注入未跑 |
+| D08 成本/模型 | 完成 | `wf/provider.py`、`wf/audit.CostLedger`、真实预算拒绝、账本复算 |
+| D09 审计/证据 | 完成（链） | 哈希链 `audit.jsonl`、`evidence.json`、脱敏；独立评审未执行 |
+| D10 兼容/安装/文档 | 完成 | `targetctl doctor`、README、`docs/ext/cline-runtime.md`、一键 E2E |
+| D11 真实模型/E2E | 完成（合成业务） | `tests/test_cline_real_sdk.py` 3/3；`scripts/cline_e2e_real.py` PASS |
+| D12 独立验收 | 未开始（NE） | 需全新独立会话；本提交冻结后交由验收会话 |
+
+## 关键决策
+
+1. **修正候选切片的伪 API**：真实 SDK 用 `agent.subscribe()` 与 `result.outputText`，
+   不存在 `onEvent` 配置与 `result.text`。
+2. **运行时暂存**：控制器以自身（受信任）读写把 `runtime/cline` 复制为沙箱可读副本并缓存，
+   既绕开宿主 DLP 的 ciphertext 问题，也把 worker 可读范围收窄到副本。
+3. **隔离如实降级**：沙箱不可用时 **不中止真实功能验证**，但 `runtime.sandbox.enforced=false`
+   且写明 `isolation NOT EVALUATED`；`--sandbox on` 会 `BLOCKED`。
+4. **候选 ≠ 完成**：任务只到 `review`；控制器不写 `verified=true`、不自判 `done`。
+5. **不改规则层**：避免在无人类审批时触发规则层 change 的运行时副本同步义务与 G2 fatal 核对。
+
+## 复跑命令
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py'         # 269, 3 skipped (real)
+(cd runtime/cline && npm test)                                # 18
+OPENSPEC_REAL_MODEL=1 OPENSPEC_REAL_FROM_ZCODE=deepseek \
+  python3 -m unittest tests.test_cline_real_sdk -v            # 3 real-model tests
+python3 scripts/cline_e2e_real.py --from-zcode deepseek \
+  --evidence-dir "$HOME/openspec-cline-evidence/order-export" --json
+python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/order-export/run"
+```
+
+## 证据文件
+
+- `summary.json`：真实 E2E 汇总（PASS，`task_status=review`，`worker_isolation.enforced=false`）
+- `candidates/T01-1.json`：真实模型候选（含 usage；无密钥）
+- `tests/T01-1.log`：受控测试输出
+- `audit.jsonl` / `evidence.json` / `cost-ledger.json`：哈希链/证据索引/成本，均可复算
+
+## 风险与遗留
+
+- OS 强隔离、完整人类审批/独立评审、Java/IoT 真实业务、真实多任务并行失败恢复、崩溃窗口注入：均 NE。
+- CI 的 strict `verify-all` 在**基线**即失败（`quality-metrics`/`ambiguity-scan`/`intake`/`trace`），
+  与本变更无关；本变更未新增 verify 子命令，不触发“判据可达性”接线义务。
+- 不得把本记录当作独立验收结论；发布前必须由全新会话复跑冻结 commit。

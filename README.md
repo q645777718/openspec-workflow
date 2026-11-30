@@ -385,3 +385,34 @@ python3 scripts/verify.py selftest             # 量具自证：好样本必过�
 ## License
 
 MIT
+
+## Cline Runtime 集成（控制面 + 执行面）
+
+把 Cline 作为**可替换的 Agent Runtime** 接入既有流水线：Python 控制面负责门禁/状态机/DAG/
+上下文/预算/审计/恢复，Node 执行面是单次、单任务、只带三个虚拟工具的 SDK worker。
+workpad 仍是唯一权威状态源；候选与门禁 PASS 强制分离。
+
+```bash
+# 1) 安装并锁定 SDK（Node >= 22）
+(cd runtime/cline && npm ci --ignore-scripts && npm test && npm run probe)
+
+# 2) 环境自检（不打印密钥）
+python3 scripts/workflow_ctl.py doctor --from-zcode deepseek
+
+# 3) Phase 3：真实门禁 + 真实模型 + 隔离 worktree + 受控测试
+python3 scripts/workflow_ctl.py run --target /abs/repo --change-dir /abs/repo/openspec/changes/<name> \
+  --phase 3 --from-zcode deepseek --run-dir /abs/outside/run --sandbox auto
+python3 scripts/workflow_ctl.py verify --run-dir /abs/outside/run
+
+# 4) 真实业务端到端（合成“订单导出”仓，含证据落盘）
+python3 scripts/cline_e2e_real.py --from-zcode deepseek --evidence-dir /abs/outside/evidence
+```
+
+- 单任务候选入口：`scripts/workflow_run.py`（退出码 0 仅表示生成候选，**不是**门禁 PASS）。
+- 六阶段控制器：`scripts/workflow_ctl.py`（`status/run/resume/verify/doctor/gate`）。
+- 目标仓安装：`scripts/targetctl.py init|upgrade|doctor`（只装源码与锁文件，不装 `node_modules`）。
+
+**真实验收现状**：真实 SDK/模型/工具调用/usage/测试闭环已跑通并有仓库内证据；但
+**OS 强隔离在本机为 NOT EVALUATED**（宿主安全代理拦截沙箱内读文件），完整人类审批与
+独立评审未执行。因此状态为 `WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
+详见 [接入说明、命令与 A01–A12 验收对照](docs/ext/cline-runtime.md)。

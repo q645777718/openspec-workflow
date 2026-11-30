@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "error": "",
+  "change": "order-export-currency",
+  "task_status": "review",
+  "provider": {
+    "provider": "anthropic",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "source": "zcode:deepseek",
+    "credential": "env"
+  },
+  "host_sandbox_availability": {
+    "platform": "Darwin",
+    "requested": "sandbox-exec",
+    "available": true,
+    "enforced": true,
+    "mechanism": "sandbox-exec",
+    "note": ""
+  },
+  "worker_isolation": {
+    "enforced": false,
+    "mechanism": "none",
+    "staged": true,
+    "reason": "sandboxed child cannot read runtime files (host security agent/DLP); isolation NOT EVALUATED",
+    "read_probe": {
+      "ok": false,
+      "detail": "DENIED /var/folders/zr/2y3pdftn5_sbgzwg_qv2rds00000gn/T/openspec-cline-rt-0ee0a3769e3806da/package.json:EACCES",
+      "returncode": 9
+    }
+  },
+  "usage": {
+    "inputTokens": 147941,
+    "outputTokens": 593,
+    "cacheReadTokens": 147072,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 335,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 3
+  },
+  "candidate_sha256": "f930e0c50b06b4989c5042690fe70b907a24b9a8ffdd9346e82d7f638d2be212",
+  "base_sha": "1b72dba4c3a264b578a6ef8ffc251faa8831a262",
+  "worktree_branch": "openspec/order-export-currency/T01",
+  "worktree_sha": "1bec81b8c0bc41ad547144bb488e2d7a6df83318",
+  "base_tree_untouched": true,
+  "worktree_has_edit": true,
+  "audit_verified": true,
+  "evidence_verified": true,
+  "run_dir": "/Users/mjl/openspec-cline-evidence/final/run",
+  "duration_s": 9.96,
+  "evaluated_at": "2026-11-30T03:00:13Z",
+  "ok": true
+}
