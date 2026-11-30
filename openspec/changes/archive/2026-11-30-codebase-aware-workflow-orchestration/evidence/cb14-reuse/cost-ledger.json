@@ -1,0 +1,26 @@
+{
+  "committed": {
+    "tokens": 182059,
+    "cost": 0.0
+  },
+  "reserved": {},
+  "entries": [
+    {
+      "key": "java-export-currency:T01",
+      "reserved_tokens": 400000,
+      "actual_tokens": 182059,
+      "cost": 0.0,
+      "usage": {
+        "inputTokens": "<redacted>",
+        "outputTokens": "<redacted>",
+        "cacheReadTokens": "<redacted>",
+        "cacheWriteTokens": "<redacted>",
+        "reasoningTokenCount": "<redacted>",
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 5
+      },
+      "at": 1796028260.112742
+    }
+  ]
+}

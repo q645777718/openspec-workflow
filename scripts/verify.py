@@ -1583,6 +1583,9 @@ def check_workpad(root, cfg, report):
             # ② 哈希复算（复算的前提 = 配置清单为该门禁声明了文件集合）
             if superseded:
                 continue
+            if verdict != "pass":
+                notes.append(f"{gate}（{rel_pad}）：结论={verdict} ⇒ 未建立基准，不复算哈希")
+                continue
             files = gate_files(gate_paths, gate, name, root)
             if files is None:
                 unrecomputable.append(f"{gate}（{rel_pad}）")
@@ -2395,6 +2398,8 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "selection-order",
                "fault-derivation",
                "decision",
+               "project-discovery", "index-freshness", "reuse-first",
+               "architecture-consistency",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
@@ -5717,6 +5722,135 @@ def check_quality_metrics(root, cfg, report):
 
 # 共用有序清单：`all` 与 `run_all` / selftest 必须同源（R2）。
 # ALL_CHECKS 名称 ⊆ 两段集合；空闲态混合检查额外以 `<name>-wiring` 名归 OpenSpec 段。
+def check_project_discovery(root, cfg, report):
+    """Project profile exists, is parseable, evidence-backed and fresh."""
+    path = os.path.join(root, ".openspec", "project-profile.json")
+    if not os.path.isfile(path):
+        report.add("project-discovery", SKIP, ["无 .openspec/project-profile.json（未执行 targetctl profile）"])
+        return
+    problems = []
+    try:
+        data = json.loads(open(path, encoding="utf-8").read())
+    except (OSError, json.JSONDecodeError) as exc:
+        report.add("project-discovery", FAIL, [f"profile 不可解析: {type(exc).__name__}"])
+        return
+    if data.get("status") not in ("OK", "PARTIAL"):
+        problems.append(f"status 非法: {data.get('status')!r}")
+    if not data.get("build", {}).get("items") and not data.get("languages"):
+        problems.append("缺 build 证据且无语言统计")
+    if data.get("status") == "OK" and not data.get("evidence"):
+        problems.append("status=OK 但 evidence 为空（不可采信）")
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import project_discovery as _PD
+        ok, reason = _PD.profile_is_fresh(root, root)
+        if not ok:
+            problems.append(reason)
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"freshness 检查失败: {type(exc).__name__}")
+    report.add("project-discovery", FAIL if problems else PASS,
+               [f"{path}: profile status={data.get('status')}"] + problems)
+
+
+def check_index_freshness(root, cfg, report):
+    """CodeGraph lifecycle state must match the current workspace fingerprint."""
+    state_path = os.path.join(root, ".codegraph", "lifecycle.json")
+    if not os.path.isfile(state_path):
+        report.add("index-freshness", SKIP, ["无 .codegraph/lifecycle.json（未执行生命周期检查）"])
+        return
+    problems = []
+    try:
+        state = json.loads(open(state_path, encoding="utf-8").read())
+    except (OSError, json.JSONDecodeError) as exc:
+        report.add("index-freshness", FAIL, [f"lifecycle state 不可解析: {type(exc).__name__}"])
+        return
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import codegraph_lifecycle as _CG
+        current = _CG.fingerprint(root, root)["sha256"]
+        if state.get("fingerprint") != current:
+            problems.append(f"索引指纹过期: state={state.get('fingerprint','')[:12]} current={current[:12]}")
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"fingerprint 检查失败: {type(exc).__name__}")
+    report.add("index-freshness", FAIL if problems else PASS,
+               [f"{state_path}: checked"] + problems)
+
+
+def check_reuse_first(root, cfg, report):
+    """Reuse analysis must have real searches; NEW needs >=2 executed strategies."""
+    checked = failed = 0
+    lines = []
+    for d in change_dirs(root):
+        path = os.path.join(d, "evidence", "reuse-analysis.json")
+        if not os.path.isfile(path):
+            continue
+        checked += 1
+        try:
+            data = json.loads(open(path, encoding="utf-8").read())
+        except (OSError, json.JSONDecodeError) as exc:
+            failed += 1
+            lines.append(f"✗ {os.path.relpath(path, root)} 不可解析: {type(exc).__name__}")
+            continue
+        executed = [s for s in data.get("searches", []) if s.get("executed")]
+        if len(executed) < 2:
+            failed += 1
+            lines.append(f"✗ {os.path.relpath(path, root)} 实际检索 <2（{len(executed)}）")
+        if data.get("decision") not in ("REUSE", "EXTEND", "REFACTOR", "NEW"):
+            failed += 1
+            lines.append(f"✗ {os.path.relpath(path, root)} decision 非法 {data.get('decision')!r}")
+        if data.get("decision") == "NEW" and not data.get("reason"):
+            failed += 1
+            lines.append(f"✗ {os.path.relpath(path, root)} NEW 缺必要性理由")
+        candidates = data.get("candidates") or []
+        if data.get("decision") in ("REUSE", "EXTEND", "REFACTOR"):
+            if not candidates or not any(c.get("file") for c in candidates):
+                failed += 1
+                lines.append(f"✗ {os.path.relpath(path, root)} {data.get('decision')} 无候选源码证据（伪造风险）")
+        if data.get("decision") == "NEW":
+            with_hits = [s for s in executed if s.get("hits")]
+            if not with_hits:
+                failed += 1
+                lines.append(f"✗ {os.path.relpath(path, root)} NEW 的检索全部无命中记录（无法证明检索过）")
+    if checked == 0:
+        report.add("reuse-first", SKIP, ["无 evidence/reuse-analysis.json（未执行复用分析）"])
+        return
+    report.add("reuse-first", FAIL if failed else PASS,
+               [f"核对 {checked} 份复用分析"] + lines)
+
+
+def check_architecture_consistency(root, cfg, report):
+    """Architecture profile must exist and report no dependency-direction violations."""
+    path = os.path.join(root, ".openspec", "architecture-profile.json")
+    if not os.path.isfile(path):
+        report.add("architecture-consistency", SKIP, ["无 .openspec/architecture-profile.json（未执行架构画像）"])
+        return
+    problems = []
+    try:
+        data = json.loads(open(path, encoding="utf-8").read())
+    except (OSError, json.JSONDecodeError) as exc:
+        report.add("architecture-consistency", FAIL, [f"architecture profile 不可解析: {type(exc).__name__}"])
+        return
+    violations = data.get("dependency_violations") or []
+    if violations:
+        problems.extend(f"违规依赖: {v}" for v in violations[:10])
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import codegraph_lifecycle as _CG
+        current = _CG.fingerprint(root, root)["sha256"]
+        if data.get("fingerprint") and data.get("fingerprint") != current:
+            problems.append(f"architecture profile 指纹过期: {data.get('fingerprint')[:12]} != {current[:12]}")
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"fingerprint 检查失败: {type(exc).__name__}")
+    if data.get("project_style") not in ("mvc", "ddd", "hexagonal", "layered", "mixed", "unknown",
+                                         "domain-module"):
+        problems.append(f"project_style 非法: {data.get('project_style')!r}")
+    report.add("architecture-consistency", FAIL if problems else PASS,
+               [f"{path}: style={data.get('project_style')}"] + problems)
+
+
 ALL_CHECKS = (
     ("revision", check_revision),
     ("copies", check_copies),
@@ -5743,6 +5877,10 @@ ALL_CHECKS = (
     ("selection-order", check_selection_order),
     ("fault-derivation", check_fault_derivation),
     ("decision", check_decisions),
+    ("project-discovery", check_project_discovery),
+    ("index-freshness", check_index_freshness),
+    ("reuse-first", check_reuse_first),
+    ("architecture-consistency", check_architecture_consistency),
     ("guard", check_guard),
     ("metrics", check_metrics),
     ("commands", check_commands),

@@ -187,6 +187,7 @@ gates:
     stage: Phase 4 审查
     grade: fatal
     artifacts: 实现产物集 + 规约集
+    na_rule: 语义审查（实现产物集由契约声明，无静态文件集；以独立审查报告为证据）
     # 无 `paths`：被审产物集含契约声明的实现产物集，不可静态声明（如实报不可复算）。
     phase_timeout: 60
   G5:

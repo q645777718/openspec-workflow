@@ -34,6 +34,7 @@ import re
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _ext_common as C  # noqa: E402
@@ -41,6 +42,7 @@ import risk_profile as RP  # noqa: E402
 import rules_pack as RPK  # noqa: E402
 import task_graph as TG  # noqa: E402
 import verify as V  # noqa: E402
+from wf import codegraph_lifecycle as CG  # noqa: E402
 
 WORKFLOW_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FLOW_DIR = ".flow"
@@ -263,6 +265,186 @@ def build_res(name):
     return C.Result(name)
 
 
+def _codegraph_lifecycle(change_dir, res):
+    """Record CodeGraph lifecycle state at the real Phase 0 entry.
+
+    Consent is a one-time, per-target authorization (granted by a human). Without
+    it we record an explicit DEGRADED state and continue; we never silently skip
+    and never auto-write a target repo without authorization.
+    """
+    target = default_repo(change_dir)
+    path = os.path.join(flow_dir(change_dir), "codegraph-lifecycle.json")
+    if not CG.has_consent(target, WORKFLOW_ROOT):
+        payload = {"status": "DEGRADED", "target": target, "at": now(),
+                   "reason": "codegraph consent absent; lifecycle skipped (grant via wf.codegraph_lifecycle.grant_consent)"}
+        write_json(path, payload)
+        res.note("CodeGraph 生命周期: DEGRADED（未授权自动 init；见 .flow/codegraph-lifecycle.json）")
+        return
+    try:
+        payload = CG.ensure(target, WORKFLOW_ROOT, auto_init=True, auto_sync=True, timeout=120)
+    except Exception as exc:  # noqa: BLE001 - a broken lifecycle must be visible, not fatal here
+        payload = {"status": "DEGRADED", "reason": f"lifecycle error: {type(exc).__name__}: {exc}"}
+    payload["target"] = target
+    payload["at"] = now()
+    write_json(path, payload)
+    status = payload.get("status")
+    if status == "OK":
+        res.note(f"CodeGraph 生命周期: OK（fingerprint {str(payload.get('fingerprint',''))[:12]}）")
+    else:
+        res.note(f"CodeGraph 生命周期: {status} —— {payload.get('reason','')}")
+
+
+def _phase_project_context(change_dir, target, phase, res):
+    """Phase 2/4: actually assemble role-specific project knowledge for review."""
+    if not _codebase_aware(change_dir) or str(phase) not in ("2", "4"):
+        return
+    try:
+        from wf import context_governance as GOV
+    except Exception as exc:  # noqa: BLE001
+        res.note(f"项目知识上下文: Phase {phase} DEGRADED（{type(exc).__name__}）")
+        return
+    owner = "engineering-code-reviewer" if str(phase) == "4" else "project-manager-senior"
+    task = {"task_id": f"P{phase}-review", "owner": owner, "inputs": [], "depends_on": []}
+    try:
+        out = GOV.assemble(Path(change_dir), Path(WORKFLOW_ROOT), phase=phase, task=task,
+                           target=Path(target), codegraph_query="project architecture review")
+        payload = {"phase": str(phase), "owner": owner, "layers": sorted(out["layers"]),
+                   "provenance": out["provenance"], "bytes": out["bytes"],
+                   "codegraph": out.get("codegraph"), "generated_at": now()}
+        write_json(os.path.join(flow_dir(change_dir), f"project-context-phase-{phase}.json"), payload)
+        res.note(f"项目知识上下文: Phase {phase} 已注入（layers={len(out['layers'])}）")
+    except Exception as exc:  # noqa: BLE001
+        res.note(f"项目知识上下文: Phase {phase} DEGRADED（{type(exc).__name__}）")
+
+
+def _codebase_aware(change_dir) -> bool:
+    path = os.path.join(change_dir, ".openspec.yaml")
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        return False
+    return bool(re.search(r"^codebase_aware:\s*true\s*$", text, re.M))
+
+
+def _codebase_aware_gate(change_dir, target, phase, res):
+    """CB09 hard gate for opted-in changes: invalid/missing project knowledge blocks."""
+    if not _codebase_aware(change_dir):
+        return
+    if str(phase) not in ("1", "2", "3", "4", "5"):
+        return
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import project_discovery as _PD
+        from wf import codegraph_lifecycle as _CG
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"codebase-aware 门禁不可评估: {type(exc).__name__}")
+        return
+    prof = os.path.join(target, ".openspec", "project-profile.json")
+    if not os.path.isfile(prof):
+        res.add(False, "codebase-aware: 缺项目画像（先运行 targetctl.py profile）")
+    else:
+        ok, reason = _PD.profile_is_fresh(target, WORKFLOW_ROOT)
+        if not ok:
+            res.add(False, f"codebase-aware: 项目画像 {reason}")
+    arch_payload = {}
+    arch = os.path.join(target, ".openspec", "architecture-profile.json")
+    if not os.path.isfile(arch):
+        res.add(False, "codebase-aware: 缺架构画像")
+    else:
+        try:
+            payload = json.loads(open(arch, encoding="utf-8").read())
+        except (OSError, json.JSONDecodeError):
+            res.add(False, "codebase-aware: 架构画像不可解析")
+        else:
+            arch_payload = payload
+            if payload.get("dependency_violations"):
+                res.add(False, f"codebase-aware: 架构违规依赖 {len(payload['dependency_violations'])} 条")
+            try:
+                current = _CG.fingerprint(target, WORKFLOW_ROOT)["sha256"]
+                if payload.get("fingerprint") and payload["fingerprint"] != current:
+                    res.add(False, "codebase-aware: 架构画像指纹过期")
+            except Exception as exc:  # noqa: BLE001
+                res.add(False, f"codebase-aware: 架构指纹检查失败 {type(exc).__name__}")
+    reuse = os.path.join(change_dir, "evidence", "reuse-analysis.json")
+    if not os.path.isfile(reuse):
+        res.add(False, "codebase-aware: 缺复用分析 evidence/reuse-analysis.json")
+    else:
+        try:
+            payload = json.loads(open(reuse, encoding="utf-8").read())
+        except (OSError, json.JSONDecodeError):
+            res.add(False, "codebase-aware: 复用分析不可解析")
+        else:
+            executed = [s for s in payload.get("searches", []) if s.get("executed")]
+            if len(executed) < 2:
+                res.add(False, "codebase-aware: 复用分析实际检索 <2")
+            if payload.get("decision") in ("REUSE", "EXTEND", "REFACTOR") and not payload.get("candidates"):
+                res.add(False, "codebase-aware: 复用结论缺候选源码证据")
+            if payload.get("decision") == "NEW" and not payload.get("reason"):
+                res.add(False, "codebase-aware: NEW 缺必要性理由")
+            requirement = str(payload.get("requirement") or "")
+            infra = any(k in requirement for k in ("幂等", "锁", "缓存", "消息", "线程池", "重试", "事务"))
+            triggers = []
+            if arch_payload.get("project_style") == "unknown":
+                triggers.append("technology_route")
+            if payload.get("decision") == "NEW" and infra:
+                triggers.append("sdd_engineering_decision")
+            if triggers:
+                try:
+                    from wf.decision import DecisionGate
+                    verdict = DecisionGate(change_dir).evaluate(
+                        phase=str(phase), decision_types=triggers)
+                    if not verdict.ok:
+                        res.add(False, "codebase-aware: 架构/复用重大决策未获人工批准（"
+                                + ", ".join(triggers) + "）")
+                except Exception as exc:  # noqa: BLE001
+                    res.add(False, f"codebase-aware: 决策门禁不可评估（{type(exc).__name__}）")
+    state = os.path.join(target, ".codegraph", "lifecycle.json")
+    if os.path.isfile(state):
+        try:
+            st = json.loads(open(state, encoding="utf-8").read())
+            current = _CG.fingerprint(target, WORKFLOW_ROOT)["sha256"]
+            if st.get("fingerprint") != current:
+                res.add(False, "codebase-aware: 索引指纹过期（重新 ensure/sync）")
+        except (OSError, json.JSONDecodeError):
+            res.add(False, "codebase-aware: 索引状态不可解析")
+    else:
+        res.add(False, "codebase-aware: 无索引生命周期状态 ⇒ 先在 start 自动 init 或授予 consent（不得无索引继续）")
+
+
+def _project_cognition_note(change_dir, res):
+    """Surface project-profile freshness at the real entry (read-only)."""
+    target = default_repo(change_dir)
+    profile = os.path.join(target, ".openspec", "project-profile.json")
+    try:
+        from wf import project_discovery as PD
+        from wf import architecture_profiler as AP
+        from wf import code_assets as CA
+    except Exception as exc:  # noqa: BLE001
+        res.note(f"项目画像: NOT EVALUATED（{type(exc).__name__}）")
+        return
+    need = not os.path.isfile(profile)
+    if not need:
+        ok, reason = PD.profile_is_fresh(target, WORKFLOW_ROOT)
+        need = not ok
+        if not ok:
+            res.note(f"项目画像: STALE —— {reason}（自动刷新）")
+    if need:
+        try:
+            PD.write_profile(target, WORKFLOW_ROOT)
+            AP.write_profile(target, WORKFLOW_ROOT)
+            os.makedirs(os.path.join(target, ".openspec"), exist_ok=True)
+            assets = CA.discover(target, WORKFLOW_ROOT)
+            with open(os.path.join(target, ".openspec", "code-assets.json"), "w",
+                      encoding="utf-8") as fh:
+                json.dump(assets, fh, ensure_ascii=False, indent=2)
+            res.note("项目画像: 已自动生成/刷新（project/architecture/code-assets）")
+        except Exception as exc:  # noqa: BLE001
+            res.note(f"项目画像: DEGRADED（自动画像失败：{type(exc).__name__}）")
+        return
+    res.note("项目画像: OK")
+
+
 def cmd_start(args):
     res = build_res("start")
     change_dir = os.path.abspath(args.change_dir)
@@ -295,6 +477,8 @@ def cmd_start(args):
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
     else:
         res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
+    _codegraph_lifecycle(change_dir, res)
+    _project_cognition_note(change_dir, res)
     if res.status == C.PASS:
         write_json(os.path.join(flow_dir(change_dir), "route.json"), route)
         res.note(f"route -> {os.path.join(change_dir, FLOW_DIR, 'route.json')}")
@@ -333,6 +517,8 @@ def cmd_phase(args):
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
     else:
         res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
+    _codebase_aware_gate(change_dir, args.repo or default_repo(change_dir), args.phase, res)
+    _phase_project_context(change_dir, args.repo or default_repo(change_dir), args.phase, res)
     return emit(res, args.json)
 
 
@@ -542,6 +728,20 @@ def cmd_done(args):
     return emit(res, args.json)
 
 
+def _refresh_project_knowledge(target):
+    """Phase 5: refresh project/architecture/asset knowledge after archive."""
+    from wf import project_discovery as PD
+    from wf import architecture_profiler as AP
+    from wf import code_assets as CA
+    PD.write_profile(target, WORKFLOW_ROOT)
+    AP.write_profile(target, WORKFLOW_ROOT)
+    os.makedirs(os.path.join(target, ".openspec"), exist_ok=True)
+    assets = CA.discover(target, WORKFLOW_ROOT)
+    with open(os.path.join(target, ".openspec", "code-assets.json"), "w", encoding="utf-8") as fh:
+        json.dump(assets, fh, ensure_ascii=False, indent=2)
+    return {"assets": len(assets.get("assets", []))}
+
+
 def cmd_archived(args):
     res = build_res("archived")
     change_dir = os.path.abspath(args.change_dir)
@@ -559,6 +759,12 @@ def cmd_archived(args):
         res.add(False, err)
     else:
         res.note(f"规则包已加载：{rules['loaded']}")
+    try:
+        target = args.repo or default_repo(change_dir)
+        info = _refresh_project_knowledge(target)
+        res.note(f"项目知识已刷新（Phase 5）：assets={info['assets']}")
+    except Exception as exc:  # noqa: BLE001
+        res.note(f"项目知识刷新: DEGRADED（{type(exc).__name__}）")
     return emit(res, args.json)
 
 

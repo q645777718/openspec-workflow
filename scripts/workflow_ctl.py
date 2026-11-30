@@ -234,6 +234,14 @@ def _finalize(args, target: Path, change: Path, graph: dict, task: dict, run_dir
     wt = Worktree(target, change.name, task_id)
     with wt:
         applied = apply_candidate(wt.path, candidate, write_set=task.get("write_set"))
+        reuse_path = change / "evidence" / "reuse-analysis.json"
+        if reuse_path.is_file():
+            from wf import code_assets as CA
+            analysis = json.loads(reuse_path.read_text(encoding="utf-8"))
+            text = "\n".join(str(c.get("content") or "") for c in candidate.get("changes", []))
+            check = CA.verify_applied(analysis, text)
+            if not check["ok"]:
+                raise wf.Rejected(f"{task_id}: reuse verification failed: {check['reason']}")
         test_result = {"status": "NE", "reason": "no test_command declared", "isolation": {"enforced": False}}
         if task.get("test_command"):
             test_result = TESTRUN.run(

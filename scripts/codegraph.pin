@@ -1,4 +1,4 @@
 # Pinned CodeGraph npm package version for reproducible bootstrap.
 # Upgrade: bump this file, then run scripts/ensure-codegraph.sh
 package=@colbymchenry/codegraph
-version=1.6.2
+version=1.6.4

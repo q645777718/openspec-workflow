@@ -261,9 +261,34 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
     if evidence:
         put("evidence", json.dumps(evidence, ensure_ascii=False, sort_keys=True))
 
+    # L1/L2 project knowledge: shared, role-filtered, never private history.
+    knowledge_roles = policy.get("project_knowledge_roles") or {}
+    allowed_knowledge = set(knowledge_roles.get(role, [])) if knowledge_roles.get(role) else None
+    if target is not None:
+        for name, rel in (
+            ("project_profile", ".openspec/project-profile.json"),
+            ("architecture_profile", ".openspec/architecture-profile.json"),
+            ("code_assets", ".openspec/code-assets.json"),
+        ):
+            path = Path(target) / rel
+            if path.is_file() and (allowed_knowledge is None or name in allowed_knowledge):
+                text = path.read_text(encoding="utf-8")
+                if len(text) > 60000:
+                    text = text[:60000] + "\n### truncated\ntrue\n"
+                put(name, text)
+    reuse_path = change / "evidence" / "reuse-analysis.json"
+    if reuse_path.is_file() and (allowed_knowledge is None or "reuse_analysis" in allowed_knowledge):
+        text = reuse_path.read_text(encoding="utf-8")
+        if len(text) > 60000:
+            text = text[:60000] + "\n### truncated\ntrue\n"
+        put("reuse_analysis", text)
+
     impact = None
     if diff_text:
         put("diff", diff_text)
+    if not codegraph_query and target is not None:
+        codegraph_query = " ".join(
+            str(x) for x in (task.get("goal"), task.get("title")) if x)
     if codegraph_query and target is not None:
         impact = CTX.codegraph_impact(target, codegraph_query, root)
         put("codegraph", json.dumps(impact, ensure_ascii=False, sort_keys=True))
@@ -274,7 +299,8 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
     keep: set[str]
     if resolved == "FRESH_CONTEXT":
         keep = {"rules", "role", "task_contract", "specs", "design", "acceptance",
-                "diff", "evidence", "standards"}
+                "diff", "evidence", "standards", "project_profile",
+                "architecture_profile", "code_assets", "reuse_analysis"}
         if "handoff" in sources:
             raise Rejected("FRESH_CONTEXT must not inherit upstream handoff/history")
         if session_record:
@@ -351,7 +377,8 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
     truncated = False
     dropped: list[str] = []
     if estimate > budget:
-        priority = ["session", "codegraph", "evidence", "diff", "artifacts", "specs", "acceptance",
+        priority = ["session", "codegraph", "code_assets", "project_profile",
+                    "architecture_profile", "reuse_analysis", "evidence", "diff", "artifacts", "specs", "acceptance",
                     "contract", "design", "handoff", "task_contract", "role", "rules"]
         for name in priority:
             if estimate <= budget:

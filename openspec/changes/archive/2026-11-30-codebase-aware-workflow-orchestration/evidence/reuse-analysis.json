@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "kind": "reuse-analysis",
+  "target": "/Users/mjl/Documents/project/openspec-workflow",
+  "requirement": "项目认知 CodeGraph 生命周期 复用已有 decision 上下文 幂等 锁 缓存 重试",
+  "terms": [
+    "项目认知",
+    "项目",
+    "目认",
+    "认知",
+    "codegraph",
+    "生命周期",
+    "生命",
+    "命周",
+    "周期",
+    "复用已有",
+    "复用",
+    "用已",
+    "已有",
+    "decision",
+    "上下文",
+    "上下",
+    "下文",
+    "幂等",
+    "idempotent",
+    "缓存"
+  ],
+  "generated_at": "2026-11-30T08:05:15Z",
+  "searches": [
+    {
+      "strategy": "asset-metadata",
+      "query": [
+        "项目认知",
+        "项目",
+        "目认",
+        "认知",
+        "codegraph",
+        "生命周期",
+        "生命",
+        "命周",
+        "周期",
+        "复用已有",
+        "复用",
+        "用已",
+        "已有",
+        "decision",
+        "上下文",
+        "上下",
+        "下文",
+        "幂等",
+        "idempotent",
+        "缓存"
+      ],
+      "hits": [
+        "idempotency:tests/test_intent_decision_guard.py:72",
+        "idempotency:tests/test_unified_decision.py:259",
+        "idempotency:eval/intent/runner/decision_gap_guard.py:168"
+      ],
+      "executed": true
+    },
+    {
+      "strategy": "content-scan",
+      "query": [
+        "项目认知",
+        "项目",
+        "目认",
+        "认知",
+        "codegraph"
+      ],
+      "hits": [
+        "scripts/ci_check.py",
+        "scripts/cline_ab_real.py",
+        "scripts/cline_e2e_real.py",
+        "scripts/cline_java_e2e_real.py",
+        "scripts/context_governance_e2e.py",
+        "scripts/doctor.py",
+        "scripts/e2e_flow_demo.py",
+        "scripts/flow_gate.py",
+        "scripts/targetctl.py",
+        "scripts/verify.py",
+        "scripts/wf/architecture_profiler.py",
+        "scripts/wf/codegraph_lifecycle.py",
+        "scripts/wf/context.py",
+        "scripts/wf/context_governance.py",
+        "scripts/wf/project_discovery.py",
+        "scripts/workflow_ctl.py",
+        "scripts/workflow_run.py",
+        "tests/test_acceptance_gap_closure.py",
+        "tests/test_codegraph_lifecycle.py",
+        "tests/test_context_governance.py"
+      ],
+      "executed": true
+    },
+    {
+      "strategy": "path-scan",
+      "query": [
+        "项目认知",
+        "项目",
+        "目认",
+        "认知",
+        "codegraph",
+        "生命周期",
+        "生命",
+        "命周",
+        "周期",
+        "复用已有",
+        "复用",
+        "用已",
+        "已有",
+        "decision",
+        "上下文",
+        "上下",
+        "下文",
+        "幂等",
+        "idempotent",
+        "缓存"
+      ],
+      "hits": [
+        "tests/test_intent_decision_guard.py",
+        "tests/test_unified_decision.py",
+        "eval/intent/runner/decision_gap_guard.py"
+      ],
+      "executed": true
+    },
+    {
+      "strategy": "codegraph-query",
+      "executed": false,
+      "reason": "codegraph unavailable or no terms"
+    }
+  ],
+  "candidates": [
+    {
+      "asset_id": "idempotency:tests/test_intent_decision_guard.py:72",
+      "kind": "idempotency",
+      "module": "tests",
+      "file": "tests/test_intent_decision_guard.py",
+      "line": 72,
+      "symbol": "DecisionGapScanTest",
+      "is_test": true,
+      "deprecated": false,
+      "sha256": "049a4098cca94299"
+    },
+    {
+      "asset_id": "idempotency:tests/test_unified_decision.py:259",
+      "kind": "idempotency",
+      "module": "tests",
+      "file": "tests/test_unified_decision.py",
+      "line": 259,
+      "symbol": "make_change",
+      "is_test": true,
+      "deprecated": false,
+      "sha256": "049a4098cca94299"
+    },
+    {
+      "asset_id": "idempotency:eval/intent/runner/decision_gap_guard.py:168",
+      "kind": "idempotency",
+      "module": "eval",
+      "file": "eval/intent/runner/decision_gap_guard.py",
+      "line": 168,
+      "symbol": "from",
+      "is_test": false,
+      "deprecated": false,
+      "sha256": "049a4098cca94299"
+    }
+  ],
+  "decision": "REUSE",
+  "reason": "matching candidate found; verify semantics before use",
+  "requires_semantic_review": true,
+  "rule": "REUSE -> EXTEND -> REFACTOR -> NEW; NEW needs >=2 executed searches"
+}

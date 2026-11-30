@@ -1,0 +1,13 @@
+test_consent_then_init_and_reuse (tests.test_codegraph_lifecycle.LifecycleTest.test_consent_then_init_and_reuse) ... ok
+test_fingerprint_change_triggers_sync (tests.test_codegraph_lifecycle.LifecycleTest.test_fingerprint_change_triggers_sync) ... ok
+test_grants_consent_inline (tests.test_codegraph_lifecycle.LifecycleTest.test_grants_consent_inline) ... ok
+test_init_failure_degrades (tests.test_codegraph_lifecycle.LifecycleTest.test_init_failure_degrades) ... ok
+test_missing_tool_degrades (tests.test_codegraph_lifecycle.LifecycleTest.test_missing_tool_degrades) ... ok
+test_stale_without_sync_is_reported (tests.test_codegraph_lifecycle.LifecycleTest.test_stale_without_sync_is_reported) ... ok
+test_uninitialized_without_consent_blocks (tests.test_codegraph_lifecycle.LifecycleTest.test_uninitialized_without_consent_blocks) ... ok
+test_version_mismatch_degrades (tests.test_codegraph_lifecycle.LifecycleTest.test_version_mismatch_degrades) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.106s
+
+OK

@@ -154,6 +154,22 @@ def cmd_init(args):
     write_json(manifest_path(target), manifest)
     print(f"PASS: init {target} → {install}（{len(manifest['files'])} files, "
           f"version={manifest['version']} revision={manifest['source_revision']}）")
+    if not getattr(args, "no_codegraph_consent", False):
+        try:
+            scripts = os.path.dirname(os.path.abspath(__file__))
+            if scripts not in sys.path:
+                sys.path.insert(0, scripts)
+            from wf import codegraph_lifecycle as CG
+            if CG.probe(WORKFLOW_ROOT).get("ok"):
+                CG.grant_consent(target, WORKFLOW_ROOT, granted_by="targetctl init")
+                print("CODEGRAPH: consent granted at install（运行期不再需要人工授权）")
+        except Exception as exc:  # noqa: BLE001
+            print(f"CODEGRAPH: consent NOT_EVALUATED（{type(exc).__name__}）")
+    if not getattr(args, "no_profile", False):
+        profile = _profile_target(target)
+        print(f"PROFILE: {profile['status']}（project={profile.get('project', {}).get('status')}, "
+              f"arch={profile.get('architecture', {}).get('project_style')}, "
+              f"assets={profile.get('assets', {}).get('count', 'NE')}）")
     return 0
 
 
@@ -374,6 +390,68 @@ def cmd_status(args):
 
 
 
+def _profile_target(target: str, force: bool = False) -> dict:
+    """Run real project discovery + architecture/convention + asset profiling.
+
+    Read-only against the target; writes only under ``<target>/.openspec/``.
+    Failures degrade explicitly (PARTIAL) and never claim coverage.
+    """
+    scripts = os.path.dirname(os.path.abspath(__file__))
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    try:
+        from wf import project_discovery as PD
+        from wf import architecture_profiler as AP
+        from wf import code_assets as CA
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "DEGRADED", "reason": f"profile imports failed: {type(exc).__name__}: {exc}"}
+    out = {"target": target}
+    if not force:
+        try:
+            fresh, _reason = PD.profile_is_fresh(target, WORKFLOW_ROOT)
+            arch = os.path.join(target, ".openspec", "architecture-profile.json")
+            assets = os.path.join(target, ".openspec", "code-assets.json")
+            if fresh and os.path.isfile(arch) and os.path.isfile(assets):
+                import json as _json
+                count = len(_json.load(open(assets, encoding="utf-8")).get("assets", []))
+                return {"target": target, "cached": True, "status": "OK",
+                        "project": {"status": "OK"}, "architecture": {"project_style": "cached"},
+                        "assets": {"count": count, "path": assets}}
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        out["project"] = PD.write_profile(target, WORKFLOW_ROOT)
+    except Exception as exc:  # noqa: BLE001
+        out["project"] = {"status": "DEGRADED", "reason": f"{type(exc).__name__}: {exc}"}
+    try:
+        out["architecture"] = AP.write_profile(target, WORKFLOW_ROOT)
+    except Exception as exc:  # noqa: BLE001
+        out["architecture"] = {"status": "DEGRADED", "reason": f"{type(exc).__name__}: {exc}"}
+    try:
+        assets = CA.discover(target, WORKFLOW_ROOT)
+        path = os.path.join(target, ".openspec", "code-assets.json")
+        write_json(path, assets)
+        out["assets"] = {"count": len(assets.get("assets", [])), "path": path}
+    except Exception as exc:  # noqa: BLE001
+        out["assets"] = {"status": "DEGRADED", "reason": f"{type(exc).__name__}: {exc}"}
+    statuses = [out.get(k, {}).get("status") for k in ("project", "architecture")]
+    out["status"] = "OK" if all(s == "OK" for s in statuses) else "PARTIAL"
+    return out
+
+
+def cmd_profile(args):
+    payload = _profile_target(os.path.abspath(args.target), force=getattr(args, "force", False))
+    if getattr(args, "json", False):
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"{payload['status']}: profile {payload['target']}")
+        print(f"  project: {payload.get('project', {}).get('status')}")
+        print(f"  architecture: {payload.get('architecture', {}).get('project_style')} "
+              f"(confidence {payload.get('architecture', {}).get('confidence')})")
+        print(f"  assets: {payload.get('assets', {}).get('count', 'NE')}")
+    return 0 if payload["status"] == "OK" else 2
+
+
 def cmd_doctor(args):
     """Install + runtime prerequisite doctor. Never claims PASS when deps are missing."""
     target = os.path.abspath(args.target)
@@ -451,6 +529,8 @@ def main(argv=None):
     p = sub.add_parser("init")
     p.add_argument("--target", required=True)
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--no-profile", action="store_true")
+    p.add_argument("--no-codegraph-consent", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("--target", required=True)
     p.add_argument("--json", action="store_true")
@@ -467,10 +547,14 @@ def main(argv=None):
     p = sub.add_parser("doctor")
     p.add_argument("--target", required=True)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("profile")
+    p.add_argument("--target", required=True)
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     return {"init": cmd_init, "check": cmd_check, "upgrade": cmd_upgrade,
             "uninstall": cmd_uninstall, "status": cmd_status,
-            "doctor": cmd_doctor}[args.cmd](args)
+            "doctor": cmd_doctor, "profile": cmd_profile}[args.cmd](args)
 
 
 if __name__ == "__main__":

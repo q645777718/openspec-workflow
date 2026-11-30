@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "error": "",
+  "task_status": "review",
+  "provider": {
+    "provider": "anthropic",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "source": "zcode:deepseek",
+    "credential": "env"
+  },
+  "worker_isolation": {
+    "enforced": true,
+    "mechanism": "docker",
+    "image": "openspec-cline-worker:2c8544f50e0c",
+    "image_built": true,
+    "network": "bridge",
+    "rootfs": "read-only",
+    "host_mounts": false,
+    "server": "29.8.2"
+  },
+  "test_isolation_enforced": false,
+  "usage": {
+    "inputTokens": 154881,
+    "outputTokens": 699,
+    "cacheReadTokens": 115840,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 226,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 4
+  },
+  "base_tree_untouched": true,
+  "worktree_has_edit": true,
+  "audit_verified": true,
+  "evidence_verified": true,
+  "duration_s": 54.07,
+  "run_dir": "/private/tmp/openspec-e2e-java-run/run",
+  "ok": true
+}

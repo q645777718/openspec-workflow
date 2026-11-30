@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "status": "CANDIDATE",
+  "businessGate": "NOT_EVALUATED",
+  "taskId": "T01",
+  "attemptId": "10eaedfecb294299bc550cbf697168bc",
+  "provider": "anthropic",
+  "model": "deepseek-flash",
+  "runtime": {
+    "name": "cline",
+    "sdk": "0.2.2",
+    "sandbox": {
+      "enforced": true,
+      "mechanism": "docker",
+      "image": "openspec-cline-worker:2c8544f50e0c",
+      "image_built": true,
+      "network": "bridge",
+      "rootfs": "read-only",
+      "host_mounts": false,
+      "server": "29.8.2"
+    }
+  },
+  "inputHashes": {
+    "change:workpad.md": "658648f763e76bacdf485a2a7c3b2ea6c6ea9fe54fa0e1502683508c0a8d9376",
+    "change:risk-profile.md": "68cb0045a9f5036e4568b9803d57cb8969bc466f44722f58cddf4d6bc8b26436",
+    "change:execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "task:contract": "472aba2039a04666744b66891e49e10eb90e975e8d14e37a52402f897df0235c",
+    "file:src/main/java/com/example/orders/export/OrderExportRow.java": "5ff179897b0c1d98503a64eaa9637f2b4f2ba15caa89802d1e3c018e67710846",
+    "file:src/test/java/com/example/orders/export/OrderExportRowTest.java": "f36a54fcc9a61ecfed9d083e4300076b541fc08ab39fede7e9325f0c5a7561ac",
+    "gate:openspec/changes/java-export-currency/assumptions.md": "2fa81a6ff29f2b891b3dfa82d0f6d856caec6efef3cd16109d2d8a235e3be479",
+    "gate:openspec/changes/java-export-currency/clarify.md": "0a23151d51a650811f2e31c79ac6397b9baabae940c9fde25d509d642d8eaaae",
+    "gate:openspec/changes/java-export-currency/open-questions.md": "31a72283b927642fb1b465b548d16548a2759d86eb49fb3dab7e87095a950567",
+    "gate:openspec/changes/java-export-currency/acceptance-attack-list.md": "aad8c3b868a964eae5bd29e9ff316ef9513c00d824d5b70bea6c283793fc49ec",
+    "gate:openspec/changes/java-export-currency/acceptance-samples.md": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+    "gate:openspec/changes/java-export-currency/constituent-depth.md": "ebad7864159a5428344972f9e6ca86ba936a0f94d5c55e09a422ab2a765f5228",
+    "gate:openspec/changes/java-export-currency/design.md": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+    "gate:openspec/changes/java-export-currency/equivalence-inventory.md": "bfcb665e7947d42a1d21a3b6e6373b55f3f20a95f943df378ece0aacf6a3e843",
+    "gate:openspec/changes/java-export-currency/execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "gate:openspec/changes/java-export-currency/human-brief.md": "a526468a7acb5fe87fbffa1daf39d931653e5449295403e70a1e5dc71765564c",
+    "gate:openspec/changes/java-export-currency/requirement-trace.md": "c684bb07a9ab161e078f25db743c4bae96fa9f647e883a91da37e7eb58d9e38f",
+    "gate:openspec/changes/java-export-currency/specs/demo/spec.md": "c959775a24b1c6dbad886401061623b076d779b27bcac31387255fb860a5e955",
+    "gate:openspec/changes/java-export-currency/test-strategy.md": "00a98eab4f72f5fdce1c646b6cefa3153e9a10c2e1df41d3b98a432bc9c8a250"
+  },
+  "requestSha256": "62428e7a8c8f7999637ed1f70f40502f54e0b638fc99e4ac52f0830f55519da5",
+  "preflight": [],
+  "usage": {
+    "inputTokens": 154881,
+    "outputTokens": 699,
+    "cacheReadTokens": 115840,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 226,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 4
+  },
+  "changes": [
+    {
+      "path": "src/main/java/com/example/orders/export/OrderExportRow.java",
+      "beforeSha256": "5ff179897b0c1d98503a64eaa9637f2b4f2ba15caa89802d1e3c018e67710846",
+      "afterSha256": "89351bd6933b72a7072bc712cac3d425d66a9624be70dce524b847f4e701e809",
+      "content": "package com.example.orders.export;\n\n/** One CSV row for the order export feed. */\npublic final class OrderExportRow {\n\n    /** ISO-4217 code of the currency the export feed settles in. */\n    private static final String CURRENCY_CODE = \"CNY\";\n\n    private OrderExportRow() {\n    }\n\n    /**\n     * Renders one CSV row: {@code <id>,<amount>,<currency>}.\n     *\n     * @param id order identifier\n     * @param amountCents order amount in minor units (cents)\n     * @return the CSV row, always suffixed with the settled currency code\n     */\n    public static String format(long id, long amountCents) {\n        return id + \",\" + amountCents + \",\" + CURRENCY_CODE;\n    }\n}\n"
+    }
+  ],
+  "analysis": "Proposed candidate for `T01`:\n\n**File**: `src/main/java/com/example/orders/export/OrderExportRow.java` (within the ticket `write_set`; `src/test/.../OrderExportRowTest.java` was read from the `read_set`, not modified — it already encodes `AS` sample `format(1, 2) == \"1,2,CNY\"`).\n\n**Change**: `format(long id, long amountCents)` now appends `\",\" + CURRENCY_CODE` where `CURRENCY_CODE = \"CNY\"` is a single named constant, so the currency is stated once rather than being a bare literal inside the concatenation.\n\n**Not done / left to the controller** (I cannot run the toolchain and must not claim state changes):\n- No Red→Green evidence has been produced by me; `mvn -B -q -Dtest=OrderExportRowTest test` still needs to be run and its `Tests run: …Failures: 0` output recorded under `evidence/T01.md` before any `done`/AC state change.\n- `evidence/T01.md` is outside my permitted paths, so I did not create it.\n- Refactor step: the extraction of `CURRENCY_CODE` is the structural tidy-up available for this slice; nothing else in the class warranted change. No deliberate simplification (`ceiling:`/`upgrade:` pair) was introduced, so no harvest markers are needed.\n- Task status, gate conclusions, `verified`, and the workpad remain untouched — those are the main Agent's/judges' to write.",
+  "stateHash": "2969c81336606012f28722f58754bd1fb981efa43438c92a1b481ac76c264d4c",
+  "context": {
+    "strategy": "ARTIFACT_ONLY",
+    "provenance": {
+      "strategy": "ARTIFACT_ONLY",
+      "role": "engineering-backend-architect",
+      "phase": "3",
+      "sources": [
+        {
+          "name": "rules",
+          "sha256": "d68164890574350777d4b742f1f32b17d845daf587672c09bfb6d3570b95cb84",
+          "bytes": 124216,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "role",
+          "sha256": "f6424457d3eb8ef430b5f3e9504221f01f57adea6fb68b07e9942a6a05155a84",
+          "bytes": 11035,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "task_contract",
+          "sha256": "d5e2dc155ed500433630b7b605f5e5049d98b5504f77ca02c670251522644e88",
+          "bytes": 1184,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "artifacts",
+          "sha256": "2b69ddbd664972be86fe69d2d414b5bc3fd1154da3d00ba61341f35f654e76e5",
+          "bytes": 403,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "design",
+          "sha256": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+          "bytes": 59,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "acceptance",
+          "sha256": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+          "bytes": 109,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "contract",
+          "sha256": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+          "bytes": 320,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "specs",
+          "sha256": "c12a1f4a9830bbee37c2dc888548076c226fd46af254d234b132e5d20fefb332",
+          "bytes": 227,
+          "version": "demo/spec.md",
+          "required": false
+        },
+        {
+          "name": "evidence",
+          "sha256": "b6dbd7147d033c7479515726056227e88dc8e13fd37139c04387a46af98a5a18",
+          "bytes": 299,
+          "version": "",
+          "required": false
+        }
+      ],
+      "artifact_versions": [],
+      "content_hashes": {
+        "rules": "d68164890574350777d4b742f1f32b17d845daf587672c09bfb6d3570b95cb84",
+        "role": "f6424457d3eb8ef430b5f3e9504221f01f57adea6fb68b07e9942a6a05155a84",
+        "task_contract": "d5e2dc155ed500433630b7b605f5e5049d98b5504f77ca02c670251522644e88",
+        "artifacts": "2b69ddbd664972be86fe69d2d414b5bc3fd1154da3d00ba61341f35f654e76e5",
+        "design": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+        "acceptance": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+        "contract": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+        "specs": "c12a1f4a9830bbee37c2dc888548076c226fd46af254d234b132e5d20fefb332",
+        "evidence": "b6dbd7147d033c7479515726056227e88dc8e13fd37139c04387a46af98a5a18"
+      },
+      "parent_task": null,
+      "child_task": "T01",
+      "session_id": null,
+      "token_estimate": 34566,
+      "token_budget": 250000,
+      "checks": {
+        "handoff_complete": true,
+        "contamination": "clean",
+        "permissions": "allowed",
+        "required_preserved": true,
+        "truncated": false,
+        "dropped": []
+      },
+      "token_usage": {
+        "inputTokens": 154881,
+        "outputTokens": 699,
+        "cacheReadTokens": 115840,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 226,
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 4
+      }
+    },
+    "layers": {
+      "rules": {
+        "sha256": "d68164890574350777d4b742f1f32b17d845daf587672c09bfb6d3570b95cb84",
+        "bytes": 124216
+      },
+      "role": {
+        "sha256": "f6424457d3eb8ef430b5f3e9504221f01f57adea6fb68b07e9942a6a05155a84",
+        "bytes": 11035
+      },
+      "task_contract": {
+        "sha256": "d5e2dc155ed500433630b7b605f5e5049d98b5504f77ca02c670251522644e88",
+        "bytes": 1184
+      },
+      "artifacts": {
+        "sha256": "2b69ddbd664972be86fe69d2d414b5bc3fd1154da3d00ba61341f35f654e76e5",
+        "bytes": 403
+      },
+      "design": {
+        "sha256": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+        "bytes": 59
+      },
+      "acceptance": {
+        "sha256": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+        "bytes": 109
+      },
+      "contract": {
+        "sha256": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+        "bytes": 320
+      },
+      "specs": {
+        "sha256": "c12a1f4a9830bbee37c2dc888548076c226fd46af254d234b132e5d20fefb332",
+        "bytes": 227
+      },
+      "evidence": {
+        "sha256": "b6dbd7147d033c7479515726056227e88dc8e13fd37139c04387a46af98a5a18",
+        "bytes": 299
+      }
+    },
+    "bytes": 138266,
+    "truncated": false,
+    "sensitive_skipped": [],
+    "codegraph": null
+  }
+}

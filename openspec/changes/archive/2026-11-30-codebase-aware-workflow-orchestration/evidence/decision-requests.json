@@ -1,0 +1,134 @@
+{
+  "change_id": "codebase-aware-workflow-orchestration",
+  "gate_ok": true,
+  "gate_mode": "enforced",
+  "decisions": [
+    {
+      "decision_id": "dec-1c236117454b175f",
+      "type": "risk_acceptance",
+      "level": "L3",
+      "title": "Q2 是否授权目标仓自动 codegraph init（hash-bound）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "e4e1fe854e24"
+    },
+    {
+      "decision_id": "dec-24626ffd396ed5ba",
+      "type": "requirement_scope",
+      "level": "L3",
+      "title": "Q3 源材料缺失：CB01–CB15 原文",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "terminal",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-344c9e9544e9dbc2",
+      "type": "acceptance_criteria_change",
+      "level": "L3",
+      "title": "Q4 可用真实宿主范围（hash-bound）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "e4e1fe854e24"
+    },
+    {
+      "decision_id": "dec-701dddc158252da8",
+      "type": "acceptance_criteria_change",
+      "level": "L3",
+      "title": "Q4 可用真实宿主范围",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "terminal",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-79e2fc05b909b509",
+      "type": "risk_acceptance",
+      "level": "L3",
+      "title": "Q2 是否授权目标仓自动 codegraph init",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "terminal",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-9f8c562cef1cdc4a",
+      "type": "risk_acceptance",
+      "level": "L3",
+      "title": "Q5 新 G0 是否追溯存量 change（hash-bound）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "e4e1fe854e24"
+    },
+    {
+      "decision_id": "dec-a109407de46a33a5",
+      "type": "risk_acceptance",
+      "level": "L3",
+      "title": "Q5 新 G0 是否追溯存量 change",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "terminal",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-b48902de42609266",
+      "type": "requirement_scope",
+      "level": "L3",
+      "title": "Q3 源材料缺失：CB01–CB15 原文（hash-bound）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "e4e1fe854e24"
+    },
+    {
+      "decision_id": "dec-b4b09adb649165fc",
+      "type": "requirement_scope",
+      "level": "L3",
+      "title": "Q3 源材料缺失：CB01–CB15 原文",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "zcode",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-c26c4ead2f21ec8f",
+      "type": "requirement_ambiguity",
+      "level": "L2",
+      "title": "Q1 阶段职责映射以谁为准（hash-bound）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "e4e1fe854e24"
+    },
+    {
+      "decision_id": "dec-cd47b25d82033c6c",
+      "type": "requirement_ambiguity",
+      "level": "L2",
+      "title": "Q1 阶段职责映射以谁为准",
+      "status": "CANCELLED",
+      "trust": null,
+      "adapter": "terminal",
+      "gate_hash": ""
+    },
+    {
+      "decision_id": "dec-f3bfd62a8756a807",
+      "type": "requirement_scope",
+      "level": "L3",
+      "title": "需求基线 v1 确认（13 项摘要）",
+      "status": "APPROVED",
+      "trust": "host-native",
+      "adapter": "zcode",
+      "gate_hash": "99382c15d2ba"
+    }
+  ],
+  "provenance": {
+    "host": "zcode",
+    "capability": "H3",
+    "native_tool": "AskUserQuestion",
+    "note": "6 条 APPROVED 均由真实 AskUserQuestion 产生；terminal 通道重复请求已 CANCELLED。"
+  },
+  "residual": "源材料已齐备；剩余为实现缺口（CB01–CB12/CB14–CB15），不是信息缺口。"
+}

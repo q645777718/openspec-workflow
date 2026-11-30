@@ -1,0 +1,18 @@
+== start ==
+PASS: start
+  · 风险档位 = high（计算 high）
+  · 硬信号命中：authz, security, irreversible, public-api-compat, concurrency-distributed
+  · 规则包已加载：['core', 'phase-0']；31092 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · route -> /Users/mjl/Documents/project/openspec-workflow/openspec/changes/codebase-aware-workflow-orchestration/.flow/route.json
+exit=0
+== phase 0 ==
+PASS: phase-0
+  · 规则包已加载：['core', 'phase-0']；31092 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+exit=0
+== phase 1 (G0 blocked in workpad) ==
+PASS: phase-1
+  · 规则包已加载：['core', 'phase-1']；34996 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+exit=0

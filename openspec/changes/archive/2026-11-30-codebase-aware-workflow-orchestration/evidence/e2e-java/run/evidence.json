@@ -1,0 +1,28 @@
+[
+  {
+    "kind": "candidate",
+    "link": {
+      "change": "java-export-currency",
+      "task": "T01",
+      "attempt": 1,
+      "artifact": "/private/tmp/openspec-e2e-java-run/run/candidates/T01-1.json",
+      "bytes": 10725
+    },
+    "sha256": "4575edbee5f9702dc266ef6eb1fd90544d544771547b2d5795869dcb770f748c",
+    "at": 1796025230.9266381
+  },
+  {
+    "kind": "test",
+    "link": {
+      "change": "java-export-currency",
+      "task": "T01",
+      "attempt": 1,
+      "exit": 0,
+      "isolation": false,
+      "artifact": "/private/tmp/openspec-e2e-java-run/run/tests/T01-1.log",
+      "bytes": 123
+    },
+    "sha256": "59685dd57ba48d95209565f3bfe1e52a75516b976cea166c629898773554ac6f",
+    "at": 1796025235.504983
+  }
+]

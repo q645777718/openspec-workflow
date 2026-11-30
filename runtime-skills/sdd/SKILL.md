@@ -11,7 +11,7 @@ icon: rocket
 color: blue
 ---
 
-**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`bac0f33631d5`。
+**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`23e939aa332a`。
 
 **2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`eda8abd798d8`。
 
@@ -45,7 +45,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `bac0f33631d5`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `23e939aa332a`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

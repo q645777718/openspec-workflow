@@ -1,0 +1,28 @@
+[
+  {
+    "kind": "candidate",
+    "link": {
+      "change": "java-export-currency",
+      "task": "T01",
+      "attempt": 1,
+      "artifact": "/private/tmp/cb14-run2/candidates/T01-1.json",
+      "bytes": 14991
+    },
+    "sha256": "5a9870749c9a42a1113afd98217e007bc5564b957d40098c0e3a6876b8cfec1c",
+    "at": 1796028260.116197
+  },
+  {
+    "kind": "test",
+    "link": {
+      "change": "java-export-currency",
+      "task": "T01",
+      "attempt": 1,
+      "exit": 0,
+      "isolation": false,
+      "artifact": "/private/tmp/cb14-run2/tests/T01-1.log",
+      "bytes": 123
+    },
+    "sha256": "59685dd57ba48d95209565f3bfe1e52a75516b976cea166c629898773554ac6f",
+    "at": 1796028262.797097
+  }
+]

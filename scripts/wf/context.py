@@ -55,9 +55,15 @@ def codegraph_impact(target: Path, query: str, root: Path, timeout: int = 90) ->
         if not initialized:
             return {"status": "NE", "reason": "codegraph index not initialized for target",
                     "command": f"codegraph status -p {target}", "version": version}
-        proc = subprocess.run(
-            [exe, "query", query, "--json", "-p", str(target), "--limit", "20"],
-            capture_output=True, text=True, timeout=timeout)
+        proc = None
+        attempts = 0
+        while attempts < 2:
+            attempts += 1
+            proc = subprocess.run(
+                [exe, "query", query, "--json", "-p", str(target), "--limit", "20"],
+                capture_output=True, text=True, timeout=timeout)
+            if proc.returncode == 0:
+                break
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status": "NE", "reason": f"codegraph query failed: {type(exc).__name__}"}
     if proc.returncode != 0:
@@ -88,6 +94,7 @@ def codegraph_impact(target: Path, query: str, root: Path, timeout: int = 90) ->
         "skipped_sensitive": skipped,
         "output_sha256": sha256_text(proc.stdout),
         "index_status_sha256": sha256_text(status.stdout),
+        "query_attempts": attempts,
     }
 
 

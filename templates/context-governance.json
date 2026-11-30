@@ -80,7 +80,11 @@
         "contract",
         "specs",
         "evidence",
-        "diff"
+        "diff",
+        "project_profile",
+        "architecture_profile",
+        "code_assets",
+        "reuse_analysis"
       ],
       "forbidden": [
         "implementer_session",
@@ -100,7 +104,11 @@
           "acceptance",
           "diff",
           "evidence",
-          "standards"
+          "standards",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "implementer_session",
@@ -119,7 +127,11 @@
           "acceptance",
           "contract",
           "selection",
-          "evidence"
+          "evidence",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "implementation_code",
@@ -137,7 +149,11 @@
           "design",
           "acceptance",
           "handoff",
-          "evidence"
+          "evidence",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "implementer_session",
@@ -155,7 +171,11 @@
           "acceptance",
           "evidence",
           "diff",
-          "handoff"
+          "handoff",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "implementer_session",
@@ -175,7 +195,11 @@
           "acceptance",
           "contract",
           "specs",
-          "evidence"
+          "evidence",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "reviewer_drafts",
@@ -194,7 +218,11 @@
           "acceptance",
           "contract",
           "specs",
-          "evidence"
+          "evidence",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "reviewer_drafts",
@@ -212,7 +240,11 @@
           "design",
           "acceptance",
           "contract",
-          "specs"
+          "specs",
+          "project_profile",
+          "architecture_profile",
+          "code_assets",
+          "reuse_analysis"
         ],
         "forbidden": [
           "implementer_notes",
@@ -251,6 +283,48 @@
       "session_id",
       "token_estimate",
       "checks"
+    ]
+  },
+  "project_knowledge_roles": {
+    "product-manager": [
+      "project_profile",
+      "code_assets"
+    ],
+    "engineering-software-architect": [
+      "project_profile",
+      "architecture_profile",
+      "code_assets"
+    ],
+    "engineering-frontend-developer": [
+      "project_profile",
+      "architecture_profile",
+      "code_assets",
+      "reuse_analysis"
+    ],
+    "engineering-backend-architect": [
+      "project_profile",
+      "architecture_profile",
+      "code_assets",
+      "reuse_analysis"
+    ],
+    "engineering-code-reviewer": [
+      "project_profile",
+      "architecture_profile",
+      "code_assets"
+    ],
+    "testing-integration": [
+      "project_profile",
+      "code_assets"
+    ],
+    "testing-acceptance-author": [
+      "project_profile",
+      "code_assets"
+    ],
+    "project-manager-senior": [
+      "project_profile",
+      "architecture_profile",
+      "code_assets",
+      "reuse_analysis"
     ]
   }
 }

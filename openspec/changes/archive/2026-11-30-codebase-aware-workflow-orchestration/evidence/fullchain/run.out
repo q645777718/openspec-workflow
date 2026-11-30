@@ -1,0 +1,17 @@
+{
+  "change": "java-export-currency",
+  "mode": "serial",
+  "completed": [
+    {
+      "task": "T01",
+      "status": "review",
+      "candidate": "/private/tmp/fullchain-run3/candidates/T01-1.json",
+      "commit": "8d05fc5d3acf4d79b9cdd0a909aedd6101d8ad45",
+      "tests": "PASS",
+      "diff": " .../com/example/orders/export/OrderExportRow.java  |   5 +-\n target/classes/application.yml                     |  32 +++++++++\n .../example/orders/OrderServiceApplication.class   | Bin 0 -> 818 bytes\n .../com/example/orders/config/AppConfig$1.class    | Bin 0 -> 684 bytes\n .../com/example/orders/config/AppConfig.class      | Bin 0 -> 1283 bytes\n .../com/example/orders/domain/OrderEvent.class     | Bin 0 -> 2112 bytes\n .../com/example/orders/domain/OrderRecord.class    | Bin 0 -> 1874 bytes\n .../com/example/orders/domain/OrderStatus.class    | Bin 0 -> 1285 bytes\n .../com/example/orders/export/OrderExportRow.class | Bin 0 -> 973 bytes\n .../orders/messaging/OrderEventConsumer.class      | Bin 0 -> 2216 bytes\n .../com/example/orders/repo/AuditRepository.class  | Bin 0 -> 2756 bytes\n .../orders/repo/DeliveryLogRepository.class        | Bin 0 -> 1450 bytes\n .../com/example/orders/repo/OrderRepository.class  | Bin 0 -> 3691 bytes\n .../orders/repo/ProcessedEventRepository.class     | Bin 0 -> 1860 bytes\n .../example/orders/service/ApplyInterceptor.class  | Bin 0 -> 553 bytes\n .../com/example/orders/service/ApplyResult.class   | Bin 0 -> 1316 bytes\n .../orders/service/OrderStatusService.class        | Bin 0 -> 3450 bytes\n target/classes/schema.sql                          |  28 ++++++++\n .../compile/default-compile/createdFiles.lst       |  15 +++++\n .../compile/default-compile/inputFiles.lst         |  14 ++++\n .../default-testCompile/createdFiles.lst           |  10 +++\n .../testCompile/default-testCompile/inputFiles.lst |   9 +++\n ...om.example.orders.export.OrderExportRowTest.xml |  75 +++++++++++++++++++++\n ...om.example.orders.export.OrderExportRowTest.txt |   4 ++\n target/surefire-reports/null-output.txt            |   6 ++\n .../example/orders/MultiConsumerInstanceTest.class | Bin 0 -> 5550 bytes\n .../orders/OrderEventConsumerIntegrationTest.class | Bin 0 -> 6274 bytes\n .../example/orders/OrderStatusServiceTest.class    | Bin 0 -> 3821 bytes\n .../example/orders/RebalanceContinuationTest.class | Bin 0 -> 6695 bytes\n .../RestartRecoveryTest$FailOnceInterceptor.class  | Bin 0 -> 1447 bytes\n .../com/example/orders/RestartRecoveryTest.class   | Bin 0 -> 11011 bytes\n .../com/example/orders/TestConsumerContext.class   | Bin 0 -> 4111 bytes\n .../com/example/orders/TestKafka.class             | Bin 0 -> 5233 bytes\n .../com/example/orders/WalkingSkeletonTest.class   | Bin 0 -> 3506 bytes\n .../example/orders/export/OrderExportRowTest.class | Bin 0 -> 711 bytes\n 35 files changed, 197 insertions(+), 1 deletion(-)\n",
+      "worktree_branch": "openspec/java-export-currency/T01"
+    }
+  ],
+  "run_dir": "/private/tmp/fullchain-run3"
+}
+EXIT=0

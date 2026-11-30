@@ -1,0 +1,8 @@
+commit b70926547a781250911a798313477d7ebcc5cf57
+Author: t <t@e>
+Date:   Mon Nov 30 16:44:37 2026 +0800
+
+    reuse CurrencyFormatter in OrderExportRow (candidate merged)
+
+ .../com/example/orders/export/OrderExportRow.java  | 24 ++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)

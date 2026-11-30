@@ -1,0 +1,44 @@
+commit b70926547a781250911a798313477d7ebcc5cf57
+Author: t <t@e>
+Date:   Mon Nov 30 16:44:37 2026 +0800
+
+    reuse CurrencyFormatter in OrderExportRow (candidate merged)
+
+diff --git a/src/main/java/com/example/orders/export/OrderExportRow.java b/src/main/java/com/example/orders/export/OrderExportRow.java
+index 4e6e516..a267835 100644
+--- a/src/main/java/com/example/orders/export/OrderExportRow.java
++++ b/src/main/java/com/example/orders/export/OrderExportRow.java
+@@ -1,11 +1,31 @@
+ package com.example.orders.export;
+ 
+-/** One CSV row for the order export feed. */
++/**
++ * One CSV row for the order export feed, shaped as {@code id,amount,currency}.
++ *
++ * <p>The amount/currency pair is rendered by {@link CurrencyFormatter} so the export feed has a
++ * single currency-formatting authority; the rendered pair is then placed into the two CSV columns
++ * the feed declares instead of being formatted a second time here.
++ */
+ public final class OrderExportRow {
++    private static final String EXPORT_CURRENCY = "CNY";
++    private static final String COLUMN_SEPARATOR = ",";
++    private static final String AMOUNT_CURRENCY_SEPARATOR = " ";
++
+     private OrderExportRow() {
+     }
+ 
+     public static String format(long id, long amountCents) {
+-        return id + "," + amountCents;
++        String amountAndCurrency = CurrencyFormatter.format(amountCents, EXPORT_CURRENCY);
++        // ceiling: splitting at the last space assumes CurrencyFormatter renders "<amount> <currency>"; upgrade: ask CurrencyFormatter for separate amount/currency accessors when a multi-token currency label or a locale layout lands.
++        int separator = amountAndCurrency.lastIndexOf(AMOUNT_CURRENCY_SEPARATOR);
++        if (separator < 0) {
++            throw new IllegalStateException(
++                    "CurrencyFormatter must render '<amount> <currency>' but produced: "
++                            + amountAndCurrency);
++        }
++        String amount = amountAndCurrency.substring(0, separator);
++        String currency = amountAndCurrency.substring(separator + AMOUNT_CURRENCY_SEPARATOR.length());
++        return id + COLUMN_SEPARATOR + amount + COLUMN_SEPARATOR + currency;
+     }
+ }
