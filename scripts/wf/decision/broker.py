@@ -185,6 +185,8 @@ class DecisionBroker:
             raise Rejected(f"decision {decision_id} is already {record.status}")
 
         expected = (record.presentation or {}).get("challenge")
+        if record.decision_level == "L3" and not challenge:
+            raise Rejected("L3 response must echo the challenge")
         if expected and challenge and challenge != expected:
             raise Rejected("decision challenge mismatch (stale or injected response)")
         if expected and not challenge and source in ("native-tool", "host-bridge"):

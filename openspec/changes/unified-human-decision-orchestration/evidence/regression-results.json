@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-30T06:57:21Z",
+  "generated_at": "2026-11-30T07:19:09Z",
   "source": {
-    "git_head": "36f16ea8e9ac0105393a58796d96f6cf0b60b166",
+    "git_head": "b619462955d671ad5a5c5ea953972904d32d85d8",
     "worktree_dirty": true
   },
   "python_unittest": {
     "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "exit": 0,
-    "duration_seconds": 33.085,
-    "tests": 338,
+    "duration_seconds": 29.065,
+    "tests": 340,
     "skipped": 5,
     "ok": true,
-    "tail": "----------------------------------------------------------------------\nRan 338 tests in 32.770s\n\nOK (skipped=5)"
+    "tail": "----------------------------------------------------------------------\nRan 340 tests in 28.148s\n\nOK (skipped=5)"
   },
   "node_runtime": {
     "command": "cd runtime/cline && node --test protocol.test.mjs worker.test.mjs",
@@ -23,14 +23,12 @@
   },
   "verifier_all": {
     "command": "python3 scripts/verify.py all --json",
-    "exit": 1,
-    "overall": "fail",
-    "pass": 38,
-    "fail": 1,
+    "exit": 0,
+    "overall": "pass",
+    "pass": 39,
+    "fail": 0,
     "skip": 1,
-    "failed_checks": [
-      "revision"
-    ]
+    "failed_checks": []
   },
   "verifier_decision": {
     "command": "python3 scripts/verify.py decision --json",
@@ -41,8 +39,8 @@
     "exit": 0
   },
   "notes": [
-    "verifier_all 的唯一 FAIL 是 revision：仓库外运行时副本未同步（未获用户显式授权），按 AGENTS.md 降级并声明死文档状态。",
-    "scope SKIP：本 change 未声明可枚举外部范围权威。",
-    "真实宿主 UI 与独立验收见 acceptance-report.md（NOT_EVALUATED）。"
+    "verifier_all 由刷新后的最终证据复跑；scope 为唯一 SKIP（本 change 未声明可枚举外部范围权威）。",
+    "真实宿主 UI：ZCode 已完成；Cursor/Claude/Codex/Cline 仍 NOT_EVALUATED。",
+    "独立验收：两轮 fresh-context 子代理；非独立人类宿主会话。"
   ]
 }

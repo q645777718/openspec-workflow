@@ -1,12 +1,12 @@
 {
   "generated_at": "2026-11-30T06:50:00Z",
   "command": "python3 -m unittest tests.test_unified_decision tests.test_decision_wiring -q",
-  "result": "OK (39 + 5 tests)",
+  "result": "OK (46 tests)",
   "attacks": [
     {
       "id": "ATK-01",
       "attack": "Agent 自填 APPROVED",
-      "test": "test_l3_agent_mediated_trust_denied / gate._approval_problem",
+      "test": "test_l3_without_challenge_rejected / test_l3_agent_mediated_trust_denied / CliTests fake identity",
       "result": "REJECTED",
       "status": "PASS"
     },
@@ -55,15 +55,15 @@
     {
       "id": "ATK-08",
       "attack": "CLI 参数绕过",
-      "test": "DecisionWiringTests.test_pending_decision_stops_before_worker + CliTests",
-      "result": "worker not called; CLI exit 2/1",
+      "test": "CliTests non-TTY terminal / fake identity + test_pending_decision_stops_before_worker",
+      "result": "REJECTED / worker not called",
       "status": "PASS"
     },
     {
       "id": "ATK-09",
       "attack": "任务图声明绕过",
-      "test": "DecisionWiringTests.test_flow_gate_dispatch_blocks_and_then_passes",
-      "result": "dispatch FAIL until approved",
+      "test": "GateTests.test_decision_types_cannot_be_dropped",
+      "result": "remembered requirement still missing",
       "status": "PASS"
     },
     {
@@ -103,7 +103,7 @@
     }
   ],
   "limitations": [
-    "同机 Agent 可读写证据与密钥；密码学防伪需 OS 权限分离或宿主侧签名（risk-profile RISK-SEC）。",
-    "ATK-14 需要独立验收者；本会话无法提供无继承上下文。"
+    "同机 Agent 可读写证据与密钥；密码学防伪需 OS 权限分离或宿主侧签名。已拒绝 agent-mediated、缺 challenge、非 TTY terminal、无 token 的 identity、适配器不匹配；但同机 host-mediated 伪造仍属已声明边界。",
+    "ATK-14 需要独立验收者；第一次独立验收已由 fresh-context 子代理完成，第二次复核用于确认修复。"
   ]
 }

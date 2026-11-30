@@ -79,7 +79,7 @@ def challenge_of(result: dict) -> str:
 class PolicyTests(unittest.TestCase):
     def test_matrix_loads_and_declares_19_types(self):
         policy = DecisionPolicy()
-        self.assertGreaterEqual(len(policy.types), 19)
+        self.assertGreaterEqual(len(policy.types), 20)
         for name in ("requirement_scope", "acceptance_criteria_change",
                      "release_irreversible", "budget_increase", "privilege_escalation"):
             self.assertIn(name, policy.types)
@@ -270,6 +270,16 @@ class BrokerTests(unittest.TestCase):
             self.assertEqual(again["status"], "IDEMPOTENT")
             self.assertEqual(len(broker.store.load(result["decision_id"]).responses), 1)
 
+    def test_l3_without_challenge_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, _, _, _ = make_broker(change)
+            result = broker.submit(spec(), context={"cost_over_budget": True})
+            with self.assertRaises(ERR.Rejected):
+                broker.respond(result["decision_id"], action="accept", responder="a",
+                               source="terminal",
+                               attestation={"adapter": "terminal", "trust": "terminal"})
+
     def test_wrong_challenge_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)
@@ -397,6 +407,23 @@ class GateTests(unittest.TestCase):
             verdict = gate.evaluate(phase="5", task_id="T01")
             self.assertFalse(verdict.ok)
             self.assertIn("release_irreversible", verdict.missing)
+
+    def test_decision_types_cannot_be_dropped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            write_config(change, host="terminal", applicable_types={})
+            gate = DecisionGate(change)
+            first = gate.evaluate(phase="3", task_id="T01",
+                                  decision_types=["budget_increase"])
+            self.assertFalse(first.ok)
+            self.assertIn("budget_increase", first.missing)
+            # Deleting the declared type must not bypass the remembered requirement.
+            second = gate.evaluate(phase="3", task_id="T01", decision_types=[])
+            self.assertFalse(second.ok)
+            self.assertIn("budget_increase", second.missing)
+            # A different task is not forced by T01's requirement.
+            other = gate.evaluate(phase="3", task_id="T02", decision_types=[])
+            self.assertTrue(other.ok)
 
     def test_require_clear_raises_three_part_brief(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -531,9 +558,27 @@ class CliTests(unittest.TestCase):
 
             ok = self.run_cli("respond", "--change-dir", str(change), "--decision", did,
                               "--action", "accept", "--responder", "alice", "--source",
-                              "terminal", "--adapter", "terminal", "--challenge", challenge,
+                              "host-mediated", "--adapter", "terminal",
+                              "--host-session", "test-session",
+                              "--challenge", challenge,
                               "--json", cwd=str(ROOT))
             self.assertEqual(ok.returncode, 0, ok.stderr)
+
+            # non-TTY terminal source must not be accepted as a human channel
+            non_tty = self.run_cli("respond", "--change-dir", str(change), "--decision", did,
+                                   "--action", "accept", "--responder", "alice", "--source",
+                                   "terminal", "--adapter", "terminal",
+                                   "--challenge", challenge, "--json", cwd=str(ROOT))
+            self.assertEqual(non_tty.returncode, 1)
+
+            # self-asserted identity is not identity verification
+            fake_identity = self.run_cli("respond", "--change-dir", str(change), "--decision", did,
+                                         "--action", "accept", "--responder", "alice", "--source",
+                                         "host-mediated", "--adapter", "terminal",
+                                         "--host-session", "s", "--identity-verified",
+                                         "--challenge", challenge, "--json", cwd=str(ROOT))
+            self.assertEqual(fake_identity.returncode, 1)
+
             status = self.run_cli("status", "--change-dir", str(change), "--phase", "3",
                                   "--json", cwd=str(ROOT))
             self.assertEqual(status.returncode, 0, status.stdout)

@@ -18,7 +18,7 @@ $ python3 -m unittest tests.test_decision_wiring -v
 Ran 5 tests ... OK
 
 $ python3 -m unittest tests.test_unified_decision -v
-Ran 39 tests ... OK
+Ran 41 tests ... OK
 
 $ cd runtime/cline && node --test protocol.test.mjs worker.test.mjs
 ℹ tests 25

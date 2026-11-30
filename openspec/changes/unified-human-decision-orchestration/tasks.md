@@ -14,4 +14,4 @@
 - T02: 同上（Probe/Registry 类）
 - T03: `python3 -m unittest tests.test_decision_wiring`（5 tests）
 - T04: `python3 scripts/verify.py decision` / `python3 scripts/verify.py commands`
-- T05: `python3 -m unittest discover -s tests -p 'test_*.py'`（336 tests，OK）
+- T05: `python3 -m unittest discover -s tests -p 'test_*.py'`（340 tests，OK）

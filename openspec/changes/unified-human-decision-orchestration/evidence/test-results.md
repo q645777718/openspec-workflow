@@ -6,7 +6,7 @@
 |----|-----|
 | 命令 | `python3 -m unittest discover -s tests -p 'test_*.py'` |
 | 时间 | 2026-11-30T14:52:00Z |
-| 通过 | 333 |
+| 通过 | 335 |
 | 失败 | 0 |
 | 跳过 | 5 |
 
@@ -29,5 +29,5 @@
 
 ## 跳过
 
-- 4 项需真实模型（`OPENSPEC_REAL_MODEL=1`）
+- 3 项需真实模型（`OPENSPEC_REAL_MODEL=1`）
 - 2 项需 Docker（`OPENSPEC_DOCKER_TESTS=1`）

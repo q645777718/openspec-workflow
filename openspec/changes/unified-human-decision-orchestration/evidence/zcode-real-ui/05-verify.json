@@ -1,0 +1,12 @@
+{
+  "verified": true,
+  "problems": [],
+  "store": {
+    "root": "/tmp/uhd-zcode-smoke.0KiX2L/openspec/changes/zcode-smoke/.decisions",
+    "total": 1,
+    "by_status": {
+      "APPROVED": 1
+    },
+    "key_id": "none"
+  }
+}

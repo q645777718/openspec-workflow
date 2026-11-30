@@ -1,0 +1,228 @@
+{
+  "status": "PRESENTED",
+  "decision_id": "dec-30561c952efc43be",
+  "level": "L3",
+  "record": {
+    "version": 1,
+    "decision_id": "dec-30561c952efc43be",
+    "run_id": "run-173cdcc01662",
+    "change_id": "zcode-smoke",
+    "phase": "5",
+    "task_id": "T01",
+    "expert_role": "release-verification",
+    "decision_type": "release_irreversible",
+    "decision_level": "L3",
+    "title": "真实 ZCode 弹窗 smoke",
+    "question": "是否批准本次 L3 决策（真实 ZCode 弹窗 smoke，不涉及实际发布）？",
+    "recommended_option": "accept",
+    "recommendation_reason": "用于验证 ZCode 原生弹窗与真实用户响应链路",
+    "why_human": "发布与不可逆操作无法由专家单方面决定。",
+    "options": [
+      {
+        "option_id": "accept",
+        "label": "同意（完成 smoke）",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": true
+      },
+      {
+        "option_id": "reject",
+        "label": "拒绝（验证拒绝分支）",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false
+      },
+      {
+        "option_id": "research",
+        "label": "要求重新调研",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false
+      }
+    ],
+    "tradeoffs": [],
+    "risks": [],
+    "evidence_refs": [],
+    "affected_tasks": [],
+    "input_hash": "zcode-smoke-ih",
+    "gate_hash": "zcode-smoke-gh",
+    "status": "PRESENTED",
+    "created_at": "2026-11-30T07:02:24Z",
+    "updated_at": "2026-11-30T07:02:25Z",
+    "expires_at": "2026-11-30T09:02:24Z",
+    "depends_on": [],
+    "merges": [],
+    "merged_into": null,
+    "auto": false,
+    "presentation": {
+      "challenge": "2daac080b728648105a4d5027e149d26",
+      "adapter": "zcode",
+      "host": "zcode",
+      "capability": "H3"
+    },
+    "responses": [],
+    "history": [
+      {
+        "at": "2026-11-30T07:02:24Z",
+        "from": "PENDING",
+        "to": "PENDING",
+        "reason": "created",
+        "actor": "broker"
+      },
+      {
+        "at": "2026-11-30T07:02:25Z",
+        "from": "PENDING",
+        "to": "PRESENTED",
+        "reason": "presented via zcode",
+        "actor": "broker"
+      }
+    ],
+    "host": "zcode",
+    "adapter": "zcode",
+    "record_sha256": "923ee4474e201e0884181e803ac7f8bba76f0c00fdac6ed197ce915f11a012eb",
+    "signature": {}
+  },
+  "envelope": {
+    "kind": "human-decision-request",
+    "version": 1,
+    "decision_id": "dec-30561c952efc43be",
+    "change_id": "zcode-smoke",
+    "host": "zcode",
+    "adapter": "zcode",
+    "capability": "H3",
+    "mode": "host-model-tool",
+    "native_tool": "AskUserQuestion",
+    "request": {
+      "version": 1,
+      "decision_id": "dec-30561c952efc43be",
+      "run_id": "run-173cdcc01662",
+      "change_id": "zcode-smoke",
+      "phase": "5",
+      "task_id": "T01",
+      "expert_role": "release-verification",
+      "decision_type": "release_irreversible",
+      "decision_level": "L3",
+      "title": "真实 ZCode 弹窗 smoke",
+      "question": "是否批准本次 L3 决策（真实 ZCode 弹窗 smoke，不涉及实际发布）？",
+      "recommended_option": "accept",
+      "recommendation_reason": "用于验证 ZCode 原生弹窗与真实用户响应链路",
+      "why_human": "发布与不可逆操作无法由专家单方面决定。",
+      "options": [
+        {
+          "option_id": "accept",
+          "label": "同意（完成 smoke）",
+          "description": "",
+          "tradeoffs": [],
+          "risks": [],
+          "is_recommended": true
+        },
+        {
+          "option_id": "reject",
+          "label": "拒绝（验证拒绝分支）",
+          "description": "",
+          "tradeoffs": [],
+          "risks": [],
+          "is_recommended": false
+        },
+        {
+          "option_id": "research",
+          "label": "要求重新调研",
+          "description": "",
+          "tradeoffs": [],
+          "risks": [],
+          "is_recommended": false
+        }
+      ],
+      "tradeoffs": [],
+      "risks": [],
+      "evidence_refs": [],
+      "affected_tasks": [],
+      "input_hash": "zcode-smoke-ih",
+      "gate_hash": "zcode-smoke-gh",
+      "status": "PENDING",
+      "created_at": "2026-11-30T07:02:24Z",
+      "updated_at": "2026-11-30T07:02:24Z",
+      "expires_at": "2026-11-30T09:02:24Z",
+      "depends_on": [],
+      "merges": [],
+      "merged_into": null,
+      "auto": false,
+      "presentation": {
+        "challenge": "2daac080b728648105a4d5027e149d26",
+        "adapter": "zcode",
+        "host": "zcode",
+        "capability": "H3"
+      },
+      "responses": [],
+      "history": [
+        {
+          "at": "2026-11-30T07:02:24Z",
+          "from": "PENDING",
+          "to": "PENDING",
+          "reason": "created",
+          "actor": "broker"
+        }
+      ],
+      "host": "zcode",
+      "adapter": "zcode"
+    },
+    "challenge": "2daac080b728648105a4d5027e149d26",
+    "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：真实 ZCode 弹窗 smoke\n推荐：accept（用于验证 ZCode 原生弹窗与真实用户响应链路）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-30561c952efc43be --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 2daac080b728648105a4d5027e149d26",
+    "response_file": "/tmp/uhd-zcode-smoke.0KiX2L/openspec/changes/zcode-smoke/.decisions/inbox/dec-30561c952efc43be.response.json",
+    "response_protocol": {
+      "command": "python3 scripts/decision_ctl.py respond",
+      "required": [
+        "decision_id",
+        "action",
+        "responder",
+        "challenge"
+      ],
+      "actions": [
+        "accept",
+        "choose",
+        "reject",
+        "research",
+        "comment"
+      ]
+    },
+    "created_at": "2026-11-30T07:02:25Z"
+  },
+  "brief": {
+    "decision_id": "dec-30561c952efc43be",
+    "what_is_missing": "release_irreversible（L3）需要人类决策：真实 ZCode 弹窗 smoke",
+    "why_it_blocks_acceptance": "发布与不可逆操作无法由专家单方面决定。",
+    "what_human_must_do": "通过 zcode 交互选择（推荐 accept），或运行 decision_ctl.py respond --decision dec-30561c952efc43be",
+    "options": [
+      {
+        "option_id": "accept",
+        "label": "同意（完成 smoke）",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": true
+      },
+      {
+        "option_id": "reject",
+        "label": "拒绝（验证拒绝分支）",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false
+      },
+      {
+        "option_id": "research",
+        "label": "要求重新调研",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false
+      }
+    ],
+    "affected_tasks": [],
+    "created_at": "2026-11-30T07:02:24Z",
+    "expires_at": "2026-11-30T09:02:24Z"
+  }
+}

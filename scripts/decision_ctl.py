@@ -155,12 +155,42 @@ def cmd_request(args) -> int:
                                      "DEDUPED_APPROVED") else 2
 
 
+def _verify_identity(args, change: Path, attestation: dict) -> tuple[bool, str]:
+    """Only a token verified by hmac/command can set identity_verified."""
+    if not (args.identity_token or args.identity_verifier):
+        if args.identity_verified:
+            return False, ("--identity-verified requires --identity-token and "
+                           "--identity-verifier (self-asserted identity is rejected)")
+        return False, ""
+    if not (args.identity_token and args.identity_verifier):
+        return False, "identity verification requires both token and verifier"
+    runner_dir = SCRIPTS.parent / "eval" / "intent" / "runner"
+    if str(runner_dir) not in sys.path:
+        sys.path.insert(0, str(runner_dir))
+    import identity_verifier as IV  # noqa: PLC0415
+    subject = f"{args.decision}|{args.challenge or ''}|{args.action}|{args.responder}"
+    result = IV.verify(args.identity_verifier, args.identity_token, subject,
+                       "decision", args.action, args.responder,
+                       str(change / ".decisions" / "nonces"),
+                       args.identity_cmd or "")
+    if not result.get("verified"):
+        return False, "identity verification failed: " + "; ".join(
+            result.get("problems") or ["unknown"])
+    attestation["identity"] = result.get("identity") or {}
+    return True, ""
+
+
 def cmd_respond(args) -> int:
     change = Path(args.change_dir).absolute()
     broker, config, store, policy, _ = _broker(args, change)
-    if args.source in ("native-tool", "host-bridge") and not args.host_session:
+    if args.source in ("native-tool", "host-bridge", "host-mediated") and not args.host_session:
         emit({"status": "REJECTED",
               "error": "host-sourced response requires --host-session"}, args.json)
+        return 1
+    if args.source == "terminal" and not sys.stdin.isatty():
+        emit({"status": "REJECTED",
+              "error": "terminal source requires an interactive TTY; "
+                       "non-interactive callers must use a host bridge"}, args.json)
         return 1
     trust = SOURCE_TO_TRUST[args.source]
     capability = probe().level
@@ -174,12 +204,16 @@ def cmd_respond(args) -> int:
                          and capability in ("H0", "H1")),
         "local_user": os.environ.get("USER") or os.environ.get("USERNAME") or "",
     }
+    identity_verified, identity_error = _verify_identity(args, change, attestation)
+    if identity_error:
+        emit({"status": "REJECTED", "error": identity_error}, args.json)
+        return 1
     try:
         result = broker.respond(
             args.decision, action=args.action, responder=args.responder,
             source=args.source, option_id=args.option or "", comment=args.comment or "",
             reason=args.reason or "", challenge=args.challenge or "",
-            identity_verified=bool(args.identity_verified), attestation=attestation)
+            identity_verified=identity_verified, attestation=attestation)
     except ERR.Rejected as exc:
         emit({"status": "REJECTED", "error": str(exc)}, args.json)
         return 1
@@ -366,7 +400,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--challenge")
     sp.add_argument("--comment")
     sp.add_argument("--reason")
-    sp.add_argument("--identity-verified", action="store_true")
+    sp.add_argument("--identity-verified", action="store_true",
+                    help="request identity verification; requires token+verifier")
+    sp.add_argument("--identity-token")
+    sp.add_argument("--identity-verifier", choices=["none", "hmac", "command", "oidc", "github"])
+    sp.add_argument("--identity-cmd")
     sp.add_argument("--run-id")
     sp.add_argument("--host")
     sp.add_argument("--json", action="store_true")

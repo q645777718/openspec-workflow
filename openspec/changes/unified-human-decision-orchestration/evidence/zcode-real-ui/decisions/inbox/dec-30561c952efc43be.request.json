@@ -1,0 +1,105 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "2daac080b728648105a4d5027e149d26",
+  "change_id": "zcode-smoke",
+  "created_at": "2026-11-30T07:02:25Z",
+  "decision_id": "dec-30561c952efc43be",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：真实 ZCode 弹窗 smoke\n推荐：accept（用于验证 ZCode 原生弹窗与真实用户响应链路）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-30561c952efc43be --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 2daac080b728648105a4d5027e149d26",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "zcode-smoke",
+    "created_at": "2026-11-30T07:02:24Z",
+    "decision_id": "dec-30561c952efc43be",
+    "decision_level": "L3",
+    "decision_type": "release_irreversible",
+    "depends_on": [],
+    "evidence_refs": [],
+    "expert_role": "release-verification",
+    "expires_at": "2026-11-30T09:02:24Z",
+    "gate_hash": "zcode-smoke-gh",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-11-30T07:02:24Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "zcode-smoke-ih",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "同意（完成 smoke）",
+        "option_id": "accept",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝（验证拒绝分支）",
+        "option_id": "reject",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "要求重新调研",
+        "option_id": "research",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "5",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "2daac080b728648105a4d5027e149d26",
+      "host": "zcode"
+    },
+    "question": "是否批准本次 L3 决策（真实 ZCode 弹窗 smoke，不涉及实际发布）？",
+    "recommendation_reason": "用于验证 ZCode 原生弹窗与真实用户响应链路",
+    "recommended_option": "accept",
+    "responses": [],
+    "risks": [],
+    "run_id": "run-173cdcc01662",
+    "status": "PENDING",
+    "task_id": "T01",
+    "title": "真实 ZCode 弹窗 smoke",
+    "tradeoffs": [],
+    "updated_at": "2026-11-30T07:02:24Z",
+    "version": 1,
+    "why_human": "发布与不可逆操作无法由专家单方面决定。"
+  },
+  "response_file": "/tmp/uhd-zcode-smoke.0KiX2L/openspec/changes/zcode-smoke/.decisions/inbox/dec-30561c952efc43be.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

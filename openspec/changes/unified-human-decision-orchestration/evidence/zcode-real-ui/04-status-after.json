@@ -1,0 +1,42 @@
+{
+  "change_id": "zcode-smoke",
+  "gate": {
+    "ok": true,
+    "mode": "enforced",
+    "approved": [
+      "dec-30561c952efc43be"
+    ],
+    "missing": [],
+    "pending": [],
+    "invalid": [],
+    "notes": [],
+    "degraded": []
+  },
+  "summary": {
+    "change_id": "zcode-smoke",
+    "mode": "enforced",
+    "config": {
+      "version": 1,
+      "kind": "decision-gate",
+      "enabled": true,
+      "phase_requirements_mode": "declared",
+      "applicable_types": {
+        "5": [
+          "release_irreversible"
+        ]
+      },
+      "host": "zcode",
+      "capability": "H3",
+      "created_at": "2026-11-30T07:02:24Z"
+    },
+    "store": {
+      "root": "/tmp/uhd-zcode-smoke.0KiX2L/openspec/changes/zcode-smoke/.decisions",
+      "total": 1,
+      "by_status": {
+        "APPROVED": 1
+      },
+      "key_id": "none"
+    }
+  },
+  "pending": []
+}

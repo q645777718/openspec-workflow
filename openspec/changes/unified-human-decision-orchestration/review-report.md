@@ -1,8 +1,8 @@
 # Review Report: unified-human-decision-orchestration
 
 **Change**: `unified-human-decision-orchestration`
-**Fixed point**: `36f16ea` + working tree
-**审核范围**: `git diff 36f16ea..worktree`（含新增决策层与接线）
+**Fixed point**: `b619462` + working tree
+**审核范围**: `git diff b619462..worktree`（含新增决策层、安全修复与证据）
 **结论**: `return-to-phase-3`
 **返工模式**：`微调回流`
 **attempt**: `1`

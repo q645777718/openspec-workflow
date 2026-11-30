@@ -1,6 +1,6 @@
 # Closed Loop Hops: unified-human-decision-orchestration
 
-> 取证方式：主入口集成测试（patched worker）+ 真实模块调用；不冒充 CodeGraph 语义查询。真实宿主 UI 不在本表，另见 host-capability-matrix（NOT_EVALUATED）。
+> 取证方式：主入口集成测试（patched worker）+ 真实模块调用；不冒充 CodeGraph 语义查询。ZCode 真实宿主 UI 见 evidence/zcode-real-ui/；其他宿主仍为 NOT_EVALUATED。
 
 | hop-id | 边 | 证据 | 备注 | 结论 |
 |--------|----|------|------|------|

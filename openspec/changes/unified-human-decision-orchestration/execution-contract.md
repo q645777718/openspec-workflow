@@ -182,7 +182,7 @@
 - **落地文件集**: `tests/test_unified_decision.py`、`tests/test_decision_wiring.py`、`evidence/`
 - **AS refs**: AS-UHD-13, AS-UHD-14
 - **Acceptance criteria**:
-  - [x] 338 tests OK
+  - [x] 340 tests OK
   - [x] 负向攻击 13/14 有测试；ATK-14 独立验收 NOT_EVALUATED
 
 ## 7. 闭环门闩 ticket

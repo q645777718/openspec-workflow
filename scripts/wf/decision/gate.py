@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..errors import ApprovalRequired
+from ..audit import file_lock
 from .probe import probe as probe_host
 from .model import (APPROVED_STATUSES, UNRESOLVED_STATUSES,
                     DecisionRequest, now_iso)
@@ -187,6 +188,35 @@ class DecisionGate:
             return "approval expired"
         return ""
 
+    # ------------------------------------------------------- requirements ledger
+    def _requirements_path(self) -> Path:
+        return self.store.root / "requirements.json"
+
+    def _load_requirements(self) -> dict:
+        path = self._requirements_path()
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            return raw if isinstance(raw, dict) else {}
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def _record_requirements(self, phase, task_id, types: list[str]) -> None:
+        """Remember required types so deleting decision_types cannot bypass them."""
+        if phase is None:
+            return
+        key = f"{phase}:{task_id or '*'}"
+        path = self._requirements_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with file_lock(path.with_suffix(path.suffix + ".lock")):
+            data = self._load_requirements()
+            merged = sorted(set(data.get(key, [])) | set(types))
+            if data.get(key) != merged:
+                data[key] = merged
+                tmp = path.with_suffix(path.suffix + ".tmp")
+                tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2,
+                                          sort_keys=True) + "\n", encoding="utf-8")
+                os.replace(tmp, path)
+
     # -------------------------------------------------------------- evaluate
     def evaluate(self, *, phase: str | int | None = None, task_id: str | None = None,
                  decision_types: list[str] | None = None,
@@ -207,6 +237,11 @@ class DecisionGate:
             for name in self.policy.phase_requirements_for(phase):
                 if name not in required:
                     required.append(name)
+        if phase is not None:
+            for name in self._load_requirements().get(f"{phase}:{task_id or '*'}", []):
+                if name not in required:
+                    required.append(name)
+            self._record_requirements(phase, task_id, required)
         verdict = Verdict(ok=True, mode=mode)
 
         records = self.store.find(change_id=self.change_id)

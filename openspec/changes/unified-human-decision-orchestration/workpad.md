@@ -7,8 +7,8 @@ change=unified-human-decision-orchestration
 | gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |
 |---------|-----------|---------------|------|------|---------|--------|----------|
 | G0 | proposal.md + clarify.md + requirements-decomposition.md | c34df3a7a4da | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
-| G2 | specs/** + design.md + acceptance-samples.md | 783fb7c6dc9f | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
-| G3 | scripts/wf/decision/** + scripts/decision_ctl.py + tests | 386933396c83 | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
+| G2 | specs/** + design.md + acceptance-samples.md | b64677f75da3 | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
+| G3 | scripts/wf/decision/** + scripts/decision_ctl.py + tests | 44d0c9c67696 | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
 | G4 | review-report.md | N/A: 独立代码审查未执行 | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
 | G5 | evidence/acceptance-report.md | N/A: 归档未执行 | blocked | — | 1 | 2026-11-30T14:30:00Z | false |
 
@@ -26,5 +26,5 @@ change=unified-human-decision-orchestration
 
 ### Confusions
 
-- 独立验收与真实宿主 UI 证据未在本会话完成；按 NOT_EVALUATED 记录，未冒充 PASS。
-- 运行时副本（仓库外）未同步：未获用户显式授权，按 AGENTS.md 降级并声明死文档状态。
+- ZCode 真实 UI 已完成；其他宿主与独立人工验收仍为 NOT_EVALUATED，未冒充 PASS。
+- 运行时副本已按用户授权同步到 `~/.zcode/skills` 与 `~/.cursor/skills`（派生标记 `bac0f33631d5`）。

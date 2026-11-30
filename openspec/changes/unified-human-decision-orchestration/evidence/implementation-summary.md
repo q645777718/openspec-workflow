@@ -17,10 +17,10 @@
 
 ## 测试
 
-- 单元/负向：`tests/test_unified_decision.py`（39）
+- 单元/负向：`tests/test_unified_decision.py`（41）
 - 主流程接线：`tests/test_decision_wiring.py`（5）
 - 运行时：`runtime/cline/protocol.test.mjs` + `worker.test.mjs`（25）
-- 全量：`python3 -m unittest discover -s tests -p 'test_*.py'`（336，OK，skipped=5）
+- 全量：`python3 -m unittest discover -s tests -p 'test_*.py'`（340，OK，skipped=5）
 
 ## 已知限制
 
