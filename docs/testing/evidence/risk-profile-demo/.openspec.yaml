@@ -5,3 +5,4 @@ legacy_source: docs/testing/evidence/risk-profile-demo (pre-2026-11 fixture)
 legacy_reason: test fixture simulating a historical change created before the capability policy
 requirement_hardening: false
 codebase_aware: false
+decision_gate: false

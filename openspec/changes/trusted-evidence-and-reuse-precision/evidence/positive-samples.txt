@@ -1,0 +1,12 @@
+test_real_two_strategies_pass (tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_real_two_strategies_pass) ... ok
+test_real_zero_candidates_pass (tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_real_zero_candidates_pass) ... ok
+test_analyze_real_entry_binds_store (tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_analyze_real_entry_binds_store) ... ok
+test_registered_legacy_narrow_scope_only (tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_registered_legacy_narrow_scope_only) ... ok
+test_real_constructor (tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests.test_real_constructor) ... ok
+test_composition_and_delegation (tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests.test_composition_and_delegation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.382s
+
+OK
+EXIT=0

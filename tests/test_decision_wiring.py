@@ -22,6 +22,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _legacy_fixture import register_legacy_fixture  # noqa: E402
 
 import flow_gate as FG  # noqa: E402
 import verify as V  # noqa: E402
@@ -46,6 +48,7 @@ class DecisionWiringTests(unittest.TestCase):
         self.git("config", "user.name", "test")
         self.git("config", "user.email", "test@example.invalid")
         shutil.copytree(ROOT / "docs/testing/evidence/risk-profile-demo", self.change)
+        register_legacy_fixture(self.target, self.change.name)
         (self.target / "src").mkdir()
         (self.target / "src/a.py").write_text("VALUE=1\n")
         self.git("add", "-A")

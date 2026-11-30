@@ -1,0 +1,12 @@
+test_full_forged_trust_tool_is_rejected (tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_forged_trust_tool_is_rejected) ... ok
+test_full_fields_source_string_without_store_is_rejected (tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_fields_source_string_without_store_is_rejected) ... ok
+test_self_declared_adr_source_rejected (tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_adr_source_rejected) ... ok
+test_self_declared_archive_source_rejected (tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_archive_source_rejected) ... ok
+test_self_declared_test_evidence_rejected (tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_test_evidence_rejected) ... ok
+test_java_method_declaration_rejected (tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests.test_java_method_declaration_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.063s
+
+OK
+EXIT=0

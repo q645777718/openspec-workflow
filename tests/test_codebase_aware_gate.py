@@ -67,13 +67,34 @@ class GateTest(unittest.TestCase):
         self.assertNotEqual(res.status, "PASS")
         self.assertIn("缺项目画像", "\n".join(res.lines))
 
-    def test_legacy_profile_with_source_may_opt_out(self):
+    def test_self_declared_legacy_cannot_opt_out(self):
+        # Pointing at an existing ADR is not authorization; the trusted registry
+        # must name this exact change, workspace and capability subset.
         (self.change / ".openspec.yaml").write_text(
             "name: probe\nstatus: aligned\ncapability_profile: legacy\n"
             "legacy_source: docs/adr/0001-single-authoritative-state-and-reconcile.md\n"
             "legacy_reason: pre-policy fixture\ncodebase_aware: false\n", encoding="utf-8")
         res = FG.build_res("probe")
         FG._codebase_aware_gate(str(self.change), str(self.target), "1", res)
+        self.assertNotEqual(res.status, "PASS")
+
+    def test_registered_legacy_can_opt_out_in_scope(self):
+        from wf import capabilities as CAP
+        repo = self.tmp / "repo"
+        (repo / "openspec" / "changes").mkdir(parents=True)
+        (repo / "docs" / "adr").mkdir(parents=True)
+        (repo / "docs" / "adr" / "0001-old.md").write_text("old", encoding="utf-8")
+        change = repo / "openspec" / "changes" / "probe"
+        change.mkdir()
+        (change / ".openspec.yaml").write_text(
+            "name: probe\nstatus: aligned\ncapability_profile: legacy\n"
+            "legacy_source: docs/adr/0001-old.md\nlegacy_reason: pre-policy fixture\n"
+            "codebase_aware: false\n", encoding="utf-8")
+        CAP.register_legacy(repo, change="probe", source="docs/adr/0001-old.md",
+                            caps=["codebase_aware"], reason="pre-policy",
+                            approved_by="human:test")
+        res = FG.build_res("probe")
+        FG._codebase_aware_gate(str(change), str(self.target), "1", res)
         self.assertEqual(res.status, "PASS")
 
     def test_missing_legacy_source_cannot_opt_out(self):

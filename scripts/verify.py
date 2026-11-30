@@ -5810,10 +5810,19 @@ def check_reuse_first(root, cfg, report):
                 failed += 1
                 lines.append(f"✗ {os.path.relpath(path, root)} {data.get('decision')} 无候选源码证据（伪造风险）")
         if data.get("decision") == "NEW":
-            with_hits = [s for s in executed if s.get("hits")]
-            if not with_hits:
+            try:
+                import sys as _sys
+                _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                from wf import code_assets as _CA
+                check = _CA.verify_search_evidence(data)
+            except Exception as exc:  # noqa: BLE001 - fail closed
                 failed += 1
-                lines.append(f"✗ {os.path.relpath(path, root)} NEW 的检索全部无命中记录（无法证明检索过）")
+                lines.append(f"✗ {os.path.relpath(path, root)} NEW 查询证据不可评估: {type(exc).__name__}")
+            else:
+                if not check["ok"]:
+                    failed += 1
+                    lines.append(f"✗ {os.path.relpath(path, root)} NEW 查询证据不可信: "
+                                 + "; ".join(check["problems"][:3]))
     if checked == 0:
         report.add("reuse-first", SKIP, ["无 evidence/reuse-analysis.json（未执行复用分析）"])
         return

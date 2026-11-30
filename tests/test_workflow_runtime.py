@@ -20,6 +20,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _legacy_fixture import register_legacy_fixture  # noqa: E402
 
 import workflow_run as W  # noqa: E402
 import workflow_ctl as CTL  # noqa: E402
@@ -300,6 +302,7 @@ class ControllerTests(unittest.TestCase):
         self.git("config", "user.name", "test")
         self.git("config", "user.email", "test@example.invalid")
         shutil.copytree(ROOT / "docs/testing/evidence/risk-profile-demo", self.change)
+        register_legacy_fixture(self.target, self.change.name)
         (self.target / "src").mkdir()
         (self.target / "src/a.py").write_text("VALUE=1\n")
         self.git("add", "-A")
@@ -360,6 +363,23 @@ class ControllerTests(unittest.TestCase):
                 "edits": {"src/a.py": "VALUE=2\n"},
                 "modelInfo": {"provider": request["provider"], "model": request["model"], "sdk": "0.2.2"},
                 "events": [{"type": "usage-updated"}], "stateHash": "0" * 64, "text": "done"}
+
+    def test_forged_reuse_analysis_rejects_before_commit(self):
+        forged = {"decision": "NEW", "reason": "none",
+                  "target": str(self.target.resolve()), "fingerprint": "0" * 16,
+                  "searches": [
+                      {"executed": True, "query_id": "q-" + "0" * 16,
+                       "query_type": "content-scan", "query": "x", "source": "forged"},
+                      {"executed": True, "query_id": "q-" + "1" * 16,
+                       "query_type": "path-scan", "query": "y", "source": "forged"},
+                  ]}
+        (self.change / "evidence").mkdir(exist_ok=True)
+        (self.change / "evidence" / "reuse-analysis.json").write_text(json.dumps(forged))
+        with patch.object(W, "call_worker", side_effect=self.fake_worker):
+            with self.assertRaises(Rejected) as ctx:
+                CTL.run_phase3(self.args(), self.target, self.change, self.run_dir)
+        self.assertIn("reuse verification failed", str(ctx.exception))
+        self.assertEqual((self.target / "src/a.py").read_text(), "VALUE=1\n")
 
     def test_phase3_produces_candidate_applies_tests_and_stops_at_review(self):
         with patch.object(W, "call_worker", side_effect=self.fake_worker):

@@ -1,0 +1,22 @@
+tool=rg
+scripts/verify.py:5817:                check = _CA.verify_search_evidence(data)
+scripts/wf/capabilities.py:356:def is_current_profile(change_dir) -> bool:
+scripts/wf/code_assets.py:182:        searches.append(record_search(
+scripts/wf/code_assets.py:190:        searches.append(record_search(
+scripts/wf/code_assets.py:198:        searches.append(record_search(
+scripts/wf/code_assets.py:215:        searches.append(record_search(
+scripts/wf/code_assets.py:271:def verify_applied(analysis: dict, candidate_text: str) -> dict:
+scripts/wf/code_assets.py:338:def verify_search_evidence(analysis: dict) -> dict:
+scripts/wf/code_assets.py:462:def record_search(target: Path | str, root: Path | str, *, query_type: str, query: str,
+scripts/wf/code_assets.py:495:        "source": "code_assets.record_search",
+scripts/flow_gate.py:299:    if not _codebase_aware(change_dir) or str(phase) not in ("2", "4"):
+scripts/flow_gate.py:320:def _requirement_hardening(change_dir) -> bool:
+scripts/flow_gate.py:332:    if not _requirement_hardening(change_dir):
+scripts/flow_gate.py:352:    if not _requirement_hardening(change_dir) or str(phase) not in ("1", "2", "3", "4", "5"):
+scripts/flow_gate.py:421:def _codebase_aware(change_dir) -> bool:
+scripts/flow_gate.py:431:def _codebase_aware_gate(change_dir, target, phase, res):
+scripts/flow_gate.py:433:    if not _codebase_aware(change_dir):
+scripts/flow_gate.py:490:                    check = _CA.verify_search_evidence(payload)
+scripts/flow_gate.py:634:    _codebase_aware_gate(change_dir, args.repo or default_repo(change_dir), args.phase, res)
+scripts/flow_gate.py:685:            if (_CAP.is_current_profile(change_dir)
+scripts/workflow_ctl.py:242:            check = CA.verify_applied(analysis, text)

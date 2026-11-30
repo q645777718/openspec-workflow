@@ -1,0 +1,68 @@
+{
+  "change": "trusted-evidence-and-reuse-precision",
+  "generated_at": "2026-11-30T13:40:00Z",
+  "fixed_workspace_revision": "26ad2f9+working-tree",
+  "before_evidence": {
+    "source": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/evidence/independent-acceptance-report.md",
+    "sections": ["§2-F2 NEW evidence self-attestation", "§2-F3 declaration counted as method_call", "§2-F4 self-declared legacy disables mandatory capabilities"],
+    "note": "Historical archive is frozen; before-fix outputs are quoted, not re-executed."
+  },
+  "reverse_samples_after_fix": [
+    {
+      "id": "RS1-forged-new-full-fields",
+      "case": "two full-field records trust=tool source=forged",
+      "expected": "rejected",
+      "actual": {"ok": false, "reason": "search q-...: query_id not found in trusted evidence store"},
+      "test": "tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_forged_trust_tool_is_rejected"
+    },
+    {
+      "id": "RS2-forged-source-string",
+      "case": "two full-field records source=code_assets.record_search but absent from store",
+      "expected": "rejected",
+      "actual": {"ok": false, "reason": "search q-...: query_id not found in trusted evidence store"},
+      "test": "tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_fields_source_string_without_store_is_rejected"
+    },
+    {
+      "id": "RS3-self-declared-legacy-adr",
+      "case": "capability_profile=legacy + existing ADR + arbitrary reason + all caps false",
+      "expected": "all mandatory caps enabled",
+      "actual": {"requirement_hardening": true, "codebase_aware": true, "decision_gate": true, "audit_evidence": true},
+      "test": "tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_adr_source_rejected"
+    },
+    {
+      "id": "RS4-self-declared-legacy-archive",
+      "case": "legacy_source points at an existing archived change",
+      "expected": "all mandatory caps enabled",
+      "actual": {"requirement_hardening": true, "codebase_aware": true, "decision_gate": true, "audit_evidence": true},
+      "test": "tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_archive_source_rejected"
+    },
+    {
+      "id": "RS5-self-declared-legacy-evidence",
+      "case": "legacy_source points at existing test evidence",
+      "expected": "all mandatory caps enabled",
+      "actual": {"requirement_hardening": true, "codebase_aware": true, "decision_gate": true, "audit_evidence": true},
+      "test": "tests.test_trusted_evidence_and_legacy.LegacyRegistryTests.test_self_declared_test_evidence_rejected"
+    },
+    {
+      "id": "RS6-java-declaration",
+      "case": "void CurrencyFormatter(String x) { return; }",
+      "expected": "rejected",
+      "actual": {"ok": false, "reason": "candidate declares the candidate symbol locally; a declaration is not reuse of an existing component", "declaration_kind": "method_declaration"},
+      "test": "tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests.test_java_method_declaration_rejected"
+    }
+  ],
+  "positive_samples_after_fix": [
+    {"id": "PS1-real-two-strategies", "test": "...TrustedSearchEvidenceTests.test_real_two_strategies_pass", "actual": {"ok": true}},
+    {"id": "PS2-real-zero-candidates", "test": "...TrustedSearchEvidenceTests.test_real_zero_candidates_pass", "actual": {"ok": true}},
+    {"id": "PS3-analyze-real-entry", "test": "...TrustedSearchEvidenceTests.test_analyze_real_entry_binds_store", "actual": {"ok": true, "signed_record": true}},
+    {"id": "PS4-registered-legacy", "test": "...LegacyRegistryTests.test_registered_legacy_narrow_scope_only", "actual": {"requirement_hardening": false, "codebase_aware": true, "decision_gate": true, "audit_evidence": true}},
+    {"id": "PS5-real-constructor", "test": "...ReferenceEvidenceTests.test_real_constructor", "actual": {"ok": true, "kind": "constructor"}},
+    {"id": "PS6-composition", "test": "...ReferenceEvidenceTests.test_composition_and_delegation", "actual": {"ok": true, "kind": "composition"}}
+  ],
+  "commands": {
+    "reverse": "python3 -m unittest -v tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_forged_trust_tool_is_rejected ... (see evidence/reverse-samples.txt)",
+    "positive": "python3 -m unittest -v tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_real_two_strategies_pass ... (see evidence/positive-samples.txt)",
+    "targeted": "python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate -> 110 tests OK / exit 0",
+    "full": "python3 -m unittest discover -s tests -p 'test_*.py' -> Ran 525 / failures=1 (known env) / skipped=5 / exit 1"
+  }
+}

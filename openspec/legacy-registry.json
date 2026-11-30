@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "kind": "legacy-capability-registry",
+  "note": "Trusted registry for historical-change capability exceptions. Entries must be HMAC-signed by the controller key (.flow/legacy/registry.key or OPENSPEC_LEGACY_HMAC_KEY / OPENSPEC_LEGACY_HMAC_KEY_FILE). An empty registry means no change may claim legacy. Inventory (2026-11-30): no change in this repository declares capability_profile: legacy, so there are zero legitimate historical objects to register.",
+  "entries": []
+}

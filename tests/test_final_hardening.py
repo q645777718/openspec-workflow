@@ -184,13 +184,16 @@ class CapabilityPolicyTests(unittest.TestCase):
                      "requirement_hardening: false\n")
             self.assertTrue(CAP.enabled(str(change), "requirement_hardening"))
 
-    def test_legacy_with_source_may_disable(self):
+    def test_self_declared_legacy_with_source_is_rejected(self):
+        # A change cannot grant itself legacy status by pointing at an archived
+        # file. Only a repo-level HMAC-signed registry entry may narrow a
+        # mandatory capability (see tests/test_trusted_evidence_and_legacy.py).
         with tempfile.TemporaryDirectory() as tmp:
             change = self._change(
                 tmp, "name: c\ncapability_profile: legacy\n"
                      "legacy_source: docs/adr/0001-single-authoritative-state-and-reconcile.md\n"
                      "legacy_reason: pre-policy change\nrequirement_hardening: false\n")
-            self.assertFalse(CAP.enabled(str(change), "requirement_hardening"))
+            self.assertTrue(CAP.enabled(str(change), "requirement_hardening"))
 
     def test_legacy_without_source_stays_enabled(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from _legacy_fixture import register_legacy_fixture
 import workflow_run as W
 import verify as V
 import targetctl as TC
@@ -86,7 +88,7 @@ class EntryTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.base=Path(self.tmp.name).resolve();self.target=self.base/'target';self.change=self.target/'openspec/changes/demo'
-        shutil.copytree(ROOT/'docs/testing/evidence/risk-profile-demo',self.change)
+        shutil.copytree(ROOT/'docs/testing/evidence/risk-profile-demo',self.change);register_legacy_fixture(self.target,self.change.name)
         (self.target/'src').mkdir();(self.target/'src/a.py').write_text('VALUE=1\n')
         self.task={'task_id':'T01','title':'implement A','goal':'implement A value','scope':'only source A','inputs':[{'artifact':'execution-contract.md','version':'revision:abcdef123456'}],'outputs':['src/a.py'],'acceptance':['VALUE becomes 2'],'owner':'engineering-backend-architect','depends_on':[],'write_set':['src/'],'test_command':'python -m unittest','expected_evidence':['evidence/T01.md'],'collaboration':'serial','status':'pending','status_log':[{'at':'2026-01-01T00:00:00Z','from':'','to':'pending','reason':'created'}]}
         self.graph={'version':1,'change':'demo','authority':'workpad','collaboration':{'mode':'serial','rationale':'only one source module changes','platform_supports_parallel':False},'tasks':[self.task]}

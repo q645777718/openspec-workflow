@@ -484,6 +484,16 @@ def _codebase_aware_gate(change_dir, target, phase, res):
                 res.add(False, "codebase-aware: 复用结论缺候选源码证据")
             if payload.get("decision") == "NEW" and not payload.get("reason"):
                 res.add(False, "codebase-aware: NEW 缺必要性理由")
+            if payload.get("decision") == "NEW":
+                try:
+                    from wf import code_assets as _CA
+                    check = _CA.verify_search_evidence(payload)
+                except Exception as exc:  # noqa: BLE001 - fail closed
+                    res.add(False, f"codebase-aware: NEW 查询证据不可评估（{type(exc).__name__}）")
+                else:
+                    if not check["ok"]:
+                        res.add(False, "codebase-aware: NEW 查询证据不可信（"
+                                + "；".join(check["problems"][:3]) + "）")
             requirement = str(payload.get("requirement") or "")
             infra = any(k in requirement for k in ("幂等", "锁", "缓存", "消息", "线程池", "重试", "事务"))
             triggers = []

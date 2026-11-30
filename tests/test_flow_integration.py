@@ -11,10 +11,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _legacy_fixture import make_legacy_change, register_legacy_fixture  # noqa: E402
 import verify as V  # noqa: E402
 import flow_gate as FG  # noqa: E402
 DEMO = os.path.join(ROOT, "docs", "testing", "evidence", "risk-profile-demo")
@@ -37,8 +40,7 @@ class FlowGateTests(unittest.TestCase):
     def test_light_demo_start_phase_and_route(self):
         tmp = tempfile.mkdtemp(prefix="flow-light-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(DEMO, change)
+            change = str(make_legacy_change(tmp, DEMO, "change"))
             proc = run(["start", "--change-dir", change, "--phase", "0"])
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             with open(os.path.join(change, ".flow", "route.json"), encoding="utf-8") as fh:
@@ -57,8 +59,7 @@ class FlowGateTests(unittest.TestCase):
     def test_unknown_phase_fails_closed(self):
         tmp = tempfile.mkdtemp(prefix="flow-phase-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(DEMO, change)
+            change = str(make_legacy_change(tmp, DEMO, "change"))
             self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
             proc = run(["phase", "--change-dir", change, "--phase", "9"])
             self.assertEqual(proc.returncode, 1)
@@ -70,8 +71,7 @@ class FlowGateTests(unittest.TestCase):
     def test_phase_requires_start(self):
         tmp = tempfile.mkdtemp(prefix="flow-nostart-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(DEMO, change)
+            change = str(make_legacy_change(tmp, DEMO, "change"))
             shutil.rmtree(os.path.join(change, ".flow"), ignore_errors=True)
             proc = run(["phase", "--change-dir", change, "--phase", "1"])
             self.assertEqual(proc.returncode, 1)
@@ -82,8 +82,7 @@ class FlowGateTests(unittest.TestCase):
     def test_dispatch_without_graph_is_not_evaluated(self):
         tmp = tempfile.mkdtemp(prefix="flow-nograph-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(DEMO, change)
+            change = str(make_legacy_change(tmp, DEMO, "change"))
             self.assertEqual(run(["start", "--change-dir", change, "--phase", "0"]).returncode, 0)
             proc = run(["dispatch", "--change-dir", change, "--task", "T01"])
             self.assertEqual(proc.returncode, 2)
@@ -129,8 +128,7 @@ class FlowGateTests(unittest.TestCase):
     def test_task_done_rejects_missing_output(self):
         tmp = tempfile.mkdtemp(prefix="flow-taskdone-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(TASK_DEMO, change)
+            change = str(make_legacy_change(tmp, TASK_DEMO, "change"))
             path = os.path.join(change, "task-graph.json")
             with open(path, encoding="utf-8") as fh:
                 graph = json.load(fh)
@@ -146,8 +144,7 @@ class FlowGateTests(unittest.TestCase):
     def test_merge_reruns_tests_and_fails_on_red(self):
         tmp = tempfile.mkdtemp(prefix="flow-merge-")
         try:
-            change = os.path.join(tmp, "change")
-            shutil.copytree(TASK_DEMO, change)
+            change = str(make_legacy_change(tmp, TASK_DEMO, "change"))
             os.makedirs(os.path.join(tmp, "examples", "order_export"), exist_ok=True)
             with open(os.path.join(tmp, "examples", "order_export", "order_export.py"), "w",
                       encoding="utf-8") as fh:
@@ -208,6 +205,7 @@ class BaselineGateTests(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="flow-baseline-")
         change = os.path.join(tmp, "openspec", "changes", "light-demo")
         shutil.copytree(DEMO, change)
+        register_legacy_fixture(tmp, "light-demo")
         os.makedirs(os.path.join(tmp, "pkg"), exist_ok=True)
         with open(os.path.join(tmp, "pkg", "a.py"), "w", encoding="utf-8") as fh:
             fh.write("VALUE = 1\n")
