@@ -88,7 +88,7 @@ def build_change(target: Path) -> Path:
         "acceptance": ["OrderExportRow.format(1,2) == '1,2,CNY'"],
         "owner": "engineering-backend-architect", "depends_on": [],
         "write_set": ["src/main/java/com/example/orders/export/OrderExportRow.java"],
-        "test_command": "mvn -B -q -Dtest=OrderExportRowTest test",
+        "test_command": "mvn -B -q -Dtest=OrderExportRowTest test && grep -h 'Tests run:' target/surefire-reports/*.txt",
         "expected_evidence": ["evidence/T01.md"], "collaboration": "serial",
         "status": "pending",
         "status_log": [{"at": "2026-01-01T00:00:00Z", "from": "", "to": "pending", "reason": "created"}],

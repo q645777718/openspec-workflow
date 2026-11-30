@@ -73,7 +73,7 @@ python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/
 
 - `summary.json`：真实 E2E 汇总（PASS，`task_status=review`，`worker_isolation={enforced:true,mechanism:docker,host_mounts:false}`，`test_isolation_enforced=true`）
 - `candidates/T01-1.json`：真实模型候选（含 usage；无密钥）
-- `tests/T01-1.log`：受控测试输出
+- `tests/T01-1.log`：受控测试输出（Java 样例含 Maven surefire 摘要，非空）
 - `audit.jsonl` / `evidence.json` / `cost-ledger.json`：哈希链/证据索引/成本，均可复算
 
 ## 风险与遗留

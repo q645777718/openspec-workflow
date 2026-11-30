@@ -21,11 +21,11 @@
   },
   "test_isolation_enforced": false,
   "usage": {
-    "inputTokens": 148923,
-    "outputTokens": 613,
-    "cacheReadTokens": 147840,
+    "inputTokens": 149278,
+    "outputTokens": 848,
+    "cacheReadTokens": 148224,
     "cacheWriteTokens": 0,
-    "reasoningTokenCount": 439,
+    "reasoningTokenCount": 442,
     "totalCost": 0,
     "usageEvents": 4,
     "toolCalls": 4
@@ -34,7 +34,7 @@
   "worktree_has_edit": true,
   "audit_verified": true,
   "evidence_verified": true,
-  "duration_s": 11.58,
-  "run_dir": "/Users/mjl/openspec-cline-evidence/java/run",
+  "duration_s": 13.92,
+  "run_dir": "/Users/mjl/openspec-cline-evidence/java-fixed/run",
   "ok": true
 }

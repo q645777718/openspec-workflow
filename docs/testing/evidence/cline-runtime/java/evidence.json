@@ -5,11 +5,12 @@
       "change": "java-export-currency",
       "task": "T01",
       "attempt": 1,
-      "artifact": "/Users/mjl/openspec-cline-evidence/java/run/candidates/T01-1.json",
-      "bytes": 6184
+      "artifact": "docs/testing/evidence/cline-runtime/java/T01-1.json",
+      "bytes": 7047,
+      "original_artifact": "/Users/mjl/openspec-cline-evidence/java-fixed/run/candidates/T01-1.json"
     },
-    "sha256": "be3bff92796f3880723de28b413adabb991c0b3474a1c67a45c567faeb94e8ee",
-    "at": 1796008964.846947
+    "sha256": "77a8f11571da3e003d3e3486904656512681f633e3dcd61fa4159fcf77f8fe09",
+    "at": 1796009698.907189
   },
   {
     "kind": "test",
@@ -19,10 +20,11 @@
       "attempt": 1,
       "exit": 0,
       "isolation": false,
-      "artifact": "/Users/mjl/openspec-cline-evidence/java/run/tests/T01-1.log",
-      "bytes": 0
+      "artifact": "docs/testing/evidence/cline-runtime/java/T01-1.log",
+      "bytes": 123,
+      "original_artifact": "/Users/mjl/openspec-cline-evidence/java-fixed/run/tests/T01-1.log"
     },
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "at": 1796008967.343502
+    "sha256": "59685dd57ba48d95209565f3bfe1e52a75516b976cea166c629898773554ac6f",
+    "at": 1796009701.57389
   }
 ]
