@@ -28,7 +28,7 @@ import flow_gate as FG
 import risk_profile as RP
 import task_graph as TG
 
-from wf import Blocked, NotEvaluated, Rejected
+from wf import ApprovalRequired, Blocked, NotEvaluated, Rejected
 from wf import audit as AUDIT
 from wf import context as CTX
 from wf import context_governance as GOV
@@ -37,6 +37,8 @@ from wf import docker as DOCKER
 from wf import policy as POLICY
 from wf import provider as PROVIDER
 from wf import recovery as RECOVERY
+from wf import decision as DECISION
+from wf.decision import handoff as DECISION_HANDOFF
 from wf import sandbox as SANDBOX
 from wf.sandbox import Sandbox, SandboxSpec, probe as sandbox_probe
 
@@ -165,6 +167,19 @@ def gate_state_hash(change: Path) -> str:
     state = {gid: {key: (rows.get(gid) or {}).get(key) for key in ("baseline-hash", "结论", "verified")}
              for gid in ("G0", "G2", "G3", "G4", "G5")}
     return sha(json.dumps(state, ensure_ascii=False, sort_keys=True).encode())
+
+
+def _decision_broker(change: Path, run_id: str):
+    """Open the decision plane for this change (unconfigured => only pending blocks)."""
+    config = DECISION.load_config(change)
+    store = DECISION.open_store(change, config)
+    policy = DECISION.open_policy(config)
+    host = DECISION.probe().host
+    adapter = DECISION.default_registry().route(host)
+    broker = DECISION.DecisionBroker(store, policy, adapter, run_id=run_id,
+                                     change_id=change.name, host=host)
+    gate = DECISION.DecisionGate(change, config=config, store=store, policy=policy)
+    return broker, gate
 
 
 def current_stamp(target: Path, change: Path, files: dict, task: dict):
@@ -369,6 +384,15 @@ def execute(args):
         version = task_version(task)
         gate_hash = gate_state_hash(change)
         input_hash = AUDIT.sha256_text(AUDIT.canonical(stamp))
+        decision_broker, decision_gate = _decision_broker(
+            change, str(getattr(args, "run_id", "") or f"run-{change.name}"))
+        if decision_gate.mode == "enforced":
+            decision_broker.invalidate_stale(input_hash=input_hash, gate_hash=gate_hash,
+                                             phase="3", task_id=args.task)
+        decision_gate.require_clear(
+            phase="3", task_id=args.task,
+            decision_types=task.get("decision_types") or [],
+            input_hash=input_hash, gate_hash=gate_hash)
         run_dir = Path(getattr(args, "run_dir")) if getattr(args, "run_dir", None) else None
         session_store = SESSION.SessionStore(run_dir) if run_dir else None
         retry = bool(getattr(args, "retry_session", False))
@@ -400,6 +424,11 @@ def execute(args):
                                  token_budget=getattr(args, "context_token_budget", None),
                                  diff_text=diff_text)
         prompt = context["text"]
+        decision_rows = DECISION_HANDOFF.collect(change, phase="3", task_id=args.task,
+                                                  gate=decision_gate)
+        if decision_rows:
+            prompt = prompt + "\n\n" + DECISION_HANDOFF.as_text(decision_rows)
+            context["decisions"] = decision_rows
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during preparation")
         request = {
@@ -426,6 +455,42 @@ def execute(args):
         result = call_worker(request, args.timeout, env=provider.child_env(), sandbox=box,
                              workdir=(worker_path.parent if box is not None and docker_argv is None else None),
                              worker_path=worker_path, docker_argv=docker_argv)
+        if isinstance(result, dict) and result.get("status") == "DECISION_REQUIRED":
+            requests_payload = result.get("decisionRequests")
+            if not isinstance(requests_payload, list) or not requests_payload:
+                raise Rejected("worker requested a decision without a decision request")
+            persisted = []
+            for item in requests_payload:
+                if not isinstance(item, dict):
+                    raise Rejected("invalid decision request from worker")
+                spec = {
+                    "decision_type": item.get("decision_type"),
+                    "phase": "3", "task_id": args.task,
+                    "expert_role": task.get("owner", ""),
+                    "title": item.get("title") or "",
+                    "question": item.get("question") or "",
+                    "options": item.get("options") or [],
+                    "recommended_option": item.get("recommended_option") or "",
+                    "recommendation_reason": item.get("recommendation_reason") or "",
+                    "tradeoffs": item.get("tradeoffs") or [],
+                    "risks": item.get("risks") or [],
+                    "evidence_refs": item.get("evidence_refs") or [],
+                    "affected_tasks": [args.task],
+                    "input_hash": input_hash, "gate_hash": gate_hash,
+                }
+                persisted.append(decision_broker.submit(
+                    spec, context=item.get("context") or {}))
+            usage = result.get("usage") or {}
+            if ledger is not None and reservation is not None:
+                tokens = int(usage.get("inputTokens", 0) or 0) + int(usage.get("outputTokens", 0) or 0)
+                ledger.commit(f"{change.name}:{args.task}", tokens, 0.0, usage=usage)
+                reservation = None
+            _audit(run_dir, "decision-required", {
+                "task": args.task,
+                "decisions": [p.get("decision_id") for p in persisted]})
+            raise ApprovalRequired(
+                "human decision required: "
+                + ", ".join(str(p.get("decision_id")) for p in persisted))
         edits = validate_result(request, result)
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during execution; candidate discarded")
@@ -465,6 +530,10 @@ def execute(args):
                         "codegraph": context.get("codegraph")},
         }
         write_result(out, payload)
+        try:
+            decision_broker.consume(phase="3", task_id=args.task)
+        except Exception:  # noqa: BLE001 - consuming is bookkeeping, never hides a gate
+            pass
         if ledger is not None and reservation is not None:
             ledger.commit(f"{change.name}:{args.task}", result["usage"]["inputTokens"] + result["usage"]["outputTokens"],
                           0.0, usage=result["usage"])

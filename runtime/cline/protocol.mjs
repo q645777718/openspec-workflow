@@ -13,6 +13,7 @@ export const STATUS = Object.freeze({
   CANDIDATE: 'CANDIDATE',
   REJECTED: 'REJECTED',
   NOT_EVALUATED: 'NOT_EVALUATED',
+  DECISION_REQUIRED: 'DECISION_REQUIRED',
 });
 
 export class ProtocolError extends Error {
@@ -118,6 +119,24 @@ export function validateUsage(usage) {
   return usage;
 }
 
+export function validateDecisionRequests(list) {
+  assert(Array.isArray(list), 'bad decisionRequests');
+  assert(list.length <= 10, 'too many decision requests');
+  for (const row of list) {
+    assert(isObject(row), 'bad decision request');
+    for (const key of ['decision_type', 'title', 'question']) {
+      assert(typeof row[key] === 'string' && row[key].length > 0 && row[key].length <= 512,
+        `bad decision request.${key}`);
+    }
+    if (row.options !== undefined) {
+      assert(Array.isArray(row.options), 'bad decision request.options');
+      for (const opt of row.options) assert(isObject(opt) && typeof opt.option_id === 'string',
+        'bad decision option');
+    }
+  }
+  return list;
+}
+
 export function makeResponse(fields) {
   return {
     version: PROTOCOL_VERSION,
@@ -131,6 +150,7 @@ export function makeResponse(fields) {
     },
     events: [],
     modelInfo: {},
+    decisionRequests: [],
     ...fields,
   };
 }

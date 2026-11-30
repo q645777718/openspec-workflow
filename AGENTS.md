@@ -585,3 +585,22 @@ Run `/setup-matt-pocock-skills` to reconfigure tracker or labels.
 ```
 
 用户永远不需要切换 Agent 或直接与专家对话；`@slug` 直呼仅用于调试目的。
+
+
+---
+
+## 统一人工决策与交互审批（决策层 · 全阶段）
+
+**为什么**：流水线此前只有 `/sdd` 首次 bootstrap 的审批档案，专家在运行中发现核心决策时没有统一的「暂停 → 宿主原生交互 → 真实授权 → 恢复」机制。规则文本不能保证执行；未获批的任务必须由程序化 Decision Gate 挡住。
+
+**架构强制（宿主无关、可插拔）**：Decision Policy Engine（判级）、Decision Broker（请求生命周期）、Host Interaction SPI（标准接口）、Host Adapter Registry（注册/发现/路由）、Capability Probe（真实能力探测）、Decision State Machine、Decision Evidence Store（签名/哈希链证据）、Workflow Resume、Decision Gate。工作流核心**不得**依赖某个宿主的工具名、专有 API 或 SDK；宿主适配逻辑**不得**散落在专家提示词或阶段脚本。
+
+**决策等级**：`L1` 专家自主（不打扰用户）；`L2` 命中风险/冲突/授权条件时人工；`L3` 强制人工、不得绕过。触发点矩阵的唯一数据落点 = [`templates/decision-matrix.json`](templates/decision-matrix.json)。
+
+**宿主能力等级**：`H3` 原生结构化弹窗 / `H2` 原生交互提问 / `H1` 结构化聊天或终端 / `H0` 无可靠通道。优先最高等级；H0 必须阻塞；降级必须显式记录；**禁止**用 CLI 文本、Markdown 或 JSON 文件冒充原生弹窗，**禁止**虚构不存在的工具名。
+
+**强制边界**：未获真实用户响应 ⇒ 状态停留 `PENDING/PRESENTED`，下游任务与阶段门禁**不得**推进；宿主 Agent 未执行交互也一样（Gate 不看自然语言承诺，只看决策证据）。L3 审批须绑定 `input_hash`/`gate_hash`；哈希漂移 ⇒ 旧审批作废。`native-tool`/`host-bridge` 响应须回显 challenge；Agent 来源（`agent-mediated`）不得用于 L3。宿主切换不得使 pending 变成 approved，也不得提权。
+
+**证据诚实**：真实宿主 UI 与真实用户响应必须另附证据；未安装/无法操作 ⇒ `NOT_EVALUATED`。**不得**用 Mock、截图拼接或 `popup_verified=true` 字段冒充。`popup_verified` 只表示经真实弹窗 smoke；本体系新增证据字段一律以 `decision_ctl verify` / 决策证据存储为准。
+
+**唯一权威落点**：机制术语见 [`docs/glossary.md`](docs/glossary.md)；操作步骤与宿主协议见 [`WORKFLOW.md`](WORKFLOW.md) 的 Phase 3「人工决策门禁」；代码入口 = `scripts/decision_ctl.py` / `scripts/wf/decision/`；机械核 = `python3 scripts/verify.py decision`（advisory；`--strict` 升 FAIL）。

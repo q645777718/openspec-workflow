@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-11-30T06:57:21Z",
+  "source": {
+    "git_head": "36f16ea8e9ac0105393a58796d96f6cf0b60b166",
+    "worktree_dirty": true
+  },
+  "python_unittest": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "exit": 0,
+    "duration_seconds": 33.085,
+    "tests": 338,
+    "skipped": 5,
+    "ok": true,
+    "tail": "----------------------------------------------------------------------\nRan 338 tests in 32.770s\n\nOK (skipped=5)"
+  },
+  "node_runtime": {
+    "command": "cd runtime/cline && node --test protocol.test.mjs worker.test.mjs",
+    "exit": 0,
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "ok": true
+  },
+  "verifier_all": {
+    "command": "python3 scripts/verify.py all --json",
+    "exit": 1,
+    "overall": "fail",
+    "pass": 38,
+    "fail": 1,
+    "skip": 1,
+    "failed_checks": [
+      "revision"
+    ]
+  },
+  "verifier_decision": {
+    "command": "python3 scripts/verify.py decision --json",
+    "exit": 0
+  },
+  "verifier_commands": {
+    "command": "python3 scripts/verify.py commands --json",
+    "exit": 0
+  },
+  "notes": [
+    "verifier_all 的唯一 FAIL 是 revision：仓库外运行时副本未同步（未获用户显式授权），按 AGENTS.md 降级并声明死文档状态。",
+    "scope SKIP：本 change 未声明可枚举外部范围权威。",
+    "真实宿主 UI 与独立验收见 acceptance-report.md（NOT_EVALUATED）。"
+  ]
+}

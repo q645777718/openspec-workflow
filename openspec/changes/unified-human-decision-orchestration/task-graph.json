@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "change": "unified-human-decision-orchestration",
+  "authority": "workpad",
+  "collaboration": {
+    "mode": "serial",
+    "rationale": "decision plane is a single-writer control path",
+    "platform_supports_parallel": false
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "decision core",
+      "goal": "model/policy/state/evidence store",
+      "scope": "decision primitives only",
+      "inputs": [
+        {
+          "artifact": "design.md",
+          "version": "revision:bac0f33631d5"
+        }
+      ],
+      "outputs": [
+        "scripts/wf/decision/policy.py",
+        "scripts/wf/decision/store.py"
+      ],
+      "acceptance": [
+        "33+ unit tests pass",
+        "tamper detected"
+      ],
+      "owner": "engineering-software-architect",
+      "depends_on": [],
+      "write_set": [
+        "scripts/"
+      ],
+      "test_command": "python3 -m unittest tests.test_unified_decision -q",
+      "expected_evidence": [
+        "evidence/implementation-summary.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T14:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T14:10:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "controller preflight"
+        },
+        {
+          "at": "2026-11-30T14:20:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "candidate produced"
+        },
+        {
+          "at": "2026-11-30T14:28:00Z",
+          "from": "running",
+          "to": "done",
+          "reason": "implementation and tests complete; formal independent gate pending"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/implementation-summary.md",
+        "open_items": [
+          "independent review"
+        ],
+        "blockers": []
+      }
+    },
+    {
+      "task_id": "T02",
+      "title": "broker and host adapters",
+      "goal": "broker/SPI/registry/probe/adapters",
+      "scope": "request lifecycle + host adapters",
+      "inputs": [
+        {
+          "artifact": "design.md",
+          "version": "revision:bac0f33631d5"
+        }
+      ],
+      "outputs": [
+        "scripts/wf/decision/broker.py",
+        "scripts/wf/decision/adapters/zcode.py"
+      ],
+      "acceptance": [
+        "dedupe/idempotency/trust tests pass"
+      ],
+      "owner": "engineering-software-architect",
+      "depends_on": [
+        "T01"
+      ],
+      "write_set": [
+        "scripts/"
+      ],
+      "test_command": "python3 -m unittest tests.test_unified_decision -q",
+      "expected_evidence": [
+        "evidence/implementation-summary.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T14:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T14:10:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "controller preflight"
+        },
+        {
+          "at": "2026-11-30T14:20:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "candidate produced"
+        },
+        {
+          "at": "2026-11-30T14:28:00Z",
+          "from": "running",
+          "to": "done",
+          "reason": "implementation and tests complete; formal independent gate pending"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/implementation-summary.md",
+        "open_items": [
+          "real host UI for non-ZCode hosts"
+        ],
+        "blockers": []
+      }
+    },
+    {
+      "task_id": "T03",
+      "title": "gate and main-flow wiring",
+      "goal": "gate + controller/entry/resume/runtime wiring",
+      "scope": "fail-closed wiring",
+      "inputs": [
+        {
+          "artifact": "design.md",
+          "version": "revision:bac0f33631d5"
+        }
+      ],
+      "outputs": [
+        "scripts/workflow_run.py",
+        "scripts/workflow_ctl.py"
+      ],
+      "acceptance": [
+        "pending blocks; approved resumes"
+      ],
+      "owner": "engineering-backend-architect",
+      "depends_on": [
+        "T02"
+      ],
+      "write_set": [
+        "scripts/",
+        "runtime/"
+      ],
+      "test_command": "python3 -m unittest tests.test_decision_wiring -q",
+      "expected_evidence": [
+        "evidence/main-wiring-proof.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T14:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T14:10:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "controller preflight"
+        },
+        {
+          "at": "2026-11-30T14:20:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "candidate produced"
+        },
+        {
+          "at": "2026-11-30T14:28:00Z",
+          "from": "running",
+          "to": "done",
+          "reason": "implementation and tests complete; formal independent gate pending"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/main-wiring-proof.md",
+        "open_items": [
+          "independent gate run"
+        ],
+        "blockers": []
+      }
+    },
+    {
+      "task_id": "T04",
+      "title": "cli and verifier",
+      "goal": "decision_ctl + verify.py entry",
+      "scope": "operator entry points",
+      "inputs": [
+        {
+          "artifact": "design.md",
+          "version": "revision:bac0f33631d5"
+        }
+      ],
+      "outputs": [
+        "scripts/decision_ctl.py",
+        "scripts/verify.py"
+      ],
+      "acceptance": [
+        "CLI blocked/approved exit codes",
+        "commands parity"
+      ],
+      "owner": "engineering-backend-architect",
+      "depends_on": [
+        "T03"
+      ],
+      "write_set": [
+        "scripts/"
+      ],
+      "test_command": "python3 scripts/verify.py commands --json",
+      "expected_evidence": [
+        "evidence/main-wiring-proof.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T14:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T14:10:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "controller preflight"
+        },
+        {
+          "at": "2026-11-30T14:20:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "candidate produced"
+        },
+        {
+          "at": "2026-11-30T14:28:00Z",
+          "from": "running",
+          "to": "done",
+          "reason": "implementation and tests complete; formal independent gate pending"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/main-wiring-proof.md",
+        "open_items": [
+          "strict decision verify in CI"
+        ],
+        "blockers": []
+      }
+    },
+    {
+      "task_id": "T05",
+      "title": "evidence and regression",
+      "goal": "unit/integration/negative/regression evidence",
+      "scope": "test evidence only",
+      "inputs": [
+        {
+          "artifact": "evidence/implementation-summary.md",
+          "version": "revision:bac0f33631d5"
+        }
+      ],
+      "outputs": [
+        "tests/test_unified_decision.py",
+        "tests/test_decision_wiring.py"
+      ],
+      "acceptance": [
+        "336 tests OK",
+        "negative attacks rejected"
+      ],
+      "owner": "testing-integration",
+      "depends_on": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "write_set": [
+        "tests/"
+      ],
+      "test_command": "python3 -m unittest discover -s tests -p 'test_*.py' -q",
+      "expected_evidence": [
+        "evidence/regression-results.json"
+      ],
+      "collaboration": "serial",
+      "status": "review",
+      "status_log": [
+        {
+          "at": "2026-11-30T14:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T14:10:00Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "controller preflight"
+        },
+        {
+          "at": "2026-11-30T14:20:00Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "candidate produced"
+        },
+        {
+          "at": "2026-11-30T14:25:00Z",
+          "from": "running",
+          "to": "review",
+          "reason": "T05 evidence collected; awaiting review"
+        }
+      ]
+    }
+  ]
+}

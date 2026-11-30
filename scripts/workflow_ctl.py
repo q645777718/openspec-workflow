@@ -42,6 +42,7 @@ from wf import docker as DOCKER
 from wf import testrun as TESTRUN
 from wf.apply import apply_candidate
 from wf.provider import RoleRouter, resolve as resolve_provider
+from wf import decision as DECISION
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -294,6 +295,9 @@ def run_task(args, target: Path, change: Path, graph: dict, task: dict, run_dir:
         action, payload = run_gate_json("dispatch", target, change, task=task_id)
         if action != 0:
             raise wf.Rejected(f"dispatch gate blocked: {payload.get('lines')}")
+        DECISION.DecisionGate(change).require_clear(
+            phase="3", task_id=task_id,
+            decision_types=task.get("decision_types") or [])
         out, candidate, attempt, writes, reads = _produce(
             args, target, change, task, run_dir, router, _attempt_number(run_dir, task_id))
         return _finalize(args, target, change, graph, task, run_dir, out, candidate, attempt, writes, reads)
@@ -327,6 +331,9 @@ def run_parallel_batch(args, target: Path, change: Path, graph: dict, tasks: lis
             action, payload = run_gate_json("dispatch", target, change, task=task["task_id"])
             if action != 0:
                 raise wf.Rejected(f"dispatch gate blocked for {task['task_id']}: {payload.get('lines')}")
+            DECISION.DecisionGate(change).require_clear(
+                phase="3", task_id=task["task_id"],
+                decision_types=task.get("decision_types") or [])
 
         produced = {}
         failures = {}
@@ -450,6 +457,12 @@ def cmd_status(args) -> int:
             payload["waves"] = DAG.plan_waves(graph)
         except wf.Rejected as exc:
             payload["waves_error"] = str(exc)
+    try:
+        decision_gate = DECISION.DecisionGate(change)
+        payload["decisions"] = decision_gate.evaluate(phase=None).to_dict()
+        payload["decision_summary"] = decision_gate.summary()
+    except Exception as exc:  # noqa: BLE001 - status must never hide a broken store
+        payload["decisions_error"] = str(exc)
     run_dir = Path(args.run_dir) if args.run_dir else change / ".flow" / "run"
     if (run_dir / "audit.jsonl").exists():
         ok, problems = AUDIT.AuditLog(run_dir / "audit.jsonl").verify()
@@ -476,6 +489,7 @@ def cmd_run(args) -> int:
         return 0
     # Phases 0,1,2,4,5 are gate-driven and/or human-driven. We run the real
     # gates and report what is missing; we never fabricate approval or review.
+    DECISION.DecisionGate(change).require_clear(phase=phase)
     rc, payload = run_gate_json("start", target, change, phase=phase)
     lines = payload.get("lines", [])
     if rc != 0:
@@ -629,6 +643,17 @@ def recover_incomplete(args, target: Path, change: Path, run_dir: Path) -> list[
 
 def cmd_resume(args) -> int:
     run_dir = Path(args.run_dir) if args.run_dir else Path(args.change_dir) / ".flow" / "run"
+    change_dir = Path(args.change_dir).absolute()
+    planner = DECISION.ResumePlanner(change_dir)
+    plan = planner.plan()
+    if plan["pending"] or not plan["can_resume"]:
+        restored = planner.restore() if plan["can_resume"] else None
+        emit({"status": "BLOCKED", "reason": "pending human decisions",
+              "plan": plan, "restore": restored}, args.json,
+             ["BLOCKED: 待人工决策，未自动继续（不会自动批准）"]
+             + [f"  {p['decision_id']} {p['status']} {p['decision_type']} -> {p['action']}"
+                for p in plan["pending"]])
+        return 2
     store = RECOVERY.RunStore(run_dir)
     reusable = 0
     for path in (run_dir / "checkpoints").glob("*.json") if (run_dir / "checkpoints").exists() else []:
@@ -644,6 +669,13 @@ def cmd_resume(args) -> int:
     result["reusable_checkpoints"] = reusable
     emit(result, args.json, [f"resumed: {len(result['completed'])} task(s)"])
     return 0
+
+
+def cmd_decision(args) -> int:
+    argv = list(getattr(args, "extra") or [])
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    return subprocess.call([sys.executable, str(ROOT / "scripts" / "decision_ctl.py"), *argv])
 
 
 def main(argv=None) -> int:
@@ -718,6 +750,10 @@ def main(argv=None) -> int:
     s.add_argument("--json", action="store_true")
     provider_args(s)
     s.set_defaults(func=cmd_doctor)
+
+    s = sub.add_parser("decision", add_help=False)
+    s.add_argument("extra", nargs=argparse.REMAINDER)
+    s.set_defaults(func=cmd_decision)
 
     s = sub.add_parser("gate")
     s.add_argument("--target", required=True)

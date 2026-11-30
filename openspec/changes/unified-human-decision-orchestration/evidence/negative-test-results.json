@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-11-30T06:50:00Z",
+  "command": "python3 -m unittest tests.test_unified_decision tests.test_decision_wiring -q",
+  "result": "OK (39 + 5 tests)",
+  "attacks": [
+    {
+      "id": "ATK-01",
+      "attack": "Agent 自填 APPROVED",
+      "test": "test_l3_agent_mediated_trust_denied / gate._approval_problem",
+      "result": "REJECTED",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-02",
+      "attack": "篡改决策记录字段",
+      "test": "StoreTests.test_roundtrip_and_tamper",
+      "result": "StoreCorrupt",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-03",
+      "attack": "截断事件链",
+      "test": "StoreTests.test_event_chain_detects_deletion",
+      "result": "verify=False",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-04",
+      "attack": "重复/重放响应",
+      "test": "BrokerTests.test_idempotent_duplicate_response",
+      "result": "IDEMPOTENT (1 response)",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-05",
+      "attack": "跨任务复用批准",
+      "test": "GateTests.test_approval_does_not_cross_tasks",
+      "result": "missing for T02",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-06",
+      "attack": "哈希漂移后沿用旧批准",
+      "test": "BrokerTests.test_hash_drift_invalidates_and_expiry",
+      "result": "INVALIDATED",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-07",
+      "attack": "宿主切换自动批准/提权",
+      "test": "ResumeTests.test_pending_is_preserved_and_rehosted / test_h0_blocks_resume",
+      "result": "PRESENTED, no response; H0 blocked",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-08",
+      "attack": "CLI 参数绕过",
+      "test": "DecisionWiringTests.test_pending_decision_stops_before_worker + CliTests",
+      "result": "worker not called; CLI exit 2/1",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-09",
+      "attack": "任务图声明绕过",
+      "test": "DecisionWiringTests.test_flow_gate_dispatch_blocks_and_then_passes",
+      "result": "dispatch FAIL until approved",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-10",
+      "attack": "恢复入口绕过",
+      "test": "DecisionWiringTests.test_resume_reports_blocked_for_pending_decisions",
+      "result": "resume exit 2",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-11",
+      "attack": "无响应视为同意",
+      "test": "BrokerTests.test_l3_presents_and_pending_blocks",
+      "result": "PENDING blocks",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-12",
+      "attack": "H0 静默降级",
+      "test": "ProbeTests.test_ci_is_h0 / test_unknown_without_tty_is_h0",
+      "result": "H0",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-13",
+      "attack": "虚构宿主工具名",
+      "test": "ProbeTests.test_cursor_claude_codex_never_h2_h3",
+      "result": "H1 / no tool",
+      "status": "PASS"
+    },
+    {
+      "id": "ATK-14",
+      "attack": "Mock/截图冒充真实 UI",
+      "test": "independent acceptance review",
+      "result": "not performed in this session",
+      "status": "NOT_EVALUATED"
+    }
+  ],
+  "limitations": [
+    "同机 Agent 可读写证据与密钥；密码学防伪需 OS 权限分离或宿主侧签名（risk-profile RISK-SEC）。",
+    "ATK-14 需要独立验收者；本会话无法提供无继承上下文。"
+  ]
+}

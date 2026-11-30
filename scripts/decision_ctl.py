@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Unified human-decision CLI.
+
+This is the host-neutral entry point.  Host agents (ZCode, Cursor, Claude Code,
+Codex, Cline, ...) present the envelope with their native mechanism and then
+record the real user's answer here.  The workflow gate reads the same store.
+
+Exit codes: 0 ok / approved; 1 rejected/invalid; 2 pending / blocked / not
+evaluated (never treat as success).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRIPTS))
+
+from wf import errors as ERR  # noqa: E402
+from wf.decision import (  # noqa: E402
+    DecisionBroker, DecisionGate, DecisionPolicy, HostAdapterRegistry,
+    default_registry, load_config, open_policy, open_store, probe, resume_plan,
+    store_root, write_config,
+)
+from wf.decision import handoff as HANDOFF  # noqa: E402
+from wf.decision.model import TrustLevel, new_id  # noqa: E402
+from wf.decision.resume import ResumePlanner  # noqa: E402
+
+SOURCE_TO_TRUST = {
+    "native-tool": TrustLevel.HOST_NATIVE.value,
+    "host-bridge": TrustLevel.HOST_NATIVE.value,
+    "host-mediated": TrustLevel.HOST_MEDIATED.value,
+    "terminal": TrustLevel.TERMINAL.value,
+    "agent-mediated": TrustLevel.AGENT.value,
+}
+
+
+def emit(payload, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+    else:
+        print(payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+def _ctx(values) -> dict:
+    out = {}
+    for item in values or []:
+        if "=" in item:
+            key, value = item.split("=", 1)
+            low = value.strip().lower()
+            out[key.strip()] = low in ("1", "true", "yes", "y")
+        else:
+            out[item.strip()] = True
+    return out
+
+
+def _options(values) -> list[dict]:
+    out = []
+    for item in values or []:
+        if item.startswith("{"):
+            out.append(json.loads(item))
+            continue
+        parts = item.split(":", 2)
+        row = {"option_id": parts[0], "label": parts[1] if len(parts) > 1 else parts[0]}
+        if len(parts) > 2:
+            row["description"] = parts[2]
+        out.append(row)
+    return out
+
+
+def _broker(args, change: Path):
+    config = load_config(change)
+    store = open_store(change, config)
+    policy = open_policy(config)
+    registry = default_registry()
+    host = getattr(args, "host", None) or probe().host
+    adapter = registry.route(host)
+    broker = DecisionBroker(store, policy, adapter,
+                            run_id=getattr(args, "run_id", None) or f"run-{uuid.uuid4().hex[:12]}",
+                            change_id=change.name, host=host)
+    return broker, config, store, policy, registry
+
+
+# --------------------------------------------------------------------- commands
+def cmd_probe(args) -> int:
+    registry = default_registry()
+    detected = probe().to_dict()
+    payload = {"detected": detected, "adapters": registry.matrix()}
+    emit(payload, args.json)
+    return 0
+
+
+def cmd_matrix(args) -> int:
+    policy = DecisionPolicy()
+    emit({"types": policy.describe(),
+          "phase_requirements": policy.phase_requirements,
+          "trust": policy.trust}, args.json)
+    return 0
+
+
+def cmd_init(args) -> int:
+    change = Path(args.change_dir).absolute()
+    if not change.is_dir():
+        print(f"change dir not found: {change}", file=sys.stderr)
+        return 1
+    applicable: dict[str, list[str]] = {}
+    for item in args.applicable or []:
+        phase, _, name = item.partition(":")
+        if not name:
+            phase, name = "3", phase
+        applicable.setdefault(phase, []).append(name)
+    config = write_config(change, enabled=not args.disable,
+                          phase_requirements_mode=("all" if args.all_phase else "declared"),
+                          applicable_types=applicable, host=args.host)
+    store = open_store(change, config)
+    payload = {"status": "OK", "config": config, "store": store.summary()}
+    emit(payload, args.json)
+    return 0
+
+
+def cmd_request(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, config, store, policy, _ = _broker(args, change)
+    spec = {
+        "decision_type": args.type,
+        "phase": args.phase,
+        "task_id": args.task or "",
+        "expert_role": args.expert or "",
+        "title": args.title or "",
+        "question": args.question,
+        "options": _options(args.option),
+        "recommended_option": args.recommended or "",
+        "recommendation_reason": args.reason or "",
+        "tradeoffs": args.tradeoff or [],
+        "risks": args.risk or [],
+        "evidence_refs": args.evidence or [],
+        "affected_tasks": args.affected_task or [],
+        "input_hash": args.input_hash or "",
+        "gate_hash": args.gate_hash or "",
+        "depends_on": args.depends_on or [],
+        "expires_in_seconds": args.expires,
+    }
+    try:
+        result = broker.submit(spec, context=_ctx(args.context))
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit(result, args.json)
+    return 0 if result["status"] in ("AUTO", "PRESENTED", "DEDUPED",
+                                     "DEDUPED_APPROVED") else 2
+
+
+def cmd_respond(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, config, store, policy, _ = _broker(args, change)
+    if args.source in ("native-tool", "host-bridge") and not args.host_session:
+        emit({"status": "REJECTED",
+              "error": "host-sourced response requires --host-session"}, args.json)
+        return 1
+    trust = SOURCE_TO_TRUST[args.source]
+    capability = probe().level
+    attestation = {
+        "trust": trust,
+        "channel": args.source,
+        "adapter": args.adapter or probe().host,
+        "host_session": args.host_session or "",
+        "capability": capability,
+        "degraded": bool(trust != TrustLevel.HOST_NATIVE.value
+                         and capability in ("H0", "H1")),
+        "local_user": os.environ.get("USER") or os.environ.get("USERNAME") or "",
+    }
+    try:
+        result = broker.respond(
+            args.decision, action=args.action, responder=args.responder,
+            source=args.source, option_id=args.option or "", comment=args.comment or "",
+            reason=args.reason or "", challenge=args.challenge or "",
+            identity_verified=bool(args.identity_verified), attestation=attestation)
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit(result, args.json)
+    return 0 if result["status"] in ("APPROVED", "IDEMPOTENT") else (
+        2 if result["status"] == "COMMENTED" else 1)
+
+
+def cmd_status(args) -> int:
+    change = Path(args.change_dir).absolute()
+    gate = DecisionGate(change)
+    verdict = gate.evaluate(phase=args.phase, task_id=args.task)
+    payload = {
+        "change_id": change.name,
+        "gate": verdict.to_dict(),
+        "summary": gate.summary(),
+        "pending": [r.to_dict() for r in gate.store.find(change_id=change.name)
+                    if r.is_unresolved()],
+    }
+    emit(payload, args.json)
+    if not verdict.ok:
+        return 2
+    return 0
+
+
+def cmd_list(args) -> int:
+    change = Path(args.change_dir).absolute()
+    store = open_store(change, load_config(change))
+    rows = [r.to_dict() for r in store.find(change_id=change.name)]
+    if args.status:
+        rows = [r for r in rows if r["status"] == args.status]
+    emit({"change_id": change.name, "control": "workpad", "decisions": rows}, args.json)
+    return 0
+
+
+def cmd_verify(args) -> int:
+    change = Path(args.change_dir).absolute()
+    store = open_store(change, load_config(change))
+    ok, problems = store.verify()
+    emit({"verified": ok, "problems": problems, "store": store.summary()}, args.json)
+    return 0 if ok else 1
+
+
+def cmd_expire(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, _, _, _, _ = _broker(args, change)
+    expired = broker.expire_due()
+    emit({"status": "OK", "expired": expired}, args.json)
+    return 0
+
+
+def cmd_invalidate(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, _, _, _, _ = _broker(args, change)
+    try:
+        record = broker.invalidate(args.decision, args.reason or "manual invalidation")
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit({"status": record["status"], "decision": record}, args.json)
+    return 0
+
+
+def cmd_cancel(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, _, _, _, _ = _broker(args, change)
+    try:
+        record = broker.cancel(args.decision, args.reason or "cancelled")
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit({"status": record["status"], "decision": record}, args.json)
+    return 0
+
+
+def cmd_merge(args) -> int:
+    change = Path(args.change_dir).absolute()
+    broker, _, _, _, _ = _broker(args, change)
+    try:
+        record = broker.merge(args.parent, args.child)
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit({"status": "MERGED", "parent": record}, args.json)
+    return 0
+
+
+def cmd_resume_check(args) -> int:
+    change = Path(args.change_dir).absolute()
+    planner = ResumePlanner(change, current_host=args.host)
+    plan = planner.plan()
+    payload = {"plan": plan}
+    if args.restore:
+        payload["restore"] = planner.restore(args.host)
+    emit(payload, args.json)
+    return 0 if plan["can_resume"] else 2
+
+
+def cmd_handoff(args) -> int:
+    change = Path(args.change_dir).absolute()
+    rows = HANDOFF.collect(change, phase=args.phase, task_id=args.task)
+    emit({"decisions": rows, "text": HANDOFF.as_text(rows)}, args.json)
+    return 0
+
+
+def cmd_selfcheck(args) -> int:
+    """Recompute policy + store + adapters and report NOT_EVALUATED honestly."""
+    change = Path(args.change_dir).absolute()
+    gate = DecisionGate(change)
+    store = gate.store
+    ok, problems = store.verify()
+    matrix = DecisionPolicy()
+    payload = {
+        "store_verified": ok,
+        "problems": problems,
+        "mode": gate.mode,
+        "policy_types": len(matrix.types),
+        "phase_requirements": matrix.phase_requirements,
+        "capability": probe().to_dict(),
+        "adapters": default_registry().hosts(),
+    }
+    emit(payload, args.json)
+    return 0 if ok else 1
+
+
+# ----------------------------------------------------------------------- parser
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def add(name, func):
+        sp = sub.add_parser(name)
+        sp.set_defaults(func=func)
+        return sp
+
+    sp = add("probe", cmd_probe); sp.add_argument("--host"); sp.add_argument("--json", action="store_true")
+    sp = add("matrix", cmd_matrix); sp.add_argument("--json", action="store_true")
+    sp = add("init", cmd_init)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--host")
+    sp.add_argument("--disable", action="store_true")
+    sp.add_argument("--all-phase", action="store_true",
+                    help="enforce every matrix phase requirement (verification mode)")
+    sp.add_argument("--applicable", action="append",
+                    help="PHASE:TYPE or TYPE (default phase 3) declared applicable")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("request", cmd_request)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--type", required=True)
+    sp.add_argument("--question", required=True)
+    sp.add_argument("--title")
+    sp.add_argument("--phase", default="3")
+    sp.add_argument("--task", default="")
+    sp.add_argument("--expert", default="")
+    sp.add_argument("--option", action="append")
+    sp.add_argument("--recommended")
+    sp.add_argument("--reason")
+    sp.add_argument("--tradeoff", action="append")
+    sp.add_argument("--risk", action="append")
+    sp.add_argument("--evidence", action="append")
+    sp.add_argument("--affected-task", action="append")
+    sp.add_argument("--input-hash", default="")
+    sp.add_argument("--gate-hash", default="")
+    sp.add_argument("--depends-on", action="append")
+    sp.add_argument("--context", action="append")
+    sp.add_argument("--expires", type=int)
+    sp.add_argument("--run-id")
+    sp.add_argument("--host")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("respond", cmd_respond)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--decision", required=True)
+    sp.add_argument("--action", required=True,
+                    choices=["accept", "choose", "reject", "research", "comment"])
+    sp.add_argument("--option")
+    sp.add_argument("--responder", required=True)
+    sp.add_argument("--source", required=True,
+                    choices=["native-tool", "host-bridge", "host-mediated", "terminal",
+                             "agent-mediated"])
+    sp.add_argument("--adapter")
+    sp.add_argument("--host-session")
+    sp.add_argument("--challenge")
+    sp.add_argument("--comment")
+    sp.add_argument("--reason")
+    sp.add_argument("--identity-verified", action="store_true")
+    sp.add_argument("--run-id")
+    sp.add_argument("--host")
+    sp.add_argument("--json", action="store_true")
+
+    for name, func in (("status", cmd_status), ("list", cmd_list), ("verify", cmd_verify),
+                       ("expire", cmd_expire), ("selfcheck", cmd_selfcheck)):
+        sp = add(name, func)
+        sp.add_argument("--change-dir", required=True)
+        sp.add_argument("--json", action="store_true")
+        if name == "status":
+            sp.add_argument("--phase")
+            sp.add_argument("--task")
+        if name == "list":
+            sp.add_argument("--status")
+
+    sp = add("invalidate", cmd_invalidate)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--decision", required=True)
+    sp.add_argument("--reason")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("cancel", cmd_cancel)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--decision", required=True)
+    sp.add_argument("--reason")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("merge", cmd_merge)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--parent", required=True)
+    sp.add_argument("--child", action="append", required=True)
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("resume-check", cmd_resume_check)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--host")
+    sp.add_argument("--restore", action="store_true")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("handoff", cmd_handoff)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--phase")
+    sp.add_argument("--task")
+    sp.add_argument("--json", action="store_true")
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except ERR.Blocked as exc:
+        print(f"BLOCKED: {exc}", file=sys.stderr)
+        return 2
+    except ERR.Rejected as exc:
+        print(f"REJECTED: {exc}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"NOT_EVALUATED: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

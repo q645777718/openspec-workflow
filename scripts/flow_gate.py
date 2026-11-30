@@ -290,6 +290,11 @@ def cmd_start(args):
         res.add(False, err)
     else:
         res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
+    decision_ok, decision = _decision_check(change_dir, args.phase)
+    if not decision_ok:
+        res.add(False, "人工决策门禁: " + _decision_reason(decision))
+    else:
+        res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     if res.status == C.PASS:
         write_json(os.path.join(flow_dir(change_dir), "route.json"), route)
         res.note(f"route -> {os.path.join(change_dir, FLOW_DIR, 'route.json')}")
@@ -323,6 +328,11 @@ def cmd_phase(args):
                     res.add(False, f"任务图 preflight: {line.strip('  ✗')}")
         else:
             res.note("任务图 preflight PASS（DAG/写集/状态链）")
+    decision_ok, decision = _decision_check(change_dir, args.phase)
+    if not decision_ok:
+        res.add(False, "人工决策门禁: " + _decision_reason(decision))
+    else:
+        res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     return emit(res, args.json)
 
 
@@ -331,6 +341,31 @@ def _graph_and_workpad(change_dir):
     if not os.path.isfile(graph_path):
         return None, None, "缺 task-graph.json"
     return C.load_json(graph_path), os.path.join(change_dir, "workpad.md"), None
+
+
+def _decision_reason(verdict):
+    parts = []
+    if verdict.get("missing"):
+        parts.append("缺：" + ", ".join(verdict["missing"]))
+    for row in verdict.get("pending") or []:
+        parts.append(f"待：{row.get('decision_id')} {row.get('decision_type')}")
+    for row in verdict.get("invalid") or []:
+        parts.append(f"无效：{row.get('decision_id')} {row.get('reason')}")
+    if not parts:
+        parts.append("; ".join(verdict.get("notes") or ["blocked"]))
+    return "；".join(parts)
+
+
+def _decision_check(change_dir, phase, task_id=None, decision_types=None):
+    """Fail closed when a required human decision is missing."""
+    try:
+        from wf.decision import DecisionGate
+        gate = DecisionGate(change_dir)
+        verdict = gate.evaluate(phase=phase, task_id=task_id,
+                                decision_types=decision_types or [])
+        return verdict.ok, verdict.to_dict()
+    except Exception as exc:  # noqa: BLE001 - a broken store must not pass
+        return False, {"mode": "error", "notes": [f"decision gate error: {exc}"]}
 
 
 def _find_task(graph, task_id):
@@ -371,6 +406,12 @@ def cmd_dispatch(args):
     if (graph.get("collaboration") or {}).get("mode") == "isolated_parallel" \
             and not task.get("worktree"):
         res.add(False, f"{args.task} 隔离并行缺 worktree")
+    decision_ok, decision = _decision_check(change_dir, "3", args.task,
+                                             task.get("decision_types") or [])
+    if not decision_ok:
+        res.add(False, "人工决策门禁: " + _decision_reason(decision))
+    else:
+        res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     if res.status == C.PASS:
         payload = {"task_id": args.task, "owner": task.get("owner"),
                    "mode": (graph.get("collaboration") or {}).get("mode"),
@@ -402,6 +443,10 @@ def cmd_task_done(args):
         for line in tres.lines:
             if line.strip().startswith("✗"):
                 res.add(False, f"完成态: {line.strip('  ✗')}")
+    decision_ok, decision = _decision_check(change_dir, "3", args.task,
+                                             task.get("decision_types") or [])
+    if not decision_ok:
+        res.add(False, "人工决策门禁: " + _decision_reason(decision))
     if res.status == C.PASS:
         write_json(os.path.join(flow_dir(change_dir), f"task-done-{args.task}.json"),
                    {"task_id": args.task, "status": "PASS", "generated_at": now()})
@@ -491,6 +536,9 @@ def cmd_done(args):
             res.add(False, "任务图汇合/测试门禁 FAIL")
         elif merge_rc == 2:
             res.ne("任务图汇合/测试门禁 NOT EVALUATED（未完成/测试未执行）")
+    decision_ok, decision = _decision_check(change_dir, "5")
+    if not decision_ok:
+        res.add(False, "人工决策门禁: " + _decision_reason(decision))
     return emit(res, args.json)
 
 

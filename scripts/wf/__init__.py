@@ -5,6 +5,6 @@ execution-plane mechanics (policy, sandbox, DAG, cost, audit, recovery). It is
 imported by scripts/workflow_run.py and scripts/workflow_ctl.py.
 """
 
-from .errors import Blocked, NotEvaluated, Rejected, WorkflowError
+from .errors import ApprovalRequired, Blocked, NotEvaluated, Rejected, WorkflowError
 
-__all__ = ["Blocked", "NotEvaluated", "Rejected", "WorkflowError"]
+__all__ = ["ApprovalRequired", "Blocked", "NotEvaluated", "Rejected", "WorkflowError"]

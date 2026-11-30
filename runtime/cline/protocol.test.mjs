@@ -50,6 +50,7 @@ test('response envelope defaults to NOT_EVALUATED', () => {
   assert.equal(response.version, 1);
   assert.equal(response.status, STATUS.NOT_EVALUATED);
   assert.deepEqual(response.edits, {});
+  assert.deepEqual(response.decisionRequests, []);
 });
 
 test('byteLength counts UTF-8 bytes', () => {

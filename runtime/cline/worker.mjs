@@ -9,7 +9,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   assert, assertRelativePath, byteLength, makeResponse, MAX_FILE, MAX_REQUEST,
-  STATUS, validateRequest,
+  STATUS, validateDecisionRequests, validateRequest,
 } from './protocol.mjs';
 
 const API_KEY_ENV = 'OPENSPEC_MODEL_API_KEY';
@@ -37,6 +37,7 @@ export async function execute(request, adapter, emit = () => {}) {
 
   const events = [];
   const edits = new Map();
+  const decisionRequests = [];
   let calls = 0;
   let exceeded = false;
   let denied = false;
@@ -109,6 +110,37 @@ export async function execute(request, adapter, emit = () => {}) {
         record({ type: 'edit', path, bytes: byteLength(content) });
         return { path, staged: true };
       }),
+    tool('request_decision',
+      'Ask the human to make a decision the agent is not authorized to make alone. '
+      + 'Use this instead of guessing; the controller pauses the task until a real user answers.',
+      object({
+        decision_type: { type: 'string', description: 'matrix decision type, e.g. budget_increase' },
+        title: { type: 'string' },
+        question: { type: 'string' },
+        options: { type: 'array', items: { type: 'string' } },
+        recommended_option: { type: 'string' },
+        recommendation_reason: { type: 'string' },
+        context: { type: 'object' },
+      }, ['decision_type', 'title', 'question']),
+      ({ decision_type, title, question, options, recommended_option, recommendation_reason, context }) => {
+        const labels = Array.isArray(options) ? options.map(String) : [];
+        const opts = labels.map((label, i) => ({ option_id: `opt${i + 1}`, label }));
+        let rec = typeof recommended_option === 'string' ? recommended_option : '';
+        const idx = labels.indexOf(rec);
+        if (idx >= 0) rec = `opt${idx + 1}`;
+        if (decisionRequests.length >= 10) throw new Error('too many decision requests');
+        decisionRequests.push({
+          decision_type: String(decision_type),
+          title: String(title),
+          question: String(question),
+          options: opts,
+          recommended_option: rec,
+          recommendation_reason: typeof recommendation_reason === 'string' ? recommendation_reason : '',
+          context: context && typeof context === 'object' && !Array.isArray(context) ? context : {},
+        });
+        record({ type: 'decision-request', decision_type: String(decision_type) });
+        return { queued: true, note: 'Stop after requesting a decision; the controller will pause.' };
+      }),
   ];
 
   const apiKey = process.env[API_KEY_ENV];
@@ -120,7 +152,9 @@ export async function execute(request, adapter, emit = () => {}) {
     systemPrompt: request.systemPrompt ||
       'You are a task-scoped coding agent. Only the supplied virtual tools are authorized. '
       + 'The task contract and artifacts are already embedded in the prompt; do not read them with tools. '
-      + 'Never claim tests or gates passed; submit candidate edits with write_candidate and then stop.',
+      + 'Never claim tests or gates passed; submit candidate edits with write_candidate and then stop. '
+      + 'When a decision requires the user (scope, budget, irreversible risk, acceptance change), '
+      + 'call request_decision instead of guessing.',
     tools,
     maxIterations: limits.iterations || 12,
     modelOptions: request.modelOptions || {},
@@ -219,6 +253,10 @@ export async function execute(request, adapter, emit = () => {}) {
   } else if (timedOut) {
     status = STATUS.REJECTED;
     reason = 'worker timeout';
+  } else if (decisionRequests.length > 0) {
+    validateDecisionRequests(decisionRequests);
+    status = STATUS.DECISION_REQUIRED;
+    reason = 'human decision required';
   } else if (!result) {
     status = STATUS.NOT_EVALUATED;
     reason = 'agent run failed before producing a result';
@@ -255,6 +293,7 @@ export async function execute(request, adapter, emit = () => {}) {
     status,
     reason,
     edits: status === STATUS.CANDIDATE ? Object.fromEntries(edits) : {},
+    decisionRequests: status === STATUS.DECISION_REQUIRED ? decisionRequests : [],
     text: typeof result?.outputText === 'string' ? result.outputText.slice(0, MAX_TEXT) : '',
     usage: { ...usage, usageEvents, toolCalls: calls },
     events,

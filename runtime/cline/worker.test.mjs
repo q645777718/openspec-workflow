@@ -153,6 +153,23 @@ test('SESSION_RESUME without messages is rejected', async () => {
   }), fakeAdapter(async () => ({}))));
 });
 
+test('request_decision produces DECISION_REQUIRED and suppresses edits', async () => {
+  const result = await execute(request(), fakeAdapter(async (options, emit) => {
+    usage(emit);
+    await invoke(options, 'write_candidate', { path: 'src/a.py', content: 'new' });
+    await invoke(options, 'request_decision', {
+      decision_type: 'budget_increase', title: '预算', question: '是否提高预算？',
+      options: ['同意', '拒绝'], recommended_option: '同意',
+    });
+    return completed(options);
+  }));
+  assert.equal(result.status, 'DECISION_REQUIRED');
+  assert.deepEqual(result.edits, {});
+  assert.equal(result.decisionRequests.length, 1);
+  assert.equal(result.decisionRequests[0].decision_type, 'budget_increase');
+  assert.equal(result.decisionRequests[0].recommended_option, 'opt1');
+});
+
 test('captureSession=false does not return a session snapshot', async () => {
   const result = await execute(request({
     context: { strategy: 'ARTIFACT_ONLY', captureSession: false },

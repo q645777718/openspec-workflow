@@ -118,6 +118,7 @@ ADVISORY_CHECKS = frozenset({
     "implement-trace",
     "selection-order",
     "fault-derivation",
+    "decision",
 })
 
 
@@ -156,6 +157,7 @@ OPENSPEC_SEGMENT = frozenset({
     # 活动态仍以原名归业务段（证据类判据不能被挤出「业务门禁通过」）。
     "closed-loop-wiring", "refactor-log-wiring", "human-brief-wiring",
     "constituent-depth-wiring", "business-landing-wiring", "standards",
+    "decision",
 })
 BUSINESS_SEGMENT = frozenset({
     "workpad", "reports", "scope", "architecture", "guard", "metrics",
@@ -2326,6 +2328,59 @@ def check_metrics(root, cfg, report):
     report.add("metrics", PASS, lines)
 
 
+def check_decisions(root, cfg, report):
+    """决策门禁接线：矩阵 / 宿主能力 / 活动 change 决策证据（advisory）。
+
+    语义务必如实：本检查只核**形状与仓库接线**，不评估真实弹窗是否发生。
+    真实宿主 UI 证据必须另附；缺证据的宿主记为 NOT_EVALUATED，不得用本检查冒充。
+    """
+    problems, lines = [], []
+    try:
+        scripts = os.path.join(root, "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        from wf.decision import DecisionPolicy, default_registry, open_store, load_config
+        policy = DecisionPolicy()
+        lines.append(f"decision matrix: {len(policy.types)} types, "
+                     f"{len(policy.phase_requirements)} phases")
+        if len(policy.types) < 19:
+            problems.append(f"矩阵类型 {len(policy.types)} < 19")
+        registry = default_registry()
+        caps = {row["host"]: row for row in registry.probe_all()}
+        for host in ("zcode", "cursor", "claude-code", "codex", "cline"):
+            if host not in caps:
+                problems.append(f"缺 P0 适配器：{host}")
+        if caps.get("zcode", {}).get("level") != "H3":
+            problems.append("ZCode 未判为 H3（结构化提问）")
+        for host in ("cursor", "claude-code", "codex"):
+            if caps.get(host, {}).get("level") in ("H2", "H3"):
+                problems.append(f"{host} 被声称 H2/H3 但无原生工具证据")
+        for change in change_dirs(root):
+            if not os.path.isdir(change):
+                continue
+            name = os.path.basename(change)
+            config = load_config(change)
+            if config is None:
+                lines.append(f"{name}: decision gate unconfigured（未启用，显式记录）")
+                continue
+            store = open_store(change, config)
+            ok, store_problems = store.verify()
+            unresolved = [r for r in store.find(change_id=name) if r.is_unresolved()]
+            lines.append(f"{name}: store_verified={ok} unresolved={len(unresolved)}"
+                         f" mode={config.get('phase_requirements_mode')}")
+            for item in store_problems:
+                problems.append(f"{name}: {item}")
+            for row in unresolved:
+                lines.append(f"ADVISORY: {name}: 待人工决策 {row.decision_id} "
+                             f"{row.decision_type} ({row.decision_level})")
+    except Exception as exc:  # noqa: BLE001 - missing subsystem is not a silent pass
+        report.add("decision", SKIP, [f"decision subsystem unavailable: {exc}"])
+        return
+    if problems:
+        lines = problems + lines
+    report.add("decision", _advisory_status("decision", problems), lines)
+
+
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
                "skill-count", "closed-loop", "refactor-log", "human-brief", "constituent-depth",
                "business-landing", "pinned-skills",
@@ -2339,6 +2394,7 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "implement-trace",
                "selection-order",
                "fault-derivation",
+               "decision",
                "record-skills", "selftest"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
@@ -5686,6 +5742,7 @@ ALL_CHECKS = (
     ("implement-trace", check_implement_trace),
     ("selection-order", check_selection_order),
     ("fault-derivation", check_fault_derivation),
+    ("decision", check_decisions),
     ("guard", check_guard),
     ("metrics", check_metrics),
     ("commands", check_commands),

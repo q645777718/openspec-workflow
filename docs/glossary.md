@@ -589,3 +589,35 @@ _Avoid_: 把正式实现当 Spike、无结论的探索笔记
 **阶段产物存在性（presence）**:
 按变更清单 status 要求澄清工作纸 / 假设台账 / 选型矩阵 / 覆盖矩阵等阶段产物必须存在的校验；缺文件即失败；选型与覆盖可用显式 N/A 标记且含非空理由的文件替代。
 _Avoid_: 用 SKIP 冒充不适用；用裸 N/A 空文件；把缺失当成可选
+
+
+## 统一人工决策
+
+**决策请求（decision request）**:
+一条人类必须回答的决策记录；至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / input_hash / gate_hash / status`。
+推荐的回答**不是**结果；只有真实响应写入后才可能变成 `APPROVED`。
+_Avoid_: 弹窗文案、聊天里的一问一答、只存 prompt 不存记录
+
+**决策等级（L1 / L2 / L3）**:
+`L1` 专家可自主（普通实现细节）；`L2` 命中风险/冲突/授权条件时人工；`L3` 强制人工、不得绕过。矩阵的唯一数据落点 = `templates/decision-matrix.json`。
+_Avoid_: 用「重要/一般」代替等级、把 L3 降级成 L2
+
+**宿主能力等级（H0–H3）**:
+`H3` 原生结构化弹窗、`H2` 原生交互提问、`H1` 结构化聊天或终端确认、`H0` 无可靠人工通道。优先最高等级；H0 阻塞；降级须显式记录。
+_Avoid_: 把 CLI 文本/JSON 冒充弹窗、假设所有宿主 API 相同、虚构工具名
+
+**交互信封（interaction envelope）**:
+宿主适配器写给宿主模型/桥的结构化事件（`.decisions/inbox/<id>.request.json`），含请求、选项、challenge、原生工具名与回复协议；宿主据此执行原生交互，控制器据响应文件校验并恢复。
+_Avoid_: 把信封当审批结果、跳过 challenge 校验
+
+**决策门禁（decision gate）**:
+在阶段/任务/恢复入口检查「所需决策是否有有效批准」的程序化门禁；缺批准、批准过期、输入/门禁哈希漂移、信任不足或适配器不一致 ⇒ 一律阻塞。即使宿主 Agent 未执行交互，门禁也不会放行。
+_Avoid_: 用自然语言提示代替程序化门禁、只在独立模块实现而不接线
+
+**决策证据存储（decision evidence store）**:
+`<change>/.decisions/` 下的签名（可选 HMAC）+ 哈希链证据：每请求一份记录、追加式事件日志与锚定计数；篡改/截断/替换可被 `decision_ctl verify` 检出。
+_Avoid_: 只存 JSON 字段、无哈希链、把 evidence 目录当状态源
+
+**决策去重 / 合并 / 失效**:
+同 change/phase/task/type/question + 哈希的请求去重；相关请求可合并并把子项指向父项；输入或门禁哈希变化使旧批准 `INVALIDATED`；重复响应以 nonce 幂等。
+_Avoid_: 重复弹窗、重复记账、旧审批跨任务复用

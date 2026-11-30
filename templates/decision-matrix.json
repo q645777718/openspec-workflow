@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "kind": "decision-matrix",
+  "description": "人工决策触发点矩阵：决定某类决策在各阶段/专家下是 L1 自主、L2 条件人工还是 L3 强制人工。",
+  "levels": {
+    "L1": "专家可自主决策，不打断用户",
+    "L2": "命中升级条件时必须人工决策",
+    "L3": "强制人工决策，不得绕过"
+  },
+  "default_level": "L1",
+  "escalation_keys": [
+    "scope_change", "acceptance_change", "irreversible", "security",
+    "data_loss", "cross_capability", "cost_over_budget", "privilege",
+    "production", "conflict", "risk_high"
+  ],
+  "trust": {
+    "L2_allowed": ["host-native", "host-mediated", "terminal", "agent-mediated"],
+    "L3_allowed": ["host-native", "host-mediated", "terminal"],
+    "L3_identity_override": true,
+    "require_hash_binding": ["L3"],
+    "require_adapter_match": ["L2", "L3"]
+  },
+  "timeouts": {
+    "default_seconds": 3600,
+    "L3_seconds": 7200
+  },
+  "phase_requirements": {
+    "0": ["requirement_scope", "acceptance_criteria_change", "risk_acceptance"],
+    "1": ["technology_route", "data_consistency_risk", "acceptance_criteria_change"],
+    "2": ["acceptance_criteria_change", "sdd_engineering_decision"],
+    "3": ["privilege_escalation", "budget_increase", "rollback_or_rerun"],
+    "4": [],
+    "5": ["release_irreversible", "rollback_or_rerun"]
+  },
+  "types": {
+    "implementation_detail": {
+      "title": "普通代码实现细节",
+      "default_level": "L1",
+      "phases": ["3", "4"],
+      "owners": ["engineering-frontend-developer", "engineering-backend-architect"],
+      "escalate_if": ["irreversible", "security", "data_loss"],
+      "why_human": "",
+      "evidence": ["源码 diff", "测试证据"]
+    },
+    "requirement_ambiguity": {
+      "title": "需求意图歧义或冲突",
+      "default_level": "L2",
+      "phases": ["0", "1"],
+      "owners": ["product-manager", "engineering-software-architect"],
+      "escalate_if": ["conflict", "scope_change", "acceptance_change"],
+      "why_human": "专家无法从代码/文档确认用户真实意图；猜测会把错误对象实现到底。",
+      "evidence": ["clarify.md §0″ 意图卡", "requirement-trace.md"]
+    },
+    "requirement_scope": {
+      "title": "业务边界与需求范围确认",
+      "default_level": "L3",
+      "phases": ["0"],
+      "owners": ["product-manager"],
+      "escalate_if": ["scope_change", "cross_capability"],
+      "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。",
+      "evidence": ["proposal.md 范围表", "requirements-decomposition.md"]
+    },
+    "acceptance_criteria_change": {
+      "title": "核心验收标准确认或变更",
+      "default_level": "L3",
+      "phases": ["0", "1", "2"],
+      "owners": ["product-manager", "testing-acceptance-author", "project-manager-senior"],
+      "escalate_if": ["acceptance_change", "risk_high"],
+      "why_human": "验收标准变更会改变全部下游门禁的判定基准。",
+      "evidence": ["acceptance-samples.md", "specs/*/spec.md Validation Matrix"]
+    },
+    "architecture_selection": {
+      "title": "架构调研与重大架构选型",
+      "default_level": "L2",
+      "phases": ["1"],
+      "owners": ["engineering-software-architect"],
+      "escalate_if": ["irreversible", "cost_over_budget", "cross_capability"],
+      "why_human": "选型依赖成本、团队约束与长期维护取舍，专家不能替用户承担。",
+      "evidence": ["selection-matrix.md", "architecture.md", "architecture-fitness.md"]
+    },
+    "technology_route": {
+      "title": "核心中间件与技术路线选择",
+      "default_level": "L3",
+      "phases": ["1"],
+      "owners": ["engineering-software-architect"],
+      "escalate_if": ["irreversible", "security", "cost_over_budget"],
+      "why_human": "技术路线一旦落地，迁移成本与锁定风险由用户承担。",
+      "evidence": ["selection-matrix.md", "ADR"]
+    },
+    "design_tradeoff": {
+      "title": "详细设计中的重大取舍",
+      "default_level": "L2",
+      "phases": ["1"],
+      "owners": ["engineering-software-architect"],
+      "escalate_if": ["irreversible", "data_loss", "risk_high"],
+      "why_human": "取舍影响可测试性、演进成本与失败模式，需用户确认可接受。",
+      "evidence": ["design.md §0 设计决策", "architecture-fitness.md"]
+    },
+    "sdd_engineering_decision": {
+      "title": "SDD 核心工程决策",
+      "default_level": "L2",
+      "phases": ["1", "2"],
+      "owners": ["engineering-software-architect", "project-manager-senior"],
+      "escalate_if": ["scope_change", "risk_high"],
+      "why_human": "核心工程决策改变任务拆分与门禁覆盖。",
+      "evidence": ["design.md", "tasks.md", "task-graph.json"]
+    },
+    "plan_scope_change": {
+      "title": "任务范围或执行计划重大变更",
+      "default_level": "L2",
+      "phases": ["1", "2", "3"],
+      "owners": ["engineering-software-architect", "engineering-frontend-developer", "engineering-backend-architect"],
+      "escalate_if": ["scope_change", "acceptance_change"],
+      "why_human": "计划变更会改变交付边界与验收对象。",
+      "evidence": ["tasks.md", "task-graph.json", "workpad.md"]
+    },
+    "expert_conflict": {
+      "title": "多 Agent 专家意见冲突",
+      "default_level": "L2",
+      "phases": ["2", "4"],
+      "owners": ["project-manager-senior", "engineering-code-reviewer"],
+      "escalate_if": ["conflict", "risk_high", "security"],
+      "why_human": "专家冲突无法由其中一方裁决，否则等于裁判兼运动员。",
+      "evidence": ["qc-report.md", "review-report.md", "Confusions 段"]
+    },
+    "design_impl_deviation": {
+      "title": "设计与代码实现重大偏离",
+      "default_level": "L2",
+      "phases": ["3", "4"],
+      "owners": ["engineering-frontend-developer", "engineering-backend-architect", "engineering-code-reviewer"],
+      "escalate_if": ["scope_change", "irreversible", "risk_high"],
+      "why_human": "偏离规约的取舍需要用户确认是回写规约还是修正实现。",
+      "evidence": ["design.md", "review-report.md", "workpad.md"]
+    },
+    "data_consistency_risk": {
+      "title": "数据一致性或兼容性重大风险",
+      "default_level": "L3",
+      "phases": ["1", "3"],
+      "owners": ["engineering-software-architect", "engineering-backend-architect"],
+      "escalate_if": ["data_loss", "irreversible", "production"],
+      "why_human": "数据损坏与不可逆迁移的风险必须由用户显式接受。",
+      "evidence": ["design.md", "architecture-fitness.md", "test-strategy.md"]
+    },
+    "test_strategy_change": {
+      "title": "重要测试策略变更",
+      "default_level": "L2",
+      "phases": ["1", "3"],
+      "owners": ["testing-acceptance-author", "testing-integration"],
+      "escalate_if": ["acceptance_change", "risk_high"],
+      "why_human": "测试策略变更会改变可证伪证据与验收覆盖。",
+      "evidence": ["test-strategy.md", "acceptance-samples.md"]
+    },
+    "high_risk_defect": {
+      "title": "高风险缺陷处置",
+      "default_level": "L2",
+      "phases": ["3"],
+      "owners": ["testing-reality-checker", "testing-integration"],
+      "escalate_if": ["production", "security", "data_loss", "risk_high"],
+      "why_human": "修/不修/绕过属于风险接受，专家不得自行豁免。",
+      "evidence": ["缺陷诊断单", "test-results.md"]
+    },
+    "risk_acceptance": {
+      "title": "风险接受与豁免",
+      "default_level": "L3",
+      "phases": ["0", "1", "2", "3", "4", "5"],
+      "owners": ["product-manager", "project-manager-senior", "engineering-code-reviewer"],
+      "escalate_if": ["risk_high", "security", "data_loss"],
+      "why_human": "风险豁免等于用户承担后果，必须显式授权。",
+      "evidence": ["risk-profile.md", "workpad.md 已知风险"]
+    },
+    "unrecoverable_failure": {
+      "title": "不可自动恢复的故障",
+      "default_level": "L2",
+      "phases": ["3"],
+      "owners": ["testing-reality-checker", "integration-diagnosis"],
+      "escalate_if": ["production", "data_loss", "irreversible"],
+      "why_human": "需要人决定回滚、重跑还是缩小范围。",
+      "evidence": ["fault-injection 结果", "audit.jsonl"]
+    },
+    "rollback_or_rerun": {
+      "title": "回滚或重大重跑决策",
+      "default_level": "L3",
+      "phases": ["3", "5"],
+      "owners": ["agents-orchestrator", "release-verification"],
+      "escalate_if": ["irreversible", "production", "cost_over_budget"],
+      "why_human": "回滚与重跑可能造成不可逆的副作用与成本。",
+      "evidence": ["rollback-plan.md", "audit.jsonl"]
+    },
+    "budget_increase": {
+      "title": "成本预算提升",
+      "default_level": "L3",
+      "phases": ["3"],
+      "owners": ["agents-orchestrator"],
+      "escalate_if": ["cost_over_budget"],
+      "why_human": "预算由用户出资，专家不得自行提高。",
+      "evidence": ["cost-ledger.json"]
+    },
+    "privilege_escalation": {
+      "title": "越权操作授权",
+      "default_level": "L3",
+      "phases": ["0", "1", "2", "3", "4", "5"],
+      "owners": ["agents-orchestrator"],
+      "escalate_if": ["privilege", "security"],
+      "why_human": "越权访问/写入必须由用户显式授予。",
+      "evidence": ["sandbox/isolation 证据", "audit.jsonl"]
+    },
+    "release_irreversible": {
+      "title": "正式发布与不可逆操作",
+      "default_level": "L3",
+      "phases": ["5"],
+      "owners": ["release-verification", "engineering-technical-writer"],
+      "escalate_if": ["production", "irreversible"],
+      "why_human": "发布与不可逆操作无法由专家单方面决定。",
+      "evidence": ["release-manifest.json", "acceptance-matrix.md"]
+    }
+  }
+}

@@ -276,6 +276,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py implement-trace` | 实现票三动作：改前读路径 / 改中真实入口 / 改后可用可读；逐票非空；codegraph|N/A、path:line|N/A、红+正常/失败、漏掉/新增+维护任务（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py selection-order` | 选型顺序四步闸：§0 ①–④ 齐备；退出条件非空；③ 未触发须理由、触发须含「改变」；候选含本地基线；Spike 未验证 ⇒ Kill 非空（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py fault-derivation` | 故障推导：`test-strategy` §4′ 七信号逐行（触发证据或未触发+理由）/ 可观察断言 / 合法层次 / AS-id；§4″ 反向验证结论须为「抓住」；反 flaky 禁语（默认 advisory；`--strict` 升 FAIL） |
+| `python3 scripts/verify.py decision` | 决策门禁接线：矩阵类型数 / P0 宿主适配器与能力等级 / 活动 change 决策证据与待决策；只核形状与接线，真实宿主 UI 与人工响应须另附证据（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py standards` | standards/java.md §1–10 + checklist ≥7 行 |
 | `python3 scripts/verify.py presence` | 阶段产物存在性：按 status 要求 clarify/assumptions/selection/coverage；N/A 须显式 |
 | `python3 scripts/verify.py record-skills` | 有意同步上游技能库后，**重录基线** |
@@ -428,6 +429,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 - [ ] **写入基准哈希**（门禁 G0：被审产物集 = 变更清单 + 提案 + 领域模板 + 本次新增决策记录；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
 
 ---
+
+**人工决策前置（适用时）**：本 change 若声明了 `applicable_types`（见 `.flow/decision-gate.json`），进入 Phase 1 前运行 `python3 scripts/decision_ctl.py status --change-dir <dir>` 与 `python3 scripts/verify.py decision`，把 pending/缺决策与结论写入台账；不要在未获批的范围/验收标准上继续设计。
 
 ## Phase 1: 设计 & 规约 (Design & Spec)
 
@@ -797,6 +800,29 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + 实现产物集〔契约落地清单去重〕+ 证据角色目录；**不含**整份台账 workpad；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
 
 ---
+
+### 人工决策门禁（统一决策体系 · 全阶段适用）
+
+**适用范围**：`templates/decision-matrix.json` 中 L2/L3 的决策，以及任务/专家显式声明的 `decision_types`。L1（普通实现细节）不弹窗。
+
+**强制调用链**（不得只在独立模块实现）：
+
+专家发现核心决策 → `DecisionPolicy` 判级 → `DecisionBroker` 持久化请求与 challenge → 宿主适配器写交互信封 → 宿主执行原生交互（ZCode `AskUserQuestion` / Cline `ask_followup_question` / 其他宿主结构化聊天或终端）→ 真实用户答复经 `decision_ctl.py respond` 写回（须回显 challenge；`native-tool`/`host-bridge` 须带 host-session）→ `DecisionGate` 重校验（状态 / 信任来源 / 适配器一致性 / L3 哈希绑定 / 过期 / 输入与门禁漂移）→ 恢复任务。
+
+**命令入口**：
+
+- `python3 scripts/decision_ctl.py init --change-dir <dir> [--applicable 3:budget_increase]`
+- `python3 scripts/decision_ctl.py probe|status|request|respond|verify|resume-check ...`
+- `python3 scripts/workflow_ctl.py decision ...`（主控制器透传，不另建第二套）
+- 机械核：`python3 scripts/verify.py decision`（默认 advisory；`--strict` 升 FAIL）
+
+**统一请求协议**：至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / input_hash / gate_hash / status`。推荐方案**不得**自动成为审批结果。
+
+**宿主能力等级**：`H3` 原生结构化弹窗、`H2` 原生交互提问、`H1` 结构化聊天或终端确认、`H0` 无可靠人工通道。优先用最高等级；H2/H3 不可用时允许**显式降级**到真实人工通道；H0 必须阻塞；**禁止**把 CLI 输出、Markdown 文本或审批 JSON 冒充原生弹窗，**禁止**虚构工具名。
+
+**接线点（必须真实生效）**：`workflow_run.execute`（模型调用前强制检查；worker 返回 `DECISION_REQUIRED` 时持久化并阻塞）、`workflow_ctl run/resume`、`flow_gate phase/dispatch/task-done/done`、`runtime/cline/worker.mjs` 的 `request_decision` 工具。宿主交互本身由宿主模型执行；Python 子进程不假装能打开宿主 UI。
+
+**禁止**：Agent 代填/代批、无响应视为同意、跨任务复用审批、哈希漂移后沿用旧审批、宿主切换导致提权、CLI/DAG/恢复入口绕过。
 
 ## Phase 4: 审查 (Code Review)
 
