@@ -84,7 +84,8 @@
         "project_profile",
         "architecture_profile",
         "code_assets",
-        "reuse_analysis"
+        "reuse_analysis",
+        "requirement_baseline"
       ],
       "forbidden": [
         "implementer_session",
@@ -108,7 +109,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "implementer_session",
@@ -131,7 +133,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "implementation_code",
@@ -153,7 +156,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "implementer_session",
@@ -175,7 +179,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "implementer_session",
@@ -199,7 +204,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "reviewer_drafts",
@@ -222,7 +228,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "reviewer_drafts",
@@ -244,7 +251,8 @@
           "project_profile",
           "architecture_profile",
           "code_assets",
-          "reuse_analysis"
+          "reuse_analysis",
+          "requirement_baseline"
         ],
         "forbidden": [
           "implementer_notes",
@@ -288,12 +296,14 @@
   "project_knowledge_roles": {
     "product-manager": [
       "project_profile",
-      "code_assets"
+      "code_assets",
+      "requirement_baseline"
     ],
     "engineering-software-architect": [
       "project_profile",
       "architecture_profile",
-      "code_assets"
+      "code_assets",
+      "requirement_baseline"
     ],
     "engineering-frontend-developer": [
       "project_profile",
@@ -305,16 +315,19 @@
       "project_profile",
       "architecture_profile",
       "code_assets",
-      "reuse_analysis"
+      "reuse_analysis",
+      "requirement_baseline"
     ],
     "engineering-code-reviewer": [
       "project_profile",
       "architecture_profile",
-      "code_assets"
+      "code_assets",
+      "requirement_baseline"
     ],
     "testing-integration": [
       "project_profile",
-      "code_assets"
+      "code_assets",
+      "requirement_baseline"
     ],
     "testing-acceptance-author": [
       "project_profile",
@@ -324,7 +337,8 @@
       "project_profile",
       "architecture_profile",
       "code_assets",
-      "reuse_analysis"
+      "reuse_analysis",
+      "requirement_baseline"
     ]
   }
 }

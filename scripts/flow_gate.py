@@ -325,6 +325,21 @@ def _requirement_hardening(change_dir) -> bool:
     return bool(re.search(r"^requirement_hardening:\s*true\s*$", text, re.M))
 
 
+def _requirement_entry(change_dir, res):
+    if not _requirement_hardening(change_dir):
+        return
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import requirements as _R
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"requirement-entry: 不可评估（{type(exc).__name__}）")
+        return
+    if not _R.store_path(change_dir).is_file():
+        _R.save(change_dir, _R.empty(change_dir))
+        res.note("requirement-entry: 访谈状态已初始化（exploring）")
+
+
 def _requirement_gate(change_dir, phase, res):
     if not _requirement_hardening(change_dir) or str(phase) not in ("1", "2", "3", "4", "5"):
         return
@@ -339,10 +354,13 @@ def _requirement_gate(change_dir, phase, res):
         return
     data = _R.load(change_dir)
     problems = _R.verify(data)
+    if not data.get("project_context") or not data["project_context"].get("fingerprint"):
+        problems.append("missing project-context evidence (run req_ctl context)")
     if problems:
         res.add(False, "requirement-hardening: " + "；".join(problems))
         return
-    decision_id = (data.get("baseline") or {}).get("decision_id") or ""
+    baseline = data.get("baseline") or {}
+    decision_id = baseline.get("decision_id") or ""
     try:
         store = DecisionStore(Path(change_dir) / ".decisions")
         record = store.load(decision_id) if decision_id else None
@@ -351,6 +369,23 @@ def _requirement_gate(change_dir, phase, res):
         return
     if not record or record.status not in APPROVED_STATUSES:
         res.add(False, "requirement-hardening: 基线决策未获真实批准")
+        return
+    if record.decision_type != "requirement_scope":
+        res.add(False, f"requirement-hardening: 基线决策类型 {record.decision_type!r} ≠ requirement_scope")
+        return
+    if record.input_hash != baseline.get("hash"):
+        res.add(False, "requirement-hardening: 决策未绑定当前基线哈希")
+        return
+    response = record.latest_response() or {}
+    trust = response.get("trust") or response.get("source") or "none"
+    try:
+        from wf.decision.policy import DecisionPolicy
+        if not DecisionPolicy().trust_ok(record.decision_level, trust,
+                                         identity_verified=bool(response.get("identity_verified"))):
+            res.add(False, f"requirement-hardening: 决策 trust={trust} 不足")
+            return
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"requirement-hardening: trust 校验失败（{type(exc).__name__}）")
         return
     res.note(f"requirement-hardening: baseline v{(data.get('baseline') or {}).get('version')} OK")
 
@@ -486,6 +521,8 @@ def _project_cognition_note(change_dir, res):
 def cmd_start(args):
     res = build_res("start")
     change_dir = os.path.abspath(args.change_dir)
+    if os.path.isdir(change_dir):
+        _requirement_entry(change_dir, res)
     if not os.path.isdir(change_dir):
         res.add(False, f"change 目录不存在：{change_dir}")
         return emit(res, args.json)
@@ -602,6 +639,7 @@ def _find_task(graph, task_id):
 
 def cmd_dispatch(args):
     res = build_res(f"dispatch-{args.task}")
+    _requirement_gate(os.path.abspath(args.change_dir), "3", res)
     change_dir = os.path.abspath(args.change_dir)
     graph, workpad, err = _graph_and_workpad(change_dir)
     if err:
@@ -651,6 +689,7 @@ def cmd_dispatch(args):
 
 def cmd_task_done(args):
     res = build_res(f"task-done-{args.task}")
+    _requirement_gate(os.path.abspath(args.change_dir), "3", res)
     change_dir = os.path.abspath(args.change_dir)
     graph, workpad, err = _graph_and_workpad(change_dir)
     if err:
@@ -702,6 +741,7 @@ def _run_merge_tests(change_dir, graph, repo):
 
 def cmd_merge(args):
     res = build_res("merge")
+    _requirement_gate(os.path.abspath(args.change_dir), "3", res)
     change_dir = os.path.abspath(args.change_dir)
     graph, workpad, err = _graph_and_workpad(change_dir)
     if err:
@@ -738,6 +778,7 @@ def cmd_merge(args):
 
 def cmd_done(args):
     res = build_res("done")
+    _requirement_gate(os.path.abspath(args.change_dir), "4", res)
     change_dir = os.path.abspath(args.change_dir)
     route_path = os.path.join(change_dir, FLOW_DIR, "route.json")
     if not os.path.isfile(route_path):
@@ -783,6 +824,7 @@ def _refresh_project_knowledge(target):
 
 def cmd_archived(args):
     res = build_res("archived")
+    _requirement_gate(os.path.abspath(args.change_dir), "5", res)
     change_dir = os.path.abspath(args.change_dir)
     if not os.path.isfile(os.path.join(change_dir, FLOW_DIR, "route.json")):
         res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start")

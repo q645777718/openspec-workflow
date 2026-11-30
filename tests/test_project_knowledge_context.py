@@ -23,6 +23,8 @@ class ProjectKnowledgeTest(unittest.TestCase):
         (self.change / "evidence").mkdir()
         (self.change / "evidence" / "reuse-analysis.json").write_text(
             '{"decision":"REUSE","marker":"reuse-marker"}')
+        (self.change / ".flow" / "requirements.json").write_text(
+            '{"baseline":{"hash":"abc","status":"confirmed"},"marker":"requirement-marker"}')
         self.target = self.tmp / "target"
         (self.target / ".openspec").mkdir(parents=True)
         (self.target / ".openspec" / "project-profile.json").write_text(
@@ -47,6 +49,7 @@ class ProjectKnowledgeTest(unittest.TestCase):
         self.assertIn("architecture_profile", out["layers"])
         self.assertIn("code_assets", out["layers"])
         self.assertIn("reuse_analysis", out["layers"])
+        self.assertIn("requirement_baseline", out["layers"])
         self.assertIn("profile-marker", out["text"])
 
     def test_project_knowledge_in_fresh_context(self):

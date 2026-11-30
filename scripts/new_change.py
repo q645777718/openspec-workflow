@@ -183,7 +183,7 @@ def main(argv=None):
             "| REQ-1 | 待填 | T01 | AS-1 | 待填 | mapped |\n"),
         f"specs/{name}/spec.md": f"# {name}\n\n## Requirement\n\n待填：可验证的需求。\n\n### Validation Matrix\n\n| 验证项 | 方式 |\n|---|---|\n| 待填 | 待填 |\n\n### Definition of Done\n\n- [ ] 待填\n",
         "workpad.md": workpad_text(target, name),
-        ".openspec.yaml": f"name: {name}\nstatus: aligned\n",
+        ".openspec.yaml": f"name: {name}\nstatus: aligned\nrequirement_hardening: true\n",
     }
     if args.tasks:
         files["task-graph.json"] = task_graph_text(name, args.tasks, args.tier)

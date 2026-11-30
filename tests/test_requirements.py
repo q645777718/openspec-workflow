@@ -64,6 +64,35 @@ class RequirementTest(unittest.TestCase):
         R.invalidate(self.data, "scope changed")
         self.assertTrue(any("invalidated" in p for p in R.verify(self.data)))
 
+    def test_goal_required(self):
+        R.add_requirement(self.data, statement="add Redis", source="user_input", kind="solution")
+        with self.assertRaises(ValueError):
+            R.build_baseline(self.data, decision_id="dec-1", confirmed_by="user")
+
+    def test_question_budget(self):
+        self.data["budget"] = 1
+        R.add_question(self.data, text="q1?", klass="C")
+        with self.assertRaises(ValueError):
+            R.add_question(self.data, text="q2?", klass="C")
+
+    def test_pause_resume(self):
+        R.pause(self.data)
+        self.assertTrue(self.data["paused"])
+        R.resume(self.data)
+        self.assertFalse(self.data["paused"])
+
+    def test_auto_invalidate_on_edit(self):
+        self._baseline()
+        R.add_requirement(self.data, statement="new", source="user_input")
+        R.save(self.change, self.data)
+        self.assertEqual(self.data["state"], "invalidated")
+
+    def test_open_a_question_blocks_baseline(self):
+        R.add_requirement(self.data, statement="x", source="user_input")
+        R.add_question(self.data, text="which table?", klass="A", evidence="schema.sql")
+        with self.assertRaises(ValueError):
+            R.build_baseline(self.data, decision_id="dec-1", confirmed_by="user")
+
     def test_change_impact(self):
         R.add_requirement(self.data, statement="a", source="user_input", rid="REQ-1")
         import copy

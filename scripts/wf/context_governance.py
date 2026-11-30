@@ -276,6 +276,12 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
                 if len(text) > 60000:
                     text = text[:60000] + "\n### truncated\ntrue\n"
                 put(name, text)
+    req_path = change / ".flow" / "requirements.json"
+    if req_path.is_file() and (allowed_knowledge is None or "requirement_baseline" in allowed_knowledge):
+        text = req_path.read_text(encoding="utf-8")
+        if len(text) > 60000:
+            text = text[:60000] + "\n### truncated\ntrue\n"
+        put("requirement_baseline", text)
     reuse_path = change / "evidence" / "reuse-analysis.json"
     if reuse_path.is_file() and (allowed_knowledge is None or "reuse_analysis" in allowed_knowledge):
         text = reuse_path.read_text(encoding="utf-8")
@@ -300,7 +306,8 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
     if resolved == "FRESH_CONTEXT":
         keep = {"rules", "role", "task_contract", "specs", "design", "acceptance",
                 "diff", "evidence", "standards", "project_profile",
-                "architecture_profile", "code_assets", "reuse_analysis"}
+                "architecture_profile", "code_assets", "reuse_analysis",
+                "requirement_baseline"}
         if "handoff" in sources:
             raise Rejected("FRESH_CONTEXT must not inherit upstream handoff/history")
         if session_record:
@@ -377,7 +384,7 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
     truncated = False
     dropped: list[str] = []
     if estimate > budget:
-        priority = ["session", "codegraph", "code_assets", "project_profile",
+        priority = ["session", "codegraph", "requirement_baseline", "code_assets", "project_profile",
                     "architecture_profile", "reuse_analysis", "evidence", "diff", "artifacts", "specs", "acceptance",
                     "contract", "design", "handoff", "task_contract", "role", "rules"]
         for name in priority:

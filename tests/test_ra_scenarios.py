@@ -99,8 +99,9 @@ class ScenarioTest(unittest.TestCase):
     def test_sc10_host_limit_is_explicit(self):
         # Host capability is environment-bound; the RA store must not claim a host.
         self.assertFalse(any("zcode" in str(q).lower() for q in self.d["questions"]))
-        text = (ROOT / "openspec/changes/archive/2026-11-30-requirement-alignment-hardening/clarify.md").read_text(
-            encoding="utf-8")
+        active = ROOT / "openspec/changes/requirement-alignment-hardening/clarify.md"
+        archived = ROOT / "openspec/changes/archive/2026-11-30-requirement-alignment-hardening/clarify.md"
+        text = (active if active.is_file() else archived).read_text(encoding="utf-8")
         self.assertIn("NOT_EVALUATED", text)
 
     def test_sc11_low_risk_no_unnecessary_questions(self):

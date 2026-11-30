@@ -54,6 +54,9 @@ def empty(change: Path | str) -> dict:
         "assumptions": [],
         "requirements": [],
         "adversarial": [],
+        "project_context": None,
+        "budget": 10,
+        "paused": False,
         "baseline": None,
         "history": [],
     }
@@ -70,6 +73,14 @@ def load(change: Path | str) -> dict:
 
 
 def save(change: Path | str, data: dict) -> None:
+    baseline = data.get("baseline")
+    if baseline and baseline.get("status") == "confirmed" and baseline.get("hash") != _hash(data):
+        baseline["status"] = "invalidated"
+        baseline["invalidated_at"] = _now()
+        baseline["invalidate_reason"] = "store changed after confirmation"
+        data["state"] = "invalidated"
+        data.setdefault("history", []).append(
+            {"at": _now(), "event": "baseline_auto_invalidated"})
     path = store_path(change)
     path.parent.mkdir(parents=True, exist_ok=True)
     data["updated_at"] = _now()
@@ -94,6 +105,11 @@ def add_question(data: dict, *, text: str, klass: str, evidence: str = "",
         raise ValueError(f"question class must be one of {QUESTION_CLASSES}")
     if klass == "A" and not evidence:
         raise ValueError("A-class questions need engineering evidence before asking a human")
+    if klass == "B" and not answer:
+        raise ValueError("B-class is expert-decided; record the decision as answer")
+    budget = int(data.get("budget") or 0)
+    if budget and len(data["questions"]) >= budget:
+        raise ValueError(f"question budget exceeded ({budget})")
     key = _norm(text)
     for q in data["questions"]:
         if q.get("key") == key:
@@ -134,21 +150,25 @@ def add_assumption(data: dict, *, statement: str, source: str = "agent_inference
 
 
 def add_requirement(data: dict, *, statement: str, source: str, evidence: str = "",
-                    acceptance: str = "", priority: str = "P0", rid: str = "") -> dict:
+                    acceptance: str = "", priority: str = "P0", rid: str = "",
+                    kind: str = "goal") -> dict:
     if source not in SOURCES:
         raise ValueError(f"unknown source {source!r}")
+    if kind not in ("goal", "solution", "constraint", "fact"):
+        raise ValueError(f"unknown requirement kind {kind!r}")
     if source == "agent_inference" and not evidence:
         raise ValueError("agent inference requirements need evidence or an assumption id")
     row = {"id": rid or f"REQ-{len(data['requirements']) + 1}", "statement": statement,
-           "source": source, "evidence": evidence, "acceptance": acceptance,
+           "kind": kind, "source": source, "evidence": evidence, "acceptance": acceptance,
            "priority": priority, "status": "open", "at": _now()}
     data["requirements"].append(row)
     return row
 
 
 def add_adversarial(data: dict, *, text: str, blocking: bool = True,
-                    fid: str = "") -> dict:
+                    fid: str = "", role: str = "", independent: bool = False) -> dict:
     row = {"id": fid or f"F{len(data['adversarial']) + 1}", "text": text,
+           "role": role, "independent": bool(independent),
            "blocking": bool(blocking), "status": "open", "at": _now()}
     data["adversarial"].append(row)
     return row
@@ -167,11 +187,18 @@ def close_adversarial(data: dict, fid: str, resolution: str) -> dict:
 
 def blocking_questions(data: dict) -> list[dict]:
     return [q for q in data["questions"]
-            if q["class"] in ("C", "D") and q["status"] != "answered"]
+            if q["class"] in ("A", "C", "D") and q["status"] != "answered"]
 
 
 def blocking_findings(data: dict) -> list[dict]:
     return [f for f in data["adversarial"] if f["blocking"] and f["status"] != "closed"]
+
+
+def set_project_context(data: dict, payload: dict) -> dict:
+    if not payload.get("fingerprint"):
+        raise ValueError("project context needs a fingerprint")
+    data["project_context"] = payload
+    return payload
 
 
 def build_baseline(data: dict, *, decision_id: str, confirmed_by: str) -> dict:
@@ -181,6 +208,8 @@ def build_baseline(data: dict, *, decision_id: str, confirmed_by: str) -> dict:
         raise ValueError("blocking questions/findings must be closed before baseline")
     if not data["requirements"]:
         raise ValueError("baseline needs at least one requirement")
+    if not any(r.get("kind", "goal") == "goal" for r in data["requirements"]):
+        raise ValueError("baseline needs at least one business goal requirement")
     version = 1 if not data["baseline"] else int(data["baseline"].get("version", 0)) + 1
     payload = {
         "version": version,
@@ -215,6 +244,17 @@ def verify(data: dict) -> list[str]:
     if data.get("state") in ("invalidated", "cancelled"):
         problems.append(f"state={data.get('state')}")
     return problems
+
+
+def pause(data: dict, reason: str = "user paused") -> None:
+    data["paused"] = True
+    data["paused_reason"] = reason
+    data["history"].append({"at": _now(), "event": "interview_paused", "reason": reason})
+
+
+def resume(data: dict) -> None:
+    data["paused"] = False
+    data["history"].append({"at": _now(), "event": "interview_resumed"})
 
 
 def invalidate(data: dict, reason: str) -> None:

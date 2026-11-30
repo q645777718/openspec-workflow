@@ -5875,6 +5875,22 @@ def check_requirement_ledger(root, cfg, report):
             continue
         probs = R.verify(data)
         problems.extend(f"{name}: {p}" for p in probs)
+        if not data.get("project_context") or not data["project_context"].get("fingerprint"):
+            problems.append(f"{name}: 缺项目知识证据（req_ctl context）")
+        baseline = data.get("baseline") or {}
+        try:
+            from pathlib import Path as _Path
+            from wf.decision.store import DecisionStore
+            from wf.decision.model import APPROVED_STATUSES
+            record = DecisionStore(_Path(d) / ".decisions").load(baseline.get("decision_id") or "")
+            if not record or record.status not in APPROVED_STATUSES:
+                problems.append(f"{name}: 基线决策未获批准")
+            elif record.decision_type != "requirement_scope":
+                problems.append(f"{name}: 基线决策类型 {record.decision_type!r} ≠ requirement_scope")
+            elif record.input_hash != baseline.get("hash"):
+                problems.append(f"{name}: 基线决策未绑定当前哈希")
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{name}: 决策库不可读（{type(exc).__name__}）")
     if checked == 0:
         report.add("requirement-ledger", SKIP, ["无 requirement_hardening 活动 change"])
         return

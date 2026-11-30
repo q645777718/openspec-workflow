@@ -68,12 +68,28 @@ def cmd_assume(args):
     return 0
 
 
+def cmd_pause(args):
+    change, data = _load(args)
+    R.pause(data, args.reason or "user paused")
+    R.save(change, data)
+    _emit({"status": "OK", "paused": True}, args.json)
+    return 0
+
+
+def cmd_resume(args):
+    change, data = _load(args)
+    R.resume(data)
+    R.save(change, data)
+    _emit({"status": "OK", "paused": False, "state": data["state"]}, args.json)
+    return 0
+
+
 def cmd_require(args):
     change, data = _load(args)
     try:
         row = R.add_requirement(data, statement=args.text, source=args.source,
                                 evidence=args.evidence or "", acceptance=args.acceptance or "",
-                                priority=args.priority)
+                                priority=args.priority, kind=args.kind)
     except ValueError as exc:
         _emit({"status": "REJECTED", "error": str(exc)}, args.json)
         return 1
@@ -84,7 +100,8 @@ def cmd_require(args):
 
 def cmd_adversarial(args):
     change, data = _load(args)
-    row = R.add_adversarial(data, text=args.text, blocking=not args.non_blocking)
+    row = R.add_adversarial(data, text=args.text, blocking=not args.non_blocking,
+                            role=args.role or "", independent=args.independent)
     data["state"] = "adversarial"
     R.save(change, data)
     _emit({"status": "OK", "finding": row}, args.json)
@@ -124,6 +141,35 @@ def cmd_invalidate(args):
     return 0
 
 
+def cmd_context(args):
+    change, data = _load(args)
+    target = Path(args.target).absolute()
+    try:
+        from wf import project_discovery as PD
+        from wf import architecture_profiler as AP
+        from wf import code_assets as CA
+        from wf import context as CTX
+        prof = PD.write_profile(target, Path(__file__).resolve().parent.parent)
+        AP.write_profile(target, Path(__file__).resolve().parent.parent)
+        assets = CA.discover(target, Path(__file__).resolve().parent.parent)
+        hit = CTX.codegraph_impact(target, args.query, Path(__file__).resolve().parent.parent)
+        payload = {"target": str(target), "fingerprint": prof.get("fingerprint", ""),
+                   "languages": prof.get("languages", {}),
+                   "project_style": json.loads((target / ".openspec" / "architecture-profile.json")
+                                              .read_text(encoding="utf-8")).get("project_style")
+                   if (target / ".openspec" / "architecture-profile.json").is_file() else None,
+                   "asset_count": len(assets.get("assets", [])),
+                   "codegraph": hit,
+                   "at": R._now()}
+        R.set_project_context(data, payload)
+        R.save(change, data)
+    except Exception as exc:  # noqa: BLE001
+        _emit({"status": "REJECTED", "error": f"{type(exc).__name__}: {exc}"}, args.json)
+        return 1
+    _emit({"status": "OK", "context": payload}, args.json)
+    return 0
+
+
 def cmd_status(args):
     change, data = _load(args)
     problems = R.verify(data)
@@ -142,16 +188,20 @@ def main(argv=None):
     p = sub.add_parser("ask"); p.add_argument("--change-dir", required=True); p.add_argument("--class", dest="klass", required=True); p.add_argument("--text", required=True); p.add_argument("--evidence"); p.add_argument("--answer"); p.add_argument("--source"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("answer"); p.add_argument("--change-dir", required=True); p.add_argument("--id", required=True); p.add_argument("--answer", required=True); p.add_argument("--source", default="user_answer"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("assume"); p.add_argument("--change-dir", required=True); p.add_argument("--text", required=True); p.add_argument("--source", default="agent_inference"); p.add_argument("--verification"); p.add_argument("--risk", default="medium"); p.add_argument("--json", action="store_true")
-    p = sub.add_parser("require"); p.add_argument("--change-dir", required=True); p.add_argument("--text", required=True); p.add_argument("--source", required=True); p.add_argument("--evidence"); p.add_argument("--acceptance"); p.add_argument("--priority", default="P0"); p.add_argument("--json", action="store_true")
-    p = sub.add_parser("adversarial"); p.add_argument("--change-dir", required=True); p.add_argument("--text", required=True); p.add_argument("--non-blocking", action="store_true"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("require"); p.add_argument("--change-dir", required=True); p.add_argument("--text", required=True); p.add_argument("--source", required=True); p.add_argument("--evidence"); p.add_argument("--acceptance"); p.add_argument("--priority", default="P0"); p.add_argument("--kind", default="goal", choices=["goal","solution","constraint","fact"]); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("adversarial"); p.add_argument("--change-dir", required=True); p.add_argument("--text", required=True); p.add_argument("--non-blocking", action="store_true"); p.add_argument("--role"); p.add_argument("--independent", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("close"); p.add_argument("--change-dir", required=True); p.add_argument("--id", required=True); p.add_argument("--resolution", required=True); p.add_argument("--json", action="store_true")
     p = sub.add_parser("baseline"); p.add_argument("--change-dir", required=True); p.add_argument("--decision", required=True); p.add_argument("--confirmed-by", required=True); p.add_argument("--json", action="store_true")
     p = sub.add_parser("invalidate"); p.add_argument("--change-dir", required=True); p.add_argument("--reason", required=True); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("pause"); p.add_argument("--change-dir", required=True); p.add_argument("--reason"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("resume"); p.add_argument("--change-dir", required=True); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("context"); p.add_argument("--change-dir", required=True); p.add_argument("--target", required=True); p.add_argument("--query", default="requirements interview project knowledge"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("status"); p.add_argument("--change-dir", required=True); p.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     return {"init": cmd_init, "ask": cmd_ask, "answer": cmd_answer, "assume": cmd_assume,
             "require": cmd_require, "adversarial": cmd_adversarial, "close": cmd_close,
             "baseline": cmd_baseline, "invalidate": cmd_invalidate,
+            "context": cmd_context, "pause": cmd_pause, "resume": cmd_resume,
             "status": cmd_status}[args.cmd](args)
 
 

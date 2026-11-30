@@ -1,8 +1,8 @@
 {
   "baseline": {
-    "version": 1,
+    "version": 3,
     "change_id": "requirement-alignment-hardening",
-    "hash": "ede337c68e12765b",
+    "hash": "5f12a91efea41da1",
     "requirements": [
       "REQ-RA-1",
       "REQ-RA-2",
@@ -20,261 +20,261 @@
       "REQ-RA-14",
       "REQ-RA-15"
     ],
-    "decision_id": "dec-21dae2c314a72133",
+    "decision_id": "dec-fb4122ae2035c9b4",
     "confirmed_by": "user",
-    "confirmed_at": "2026-11-30T09:03:36Z",
+    "confirmed_at": "2026-11-30T09:15:35Z",
     "status": "confirmed"
   },
   "requirements": [
     {
-      "id": "REQ-RA-1",
-      "statement": "SDD 入口进入需求访谈，未确认不得进设计",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA01",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-1",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "SDD 入口进入需求访谈，未确认不得进设计",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-2",
-      "statement": "访谈前使用项目画像/已有能力/CodeGraph",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA02",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-2",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "访谈前使用项目画像/已有能力/CodeGraph",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-3",
-      "statement": "区分业务目标/技术方案/约束/事实/推断",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA03",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-3",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "区分业务目标/技术方案/约束/事实/推断",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-4",
-      "statement": "发现隐含需求与跨业务联动",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA04",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-4",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "发现隐含需求与跨业务联动",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-5",
-      "statement": "问题分 A/B/C/D 后再决定是否问用户",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA05",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-5",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "问题分 A/B/C/D 后再决定是否问用户",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-6",
-      "statement": "访谈状态机支持暂停/恢复/去重",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA06",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-6",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "访谈状态机支持暂停/恢复/去重",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-7",
-      "statement": "需求来源与假设台账",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA07",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-7",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "需求来源与假设台账",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-8",
-      "statement": "独立需求对抗并回流阻塞项",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA08",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-8",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "独立需求对抗并回流阻塞项",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-9",
-      "statement": "核心决策经宿主原生交互",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA09",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-9",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "核心决策经宿主原生交互",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-10",
-      "statement": "共同理解摘要与真实确认",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA10",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-10",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "共同理解摘要与真实确认",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-11",
-      "statement": "G0 需求就绪门禁不可绕过",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA11",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-11",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "G0 需求就绪门禁不可绕过",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-12",
-      "statement": "需求变更影响分析与失效链",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA12",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-12",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "需求变更影响分析与失效链",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-13",
-      "statement": "需求知识按角色继承且私有会话隔离",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA13",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-13",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "需求知识按角色继承且私有会话隔离",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-14",
-      "statement": "拒绝伪造确认/跳阶段/直接 Worker/恢复绕过",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA14",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-14",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "拒绝伪造确认/跳阶段/直接 Worker/恢复绕过",
+      "status": "open"
     },
     {
-      "id": "REQ-RA-15",
-      "statement": "真实需求到代码闭环",
-      "source": "user_input",
-      "evidence": "shared-understanding.md v1",
       "acceptance": "RA15",
+      "at": "2026-11-30T09:03:36Z",
+      "evidence": "shared-understanding.md v1",
+      "id": "REQ-RA-15",
       "priority": "P0",
-      "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "source": "user_input",
+      "statement": "真实需求到代码闭环",
+      "status": "open"
     }
   ],
   "assumptions": [
     {
+      "at": "2026-11-30T09:03:36Z",
       "id": "A1",
+      "risk": "medium",
+      "source": "agent_inference",
       "statement": "访谈状态复用 decision/session",
-      "source": "agent_inference",
-      "verification": "设计评审",
-      "risk": "medium",
       "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "verification": "设计评审"
     },
     {
+      "at": "2026-11-30T09:03:36Z",
       "id": "A2",
+      "risk": "medium",
+      "source": "agent_inference",
       "statement": "仅 ZCode 可真实交互",
-      "source": "agent_inference",
-      "verification": "环境证据",
-      "risk": "medium",
       "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "verification": "环境证据"
     },
     {
+      "at": "2026-11-30T09:03:36Z",
       "id": "A3",
+      "risk": "medium",
+      "source": "agent_inference",
       "statement": "A/B 小样本只报观察值",
-      "source": "agent_inference",
-      "verification": "指令口径",
-      "risk": "medium",
       "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "verification": "指令口径"
     },
     {
+      "at": "2026-11-30T09:03:36Z",
       "id": "A4",
-      "statement": "伪造确认可被 decision gate 拒绝",
-      "source": "agent_inference",
-      "verification": "攻击测试",
       "risk": "medium",
+      "source": "agent_inference",
+      "statement": "伪造确认可被 decision gate 拒绝",
       "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "verification": "攻击测试"
     },
     {
+      "at": "2026-11-30T09:03:36Z",
       "id": "A5",
-      "statement": "12 场景可复用现有 CLI",
-      "source": "agent_inference",
-      "verification": "场景执行",
       "risk": "medium",
+      "source": "agent_inference",
+      "statement": "12 场景可复用现有 CLI",
       "status": "open",
-      "at": "2026-11-30T09:03:36Z"
+      "verification": "场景执行"
     }
   ],
   "questions": [
     {
+      "answer": "仅 ZCode；其余 NOT_EVALUATED",
+      "at": "2026-11-30T09:03:36Z",
+      "class": "D",
+      "evidence": "",
       "id": "Q1",
       "key": "多宿主实测范围？",
-      "text": "多宿主实测范围？",
-      "class": "D",
-      "evidence": "",
-      "answer": "仅 ZCode；其余 NOT_EVALUATED",
       "source": "user_answer",
       "status": "answered",
-      "at": "2026-11-30T09:03:36Z"
+      "text": "多宿主实测范围？"
     },
     {
+      "answer": "小样本只报观察值",
+      "at": "2026-11-30T09:03:36Z",
+      "class": "D",
+      "evidence": "",
       "id": "Q2",
       "key": "a/b 样本规模？",
-      "text": "A/B 样本规模？",
-      "class": "D",
-      "evidence": "",
-      "answer": "小样本只报观察值",
       "source": "user_answer",
       "status": "answered",
-      "at": "2026-11-30T09:03:36Z"
+      "text": "A/B 样本规模？"
     },
     {
-      "id": "Q3",
-      "key": "访谈状态持久化位置？",
-      "text": "访谈状态持久化位置？",
+      "answer": "复用 decision/session",
+      "at": "2026-11-30T09:03:36Z",
       "class": "D",
       "evidence": "",
-      "answer": "复用 decision/session",
+      "id": "Q3",
+      "key": "访谈状态持久化位置？",
       "source": "user_answer",
       "status": "answered",
-      "at": "2026-11-30T09:03:36Z"
+      "text": "访谈状态持久化位置？"
     }
   ],
   "adversarial": [
     {
-      "id": "F1",
-      "text": "多宿主只有 ZCode 可实测",
-      "blocking": false,
-      "status": "closed",
       "at": "2026-11-30T09:03:36Z",
-      "resolution": "按 NOT_EVALUATED 登记，不作为通过"
+      "blocking": false,
+      "id": "F1",
+      "resolution": "按 NOT_EVALUATED 登记，不作为通过",
+      "status": "closed",
+      "text": "多宿主只有 ZCode 可实测"
     },
     {
-      "id": "F2",
-      "text": "A/B 小样本不能给统计结论",
-      "blocking": false,
-      "status": "closed",
       "at": "2026-11-30T09:03:36Z",
-      "resolution": "只报告观察值"
+      "blocking": false,
+      "id": "F2",
+      "resolution": "只报告观察值",
+      "status": "closed",
+      "text": "A/B 小样本不能给统计结论"
     }
   ]
 }
