@@ -33,13 +33,13 @@
 | D02 SDK/协议/worker | 完成 | `runtime/cline/*`、`package-lock.json`、真实 API 核验、`npm test` 18 通过 |
 | D03 六阶段控制器 | 部分 | `scripts/workflow_ctl.py` 驱动真实门禁与 Phase 3；人类 G0/G2、G3–G5 未执行（NE） |
 | D04 DAG 三模式 | 完成（确定性） | `scripts/wf/dag.py`、租约、并行 produce/串行 finalize；并行重叠测试 |
-| D05 上下文/CodeGraph | 部分 | `scripts/wf/context.py` 分层 + 真实 CodeGraph 查询；本机目标仓未建索引（NE） |
+| D05 上下文/CodeGraph | 完成 | 分层上下文 + 真实 `codegraph init/query`（hits=3，version 1.6.4 vs pin 1.6.2 advisory）；证据 `codegraph-summary.json` |
 | D06 权限/隔离 | 完成（Docker 模式）；sandbox-exec NE | `wf/policy.py`、`wf/sandbox.py`、`wf/docker.py`；Docker E2E `enforced=true`、`host_mounts=false`、`test_isolation_enforced=true`；`sandbox-exec` 受 DLP 阻断 |
-| D07 恢复/幂等 | 部分 | `wf/recovery.py`、checkpoint 自校验、失败分类、有限重试；崩溃注入未跑 |
+| D07 恢复/幂等 | 完成（进程内注入） | 6/6 故障注入：apply 回滚、重复 apply、候选后崩溃 resume 不重调模型、漂移拒绝、陈旧租约、瞬态重试；OS kill -9 未测 |
 | D08 成本/模型 | 完成 | `wf/provider.py`、`wf/audit.CostLedger`、真实预算拒绝、账本复算 |
 | D09 审计/证据 | 完成（链） | 哈希链 `audit.jsonl`、`evidence.json`、脱敏；独立评审未执行 |
 | D10 兼容/安装/文档 | 完成 | `targetctl doctor`、README、`docs/ext/cline-runtime.md`、一键 E2E |
-| D11 真实模型/E2E | 完成（合成业务） | `tests/test_cline_real_sdk.py` 3/3；`scripts/cline_e2e_real.py` PASS |
+| D11 真实模型/E2E | 完成（部分） | `tests/test_cline_real_sdk.py` 3/3；Python 订单导出、Docker 隔离、CodeGraph、串行 vs 并行 A/B、Java order-service 均 PASS；IoT NE |
 | D12 独立验收 | 未开始（NE） | 需全新独立会话；本提交冻结后交由验收会话 |
 
 ## 关键决策
@@ -56,11 +56,14 @@
 ## 复跑命令
 
 ```bash
-python3 -m unittest discover -s tests -p 'test_*.py'         # 269, 3 skipped (real)
+python3 -m unittest discover -s tests -p 'test_*.py'         # 280, 5 opt-in skips
 (cd runtime/cline && npm test)                                # 18
 OPENSPEC_REAL_MODEL=1 OPENSPEC_REAL_FROM_ZCODE=deepseek \
   python3 -m unittest tests.test_cline_real_sdk -v            # 3 real-model tests
 OPENSPEC_DOCKER_TESTS=1 python3 -m unittest tests.test_docker_isolation -v   # 5 (needs Docker)
+python3 -m unittest tests.test_fault_injection -v                          # 6
+python3 scripts/cline_ab_real.py --from-zcode deepseek --sandbox docker --evidence-dir "$HOME/openspec-cline-evidence/ab"
+python3 scripts/cline_java_e2e_real.py --from-zcode deepseek --sandbox docker --test-sandbox off --evidence-dir "$HOME/openspec-cline-evidence/java"
 python3 scripts/cline_e2e_real.py --from-zcode deepseek --sandbox docker \
   --test-image python:3.12-slim --evidence-dir "$HOME/openspec-cline-evidence/docker" --json
 python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/docker/run"
@@ -75,8 +78,9 @@ python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/
 
 ## 风险与遗留
 
-- Docker 隔离已 PASS；`sandbox-exec` 模式因宿主 DLP 为 NE。完整人类审批/独立评审、Java/IoT 真实业务、
-  真实多任务并行失败恢复、崩溃窗口注入：均 NE。
+- Docker 隔离、CodeGraph、串行 vs 并行、Java 业务样例、进程内故障恢复已 PASS；
+  `sandbox-exec` 因宿主 DLP 为 NE；IoT 无真实环境；OS 级 kill -9、merge 全局回归未测；
+  完整人类审批/独立评审仍 NE。
 - CI 的 strict `verify-all` 在**基线**即失败（`quality-metrics`/`ambiguity-scan`/`intake`/`trace`），
   与本变更无关；本变更未新增 verify 子命令，不触发“判据可达性”接线义务。
 - 不得把本记录当作独立验收结论；发布前必须由全新会话复跑冻结 commit。

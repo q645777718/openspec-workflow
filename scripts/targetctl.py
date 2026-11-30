@@ -41,6 +41,7 @@ INCLUDE_FILES = [
     "scripts/task_graph.py", "scripts/flow_gate.py", "scripts/new_change.py",
     "scripts/verify.py", "scripts/invariants.json", "scripts/worktree_iso.sh",
     "scripts/workflow_run.py", "scripts/workflow_ctl.py",
+    "scripts/cline_e2e_real.py", "scripts/cline_ab_real.py", "scripts/cline_java_e2e_real.py",
     # Runtime files are listed explicitly: never vendor runtime/cline/node_modules.
     "runtime/cline/worker.mjs", "runtime/cline/protocol.mjs", "runtime/cline/sdk-adapter.mjs",
     "runtime/cline/package.json", "runtime/cline/package-lock.json",

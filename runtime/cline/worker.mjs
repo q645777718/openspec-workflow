@@ -91,7 +91,10 @@ export async function execute(request, adapter, emit = () => {}) {
     tool('read_snapshot', 'Read one permitted file or the current proposed edit for it',
       object({ path: pathSchema }, ['path']), ({ path }) => {
         try { assertRelativePath(path); } catch (error) { throw violationError(error.message); }
-        if (!files.has(path)) throw violationError(`path not in read manifest: ${path}`);
+        // A canonical but unlisted path is a recoverable tool error: the worker
+        // still must not read it, but the model may continue with the embedded
+        // contract instead of failing the whole candidate.
+        if (!files.has(path)) throw new Error(`path not in read manifest: ${path}`);
         return { path, content: edits.has(path) ? edits.get(path) : files.get(path) };
       }),
     tool('write_candidate', 'Propose complete UTF-8 contents for a permitted path. This never writes to disk.',
@@ -116,6 +119,7 @@ export async function execute(request, adapter, emit = () => {}) {
     ...(request.baseUrl ? { baseUrl: request.baseUrl } : {}),
     systemPrompt: request.systemPrompt ||
       'You are a task-scoped coding agent. Only the supplied virtual tools are authorized. '
+      + 'The task contract and artifacts are already embedded in the prompt; do not read them with tools. '
       + 'Never claim tests or gates passed; submit candidate edits with write_candidate and then stop.',
     tools,
     maxIterations: limits.iterations || 12,

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "status": "CANDIDATE",
+  "businessGate": "NOT_EVALUATED",
+  "taskId": "T01",
+  "attemptId": "05176a85caf648e9b74465f61bd50c41",
+  "provider": "anthropic",
+  "model": "deepseek-flash",
+  "runtime": {
+    "name": "cline",
+    "sdk": "0.2.2",
+    "sandbox": {
+      "enforced": true,
+      "mechanism": "docker",
+      "image": "openspec-cline-worker:29801f5f88a6",
+      "image_built": false,
+      "network": "bridge",
+      "rootfs": "read-only",
+      "host_mounts": false,
+      "server": "29.8.2"
+    }
+  },
+  "inputHashes": {
+    "change:workpad.md": "658648f763e76bacdf485a2a7c3b2ea6c6ea9fe54fa0e1502683508c0a8d9376",
+    "change:risk-profile.md": "68cb0045a9f5036e4568b9803d57cb8969bc466f44722f58cddf4d6bc8b26436",
+    "change:execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "task:contract": "413df090898fc9fb02601ed7ee21e8734c414ab9e9ab55922cf2cf7d316ef838",
+    "file:src/main/java/com/example/orders/export/OrderExportRow.java": "5ff179897b0c1d98503a64eaa9637f2b4f2ba15caa89802d1e3c018e67710846",
+    "file:src/test/java/com/example/orders/export/OrderExportRowTest.java": "f36a54fcc9a61ecfed9d083e4300076b541fc08ab39fede7e9325f0c5a7561ac",
+    "gate:openspec/changes/java-export-currency/assumptions.md": "2fa81a6ff29f2b891b3dfa82d0f6d856caec6efef3cd16109d2d8a235e3be479",
+    "gate:openspec/changes/java-export-currency/clarify.md": "0a23151d51a650811f2e31c79ac6397b9baabae940c9fde25d509d642d8eaaae",
+    "gate:openspec/changes/java-export-currency/open-questions.md": "31a72283b927642fb1b465b548d16548a2759d86eb49fb3dab7e87095a950567",
+    "gate:openspec/changes/java-export-currency/acceptance-attack-list.md": "aad8c3b868a964eae5bd29e9ff316ef9513c00d824d5b70bea6c283793fc49ec",
+    "gate:openspec/changes/java-export-currency/acceptance-samples.md": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+    "gate:openspec/changes/java-export-currency/constituent-depth.md": "ebad7864159a5428344972f9e6ca86ba936a0f94d5c55e09a422ab2a765f5228",
+    "gate:openspec/changes/java-export-currency/design.md": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+    "gate:openspec/changes/java-export-currency/equivalence-inventory.md": "bfcb665e7947d42a1d21a3b6e6373b55f3f20a95f943df378ece0aacf6a3e843",
+    "gate:openspec/changes/java-export-currency/execution-contract.md": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+    "gate:openspec/changes/java-export-currency/human-brief.md": "a526468a7acb5fe87fbffa1daf39d931653e5449295403e70a1e5dc71765564c",
+    "gate:openspec/changes/java-export-currency/requirement-trace.md": "c684bb07a9ab161e078f25db743c4bae96fa9f647e883a91da37e7eb58d9e38f",
+    "gate:openspec/changes/java-export-currency/specs/demo/spec.md": "c959775a24b1c6dbad886401061623b076d779b27bcac31387255fb860a5e955",
+    "gate:openspec/changes/java-export-currency/test-strategy.md": "00a98eab4f72f5fdce1c646b6cefa3153e9a10c2e1df41d3b98a432bc9c8a250"
+  },
+  "requestSha256": "f4ee1e32aec3721a1b837670fa8fa114e97c75a1db6ba1d31b7b0b37115c25fa",
+  "preflight": [],
+  "usage": {
+    "inputTokens": 148923,
+    "outputTokens": 613,
+    "cacheReadTokens": 147840,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 439,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 4
+  },
+  "changes": [
+    {
+      "path": "src/main/java/com/example/orders/export/OrderExportRow.java",
+      "beforeSha256": "5ff179897b0c1d98503a64eaa9637f2b4f2ba15caa89802d1e3c018e67710846",
+      "afterSha256": "42225c3480a6474bae19e6ea96009228ce902d78da7ca0b0cf8c8485985d016a",
+      "content": "package com.example.orders.export;\n\n/** One CSV row for the order export feed. */\npublic final class OrderExportRow {\n    /** Currency code emitted on every export row; the export feed is CNY-only. */\n    private static final String CURRENCY = \"CNY\";\n\n    private OrderExportRow() {\n    }\n\n    public static String format(long id, long amountCents) {\n        return id + \",\" + amountCents + \",\" + CURRENCY;\n    }\n}\n"
+    }
+  ],
+  "analysis": "Candidate edit proposed (staged, not written to disk).\n\n**Change**: `OrderExportRow.format` now appends the currency column.\n\n- Added a `private static final String CURRENCY = \"CNY\"` constant (single place to change if the feed ever carries another currency) plus a Javadoc line stating the feed is CNY-only.\n- `format(long id, long amountCents)` returns `id + \",\" + amountCents + \",\" + CURRENCY`, which yields `\"1,2,CNY\"` for the contract's acceptance case `format(1, 2)`.\n- No other behavior touched: signature, `final` class, and private constructor unchanged; no scope expansion beyond the export row formatter.\n- No deliberate simplification introduced, so no `ceiling:` / `upgrade:` pair is needed here.\n\n**What I did not do** (per contract limits):\n- The existing test `OrderExportRowTest.includesCurrency` already asserts `\"1,2,CNY\"`; I did not modify it, and I did not add boundary/negative-case tests because `write_set` covers only the main source file.\n- I did not run `mvn -B -q -Dtest=OrderExportRowTest test` (no shell/test execution in this scope), so I make no claim about green status — the red→green transition and the \"command + output\" evidence for `evidence/T01.md` still need the executing agent to record. No gate, ticket, or test is marked complete by me.",
+  "stateHash": "3a7474e1b2aa8fc68f123a982c129d0a7adb6117d6b3ee0af463ffe992331a69",
+  "context": {
+    "layers": {
+      "core_and_phase_rules": {
+        "sha256": "e72041cc008ce2300fce4167f5c9818b1563e3554b024dbbd36ea020c86b8b1e",
+        "bytes": 120504
+      },
+      "role": {
+        "sha256": "f6424457d3eb8ef430b5f3e9504221f01f57adea6fb68b07e9942a6a05155a84",
+        "bytes": 11035
+      },
+      "task_artifacts": {
+        "sha256": "bc3e7af58afbce589650bd265e012eacc02bdb9fc8317fa7cbe5960dfb47cf2f",
+        "bytes": 354
+      },
+      "task_contract": {
+        "sha256": "41454831ecd1b3e99f61009cc2b73efb64a0717ccc77da0149596b3a1927312c",
+        "bytes": 1130
+      }
+    },
+    "bytes": 133329,
+    "truncated": false,
+    "sensitive_skipped": [],
+    "codegraph": null
+  }
+}

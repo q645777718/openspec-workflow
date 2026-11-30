@@ -232,8 +232,10 @@ def _finalize(args, target: Path, change: Path, graph: dict, task: dict, run_dir
         if task.get("test_command"):
             test_result = TESTRUN.run(
                 task["test_command"], wt.path, timeout=int(getattr(args, "test_timeout", 1800)),
-                sandbox_mode=getattr(args, "sandbox", "auto"),
-                allow_network=bool(getattr(args, "test_network", False)))
+                sandbox_mode=(getattr(args, "test_sandbox", None)
+                              or getattr(args, "sandbox", "auto")),
+                allow_network=bool(getattr(args, "test_network", False)),
+                image=getattr(args, "test_image", None))
             log = run_dir / "tests" / f"{task_id}-{attempt}.log"
             log.parent.mkdir(parents=True, exist_ok=True)
             log.write_text(test_result.get("output", ""), encoding="utf-8")
@@ -559,6 +561,67 @@ def cmd_gate(args) -> int:
     return 0 if rc == 0 else (1 if rc == 1 else 2)
 
 
+
+
+def recover_incomplete(args, target: Path, change: Path, run_dir: Path) -> list[dict]:
+    """Finalize tasks that crashed after a candidate was produced, without re-calling the model.
+
+    A checkpoint is only written after apply/test/commit, so a crash in that window
+    leaves a CANDIDATE on disk and the task in running/blocked. Recovery verifies the
+    input hashes are unchanged, then re-runs apply/test/commit from the existing
+    candidate. It never re-produces a candidate, so it cannot double-bill a model.
+    """
+    graph = load_graph(change)
+    candidates = run_dir / "candidates"
+    if not candidates.exists():
+        return []
+    recovered = []
+    for task in graph.get("tasks", []):
+        tid = task.get("task_id")
+        if task.get("status") not in ("running", "blocked"):
+            continue
+        files = sorted(candidates.glob(f"{tid}-*.json"))
+        if not files:
+            continue
+        out = files[-1]
+        try:
+            candidate = json.loads(out.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        writes = expand_write_set(target, task)
+        reads = sorted(set(writes) | {p for p in (task.get("read_set") or []) if isinstance(p, str)})
+        try:
+            stamp = W.current_stamp(target, change,
+                                    {p: W.read_file(target, p, True) for p in set(reads) | set(writes)},
+                                    task)
+        except Exception as exc:  # noqa: BLE001
+            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                "resume-skip", {"task": tid, "reason": f"cannot recompute inputs: {type(exc).__name__}"})
+            continue
+        if AUDIT.sha256_text(AUDIT.canonical(stamp)) != AUDIT.sha256_text(
+                AUDIT.canonical(candidate.get("inputHashes", {}))):
+            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                "resume-skip", {"task": tid, "reason": "input drift; candidate discarded"})
+            if task.get("status") != "blocked":
+                transition(graph, tid, "blocked", "resume: input drift")
+                save_graph(change, graph)
+            continue
+        if task.get("status") == "blocked":
+            transition(graph, tid, "running", "resume from existing candidate")
+            save_graph(change, graph)
+        attempt = int(out.stem.rsplit("-", 1)[-1]) if out.stem.rsplit("-", 1)[-1].isdigit() else 1
+        try:
+            result = _finalize(args, target, change, graph, task, run_dir, out, candidate,
+                               attempt, writes, reads)
+        except Exception as exc:  # noqa: BLE001
+            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                "resume-failed", {"task": tid, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            raise
+        AUDIT.AuditLog(run_dir / "audit.jsonl").append("resumed", {"task": tid, "candidate": str(out)})
+        recovered.append(result)
+    return recovered
+
+
 def cmd_resume(args) -> int:
     run_dir = Path(args.run_dir) if args.run_dir else Path(args.change_dir) / ".flow" / "run"
     store = RECOVERY.RunStore(run_dir)
@@ -568,7 +631,11 @@ def cmd_resume(args) -> int:
         if record and record.get("status") == "CANDIDATE":
             reusable += 1
     args.max_tasks = int(args.max_tasks) if args.max_tasks else 0
-    result = run_phase3(args, Path(args.target).absolute(), Path(args.change_dir).absolute(), run_dir)
+    target = Path(args.target).absolute()
+    change = Path(args.change_dir).absolute()
+    recovered = recover_incomplete(args, target, change, run_dir)
+    result = run_phase3(args, target, change, run_dir)
+    result["recovered_from_candidate"] = len(recovered)
     result["reusable_checkpoints"] = reusable
     emit(result, args.json, [f"resumed: {len(result['completed'])} task(s)"])
     return 0
@@ -599,6 +666,7 @@ def main(argv=None) -> int:
     s.add_argument("--phase", required=True, choices=[str(i) for i in range(6)])
     s.add_argument("--run-dir")
     s.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
+    s.add_argument("--test-sandbox", choices=["auto", "on", "off", "docker"])
     s.add_argument("--test-image")
     s.add_argument("--codegraph", action="store_true")
     s.add_argument("--max-tasks", type=int, default=0)
@@ -619,6 +687,7 @@ def main(argv=None) -> int:
     s.add_argument("--change-dir", required=True)
     s.add_argument("--run-dir")
     s.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
+    s.add_argument("--test-sandbox", choices=["auto", "on", "off", "docker"])
     s.add_argument("--test-image")
     s.add_argument("--codegraph", action="store_true")
     s.add_argument("--max-tasks", type=int, default=0)

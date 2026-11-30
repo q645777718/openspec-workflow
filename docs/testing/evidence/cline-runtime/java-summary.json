@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "error": "",
+  "task_status": "review",
+  "provider": {
+    "provider": "anthropic",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "source": "zcode:deepseek",
+    "credential": "env"
+  },
+  "worker_isolation": {
+    "enforced": true,
+    "mechanism": "docker",
+    "image": "openspec-cline-worker:29801f5f88a6",
+    "image_built": false,
+    "network": "bridge",
+    "rootfs": "read-only",
+    "host_mounts": false,
+    "server": "29.8.2"
+  },
+  "test_isolation_enforced": false,
+  "usage": {
+    "inputTokens": 148923,
+    "outputTokens": 613,
+    "cacheReadTokens": 147840,
+    "cacheWriteTokens": 0,
+    "reasoningTokenCount": 439,
+    "totalCost": 0,
+    "usageEvents": 4,
+    "toolCalls": 4
+  },
+  "base_tree_untouched": true,
+  "worktree_has_edit": true,
+  "audit_verified": true,
+  "evidence_verified": true,
+  "duration_s": 11.58,
+  "run_dir": "/Users/mjl/openspec-cline-evidence/java/run",
+  "ok": true
+}

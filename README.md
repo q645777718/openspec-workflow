@@ -410,6 +410,14 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek --evidence-dir /abs/outs
 # 5) 强隔离（Docker）：worker 与测试都在容器内，无宿主挂载
 python3 scripts/cline_e2e_real.py --from-zcode deepseek \
   --sandbox docker --test-image python:3.12-slim --evidence-dir /abs/outside/evidence-docker
+
+# 6) CodeGraph 真实查询 / 串行 vs 隔离并行 A/B / Java 业务样例
+python3 scripts/cline_e2e_real.py --from-zcode deepseek --sandbox docker --codegraph \
+  --evidence-dir /abs/outside/evidence-codegraph
+python3 scripts/cline_ab_real.py --from-zcode deepseek --sandbox docker \
+  --evidence-dir /abs/outside/evidence-ab
+python3 scripts/cline_java_e2e_real.py --from-zcode deepseek --sandbox docker \
+  --test-sandbox off --evidence-dir /abs/outside/evidence-java
 ```
 
 - 单任务候选入口：`scripts/workflow_run.py`（退出码 0 仅表示生成候选，**不是**门禁 PASS）。
@@ -417,7 +425,8 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 - 目标仓安装：`scripts/targetctl.py init|upgrade|doctor`（只装源码与锁文件，不装 `node_modules`）。
 
 **真实验收现状**：真实 SDK/模型/工具调用/usage/测试闭环已跑通并有仓库内证据；
-**Docker 强隔离模式在本机实测 `enforced=true`**（worker 与测试均在容器内、无宿主挂载、
-测试断网、只读根）。`sandbox-exec` 模式仍因宿主联软 DLP 拦截为 NOT EVALUATED。
-完整人类审批与独立评审未执行，因此状态为 `WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
+**Docker 强隔离模式实测 `enforced=true`**；CodeGraph 真实查询、串行 vs 隔离并行 A/B、
+Java order-service 业务 E2E、故障注入/恢复均已实跑。`sandbox-exec` 模式仍因宿主联软 DLP
+拦截为 NOT EVALUATED；IoT 无真实环境。完整人类审批与独立评审未执行，因此状态为
+`WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
 详见 [接入说明、命令与 A01–A12 验收对照](docs/ext/cline-runtime.md)。

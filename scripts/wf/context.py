@@ -140,8 +140,9 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict, target: 
     )
     instruction = (
         "### instruction\n"
-        "Use only the provided virtual tools. Propose candidate edits; never mark any "
-        "gate, task, or test as complete."
+        "Use only the provided virtual tools. The task contract and input artifacts are already "
+        "embedded above; do not try to read them with tools. Propose candidate edits; never mark "
+        "any gate, task, or test as complete."
     )
     text = body + "\n\n" + instruction
     truncated = False

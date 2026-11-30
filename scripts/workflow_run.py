@@ -125,9 +125,10 @@ def preflight(target: Path, change: Path, tid: str, skip_gates: bool = False):
         raise Rejected(f"task {tid} status {status!r} is not dispatchable")
     if status != "running" and tid not in {t["task_id"] for t in TG.ready_tasks(graph)}:
         raise Rejected("task not ready or blocked by serial ordering")
-    if any(t.get("status") in ("running", "review") and t.get("task_id") != tid for t in graph["tasks"]):
-        # This single-task runner does not claim concurrent orchestration.
-        raise Rejected("another task active; the single-task runner is serial")
+    if any(t.get("status") == "running" and t.get("task_id") != tid for t in graph["tasks"]):
+        # The single-task runner refuses to overlap an in-flight task. Tasks in
+        # review are completed candidates awaiting review, not active work.
+        raise Rejected("another task is running; the single-task runner is serial")
     check_predecessors(target, change)
     if skip_gates:
         # The controller already ran start/phase/dispatch under its own lease and
@@ -139,19 +140,24 @@ def preflight(target: Path, change: Path, tid: str, skip_gates: bool = False):
     return task, results
 
 
-def compose_prompt(change: Path, task: dict, target: Path | None = None, codegraph_query: str | None = None) -> str:
+def compose_prompt(change: Path, task: dict, target: Path | None = None,
+                   codegraph_query: str | None = None) -> dict:
     # flow_gate.py generates the rule pack. The controller, not the model,
     # selects role, gate-approved requirements and task context.
-    assembled = CTX.assemble(change, ROOT, phase=3, task=task, target=target,
-                             codegraph_query=codegraph_query)
-    return assembled["text"]
+    return CTX.assemble(change, ROOT, phase=3, task=task, target=target,
+                        codegraph_query=codegraph_query)
 
 
 def current_stamp(target: Path, change: Path, files: dict, task: dict):
     hashes = {}
-    for path in ("workpad.md", "task-graph.json", "risk-profile.md", "execution-contract.md"):
+    # task-graph.json is deliberately excluded: the controller mutates task status
+    # while executing, which must not read as input drift. The task contract is
+    # hashed separately without the mutable status fields.
+    for path in ("workpad.md", "risk-profile.md", "execution-contract.md"):
         raw = read_file(change, path)
         hashes["change:" + path] = sha(raw.encode())
+    contract = {k: v for k, v in task.items() if k not in ("status", "status_log")}
+    hashes["task:contract"] = sha(json.dumps(contract, ensure_ascii=False, sort_keys=True).encode())
     for inp in task.get("inputs", []):
         path = inp["artifact"]
         hashes["change:" + path] = sha(read_file(change, path).encode())
@@ -337,8 +343,9 @@ def execute(args):
                                 skip_gates=bool(getattr(args, "skip_gates", False)))
         files = snapshot(target, args.read, args.write, task)
         stamp = current_stamp(target, change, files, task)
-        prompt = compose_prompt(change, task, target=target,
-                                codegraph_query=getattr(args, "codegraph_query", None))
+        context = compose_prompt(change, task, target=target,
+                                 codegraph_query=getattr(args, "codegraph_query", None))
+        prompt = context["text"]
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during preparation")
         request = {
@@ -378,6 +385,10 @@ def execute(args):
             "preflight": gates, "usage": result["usage"], "changes": changes,
             "analysis": str(result.get("text", ""))[:8192],
             "stateHash": result.get("stateHash", ""),
+            "context": {"layers": context["layers"], "bytes": context["bytes"],
+                        "truncated": context["truncated"],
+                        "sensitive_skipped": context["sensitive_skipped"],
+                        "codegraph": context["codegraph"]},
         }
         write_result(out, payload)
         if ledger is not None and reservation is not None:

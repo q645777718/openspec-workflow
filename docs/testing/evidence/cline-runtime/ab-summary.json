@@ -1,0 +1,91 @@
+{
+  "model": {
+    "provider": "anthropic",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "source": "zcode:deepseek",
+    "credential": "env"
+  },
+  "sandbox": "docker",
+  "serial": {
+    "mode": "serial",
+    "wall_s": 57.92,
+    "error": "",
+    "statuses": {
+      "T01": "review",
+      "T02": "review"
+    },
+    "completed": 2,
+    "tokens": 297033,
+    "usages": {
+      "T02-1": {
+        "inputTokens": 148256,
+        "outputTokens": 497,
+        "cacheReadTokens": 147072,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 512,
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 3
+      },
+      "T01-1": {
+        "inputTokens": 147921,
+        "outputTokens": 359,
+        "cacheReadTokens": 110592,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 182,
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 3
+      }
+    },
+    "human_interventions": 0,
+    "all_passed": true,
+    "run_dir": "/Users/mjl/openspec-cline-evidence/ab/serial/run"
+  },
+  "parallel": {
+    "mode": "isolated_parallel",
+    "wall_s": 23.4,
+    "error": "",
+    "statuses": {
+      "T01": "review",
+      "T02": "review"
+    },
+    "completed": 2,
+    "tokens": 263390,
+    "usages": {
+      "T02-1": {
+        "inputTokens": 150302,
+        "outputTokens": 1340,
+        "cacheReadTokens": 149120,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 1573,
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 4
+      },
+      "T01-1": {
+        "inputTokens": 111174,
+        "outputTokens": 574,
+        "cacheReadTokens": 110208,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 305,
+        "totalCost": 0,
+        "usageEvents": 3,
+        "toolCalls": 3
+      }
+    },
+    "human_interventions": 0,
+    "all_passed": true,
+    "run_dir": "/Users/mjl/openspec-cline-evidence/ab/isolated/run"
+  },
+  "wall_delta_s": 34.52,
+  "token_delta": 33643,
+  "confounders": [
+    "single sample per arm; model latency variance not controlled",
+    "both arms share the same worker/test images (warm cache)",
+    "finalize (apply/test/commit) is serial in both arms by design"
+  ],
+  "parallel_faster": true,
+  "both_passed": true
+}

@@ -176,7 +176,11 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 | 测试日志 | `docs/testing/evidence/cline-runtime/tests/T01-1.log` |
 | 审计链 / 证据索引 / 成本账本 | `docs/testing/evidence/cline-runtime/{audit.jsonl,evidence.json,cost-ledger.json}`，均已复算通过 |
 | Docker 隔离 | `OPENSPEC_DOCKER_TESTS=1 python3 -m unittest tests.test_docker_isolation -v` → 5/5（含容器内测试 PASS、无宿主文件可见、只读根拒绝写）；worker 镜像 `openspec-cline-worker:<key>` |
-| 确定性回归 | `python3 -m unittest discover -s tests` → 274 通过（2 个 Docker 集成 + 3 个真实模型用例默认 skip）；`(cd runtime/cline && npm test)` → 18 通过 |
+| CodeGraph 真实查询 | `--codegraph` E2E → `codegraph-summary.json`（`status=OK`，`hits=3`，`init_rc=0`，version 1.6.4 vs pin 1.6.2） |
+| 串行 vs 隔离并行 A/B | `scripts/cline_ab_real.py --sandbox docker` → `ab-summary.json`（两臂均 2/2 review；串行 57.9s/297k， 并行 23.4s/263k；单样本混杂因素已列） |
+| Java 业务 E2E | `scripts/cline_java_e2e_real.py --sandbox docker --test-sandbox off` → `java-summary.json`（`task_status=review`，worker Docker 隔离，Maven 测试在宿主，测试隔离如实 false） |
+| 故障注入/恢复 | `python3 -m unittest tests.test_fault_injection -v` → 6/6（apply 回滚、重复 apply、候选后崩溃 resume、漂移拒绝、陈旧租约、瞬态重试） |
+| 确定性回归 | `python3 -m unittest discover -s tests` → 280 通过（5 个 opt-in skip：2 Docker 集成 + 3 真实模型）；`(cd runtime/cline && npm test)` → 18 通过 |
 
 ## 8. 冻结验收对照（A01–A12）
 
@@ -187,14 +191,14 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 | A01 审计与复用 | PASS | 复用 `flow_gate`/`task_graph`/`risk_profile`/`verify`；无第二状态源；本文件与 README 记录影响面 |
 | A02 SDK/协议/锁文件 | PASS | `npm ci` 锁 0.2.2；真实工具调用/usage；非法协议/身份/预算拒绝有测试 |
 | A03 六阶段控制器 | NE | 控制器驱动真实 `start/phase/dispatch` 与 Phase 3 闭环；人类 G0/G2 审批与 G3–G5 独立门禁未在本轮执行 |
-| A04 DAG/并行 | PASS(确定性) / NE(真实) | 三模式规划、写集冲突、租约、独立 worktree、并行 worker 重叠有测试；真实模型双写任务并行未跑 |
-| A05 上下文/CodeGraph | NE | 分层上下文 + 真实 CodeGraph 查询已实现；本机目标仓未建索引，E2E 未启用 CodeGraph |
+| A04 DAG/并行 | PASS | 真实双任务 A/B：串行 57.9s/297k tokens、隔离并行 23.4s/263k tokens，两臂均到 `review`（单样本，见 `ab-summary.json`）；三模式规划/冲突/租约/独立 worktree 有测试 |
+| A05 上下文/CodeGraph | PASS | `--codegraph` 真实查询：`codegraph init` rc=0，query 命中 3，证据在候选 `context.codegraph` 与 `codegraph-summary.json`；版本 1.6.4 与 pin 1.6.2 不一致（advisory） |
 | A06 权限/强隔离 | PASS(Docker) / NE(sandbox-exec) | Docker 模式实测 `enforced=true`、无宿主挂载、测试断网、只读根；`sandbox-exec` 被宿主 DLP 阻断，如实 NE；应用层策略 PASS |
-| A07 恢复/幂等 | PARTIAL→NE | checkpoint/幂等/失败分类/有限重试有测试；apply/merge 边界崩溃注入未跑 |
+| A07 恢复/幂等 | PASS(进程内注入) | 注入测试 6/6：apply 第二文件失败回滚、重复 apply 拒绝、候选后崩溃→resume 不重调模型、输入漂移拒绝、陈旧租约接管、瞬态有限重试；未做 OS 级 kill -9 |
 | A08 成本/模型 | PASS | 角色路由、预留/提交/释放、真实预算拒绝、usage 记账、账本复算 |
 | A09 审计/评审 | NE | 脱敏哈希链与证据索引可复算；**独立评审会话未执行** |
 | A10 兼容/安装 | PASS | 原入口保留；`targetctl init/upgrade/doctor`；安装含 runtime 源码+锁文件（排除 node_modules） |
-| A11 真实业务 E2E | PARTIAL→NE | 真实模型“订单导出”E2E 通过；Java/IoT 业务仓未提供；多任务真实失败恢复未跑 |
+| A11 真实业务 E2E | PARTIAL | Python 订单导出 + **Java order-service** 真实 E2E 通过（`java-summary.json`）；IoT 无真实环境，NE；真实多任务并行已跑 |
 | A12 独立验收/发布 | NE | 需全新独立会话复跑冻结 commit；本轮不得 push |
 
 ## 9. 已知空白（不得静默省略）
@@ -205,10 +209,13 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
    尚未做“仅允许 provider 域名”的出口限制。
 2. **完整六阶段闭环**：G0/G2 人类审批、Phase 4 三轴独立评审、G3/G4/G5 结论需由人类/
    独立会话完成；控制器只准备候选与证据。
-3. **Java / IoT / Kafka 真实业务**：未提供环境，NE。
-4. **真实多任务并行 + 失败恢复**：确定性测试覆盖并行重叠；真实模型并行与崩溃恢复未跑。
+3. **IoT 真实业务**：无真实环境/设备，NE。Java order-service 样例已真实跑通（Maven 测试在宿主，
+   测试隔离如实记为 false；未把 Maven 依赖烘焙进隔离测试镜像）。
+4. **真实多任务并行**：已跑（A/B，单样本）；`merge`/全局回归仍未在真实业务仓执行。
+   故障恢复为**进程内异常注入**；OS 级 `kill -9` 与控制面硬崩溃未测。
 5. **预算**：未配置用户级硬预算；真实调用按小样本执行（见 usage），供应商侧无硬限额。
-6. **运行时协议副本**：本接入未改动规则层（`AGENTS.md`/`WORKFLOW.md`/词汇表），故不触发
+6. **CodeGraph 版本**：本机 CLI 1.6.4 ≠ `scripts/codegraph.pin` 的 1.6.2（advisory）；未重装钉死版本。
+7. **运行时协议副本**：本接入未改动规则层（`AGENTS.md`/`WORKFLOW.md`/词汇表），故不触发
    “运行时副本派生同步”；若后续把这些命令并入规则层，须按规则层 change 处理并显式声明副本状态。
 
 ## 10. 独立验收交接

@@ -122,6 +122,7 @@ def main() -> int:
     ap.add_argument("--base-url")
     ap.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
     ap.add_argument("--test-image", default="python:3.12-slim")
+    ap.add_argument("--codegraph", action="store_true")
     ap.add_argument("--tokens", type=int, default=250000)
     ap.add_argument("--tool-calls", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=300)
@@ -143,10 +144,19 @@ def main() -> int:
             shutil.rmtree(stale, ignore_errors=True)
         target = build_repo(base / "business")
         change = build_change(target)
+        codegraph_init = None
+        if args.codegraph:
+            import shutil as _shutil
+            exe = _shutil.which("codegraph")
+            if exe:
+                codegraph_init = subprocess.run([exe, "init", str(target)], capture_output=True,
+                                                text=True, timeout=180)
+            else:
+                codegraph_init = None
         run_dir = base / "run"
         ns = argparse.Namespace(
             target=str(target), change_dir=str(change), phase="3", run_dir=str(run_dir),
-            sandbox=args.sandbox, codegraph=False, max_tasks=1, max_attempts=1,
+            sandbox=args.sandbox, codegraph=args.codegraph, max_tasks=1, max_attempts=1,
             timeout=args.timeout, test_timeout=600, test_network=False,
             test_image=args.test_image,
             tokens=args.tokens, tool_calls=args.tool_calls, budget_tokens=0, budget_cost=0.0,
@@ -167,6 +177,7 @@ def main() -> int:
         candidate = json.loads(candidates[0].read_text(encoding="utf-8")) if candidates else {}
         usage = candidate.get("usage", {})
         worker_isolation = (candidate.get("runtime") or {}).get("sandbox", {})
+        codegraph = ((candidate.get("context") or {}).get("codegraph")) or {}
         base_untouched = (target / "src" / "order_export.py").read_text() == SOURCE
         branch = f"openspec/{change.name}/T01"
         shown = subprocess.run(["git", "-C", str(target), "show", f"{branch}:src/order_export.py"],
@@ -197,6 +208,12 @@ def main() -> int:
             "worktree_has_edit": "CNY" in shown.stdout,
             "audit_verified": audit_ok, "evidence_verified": evidence_ok,
             "test_isolation_enforced": test_isolation,
+            "codegraph": {"requested": bool(args.codegraph),
+                          "init_rc": codegraph_init.returncode if codegraph_init else None,
+                          "status": codegraph.get("status"),
+                          "hits": codegraph.get("hit_count"),
+                          "version": codegraph.get("version"),
+                          "version_matches_pin": codegraph.get("version_matches_pin")},
             "run_dir": str(run_dir),
             "duration_s": round(time.time() - started, 2),
             "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
