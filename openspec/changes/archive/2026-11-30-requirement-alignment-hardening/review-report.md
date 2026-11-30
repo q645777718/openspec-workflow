@@ -35,3 +35,11 @@
 - 正确性缺陷：无归属角色（已知空白）。
 - 安全漏洞：架构级检查不替代安全专项。
 - 性能退化：性能基准只出证据。
+
+## 闭合复核（2026-11-30）
+
+- **RA08**：findings 现由 requirements store 承载并进入 `semantic-v2` 基线哈希；基线记录 `finding_ids` / `findings_digest`。证据：`tests/test_ra_hardening_closure.py`、`evidence/ra08-independent-review.json`、`evidence/ra15-requirements.json`（4 findings，含 blocking 阴性）。
+- **RA14**：基线哈希由仓库外 HMAC 密钥签名；无密钥、签名不符、篡改后重算明文哈希均拒绝。证据：`tests/test_ra_hardening_closure.py::SignedBaselineTest`、`tests/test_requirement_gate.py::SignedGateTest`。
+- **RA15**：新增独立全链 E2E（不是复用 CB14）；red→green、签名基线、知识更新、requirement gate PASS。证据：`scripts/e2e/ra_full_chain.py`、`evidence/ra15-full-chain.md`。
+- **残余**：RA15 的确认环节由 harness 以 `terminal` trust 签发，真实宿主原生确认仍以 RA09 的 ZCode 证据为准；RA14 的生产密钥由用户负责放在仓库外。
+- 结论仍只对三轴覆盖范围成立；不表示“代码没有问题”。

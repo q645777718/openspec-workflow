@@ -63,7 +63,7 @@ class ScenarioTest(unittest.TestCase):
         R.add_requirement(self.d, statement="cancel order", source="user_input")
         with self.assertRaises(ValueError):
             R.build_baseline(self.d, decision_id="dec-1", confirmed_by="user")
-        R.close_adversarial(self.d, f["id"], "confirmed downstream call")
+        R.close_adversarial(self.d, f["id"], "confirmed downstream call", closed_by="owner")
         R.build_baseline(self.d, decision_id="dec-1", confirmed_by="user")
 
     def test_sc06_unanswered_core_question_blocks(self):
@@ -110,9 +110,15 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(len(self.d["questions"]), 0)
 
     def test_sc12_full_e2e_evidence_exists(self):
-        archived = ROOT / "openspec/changes/archive/2026-11-30-codebase-aware-workflow-orchestration/evidence/cb14-reuse-e2e.md"
+        # RA15 requires a NEW chain, not the CB14 reuse evidence.
+        archived = ROOT / "openspec/changes/archive/2026-11-30-requirement-alignment-hardening/evidence/ra15-full-chain.md"
         self.assertTrue(archived.is_file())
-        self.assertIn("PASS", archived.read_text(encoding="utf-8"))
+        text = archived.read_text(encoding="utf-8")
+        self.assertIn("requirement gate: **PASS**", text)
+        self.assertIn("tamper after plain-hash recompute: **caught**", text)
+        run = archived.parent / "ra15-run.json"
+        self.assertTrue(run.is_file())
+        self.assertIn('"status": "PASS"', run.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

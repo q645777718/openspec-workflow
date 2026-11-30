@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "change": "ra-e2e-demo",
+  "workdir": "/private/tmp/ra15-e2e",
+  "decision": {
+    "decision_id": "dec-b33effea9882bd54",
+    "prospective_hash": "52917eb04c3c7a91",
+    "status": "APPROVED",
+    "trust": "terminal",
+    "responder": "ra-e2e-harness",
+    "note": "harness-issued terminal response; not a human popup (RA09 covers host-native)"
+  },
+  "findings": {
+    "total": 4,
+    "closed": 4,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 4,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "2fc013293e097f8f"
+  },
+  "knowledge": {
+    "fingerprint_before": "ca6c8e5c98363d08230e7edf27fb74eed724a22c3e08609be9f15506abea1b20",
+    "fingerprint_after": "ee79d0a3406f1cd55bbc1b623f32045c9131d2dda11807dcdce96a7285c7a92c",
+    "context_md_updated": true
+  },
+  "gate": {
+    "status": "PASS",
+    "lines": [
+      "  · requirement-hardening: baseline v1 OK"
+    ]
+  },
+  "tamper": {
+    "problems": [
+      "baseline hash drifted (store changed after confirmation)",
+      "baseline signature does not match (tampered)"
+    ],
+    "caught": true
+  },
+  "steps": [
+    {
+      "step": "req_ctl init --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "init",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"change\": \"ra-e2e-demo\",\n  \"state\": \"exploring\"\n}\n",
+      "stderr": "",
+      "seconds": 0.063
+    },
+    {
+      "step": "req_ctl context --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "context",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--target",
+        "/private/tmp/ra15-e2e/project",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"context\": {\n    \"target\": \"/private/tmp/ra15-e2e/project\",\n    \"fingerprint\": \"ca6c8e5c98363d08230e7edf27fb74eed724a22c3e08609be9f15506abea1b20\",\n    \"languages\": {\n      \"Python\": 2\n    },\n    \"project_style\": \"unknown\",\n    \"asset_count\": 0,\n    \"codegraph\": {\n      \"status\": \"NE\",\n      \"reason\": \"codegraph query exit 1\",\n      \"version\": \"1.6.4\",\n      \"stderr_sha256\": \"10a895cdbb938a9b1a075aceb1512844ba9199dd5002f26debcf85efe0781f85\"\n    },\n    \"at\": \"2026-11-30T09:41:48Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.625
+    },
+    {
+      "step": "req_ctl ask --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "ask",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--class",
+        "A",
+        "--text",
+        "Which slug rules do the existing tests assert?",
+        "--evidence",
+        "project/tests/test_slug.py",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"question\": {\n    \"id\": \"Q1\",\n    \"key\": \"which slug rules do the existing tests assert?\",\n    \"text\": \"Which slug rules do the existing tests assert?\",\n    \"class\": \"A\",\n    \"evidence\": \"project/tests/test_slug.py\",\n    \"answer\": \"\",\n    \"source\": \"\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:48Z\"\n  },\n  \"state\": \"exploring\"\n}\n",
+      "stderr": "",
+      "seconds": 0.056
+    },
+    {
+      "step": "req_ctl answer --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "answer",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--id",
+        "Q1",
+        "--answer",
+        "punctuation collapses, spaces collapse, unicode folds",
+        "--source",
+        "user_answer",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"question\": {\n    \"answer\": \"punctuation collapses, spaces collapse, unicode folds\",\n    \"at\": \"2026-11-30T09:41:48Z\",\n    \"class\": \"A\",\n    \"evidence\": \"project/tests/test_slug.py\",\n    \"id\": \"Q1\",\n    \"key\": \"which slug rules do the existing tests assert?\",\n    \"source\": \"user_answer\",\n    \"status\": \"answered\",\n    \"text\": \"Which slug rules do the existing tests assert?\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.053
+    },
+    {
+      "step": "req_ctl ask --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "ask",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--class",
+        "C",
+        "--text",
+        "Should non-ASCII text be transliterated or dropped?",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"question\": {\n    \"id\": \"Q2\",\n    \"key\": \"should non-ascii text be transliterated or dropped?\",\n    \"text\": \"Should non-ASCII text be transliterated or dropped?\",\n    \"class\": \"C\",\n    \"evidence\": \"\",\n    \"answer\": \"\",\n    \"source\": \"\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  },\n  \"state\": \"awaiting_clarification\"\n}\n",
+      "stderr": "",
+      "seconds": 0.053
+    },
+    {
+      "step": "req_ctl answer --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "answer",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--id",
+        "Q2",
+        "--answer",
+        "fold to ASCII, drop what cannot fold",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"question\": {\n    \"answer\": \"fold to ASCII, drop what cannot fold\",\n    \"at\": \"2026-11-30T09:41:49Z\",\n    \"class\": \"C\",\n    \"evidence\": \"\",\n    \"id\": \"Q2\",\n    \"key\": \"should non-ascii text be transliterated or dropped?\",\n    \"source\": \"user_answer\",\n    \"status\": \"answered\",\n    \"text\": \"Should non-ASCII text be transliterated or dropped?\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.053
+    },
+    {
+      "step": "req_ctl ask --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "ask",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--class",
+        "B",
+        "--text",
+        "Which implementation technique?",
+        "--answer",
+        "stdlib unicodedata.normalize + regex",
+        "--source",
+        "user_decision",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"question\": {\n    \"id\": \"Q3\",\n    \"key\": \"which implementation technique?\",\n    \"text\": \"Which implementation technique?\",\n    \"class\": \"B\",\n    \"evidence\": \"\",\n    \"answer\": \"stdlib unicodedata.normalize + regex\",\n    \"source\": \"user_decision\",\n    \"status\": \"answered\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  },\n  \"state\": \"awaiting_clarification\"\n}\n",
+      "stderr": "",
+      "seconds": 0.055
+    },
+    {
+      "step": "req_ctl require --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "require",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--kind",
+        "goal",
+        "--text",
+        "Exported titles become URL-safe slugs",
+        "--source",
+        "user_input",
+        "--acceptance",
+        "AS-1..AS-3",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"requirement\": {\n    \"id\": \"REQ-1\",\n    \"statement\": \"Exported titles become URL-safe slugs\",\n    \"kind\": \"goal\",\n    \"source\": \"user_input\",\n    \"evidence\": \"\",\n    \"acceptance\": \"AS-1..AS-3\",\n    \"priority\": \"P0\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.054
+    },
+    {
+      "step": "req_ctl require --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "require",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--kind",
+        "constraint",
+        "--text",
+        "No third-party dependency",
+        "--source",
+        "user_input",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"requirement\": {\n    \"id\": \"REQ-2\",\n    \"statement\": \"No third-party dependency\",\n    \"kind\": \"constraint\",\n    \"source\": \"user_input\",\n    \"evidence\": \"\",\n    \"acceptance\": \"\",\n    \"priority\": \"P0\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.053
+    },
+    {
+      "step": "req_ctl require --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "require",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--kind",
+        "solution",
+        "--text",
+        "Normalize with unicodedata + regex",
+        "--source",
+        "user_decision",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"requirement\": {\n    \"id\": \"REQ-3\",\n    \"statement\": \"Normalize with unicodedata + regex\",\n    \"kind\": \"solution\",\n    \"source\": \"user_decision\",\n    \"evidence\": \"\",\n    \"acceptance\": \"\",\n    \"priority\": \"P0\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.053
+    },
+    {
+      "step": "req_ctl require --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "require",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--kind",
+        "fact",
+        "--text",
+        "Existing tests define the desired slug shape",
+        "--source",
+        "config_test_fact",
+        "--evidence",
+        "project/tests/test_slug.py",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"requirement\": {\n    \"id\": \"REQ-4\",\n    \"statement\": \"Existing tests define the desired slug shape\",\n    \"kind\": \"fact\",\n    \"source\": \"config_test_fact\",\n    \"evidence\": \"project/tests/test_slug.py\",\n    \"acceptance\": \"\",\n    \"priority\": \"P0\",\n    \"status\": \"open\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "step": "req_ctl review --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "review",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--role",
+        "testing-acceptance-adversary",
+        "--independent",
+        "--scope",
+        "requirement baseline",
+        "--evidence",
+        "evidence/ra08-independent-review.json",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"review\": {\n    \"id\": \"RV1\",\n    \"role\": \"testing-acceptance-adversary\",\n    \"independent\": true,\n    \"scope\": \"requirement baseline\",\n    \"method\": \"independent-review\",\n    \"evidence\": \"evidence/ra08-independent-review.json\",\n    \"at\": \"2026-11-30T09:41:49Z\"\n  },\n  \"summary\": {\n    \"total\": 0,\n    \"closed\": 0,\n    \"open\": 0,\n    \"blocking_open\": 0,\n    \"independent\": 0,\n    \"reviews\": 1,\n    \"independent_reviews\": 1,\n    \"digest\": \"4f53cda18c2baa0c\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "step": "req_ctl findings-import --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "findings-import",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--file",
+        "/private/tmp/ra15-e2e/findings.json",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"imported\": [\n    {\n      \"id\": \"F1\",\n      \"text\": \"unicode transliteration boundary is undefined\",\n      \"role\": \"testing-acceptance-adversary\",\n      \"independent\": true,\n      \"severity\": \"high\",\n      \"evidence\": \"\",\n      \"review_id\": \"RV1\",\n      \"blocking\": false,\n      \"status\": \"closed\",\n      \"at\": \"2026-11-30T09:41:49Z\",\n      \"resolution\": \"acceptance sample AS-3 added\"\n    },\n    {\n      \"id\": \"F2\",\n      \"text\": \"empty string behaviour was not specified\",\n      \"role\": \"testing-acceptance-adversary\",\n      \"independent\": true,\n      \"severity\": \"medium\",\n      \"evidence\": \"\",\n      \"review_id\": \"RV1\",\n      \"blocking\": false,\n      \"status\": \"closed\",\n      \"at\": \"2026-11-30T09:41:49Z\",\n      \"resolution\": \"documented as empty output\"\n    },\n    {\n      \"id\": \"F3\",\n      \"text\": \"repeated separators were not covered\",\n      \"role\": \"testing-acceptance-adversary\",\n      \"independent\": true,\n      \"severity\": \"medium\",\n      \"evidence\": \"\",\n      \"review_id\": \"RV1\",\n      \"blocking\": false,\n      \"status\": \"closed\",\n      \"at\": \"2026-11-30T09:41:49Z\",\n      \"resolution\": \"AS-2 covers repeated spaces\"\n    },\n    {\n      \"id\": \"F4\",\n      \"text\": \"leading/trailing separators are not specified\",\n      \"role\": \"testing-acceptance-adversary\",\n      \"independent\": true,\n      \"severity\": \"critical\",\n      \"evidence\": \"\",\n      \"review_id\": \"RV1\",\n      \"blocking\": true,\n      \"status\": \"open\",\n      \"at\": \"2026-11-30T09:41:49Z\"\n    }\n  ],\n  \"duplicates\": [],\n  \"upgraded\": [],\n  \"summary\": {\n    \"total\": 4,\n    \"closed\": 3,\n    \"open\": 1,\n    \"blocking_open\": 1,\n    \"independent\": 4,\n    \"reviews\": 1,\n    \"independent_reviews\": 1,\n    \"digest\": \"ac0545b1dec05489\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "step": "req_ctl baseline --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "baseline",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--decision",
+        "dec-pending",
+        "--confirmed-by",
+        "ra-e2e-harness",
+        "--require-independent",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 1,
+      "stdout": "{\n  \"status\": \"REJECTED\",\n  \"error\": \"blocking questions/findings must be closed before baseline\"\n}\n",
+      "stderr": "",
+      "seconds": 0.05
+    },
+    {
+      "step": "req_ctl close --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "close",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--id",
+        "F4",
+        "--resolution",
+        "strip leading/trailing separators",
+        "--closed-by",
+        "testing-acceptance-adversary",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"finding\": {\n    \"at\": \"2026-11-30T09:41:49Z\",\n    \"blocking\": true,\n    \"evidence\": \"\",\n    \"id\": \"F4\",\n    \"independent\": true,\n    \"review_id\": \"RV1\",\n    \"role\": \"testing-acceptance-adversary\",\n    \"severity\": \"critical\",\n    \"status\": \"closed\",\n    \"text\": \"leading/trailing separators are not specified\",\n    \"resolution\": \"strip leading/trailing separators\",\n    \"closed_by\": \"testing-acceptance-adversary\"\n  },\n  \"summary\": {\n    \"total\": 4,\n    \"closed\": 4,\n    \"open\": 0,\n    \"blocking_open\": 0,\n    \"independent\": 4,\n    \"reviews\": 1,\n    \"independent_reviews\": 1,\n    \"digest\": \"2fc013293e097f8f\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "step": "req_ctl baseline --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "baseline",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--decision",
+        "dec-b33effea9882bd54",
+        "--confirmed-by",
+        "ra-e2e-harness",
+        "--require-independent",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"baseline\": {\n    \"version\": 1,\n    \"change_id\": \"ra-e2e-demo\",\n    \"hash\": \"52917eb04c3c7a91\",\n    \"hash_full\": \"52917eb04c3c7a912733ecaac0c6ec947ffeeea1f851b160af4924455dacb273\",\n    \"hash_algo\": \"semantic-v2\",\n    \"requirements\": [\n      \"REQ-1\",\n      \"REQ-2\",\n      \"REQ-3\",\n      \"REQ-4\"\n    ],\n    \"finding_ids\": [\n      \"F1\",\n      \"F2\",\n      \"F3\",\n      \"F4\"\n    ],\n    \"review_ids\": [\n      \"RV1\"\n    ],\n    \"findings_digest\": \"2fc013293e097f8f\",\n    \"decision_id\": \"dec-b33effea9882bd54\",\n    \"confirmed_by\": \"ra-e2e-harness\",\n    \"confirmed_at\": \"2026-11-30T09:41:49Z\",\n    \"status\": \"confirmed\",\n    \"signature\": {\n      \"alg\": \"hmac-sha256\",\n      \"v\": 2,\n      \"key_id\": \"166928d56b62b3b0\",\n      \"value\": \"7c0425b31d9f6b1764baae9b1d94b119cafe1ded33bd6b8ab5e35ab3ef8d26c2\"\n    },\n    \"signed_by_key_id\": \"166928d56b62b3b0\"\n  },\n  \"evidence\": \"/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo/evidence/requirement-baseline.json\",\n  \"signature\": \"valid\",\n  \"findings\": {\n    \"total\": 4,\n    \"closed\": 4,\n    \"open\": 0,\n    \"blocking_open\": 0,\n    \"independent\": 4,\n    \"reviews\": 1,\n    \"independent_reviews\": 1,\n    \"digest\": \"2fc013293e097f8f\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "step": "req_ctl status --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "status",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--require-signature",
+        "--require-independent",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"change\": \"ra-e2e-demo\",\n  \"state\": \"confirmed\",\n  \"baseline\": {\n    \"change_id\": \"ra-e2e-demo\",\n    \"confirmed_at\": \"2026-11-30T09:41:49Z\",\n    \"confirmed_by\": \"ra-e2e-harness\",\n    \"decision_id\": \"dec-b33effea9882bd54\",\n    \"finding_ids\": [\n      \"F1\",\n      \"F2\",\n      \"F3\",\n      \"F4\"\n    ],\n    \"findings_digest\": \"2fc013293e097f8f\",\n    \"hash\": \"52917eb04c3c7a91\",\n    \"hash_algo\": \"semantic-v2\",\n    \"hash_full\": \"52917eb04c3c7a912733ecaac0c6ec947ffeeea1f851b160af4924455dacb273\",\n    \"requirements\": [\n      \"REQ-1\",\n      \"REQ-2\",\n      \"REQ-3\",\n      \"REQ-4\"\n    ],\n    \"review_ids\": [\n      \"RV1\"\n    ],\n    \"signature\": {\n      \"alg\": \"hmac-sha256\",\n      \"key_id\": \"166928d56b62b3b0\",\n      \"v\": 2,\n      \"value\": \"7c0425b31d9f6b1764baae9b1d94b119cafe1ded33bd6b8ab5e35ab3ef8d26c2\"\n    },\n    \"signed_by_key_id\": \"166928d56b62b3b0\",\n    \"status\": \"confirmed\",\n    \"version\": 1\n  },\n  \"problems\": [],\n  \"signature\": \"valid\",\n  \"findings\": {\n    \"total\": 4,\n    \"closed\": 4,\n    \"open\": 0,\n    \"blocking_open\": 0,\n    \"independent\": 4,\n    \"reviews\": 1,\n    \"independent_reviews\": 1,\n    \"digest\": \"2fc013293e097f8f\"\n  },\n  \"blocking_questions\": 0,\n  \"blocking_findings\": 0\n}\n",
+      "stderr": "",
+      "seconds": 0.05
+    },
+    {
+      "step": "target tests (red)",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "/private/tmp/ra15-e2e/project",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "test_collapse_spaces (test_slug.SlugTest.test_collapse_spaces) ... FAIL\ntest_punctuation (test_slug.SlugTest.test_punctuation) ... FAIL\ntest_unicode_folds_to_ascii (test_slug.SlugTest.test_unicode_folds_to_ascii) ... FAIL\n\n======================================================================\nFAIL: test_collapse_spaces (test_slug.SlugTest.test_collapse_spaces)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/ra15-e2e/project/tests/test_slug.py\", line 14, in test_collapse_spaces\n    self.assertEqual(slugify(\"  A  B \"), \"a-b\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--a--b-' != 'a-b'\n- --a--b-\n+ a-b\n\n\n======================================================================\nFAIL: test_punctuation (test_slug.SlugTest.test_punctuation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/ra15-e2e/project/tests/test_slug.py\", line 11, in test_punctuation\n    self.assertEqual(slugify(\"Hello, World!\"), \"hello-world\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'hello,-world!' != 'hello-world'\n- hello,-world!\n?      -      -\n+ hello-world\n\n\n======================================================================\nFAIL: test_unicode_folds_to_ascii (test_slug.SlugTest.test_unicode_folds_to_ascii)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/private/tmp/ra15-e2e/project/tests/test_slug.py\", line 17, in test_unicode_folds_to_ascii\n    self.assertEqual(slugify(\"Crème Brûlée\"), \"creme-brulee\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'crème-brûlée' != 'creme-brulee'\n- crème-brûlée\n?   ^     ^ ^\n+ creme-brulee\n?   ^     ^ ^\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (failures=3)\n",
+      "seconds": 0.049
+    },
+    {
+      "step": "target tests (green)",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "/private/tmp/ra15-e2e/project",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "test_collapse_spaces (test_slug.SlugTest.test_collapse_spaces) ... ok\ntest_punctuation (test_slug.SlugTest.test_punctuation) ... ok\ntest_unicode_folds_to_ascii (test_slug.SlugTest.test_unicode_folds_to_ascii) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+      "seconds": 0.045
+    },
+    {
+      "step": "req_ctl context --change-dir",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "/Users/mjl/Documents/project/openspec-workflow/scripts/req_ctl.py",
+        "context",
+        "--change-dir",
+        "/private/tmp/ra15-e2e/openspec/changes/ra-e2e-demo",
+        "--target",
+        "/private/tmp/ra15-e2e/project",
+        "--json"
+      ],
+      "cwd": "/private/tmp/ra15-e2e",
+      "exit": 0,
+      "stdout": "{\n  \"status\": \"OK\",\n  \"context\": {\n    \"target\": \"/private/tmp/ra15-e2e/project\",\n    \"fingerprint\": \"ee79d0a3406f1cd55bbc1b623f32045c9131d2dda11807dcdce96a7285c7a92c\",\n    \"languages\": {\n      \"Python\": 2\n    },\n    \"project_style\": \"unknown\",\n    \"asset_count\": 0,\n    \"codegraph\": {\n      \"status\": \"NE\",\n      \"reason\": \"codegraph query exit 1\",\n      \"version\": \"1.6.4\",\n      \"stderr_sha256\": \"10a895cdbb938a9b1a075aceb1512844ba9199dd5002f26debcf85efe0781f85\"\n    },\n    \"at\": \"2026-11-30T09:41:50Z\"\n  }\n}\n",
+      "stderr": "",
+      "seconds": 0.513
+    }
+  ]
+}

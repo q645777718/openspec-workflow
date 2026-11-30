@@ -1,0 +1,223 @@
+{
+  "adversarial": [
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F1",
+      "independent": true,
+      "resolution": "acceptance sample AS-3 added",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "high",
+      "status": "closed",
+      "text": "unicode transliteration boundary is undefined"
+    },
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F2",
+      "independent": true,
+      "resolution": "documented as empty output",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "medium",
+      "status": "closed",
+      "text": "empty string behaviour was not specified"
+    },
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F3",
+      "independent": true,
+      "resolution": "AS-2 covers repeated spaces",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "medium",
+      "status": "closed",
+      "text": "repeated separators were not covered"
+    },
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "blocking": true,
+      "closed_by": "testing-acceptance-adversary",
+      "evidence": "",
+      "id": "F4",
+      "independent": true,
+      "resolution": "strip leading/trailing separators",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "critical",
+      "status": "closed",
+      "text": "leading/trailing separators are not specified"
+    }
+  ],
+  "assumptions": [],
+  "baseline": {
+    "change_id": "ra-e2e-demo",
+    "confirmed_at": "2026-11-30T09:41:49Z",
+    "confirmed_by": "ra-e2e-harness",
+    "decision_id": "dec-b33effea9882bd54",
+    "finding_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "findings_digest": "2fc013293e097f8f",
+    "hash": "52917eb04c3c7a91",
+    "hash_algo": "semantic-v2",
+    "hash_full": "52917eb04c3c7a912733ecaac0c6ec947ffeeea1f851b160af4924455dacb273",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "signature": {
+      "alg": "hmac-sha256",
+      "key_id": "166928d56b62b3b0",
+      "v": 2,
+      "value": "7c0425b31d9f6b1764baae9b1d94b119cafe1ded33bd6b8ab5e35ab3ef8d26c2"
+    },
+    "signed_by_key_id": "166928d56b62b3b0",
+    "status": "confirmed",
+    "version": 1
+  },
+  "budget": 10,
+  "change_id": "ra-e2e-demo",
+  "hash_algo": "semantic-v2",
+  "history": [
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "count": 4,
+      "duplicates": 0,
+      "event": "findings_imported",
+      "upgraded": 0
+    },
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "decision_id": "dec-b33effea9882bd54",
+      "event": "baseline_confirmed",
+      "signed": true,
+      "version": 1
+    }
+  ],
+  "paused": false,
+  "project_context": {
+    "asset_count": 0,
+    "at": "2026-11-30T09:41:50Z",
+    "codegraph": {
+      "reason": "codegraph query exit 1",
+      "status": "NE",
+      "stderr_sha256": "10a895cdbb938a9b1a075aceb1512844ba9199dd5002f26debcf85efe0781f85",
+      "version": "1.6.4"
+    },
+    "fingerprint": "ee79d0a3406f1cd55bbc1b623f32045c9131d2dda11807dcdce96a7285c7a92c",
+    "languages": {
+      "Python": 2
+    },
+    "project_style": "unknown",
+    "target": "/private/tmp/ra15-e2e/project"
+  },
+  "questions": [
+    {
+      "answer": "punctuation collapses, spaces collapse, unicode folds",
+      "at": "2026-11-30T09:41:48Z",
+      "class": "A",
+      "evidence": "project/tests/test_slug.py",
+      "id": "Q1",
+      "key": "which slug rules do the existing tests assert?",
+      "source": "user_answer",
+      "status": "answered",
+      "text": "Which slug rules do the existing tests assert?"
+    },
+    {
+      "answer": "fold to ASCII, drop what cannot fold",
+      "at": "2026-11-30T09:41:49Z",
+      "class": "C",
+      "evidence": "",
+      "id": "Q2",
+      "key": "should non-ascii text be transliterated or dropped?",
+      "source": "user_answer",
+      "status": "answered",
+      "text": "Should non-ASCII text be transliterated or dropped?"
+    },
+    {
+      "answer": "stdlib unicodedata.normalize + regex",
+      "at": "2026-11-30T09:41:49Z",
+      "class": "B",
+      "evidence": "",
+      "id": "Q3",
+      "key": "which implementation technique?",
+      "source": "user_decision",
+      "status": "answered",
+      "text": "Which implementation technique?"
+    }
+  ],
+  "requirements": [
+    {
+      "acceptance": "AS-1..AS-3",
+      "at": "2026-11-30T09:41:49Z",
+      "evidence": "",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "Exported titles become URL-safe slugs",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-11-30T09:41:49Z",
+      "evidence": "",
+      "id": "REQ-2",
+      "kind": "constraint",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "No third-party dependency",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-11-30T09:41:49Z",
+      "evidence": "",
+      "id": "REQ-3",
+      "kind": "solution",
+      "priority": "P0",
+      "source": "user_decision",
+      "statement": "Normalize with unicodedata + regex",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-11-30T09:41:49Z",
+      "evidence": "project/tests/test_slug.py",
+      "id": "REQ-4",
+      "kind": "fact",
+      "priority": "P0",
+      "source": "config_test_fact",
+      "statement": "Existing tests define the desired slug shape",
+      "status": "open"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-11-30T09:41:49Z",
+      "evidence": "evidence/ra08-independent-review.json",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-review",
+      "role": "testing-acceptance-adversary",
+      "scope": "requirement baseline"
+    }
+  ],
+  "state": "confirmed",
+  "updated_at": "2026-11-30T09:41:50Z",
+  "version": 1
+}

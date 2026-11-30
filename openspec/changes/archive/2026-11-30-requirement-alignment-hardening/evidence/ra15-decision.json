@@ -1,0 +1,128 @@
+{
+  "adapter": "terminal",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "ra-e2e-demo",
+  "created_at": "2026-11-30T09:41:49Z",
+  "decision_id": "dec-b33effea9882bd54",
+  "decision_level": "L3",
+  "decision_type": "requirement_scope",
+  "depends_on": [],
+  "evidence_refs": [],
+  "expert_role": "product-manager",
+  "expires_at": "2026-11-30T11:41:49Z",
+  "gate_hash": "ra-e2e-gate-1",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-11-30T09:41:49Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-11-30T09:41:49Z",
+      "from": "PENDING",
+      "reason": "presented via terminal",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-11-30T09:41:49Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "terminal",
+  "input_hash": "52917eb04c3c7a91",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "接受推荐方案",
+      "option_id": "recommended",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "由用户给出替代方案",
+      "is_recommended": false,
+      "label": "选择其他方案",
+      "option_id": "alternative",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "拒绝当前方案并停止/回流",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "reject",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "专家重新执行调研后再次请求",
+      "is_recommended": false,
+      "label": "要求重新调研",
+      "option_id": "research",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "给出约束/偏好，仍需继续决策",
+      "is_recommended": false,
+      "label": "补充意见",
+      "option_id": "comment",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "0",
+  "presentation": {
+    "adapter": "terminal",
+    "capability": "H0",
+    "challenge": "49d637a4bb3c77af1f97971816998f34",
+    "host": "terminal"
+  },
+  "question": "Approve the RA15 dogfood requirement baseline?",
+  "recommendation_reason": "",
+  "recommended_option": "recommended",
+  "record_sha256": "c944321418b190840a455a3f7136718d6bad850d094ae388ce25df6ec103c8e2",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-11-30T09:41:49Z",
+      "attestation": {
+        "adapter": "terminal",
+        "capability": "H1",
+        "channel": "terminal",
+        "degraded": false,
+        "trust": "terminal"
+      },
+      "comment": "",
+      "decision_id": "dec-b33effea9882bd54",
+      "identity_verified": false,
+      "nonce": "8ea75a4d7c3d8399",
+      "option_id": "recommended",
+      "reason": "harness decision for RA15 chain evidence",
+      "responder": "ra-e2e-harness",
+      "response_id": "resp-c7a43cf643ac88ce",
+      "source": "terminal",
+      "trust": "terminal"
+    }
+  ],
+  "risks": [],
+  "run_id": "ra-e2e-run",
+  "signature": {},
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "RA15 baseline approval",
+  "tradeoffs": [],
+  "updated_at": "2026-11-30T09:41:49Z",
+  "version": 1,
+  "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+}

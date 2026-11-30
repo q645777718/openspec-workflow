@@ -140,6 +140,28 @@ def _parse_iso(value: str | None) -> datetime.datetime | None:
         return None
 
 
+def latest_scope_decision(store) -> str:
+    """Last approved requirement_scope decision in the append-only event log.
+
+    Append order is the authority (timestamps have second granularity). Returns
+    an empty string when the log is unavailable/empty.
+    """
+    from .. import audit as _AUDIT
+    try:
+        records = _AUDIT.AuditLog(store.event_path).records
+    except Exception:  # noqa: BLE001
+        return ""
+    latest = ""
+    for record in records:
+        data = record.get("data") or {}
+        if data.get("decision_type") != "requirement_scope":
+            continue
+        if data.get("status") not in ("APPROVED", "APPLIED"):
+            continue
+        latest = str(data.get("decision_id") or "")
+    return latest
+
+
 class DecisionGate:
     def __init__(self, change_dir: Path | str, *, config: dict | None = None,
                  store: DecisionStore | None = None, policy: DecisionPolicy | None = None):

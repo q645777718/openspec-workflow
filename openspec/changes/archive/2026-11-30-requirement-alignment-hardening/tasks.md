@@ -10,3 +10,5 @@
 | T06 | 需求知识上下文继承 | T03 | done |
 | T07 | 12 场景 + A/B 框架 | T04 | partial（场景测试；A/B 未跑） |
 | T08 | A01–A12 回归 + 独立验收 | T07 | pending |
+| T09 | RA08 findings 全量入 store/哈希 + RA14 外部密钥 HMAC 签名 | T02,T03 | done |
+| T10 | RA15 新全链 E2E（访谈→签名基线→设计→开发→测试→知识更新） | T09 | done |

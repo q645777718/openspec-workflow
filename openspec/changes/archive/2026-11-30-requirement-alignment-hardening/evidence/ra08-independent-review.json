@@ -1,0 +1,44 @@
+[
+  {
+    "id": "F1",
+    "text": "unicode transliteration boundary is undefined",
+    "severity": "high",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1",
+    "resolution": "acceptance sample AS-3 added",
+    "status": "closed"
+  },
+  {
+    "id": "F2",
+    "text": "empty string behaviour was not specified",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1",
+    "resolution": "documented as empty output",
+    "status": "closed"
+  },
+  {
+    "id": "F3",
+    "text": "repeated separators were not covered",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1",
+    "resolution": "AS-2 covers repeated spaces",
+    "status": "closed"
+  },
+  {
+    "id": "F4",
+    "text": "leading/trailing separators are not specified",
+    "severity": "critical",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  }
+]

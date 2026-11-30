@@ -15,6 +15,13 @@
 | RA13 无需求知识继承 | context_governance 新增 `requirement_baseline` 源 + 角色权限 |
 | 证据不可复跑 | 测试路径兼容 active/archive；重跑 30 项 |
 
-仍未闭合（如实）：
-- 基线哈希未用外部密钥签名，能改 store 的 Agent 可重算哈希（RA14 PARTIAL）。
-- 未做新的“需求→代码”E2E（RA15 PARTIAL）。
+原未闭合项（2026-11-30 已闭合，见下方闭合节）：
+- ~~基线哈希未用外部密钥签名，能改 store 的 Agent 可重算哈希（RA14 PARTIAL）。~~
+- ~~未做新的“需求→代码”E2E（RA15 PARTIAL）。~~
+
+## 2026-11-30 闭合（RA08）
+
+- **历史缺口**：原“17 条 findings”只在本文保留条目摘要，未逐条落 store；归档基线 v3 已冻结，不能回填（回填会改变哈希并使真实确认失效）。
+- **机制修复**：`requirements.py` 新增 `reviews` / `add_review` / `import_findings`；`semantic-v2` 基线哈希覆盖 `adversarial` + `reviews`，并在基线 payload 记录 `finding_ids` / `findings_digest`。`flow_gate` 与 `verify.py requirement-ledger` 要求至少一次独立 review 且每条 finding 有 role。
+- **本次证据**：RA15 链路在基线前由独立角色 `testing-acceptance-adversary` 产出 4 条 findings（F1–F3 非阻塞、F4 为 blocking）；F4 在未关闭时使基线被拒（阴性样本），关闭并写明 `closed_by` 后才建基线。基线 `52917eb04c3c7a91` 记录 `finding_ids=[F1,F2,F3,F4]`、`findings_digest`，见 `evidence/ra15-requirements.json`。
+- **负样本**：基线后修改任一 finding → `baseline hash drifted`；修改后重算明文哈希 → `baseline signature does not match (tampered)`。均由测试与 E2E 复跑（`tests/test_ra_hardening_closure.py`）。

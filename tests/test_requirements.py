@@ -48,7 +48,7 @@ class RequirementTest(unittest.TestCase):
         f = R.add_adversarial(self.data, text="missing role", blocking=True)
         with self.assertRaises(ValueError):
             R.build_baseline(self.data, decision_id="dec-1", confirmed_by="user")
-        R.close_adversarial(self.data, f["id"], "added role")
+        R.close_adversarial(self.data, f["id"], "added role", closed_by="owner")
         R.build_baseline(self.data, decision_id="dec-1", confirmed_by="user")
         self.assertEqual(R.verify(self.data), [])
 
@@ -97,7 +97,7 @@ class RequirementTest(unittest.TestCase):
         R.add_requirement(self.data, statement="a", source="user_input", rid="REQ-1")
         import copy
         old = copy.deepcopy(self.data)
-        R.add_requirement(self.data, statement="a2", source="user_input", rid="REQ-1")
+        self.data["requirements"][0]["statement"] = "a2"
         R.add_requirement(self.data, statement="b", source="user_input", rid="REQ-2")
         impact = R.change_impact(old, self.data)
         self.assertIn("REQ-1", impact["changed"])

@@ -322,7 +322,7 @@ def _requirement_hardening(change_dir) -> bool:
         text = open(os.path.join(change_dir, ".openspec.yaml"), encoding="utf-8").read()
     except OSError:
         return False
-    return bool(re.search(r"^requirement_hardening:\s*true\s*$", text, re.M))
+    return bool(re.search(r"^\s*requirement_hardening\s*:\s*true\s*(?:#.*)?$", text, re.M))
 
 
 def _requirement_entry(change_dir, res):
@@ -340,6 +340,11 @@ def _requirement_entry(change_dir, res):
         res.note("requirement-entry: 访谈状态已初始化（exploring）")
 
 
+def _latest_scope_decision(store):
+    from wf.decision.gate import latest_scope_decision as _latest
+    return _latest(store)
+
+
 def _requirement_gate(change_dir, phase, res):
     if not _requirement_hardening(change_dir) or str(phase) not in ("1", "2", "3", "4", "5"):
         return
@@ -352,8 +357,18 @@ def _requirement_gate(change_dir, phase, res):
     except Exception as exc:  # noqa: BLE001
         res.add(False, f"requirement-hardening: 不可评估（{type(exc).__name__}）")
         return
-    data = _R.load(change_dir)
-    problems = _R.verify(data)
+    try:
+        hmac_key = _R.key_from_env()
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"requirement-hardening: 签名密钥不可用（{type(exc).__name__}: {exc}）")
+        return
+    try:
+        data = _R.load(change_dir)
+    except (OSError, ValueError) as exc:
+        res.add(False, f"requirement-hardening: store 不可读（{type(exc).__name__}: {exc}）")
+        return
+    problems = _R.verify(data, hmac_key=hmac_key, require_signature=True,
+                         require_independent_review=True)
     if not data.get("project_context") or not data["project_context"].get("fingerprint"):
         problems.append("missing project-context evidence (run req_ctl context)")
     if problems:
@@ -363,9 +378,19 @@ def _requirement_gate(change_dir, phase, res):
     decision_id = baseline.get("decision_id") or ""
     try:
         store = DecisionStore(Path(change_dir) / ".decisions")
+        store_ok, store_problems = store.verify()
         record = store.load(decision_id) if decision_id else None
     except Exception as exc:  # noqa: BLE001
         res.add(False, f"requirement-hardening: 决策库不可读（{type(exc).__name__}）")
+        return
+    if not store_ok:
+        res.add(False, "requirement-hardening: 决策库自校验失败（"
+                       + "；".join(store_problems) + "）")
+        return
+    latest_scope = _latest_scope_decision(store)
+    if latest_scope and latest_scope != decision_id:
+        res.add(False, f"requirement-hardening: 基线决策 {decision_id} 不是最新已批准 "
+                       f"scope 决策 {latest_scope}（疑似回滚）")
         return
     if not record or record.status not in APPROVED_STATUSES:
         res.add(False, "requirement-hardening: 基线决策未获真实批准")

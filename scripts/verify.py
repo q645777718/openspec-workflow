@@ -5857,23 +5857,29 @@ def check_requirement_ledger(root, cfg, report):
     lines, problems, checked = [f"核对 {len(change_dirs(root))} 个活动 change"], [], 0
     for d in change_dirs(root):
         name = os.path.basename(d)
-        yml = os.path.join(d, ".openspec.yaml")
-        try:
-            opted = "requirement_hardening: true" in open(yml, encoding="utf-8").read()
-        except OSError:
-            opted = False
-        if not opted:
-            continue
-        checked += 1
         try:
             import sys as _sys
             _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from wf import requirements as R
+            opted = R.is_opted_in(d)
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{name}: 无法判断 opt-in（{type(exc).__name__}）")
+            continue
+        if not opted:
+            continue
+        checked += 1
+        try:
             data = R.load(d)
         except Exception as exc:  # noqa: BLE001
             problems.append(f"{name}: requirements store 不可读（{type(exc).__name__}）")
             continue
-        probs = R.verify(data)
+        try:
+            hmac_key = R.key_from_env()
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{name}: 签名密钥不可用（{type(exc).__name__}: {exc}）")
+            hmac_key = None
+        probs = R.verify(data, hmac_key=hmac_key, require_signature=True,
+                         require_independent_review=True)
         problems.extend(f"{name}: {p}" for p in probs)
         if not data.get("project_context") or not data["project_context"].get("fingerprint"):
             problems.append(f"{name}: 缺项目知识证据（req_ctl context）")
@@ -5881,14 +5887,22 @@ def check_requirement_ledger(root, cfg, report):
         try:
             from pathlib import Path as _Path
             from wf.decision.store import DecisionStore
+            from wf.decision.gate import latest_scope_decision
             from wf.decision.model import APPROVED_STATUSES
-            record = DecisionStore(_Path(d) / ".decisions").load(baseline.get("decision_id") or "")
+            store = DecisionStore(_Path(d) / ".decisions")
+            store_ok, store_problems = store.verify()
+            if not store_ok:
+                problems.append(f"{name}: 决策库自校验失败（" + "；".join(store_problems) + "）")
+            record = store.load(baseline.get("decision_id") or "")
             if not record or record.status not in APPROVED_STATUSES:
                 problems.append(f"{name}: 基线决策未获批准")
             elif record.decision_type != "requirement_scope":
                 problems.append(f"{name}: 基线决策类型 {record.decision_type!r} ≠ requirement_scope")
             elif record.input_hash != baseline.get("hash"):
                 problems.append(f"{name}: 基线决策未绑定当前哈希")
+            latest = latest_scope_decision(store)
+            if latest and latest != record.decision_id:
+                problems.append(f"{name}: 基线决策不是最新已批准 scope 决策（疑似回滚：{latest}）")
         except Exception as exc:  # noqa: BLE001
             problems.append(f"{name}: 决策库不可读（{type(exc).__name__}）")
     if checked == 0:

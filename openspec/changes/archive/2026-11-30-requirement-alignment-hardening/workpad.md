@@ -17,6 +17,7 @@ change=requirement-alignment-hardening
 | change | phase | agent | ticket | attempt |
 |--------|-------|-------|--------|---------|
 | requirement-alignment-hardening | 0 | product-manager | RA-phase0 | 1 |
+| requirement-alignment-hardening | 3 | testing-integration | RA08-RA15 closure | 1 |
 
 ### 申报（删除 / 改名）
 
@@ -33,3 +34,7 @@ change=requirement-alignment-hardening
 
 13. **归档门禁结构限制**：`flow_gate archived` FAIL —— G0/G2/G3 路径指向 `openspec/changes/{name}`，
     归档后在 `archive/<date>-{name}`；G5 glob 不含日期前缀。物理归档/规约同步/G5 哈希均已记录。
+
+14. **RA15 确认口径**：新链的基线决策由 harness 以 `terminal` trust 签发，不是人类弹窗；真实宿主原生批准仍以 RA09 的 `dec-fb41` 为准。
+15. **RA14 密钥边界**：HMAC 只关闭“能改 store 但不能读仓库外密钥”的路径；拥有完整主机文件访问权的 Agent 仍可读密钥，这属于主机级威胁，不是 store 级绕过。生产密钥须用户放在仓库外（0600）并以 `OPENSPEC_REQUIREMENT_HMAC_KEY_FILE` 提供。
+16. **RA08 历史数据**：原 17 条 findings 未逐条持久化，归档基线 v3 冻结不可回填；本次以新 review 的 findings 全量入哈希作为机制证据。
