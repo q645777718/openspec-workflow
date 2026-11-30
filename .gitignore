@@ -24,3 +24,6 @@ examples/java-order-service/target/
 
 # 决策证据存储（执行面元数据；审计副本放 evidence/）
 .decisions/
+
+# Runtime project knowledge (derived)
+.openspec/

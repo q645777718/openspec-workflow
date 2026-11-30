@@ -66,3 +66,8 @@ change=codebase-aware-workflow-orchestration
     由真实 AskUserQuestion 产生（evidence/decision-requests.json）。终端通道的重复请求已 CANCELLED。
     早期 5 条的 hash 绑定于答复前草稿（gate_hash e4e1…）；基线 v1 绑定于最终哈希（9938…），
     以后者为准。CB 原文到达前，CB 验收保持 NOT_EVALUATED。
+
+15. **归档门禁的结构限制**：`flow_gate archived` 报 FAIL —— G0/G2/G3 的配置路径指向
+    `openspec/changes/{name}`，归档后实际在 `archive/<date>-{name}` 下找不到；G5 glob
+    也不含日期前缀。物理归档、规约同步、状态 `archived`、G5 归档清单哈希均已记录，
+    该 FAIL 属门禁路径解析限制，不是产物缺失。
