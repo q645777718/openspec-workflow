@@ -1,0 +1,7 @@
+{
+  "version": "unset",
+  "source": "unset",
+  "currency": "USD",
+  "note": "No vendor price is bundled. Fill in per-model rates with a real source/version before enabling a cost budget; otherwise use --max-cost-per-call as an explicit conservative cap.",
+  "models": {}
+}

@@ -10,6 +10,20 @@
 
 ## 最近变更
 
+### 2026-11-30 · 最终工程收敛：缺陷修复与强制接线
+
+在现有模块内做 fail-closed 修复（未扩充架构）：
+
+- 审计证据：`workflow_ctl verify` 增加 run.json 五态与必需文件/哈希链校验，**空证据/不存在目录不再通过**；
+- 默认能力：`scripts/wf/capabilities.py` 统一解析，缺配置不得关闭强制能力；`new_change` 默认写入 current profile；
+- 成本治理：价格表 + 显式上限估算，Token/金额双预算，幂等 keyset，超限 `verify` 失败；
+- 复用校验：去注释/字符串后按调用/构造/继承/注入/类型引用判定；查询证据由执行层记录；
+- 审批边界：nonce + decision/run/input/gate 哈希绑定，重放/跨 run 拒绝；同机剩余风险如实登记；
+- 强制隔离：显式或任务声明不得弱化 Phase 4 `FRESH_CONTEXT`。
+
+验收状态（详见 `openspec/changes/workflow-final-hardening-and-acceptance/acceptance-matrix.md`）：
+FH01—FH06/FH08 PASS；FH07 本机 PASS（agent-mediated L2 已拒；其他宿主 NOT_EVALUATED）；FH09/FH10/FH11 与 A01—A12 原文 **NOT_EVALUATED**（缺真实用户/CodeGraph/多宿主/原文）。全量 460 测试：454 通过、5 跳过、1 个环境失败（基线同失败）。
+
 ### 2026-11-24 · 入口接线：flow_gate / targetctl / 多任务 E2E
 
 扩展能力不再只是独立脚本：

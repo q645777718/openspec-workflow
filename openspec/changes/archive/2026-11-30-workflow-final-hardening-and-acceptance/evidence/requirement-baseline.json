@@ -1,0 +1,116 @@
+{
+  "baseline": {
+    "version": 2,
+    "change_id": "workflow-final-hardening-and-acceptance",
+    "hash": "f71ba256f3997fcf",
+    "hash_full": "f71ba256f3997fcf6607ecca458ebac65fdf6608feee8596bb78d65b010ecf4c",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3"
+    ],
+    "finding_ids": [
+      "F1"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "findings_digest": "4ac79271eb409b0a",
+    "decision_id": "dec-4c3fd7ef343985d1",
+    "confirmed_by": "session-user",
+    "confirmed_at": "2026-11-30T11:31:34Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "f7666129d45ba686",
+      "value": "454b40871d4baff8f25b6eab76db495f4b2c911e04ad2f1f621ed4dd8cddd6f5"
+    },
+    "signed_by_key_id": "f7666129d45ba686"
+  },
+  "requirements": [
+    {
+      "acceptance": "空证据/超预算/删配置/注释复用/伪造查询/显式弱化隔离全部被拒",
+      "at": "2026-11-30T11:30:44Z",
+      "evidence": "",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_decision",
+      "statement": "让已存在的工程能力在正常 /sdd 主流程中默认生效（门禁、审计、成本、复用、审批、隔离）",
+      "status": "open"
+    },
+    {
+      "acceptance": "FH01—FH12 矩阵含 PASS/FAIL/NOT_EVALUATED",
+      "at": "2026-11-30T11:30:44Z",
+      "evidence": "",
+      "id": "REQ-2",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_decision",
+      "statement": "7 个已确认缺陷全部关闭并给出修复前复现与修复后正反样本",
+      "status": "open"
+    },
+    {
+      "acceptance": "范围表与 Non-Goals 一致",
+      "at": "2026-11-30T11:30:44Z",
+      "evidence": "",
+      "id": "REQ-3",
+      "kind": "constraint",
+      "priority": "P1",
+      "source": "user_decision",
+      "statement": "不推倒重来、不新增架构/专家、不用改提示词或删测试换 PASS",
+      "status": "open"
+    }
+  ],
+  "assumptions": [],
+  "questions": [
+    {
+      "answer": "使用显式保守上限并标 estimate；有成本预算且无价格则拒绝，不伪造真实费用",
+      "at": "2026-11-30T11:30:48Z",
+      "class": "D",
+      "evidence": "",
+      "id": "Q1",
+      "key": "缺少模型价格时如何计费？",
+      "source": "user_answer",
+      "status": "answered",
+      "text": "缺少模型价格时如何计费？"
+    }
+  ],
+  "adversarial": [
+    {
+      "at": "2026-11-30T11:30:50Z",
+      "blocking": false,
+      "evidence": "design D6 五态",
+      "id": "F1",
+      "independent": true,
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "high",
+      "status": "open",
+      "text": "运行中 verify 成功可能被误读为最终验收通过"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-11-30T11:30:48Z",
+      "evidence": "clarify.md §2′",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-red-team",
+      "role": "testing-acceptance-adversary",
+      "scope": "FH01—FH12 反向样本"
+    }
+  ],
+  "findings_summary": {
+    "total": 1,
+    "closed": 0,
+    "open": 1,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "4ac79271eb409b0a"
+  }
+}

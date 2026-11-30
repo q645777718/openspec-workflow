@@ -1,0 +1,9 @@
+{
+  "cmd": "/Users/amireux/yes/bin/python3 -m unittest tests.test_final_hardening.CostGovernanceTests",
+  "exit": 0,
+  "seconds": 0.29,
+  "tail": [
+    "",
+    "OK"
+  ]
+}

@@ -37,11 +37,23 @@ def load_policy(root: Path, change: Path | None = None) -> dict:
     base = root / POLICY_FILE
     if not base.is_file():
         raise NotEvaluated(f"context governance policy missing: {base}")
-    policy = json.loads(base.read_text(encoding="utf-8"))
+    frozen = json.loads(base.read_text(encoding="utf-8"))
+    policy = frozen
     if change is not None:
         override = Path(change) / "context-governance.json"
         if override.is_file():
             policy = _merge(policy, json.loads(override.read_text(encoding="utf-8")))
+    # Mandatory isolation is frozen: a change policy may add phases/roles but
+    # cannot remove them.
+    frozen_fresh = frozen.get("fresh_context", {}) or {}
+    merged_fresh = dict(policy.get("fresh_context", {}) or {})
+    merged_fresh["phases"] = sorted(
+        {str(p) for p in (frozen_fresh.get("phases", []) or [])}
+        | {str(p) for p in (merged_fresh.get("phases", []) or [])})
+    merged_fresh["roles"] = sorted(
+        set(frozen_fresh.get("roles", []) or []) | set(merged_fresh.get("roles", []) or []))
+    policy = dict(policy)
+    policy["fresh_context"] = merged_fresh
     return policy
 
 
@@ -58,6 +70,21 @@ def _merge(base: dict, over: dict) -> dict:
 def strategy_for(phase: int | str, role: str, task: dict, policy: dict, *,
                  explicit: str | None = None, retry: bool = False,
                  has_session: bool = False) -> str:
+    fresh = policy.get("fresh_context", {})
+    mandatory = (str(phase) in {str(p) for p in fresh.get("phases", [])}
+                 or role in fresh.get("roles", []))
+    if mandatory:
+        # Frozen safety constraint: mandatory isolation outranks any task or CLI choice.
+        if explicit and explicit != "FRESH_CONTEXT":
+            raise Rejected(
+                f"explicit context strategy {explicit!r} cannot override mandatory "
+                f"FRESH_CONTEXT isolation for phase {phase} / role {role!r}")
+        declared = task.get("context_strategy")
+        if declared and declared != "FRESH_CONTEXT":
+            raise Rejected(
+                f"task context_strategy {declared!r} cannot override mandatory "
+                f"FRESH_CONTEXT isolation for phase {phase} / role {role!r}")
+        return "FRESH_CONTEXT"
     if explicit:
         if explicit not in STRATEGIES:
             raise Rejected(f"unknown context strategy: {explicit!r}")
@@ -67,9 +94,6 @@ def strategy_for(phase: int | str, role: str, task: dict, policy: dict, *,
         if declared not in STRATEGIES:
             raise Rejected(f"unknown task context_strategy: {declared!r}")
         return declared
-    fresh = policy.get("fresh_context", {})
-    if str(phase) in {str(p) for p in fresh.get("phases", [])} or role in fresh.get("roles", []):
-        return "FRESH_CONTEXT"
     if retry and has_session:
         return "SESSION_RESUME"
     return policy.get("default_strategy", "ARTIFACT_ONLY")

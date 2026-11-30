@@ -1,0 +1,8 @@
+{
+  "cmd": "/Users/amireux/yes/bin/python3 -m unittest discover -s tests -p test_*.py",
+  "exit": 1,
+  "tail": [
+    "",
+    "FAILED (failures=1, skipped=5)"
+  ]
+}

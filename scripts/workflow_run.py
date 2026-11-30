@@ -35,6 +35,7 @@ from wf import context_governance as GOV
 from wf import session as SESSION
 from wf import docker as DOCKER
 from wf import policy as POLICY
+from wf import pricing as PRICING
 from wf import provider as PROVIDER
 from wf import recovery as RECOVERY
 from wf import decision as DECISION
@@ -320,12 +321,38 @@ def execute(args):
     budget = {"tokens": getattr(args, "budget_tokens", 0) or args.tokens,
               "cost": getattr(args, "budget_cost", 0.0) or 0.0}
     ledger = AUDIT.CostLedger(Path(run_dir) / "cost-ledger.json", budget) if run_dir else None
+    price_table = PRICING.load(ROOT)
+    price = PRICING.price_for(price_table, provider.provider, provider.model)
+    cost_cap = float(getattr(args, "max_cost_per_call", 0.0) or 0.0)
+    priced = bool(price or cost_cap > 0)
+    cost_source = PRICING.cost_source(price_table, price) or ("cap:max-cost-per-call" if cost_cap > 0 else "")
+    call_key = f"{change.name}:{args.task}:{uuid.uuid4().hex}"
+    reserved_cost = cost_cap if cost_cap > 0 else (
+        PRICING.cost_for_usage(price, int(args.tokens / 2), int(args.tokens / 2)) or 0.0)
     reservation = None
+    committed = False
+    usage_consumed = False
     if ledger is not None:
         try:
-            reservation = ledger.reserve(f"{change.name}:{args.task}", args.tokens, 0.0)
+            reservation = ledger.reserve(call_key, args.tokens, reserved_cost,
+                                         priced=priced, cost_source=cost_source)
         except ValueError as exc:
             raise Rejected(str(exc)) from exc
+
+    def _settle(tokens_used: int, usage: dict) -> None:
+        nonlocal reservation, committed
+        if ledger is None or reservation is None:
+            return
+        actual_cost = PRICING.cost_for_usage(price, int(usage.get("inputTokens", 0) or 0),
+                                             int(usage.get("outputTokens", 0) or 0))
+        if actual_cost is None:
+            actual_cost = cost_cap if cost_cap > 0 else 0.0
+        ledger.commit(call_key, tokens_used, actual_cost, usage=usage,
+                      priced=priced,
+                      cost_source=cost_source,
+                      estimate=bool(cost_cap > 0 and not price))
+        reservation = None
+        committed = True
 
     sandbox_mode = getattr(args, "sandbox", "auto")
     box = None
@@ -481,10 +508,8 @@ def execute(args):
                 persisted.append(decision_broker.submit(
                     spec, context=item.get("context") or {}))
             usage = result.get("usage") or {}
-            if ledger is not None and reservation is not None:
-                tokens = int(usage.get("inputTokens", 0) or 0) + int(usage.get("outputTokens", 0) or 0)
-                ledger.commit(f"{change.name}:{args.task}", tokens, 0.0, usage=usage)
-                reservation = None
+            usage_consumed = True
+            _settle(int(usage.get("inputTokens", 0) or 0) + int(usage.get("outputTokens", 0) or 0), usage)
             _audit(run_dir, "decision-required", {
                 "task": args.task,
                 "decisions": [p.get("decision_id") for p in persisted]})
@@ -534,9 +559,8 @@ def execute(args):
             decision_broker.consume(phase="3", task_id=args.task)
         except Exception:  # noqa: BLE001 - consuming is bookkeeping, never hides a gate
             pass
-        if ledger is not None and reservation is not None:
-            ledger.commit(f"{change.name}:{args.task}", result["usage"]["inputTokens"] + result["usage"]["outputTokens"],
-                          0.0, usage=result["usage"])
+        usage_consumed = True
+        _settle(result["usage"]["inputTokens"] + result["usage"]["outputTokens"], result["usage"])
         _audit(run_dir, "candidate", {
             "task": args.task, "attempt": request["attemptId"], "out": str(out),
             "candidate_sha256": sha(out.read_bytes()), "usage": result["usage"],
@@ -547,7 +571,12 @@ def execute(args):
         return 0
     except Exception:
         if ledger is not None and reservation is not None:
-            ledger.release(f"{change.name}:{args.task}")
+            last = locals().get("result")
+            usage = last.get("usage") if isinstance(last, dict) else None
+            if usage_consumed and isinstance(usage, dict):
+                _settle(int(usage.get("inputTokens", 0) or 0) + int(usage.get("outputTokens", 0) or 0), usage)
+            else:
+                ledger.release(call_key)
         raise
     finally:
         if box is not None:
@@ -580,6 +609,8 @@ def main(argv=None):
     p.add_argument("--tool-calls", type=int, default=50)
     p.add_argument("--budget-tokens", type=int, default=0)
     p.add_argument("--budget-cost", type=float, default=0.0)
+    p.add_argument("--max-cost-per-call", type=float, default=0.0,
+                   help="explicit conservative per-call cost cap (marked as estimate)")
     try:
         return execute(p.parse_args(argv))
     except Rejected as exc:

@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-11-30",
+  "hosts": [
+    {
+      "host": "zcode",
+      "capability": "H3",
+      "method": "native AskUserQuestion",
+      "status": "PASS",
+      "evidence": [
+        "bootstrap: READY (reviewer=session-user, runner=zcode, identity_verified=false)",
+        "decision dec-4c3fd7ef343985d1: APPROVED via source=native-tool, trust=host-native, challenge verified",
+        "gate: 人工决策门禁 enforced"
+      ]
+    },
+    {
+      "host": "cursor",
+      "capability": "H1",
+      "method": "host-bridge/chat",
+      "status": "NOT_EVALUATED",
+      "reason": "本会话未在 Cursor 内真实交互"
+    },
+    {
+      "host": "claude-code",
+      "capability": "H1",
+      "method": "host-bridge/terminal",
+      "status": "NOT_EVALUATED",
+      "reason": "未安装/未实测"
+    },
+    {
+      "host": "openai-codex",
+      "capability": "H1",
+      "method": "host-bridge/terminal",
+      "status": "NOT_EVALUATED",
+      "reason": "未安装/未实测"
+    },
+    {
+      "host": "cline",
+      "capability": "H1",
+      "method": "host-bridge",
+      "status": "NOT_EVALUATED",
+      "reason": "仅运行时可用，未做真实人工弹窗实测"
+    }
+  ],
+  "trust_model": {
+    "who_can_request": "任何专家/skill 可提交 decision request，但只能进入 store",
+    "who_can_respond": "宿主适配器记录的 source ∈ {native-tool, host-bridge, host-mediated, terminal}；agent-mediated 不得批准 L2/L3",
+    "binding": "decision_id + run_id + change + task + input_hash + gate_hash + challenge(nonce)",
+    "replay": "challenge 单次使用；跨 run/重复响应拒绝",
+    "who_writes_state": "broker 独占；Agent 不能直接改 store",
+    "who_verifies": "DecisionGate 校验签名/哈希/状态；workflow_run 与 flow_gate 读同一 store",
+    "residual_risk": "同机同权限可读取凭据或伪造 host-mediated 响应；无宿主签名/OS 隔离时无法密码学排除，已登记"
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "kind": "reuse-analysis",
+  "target": "/Users/amireux/Documents/project/openspec-workflow",
+  "requirement": "audit evidence cost budget requirement gate reuse verification",
+  "fingerprint": "b3287b4a74577f83",
+  "terms": [
+    "audit",
+    "evidence",
+    "cost",
+    "budget",
+    "requirement",
+    "gate",
+    "reuse",
+    "verification"
+  ],
+  "generated_at": "2026-11-30T11:53:42Z",
+  "searches": [
+    {
+      "query_id": "q-fece9906e9284ca2",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "b3287b4a74577f83",
+      "query_type": "asset-metadata",
+      "strategy": "asset-metadata",
+      "query": "[\"audit\", \"evidence\", \"cost\", \"budget\", \"requirement\", \"gate\", \"reuse\", \"verification\"]",
+      "tool": "asset-registry",
+      "executed_at": "2026-11-30T11:53:42Z",
+      "result_summary": {
+        "hits": [
+          "idempotency:tests/test_codebase_aware_gate.py:51",
+          "idempotency:scripts/flow_gate.py:488",
+          "idempotency:scripts/wf/audit.py:226",
+          "idempotency:scripts/wf/requirements.py:379"
+        ]
+      },
+      "result_sha256": "af71aef5ad4202727c96cfd471e62badadc986abe86986192b4f71a37219a125",
+      "hits": [
+        "idempotency:tests/test_codebase_aware_gate.py:51",
+        "idempotency:scripts/flow_gate.py:488",
+        "idempotency:scripts/wf/audit.py:226",
+        "idempotency:scripts/wf/requirements.py:379"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "audit evidence cost budget requirement gate reuse verification",
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true
+    },
+    {
+      "query_id": "q-9462f632b71e4732",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "b3287b4a74577f83",
+      "query_type": "content-scan",
+      "strategy": "content-scan",
+      "query": "[\"audit\", \"evidence\", \"cost\", \"budget\", \"requirement\"]",
+      "tool": "content-scan",
+      "executed_at": "2026-11-30T11:53:42Z",
+      "result_summary": {
+        "hits": [
+          "eval/collaboration/runner/collab_eval.py",
+          "examples/java-order-service/src/main/java/com/example/orders/repo/AuditRepository.java",
+          "examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java",
+          "examples/java-order-service/src/test/java/com/example/orders/MultiConsumerInstanceTest.java",
+          "examples/java-order-service/src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java",
+          "examples/java-order-service/src/test/java/com/example/orders/OrderStatusServiceTest.java",
+          "examples/java-order-service/src/test/java/com/example/orders/RebalanceContinuationTest.java",
+          "examples/java-order-service/src/test/java/com/example/orders/RestartRecoveryTest.java",
+          "examples/order_export/order_export.py",
+          "examples/order_export/tests/test_order_export.py",
+          "scripts/cline_ab_real.py",
+          "scripts/cline_e2e_real.py",
+          "scripts/cline_java_e2e_real.py",
+          "scripts/context_governance_e2e.py",
+          "scripts/decision_ctl.py",
+          "scripts/e2e/ra_full_chain.py",
+          "scripts/flow_gate.py",
+          "scripts/intent_loop_demo.py",
+          "scripts/new_change.py",
+          "scripts/req_ctl.py"
+        ]
+      },
+      "result_sha256": "4cafd95ef4ceabe37fdd60e11b70920513034be0330c33152eda959a6e4f90b4",
+      "hits": [
+        "eval/collaboration/runner/collab_eval.py",
+        "examples/java-order-service/src/main/java/com/example/orders/repo/AuditRepository.java",
+        "examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java",
+        "examples/java-order-service/src/test/java/com/example/orders/MultiConsumerInstanceTest.java",
+        "examples/java-order-service/src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java",
+        "examples/java-order-service/src/test/java/com/example/orders/OrderStatusServiceTest.java",
+        "examples/java-order-service/src/test/java/com/example/orders/RebalanceContinuationTest.java",
+        "examples/java-order-service/src/test/java/com/example/orders/RestartRecoveryTest.java",
+        "examples/order_export/order_export.py",
+        "examples/order_export/tests/test_order_export.py",
+        "scripts/cline_ab_real.py",
+        "scripts/cline_e2e_real.py",
+        "scripts/cline_java_e2e_real.py",
+        "scripts/context_governance_e2e.py",
+        "scripts/decision_ctl.py",
+        "scripts/e2e/ra_full_chain.py",
+        "scripts/flow_gate.py",
+        "scripts/intent_loop_demo.py",
+        "scripts/new_change.py",
+        "scripts/req_ctl.py"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "audit evidence cost budget requirement gate reuse verification",
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true
+    },
+    {
+      "query_id": "q-62c3b25470d04824",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "b3287b4a74577f83",
+      "query_type": "path-scan",
+      "strategy": "path-scan",
+      "query": "[\"audit\", \"evidence\", \"cost\", \"budget\", \"requirement\", \"gate\", \"reuse\", \"verification\"]",
+      "tool": "path-scan",
+      "executed_at": "2026-11-30T11:53:42Z",
+      "result_summary": {
+        "hits": [
+          "tests/test_codebase_aware_gate.py",
+          "scripts/flow_gate.py",
+          "scripts/wf/audit.py",
+          "scripts/wf/requirements.py"
+        ]
+      },
+      "result_sha256": "62a2e71d9c5d4dcda547a6cc62ea5b3873d22ece3970cfa0fa1f032736de57de",
+      "hits": [
+        "tests/test_codebase_aware_gate.py",
+        "scripts/flow_gate.py",
+        "scripts/wf/audit.py",
+        "scripts/wf/requirements.py"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "audit evidence cost budget requirement gate reuse verification",
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true
+    },
+    {
+      "strategy": "codegraph-query",
+      "query_type": "codegraph-query",
+      "executed": false,
+      "reason": "codegraph unavailable or no terms"
+    }
+  ],
+  "candidates": [
+    {
+      "asset_id": "idempotency:scripts/flow_gate.py:488",
+      "kind": "idempotency",
+      "module": "scripts",
+      "file": "scripts/flow_gate.py",
+      "line": 488,
+      "symbol": "now",
+      "is_test": false,
+      "deprecated": false,
+      "sha256": "b3287b4a74577f83",
+      "callers": [
+        "docs/testing/evidence/agent-comparison/g1/multi/tests/test_mathutil.py",
+        "eval/intent/runner/identity_verifier.py",
+        "eval/intent/runner/intent_eval.py",
+        "eval/intent/runner/intent_gate.py",
+        "eval/intent/runner/intent_review.py",
+        "eval/intent/runner/intent_score.py",
+        "eval/intent/runner/intent_status.py",
+        "eval/intent/runner/run_blind.py",
+        "examples/java-order-service/src/main/java/com/example/orders/messaging/OrderEventConsumer.java",
+        "examples/order_export/order_export.py"
+      ]
+    },
+    {
+      "asset_id": "idempotency:scripts/wf/audit.py:226",
+      "kind": "idempotency",
+      "module": "scripts",
+      "file": "scripts/wf/audit.py",
+      "line": 226,
+      "symbol": "canonical",
+      "is_test": false,
+      "deprecated": false,
+      "sha256": "b3287b4a74577f83",
+      "callers": [
+        "eval/intent/runner/identity_verifier.py",
+        "scripts/wf/apply.py",
+        "scripts/wf/policy.py",
+        "scripts/workflow_ctl.py",
+        "scripts/workflow_run.py",
+        "tests/test_cline_runtime.py",
+        "tests/test_decision_wiring.py"
+      ]
+    },
+    {
+      "asset_id": "idempotency:scripts/wf/requirements.py:379",
+      "kind": "idempotency",
+      "module": "scripts",
+      "file": "scripts/wf/requirements.py",
+      "line": 379,
+      "symbol": "_now",
+      "is_test": false,
+      "deprecated": false,
+      "sha256": "b3287b4a74577f83",
+      "callers": [
+        "eval/intent/runner/identity_verifier.py",
+        "eval/intent/runner/intent_gate.py",
+        "eval/intent/runner/intent_review.py",
+        "scripts/context_governance_e2e.py",
+        "scripts/req_ctl.py",
+        "scripts/wf/architecture_profiler.py",
+        "scripts/wf/code_assets.py",
+        "scripts/wf/codegraph_lifecycle.py",
+        "scripts/wf/project_discovery.py"
+      ]
+    }
+  ],
+  "decision": "REUSE",
+  "reason": "matching candidate found; verify semantics before use",
+  "requires_semantic_review": true,
+  "rule": "REUSE -> EXTEND -> REFACTOR -> NEW; NEW needs >=2 executed searches"
+}

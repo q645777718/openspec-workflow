@@ -319,10 +319,13 @@ def _phase_project_context(change_dir, target, phase, res):
 
 def _requirement_hardening(change_dir) -> bool:
     try:
-        text = open(os.path.join(change_dir, ".openspec.yaml"), encoding="utf-8").read()
-    except OSError:
-        return False
-    return bool(re.search(r"^\s*requirement_hardening\s*:\s*true\s*(?:#.*)?$", text, re.M))
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import capabilities as _CAP
+    except Exception:  # noqa: BLE001
+        # Capability resolution unavailable: fail closed for the frozen constraint.
+        return True
+    return _CAP.enabled(change_dir, "requirement_hardening")
 
 
 def _requirement_entry(change_dir, res):
@@ -416,12 +419,13 @@ def _requirement_gate(change_dir, phase, res):
 
 
 def _codebase_aware(change_dir) -> bool:
-    path = os.path.join(change_dir, ".openspec.yaml")
     try:
-        text = open(path, encoding="utf-8").read()
-    except OSError:
-        return False
-    return bool(re.search(r"^codebase_aware:\s*true\s*$", text, re.M))
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import capabilities as _CAP
+    except Exception:  # noqa: BLE001
+        return True
+    return _CAP.enabled(change_dir, "codebase_aware")
 
 
 def _codebase_aware_gate(change_dir, target, phase, res):
@@ -572,7 +576,7 @@ def cmd_start(args):
         res.add(False, err)
     else:
         res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
-    decision_ok, decision = _decision_check(change_dir, args.phase)
+    decision_ok, decision = _decision_check(change_dir, args.phase, entry=True)
     if not decision_ok:
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
     else:
@@ -643,14 +647,39 @@ def _decision_reason(verdict):
     return "；".join(parts)
 
 
-def _decision_check(change_dir, phase, task_id=None, decision_types=None):
-    """Fail closed when a required human decision is missing."""
+def _decision_check(change_dir, phase, task_id=None, decision_types=None, *, entry=False):
+    """Fail closed when a required human decision is missing.
+
+    `entry=True` is used by `start`: a fresh change has no decisions yet, so
+    missing required types are announced but do not block Phase 0 from opening.
+    Pending/invalid decisions still block.
+    """
     try:
         from wf.decision import DecisionGate
         gate = DecisionGate(change_dir)
         verdict = gate.evaluate(phase=phase, task_id=task_id,
                                 decision_types=decision_types or [])
-        return verdict.ok, verdict.to_dict()
+        payload = verdict.to_dict()
+        pending = payload.get("pending") or []
+        invalid = payload.get("invalid") or []
+        missing = payload.get("missing") or []
+        if entry and not pending and not invalid:
+            # Opening a phase may precede the decisions that phase will request.
+            payload = dict(payload)
+            payload["mode"] = "entry-pending" if (missing or payload.get("mode") == "unconfigured") else payload.get("mode")
+            payload["notes"] = list(payload.get("notes") or []) + [
+                f"entry: {len(missing)} phase-{phase} decision type(s) will be requested during the phase"]
+            return True, payload
+        try:
+            from wf import capabilities as _CAP
+            if (_CAP.is_current_profile(change_dir)
+                    and payload.get("mode") == "unconfigured"):
+                return False, {"mode": "unconfigured",
+                               "notes": ["decision gate unconfigured but the capability "
+                                         "policy requires enforcement (current profile)"]}
+        except Exception:  # noqa: BLE001 - resolver failure must not weaken the gate
+            pass
+        return verdict.ok, payload
     except Exception as exc:  # noqa: BLE001 - a broken store must not pass
         return False, {"mode": "error", "notes": [f"decision gate error: {exc}"]}
 

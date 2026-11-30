@@ -7,10 +7,12 @@ NEW is allowed only after at least two independent search strategies.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import time
+import uuid
 from pathlib import Path
 
 from . import codegraph_lifecycle as CG
@@ -148,6 +150,11 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
     terms = _terms(requirement)
     searches = []
     candidates = []
+    try:
+        fp = CG.fingerprint(target, root)["sha256"][:16]
+    except Exception:  # noqa: BLE001 - fingerprint is best effort but must be stable
+        fp = ""
+    owner = "engineering-software-architect"
     if terms:
         # Strategy 1: asset metadata
         meta_hits = []
@@ -155,19 +162,26 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
             hay = " ".join([a["kind"], a["symbol"], a["file"]]).lower()
             if any(t in hay for t in terms):
                 meta_hits.append(a["asset_id"])
-        searches.append({"strategy": "asset-metadata", "query": terms, "hits": meta_hits[:20],
-                         "executed": True})
+        searches.append(record_search(
+            target, root, query_type="asset-metadata", query=json.dumps(terms, ensure_ascii=False),
+            tool="asset-registry", owner=owner, requirement=requirement,
+            hits=meta_hits[:20], fingerprint=fp))
         # Strategy 2: content scan
         content_hits = []
         for t in terms[:5]:
             content_hits.extend(_content_scan(target, t))
-        searches.append({"strategy": "content-scan", "query": terms[:5],
-                         "hits": sorted(set(content_hits))[:20], "executed": True})
+        searches.append(record_search(
+            target, root, query_type="content-scan",
+            query=json.dumps(terms[:5], ensure_ascii=False),
+            tool="content-scan", owner=owner, requirement=requirement,
+            hits=sorted(set(content_hits))[:20], fingerprint=fp))
         # Strategy 3: path scan
         path_hits = [a["file"] for a in registry["assets"]
                      if any(t in a["file"].lower() for t in terms)]
-        searches.append({"strategy": "path-scan", "query": terms, "hits": path_hits[:20],
-                         "executed": True})
+        searches.append(record_search(
+            target, root, query_type="path-scan", query=json.dumps(terms, ensure_ascii=False),
+            tool="path-scan", owner=owner, requirement=requirement,
+            hits=path_hits[:20], fingerprint=fp))
     # Strategy 4: CodeGraph (optional; NE is recorded, never fabricated)
     probe = CG.probe(root)
     if probe.get("ok") and terms:
@@ -181,11 +195,15 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
             hits = [h.get("file") or h.get("path") for h in data if isinstance(h, dict)][:20]
         except json.JSONDecodeError:
             hits = []
-        searches.append({"strategy": "codegraph-query", "query": terms[:3],
-                         "hits": hits, "executed": True, "exit": res.get("exit")})
+        searches.append(record_search(
+            target, root, query_type="codegraph-query",
+            query=json.dumps(terms[:3], ensure_ascii=False),
+            tool=f"codegraph@{probe.get('version', '')}", owner=owner,
+            requirement=requirement, hits=hits,
+            result={"hits": hits, "exit": res.get("exit")}, fingerprint=fp))
     else:
-        searches.append({"strategy": "codegraph-query", "executed": False,
-                         "reason": "codegraph unavailable or no terms"})
+        searches.append({"strategy": "codegraph-query", "query_type": "codegraph-query",
+                         "executed": False, "reason": "codegraph unavailable or no terms"})
 
     hit_ids = set()
     for s in searches:
@@ -221,6 +239,7 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
         "kind": "reuse-analysis",
         "target": str(target),
         "requirement": requirement,
+        "fingerprint": fp,
         "terms": terms,
         "generated_at": _now(),
         "searches": searches,
@@ -235,27 +254,180 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
 def verify_applied(analysis: dict, candidate_text: str) -> dict:
     """Verify a generated candidate actually follows the reuse decision.
 
-    REUSE/EXTEND/REFACTOR must reference at least one candidate symbol or file;
-    NEW must carry a reason and >=2 executed searches.
+    REUSE/EXTEND/REFACTOR must cite a real symbol reference (call / constructor /
+    inheritance / injection / type use) after comments and string literals are
+    stripped. NEW must carry trustworthy query evidence, not just `executed`.
     """
     decision = analysis.get("decision")
     text = candidate_text or ""
+    code = _strip_noise(text)
     if decision in ("REUSE", "EXTEND", "REFACTOR"):
         candidates = analysis.get("candidates") or []
-        symbols = [c.get("symbol") for c in candidates if c.get("symbol")]
-        files = [Path(c.get("file", "")).name for c in candidates if c.get("file")]
-        hit = [s for s in symbols if s and s in text] + [f for f in files if f and f in text]
-        if not hit:
+        names = []
+        for c in candidates:
+            if c.get("symbol"):
+                names.append(c["symbol"])
+            elif c.get("file"):
+                names.append(Path(c["file"]).stem)
+        names = list(dict.fromkeys(n for n in names if n))
+        hits, evidence, declared_only = [], [], []
+        for name in names:
+            kinds = _reuse_evidence(name, code)
+            real = [k for k in kinds if k != "declaration"]
+            if real:
+                hits.append(name)
+                evidence.append({"symbol": name, "kinds": real})
+            elif kinds:
+                declared_only.append(name)
+        if hits:
+            return {"ok": True, "reason": "candidate references reuse candidate",
+                    "hit": hits[:5], "evidence": evidence[:5], "confidence": "high"}
+        if declared_only:
             return {"ok": False,
-                    "reason": "candidate does not reference any reuse candidate symbol/file",
-                    "checked": {"symbols": symbols[:10], "files": files[:10]}}
-        return {"ok": True, "reason": "candidate references reuse candidate", "hit": hit[:5]}
+                    "reason": "candidate only declares the symbol; no call/reference/injection",
+                    "checked": names[:10], "evidence": []}
+        return {"ok": False,
+                "reason": "candidate does not reference any reuse candidate symbol/file",
+                "checked": {"symbols": names[:10]}}
     if decision == "NEW":
-        executed = [s for s in analysis.get("searches", []) if s.get("executed")]
-        if not analysis.get("reason") or len(executed) < 2:
-            return {"ok": False, "reason": "NEW lacks reason or >=2 executed searches"}
-        return {"ok": True, "reason": "NEW evidence present"}
+        problems = _search_evidence_problems(analysis)
+        if not analysis.get("reason"):
+            problems.append("NEW lacks a reason")
+        if problems:
+            return {"ok": False, "reason": "; ".join(problems)}
+        return {"ok": True, "reason": "NEW evidence present",
+                "queries": [s.get("query_id") for s in analysis.get("searches", [])
+                            if s.get("executed")][:10]}
     return {"ok": False, "reason": f"unsupported decision {decision!r}"}
+
+
+SEARCH_FIELDS = ("query_id", "target", "workspace", "fingerprint", "query_type",
+                 "query", "tool", "executed_at", "result_sha256", "owner", "requirement")
+
+
+def record_search(target: Path | str, root: Path | str, *, query_type: str, query: str,
+                  tool: str, owner: str, requirement: str, hits: list | None = None,
+                  result: dict | None = None, trust: str = "tool",
+                  fingerprint: str | None = None) -> dict:
+    """Record a query at the execution layer; agents cannot self-attest this."""
+    target = Path(target).resolve()
+    payload_result = result if result is not None else {"hits": list(hits or [])}
+    digest = hashlib.sha256(
+        json.dumps(payload_result, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    return {
+        "query_id": f"q-{uuid.uuid4().hex[:16]}",
+        "target": str(target),
+        "workspace": str(Path.cwd()),
+        "fingerprint": fingerprint or CG.fingerprint(target, root)["sha256"][:16],
+        "query_type": query_type,
+        "strategy": query_type,
+        "query": query,
+        "tool": tool,
+        "executed_at": _now(),
+        "result_summary": payload_result,
+        "result_sha256": digest,
+        "hits": list(hits or []),
+        "owner": owner,
+        "requirement": requirement,
+        "source": "code_assets.record_search",
+        "trust": trust if trust in ("tool", "human_review") else "tool",
+        "executed": True,
+    }
+
+
+def _search_evidence_problems(analysis: dict) -> list[str]:
+    problems = []
+    searches = [s for s in (analysis.get("searches") or []) if s.get("executed")]
+    if len(searches) < 2:
+        return ["NEW needs at least two executed searches"]
+    seen = set()
+    for s in searches:
+        missing = [f for f in SEARCH_FIELDS if not str(s.get(f) or "").strip()]
+        if missing:
+            problems.append(f"search {s.get('query_id') or '?'}: missing {','.join(missing)}")
+            continue
+        if s.get("source") != "code_assets.record_search" and s.get("trust") not in (
+                "tool", "human_review"):
+            problems.append(f"search {s.get('query_id')} is not from a trusted execution layer")
+            continue
+        if not re.fullmatch(r"[0-9a-f]{64}", str(s.get("result_sha256"))):
+            problems.append(f"search {s.get('query_id')}: bad result hash")
+        if analysis.get("target") and s.get("target") != str(Path(analysis["target"]).resolve()):
+            problems.append(f"search {s.get('query_id')}: target does not match analysis target")
+        if analysis.get("fingerprint") and s.get("fingerprint") != analysis["fingerprint"]:
+            problems.append(f"search {s.get('query_id')}: code fingerprint is stale")
+        seen.add((s.get("query_type"), s.get("query")))
+    if len(seen) < 2:
+        problems.append("NEW needs two distinct query strategies/content")
+    return problems
+
+
+def _strip_noise(text: str) -> str:
+    """Remove comments and string literals so they cannot count as reuse evidence."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and i + 1 < n and text[i + 1] == "/":
+            j = text.find("\n", i)
+            if j == -1:
+                break
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if c == "/" and i + 1 < n and text[i + 1] == "*":
+            j = text.find("*/", i + 2)
+            if j == -1:
+                break
+            seg = text[i:j + 2]
+            out.append("".join("\n" if ch == "\n" else " " for ch in seg))
+            i = j + 2
+            continue
+        if c == "#" and (i == 0 or text[i - 1] != "$"):
+            j = text.find("\n", i)
+            if j == -1:
+                break
+            out.append(" " * (j - i))
+            i = j
+            continue
+        if c in ('"', "'", "`"):
+            quote, j = c, i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == quote:
+                    break
+                if text[j] == "\n" and quote != "`":
+                    break
+                j += 1
+            seg = text[i:j + 1]
+            out.append("".join("\n" if ch == "\n" else " " for ch in seg))
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _reuse_evidence(symbol: str, code: str) -> list[str]:
+    esc = re.escape(symbol)
+    # A function definition is not a call/reference to an existing component.
+    code = re.sub(rf"\b(def|function)\s+{esc}\s*\(", " ", code)
+    kinds = []
+    if re.search(rf"\bnew\s+{esc}\s*(\(|<)", code):
+        kinds.append("constructor")
+    if re.search(rf"\.\s*{esc}\s*\(", code) or re.search(rf"(?<![\w.]){esc}\s*\(", code):
+        kinds.append("method_call")
+    if re.search(rf"\bextends\s+{esc}\b", code) or re.search(rf"\bimplements\s+[^{{]*\b{esc}\b", code):
+        kinds.append("inheritance")
+    if re.search(rf"@(?:Autowired|Inject|Resource)[\s\S]{{0,200}}?\b{esc}\b", code):
+        kinds.append("dependency_injection")
+    if (re.search(rf"\b{esc}\s*[<.]", code)
+            or re.search(rf"\b{esc}\s+[A-Za-z_]\w*\s*[=;,)]", code)):
+        kinds.append("type_reference")
+    if re.search(rf"\b(class|interface|enum|record)\s+{esc}\b", code):
+        kinds.append("declaration")
+    return kinds
 
 
 def write_analysis(target: Path | str, root: Path | str, out: Path | str, *,

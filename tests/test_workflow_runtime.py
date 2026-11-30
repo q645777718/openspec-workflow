@@ -445,9 +445,11 @@ class ControllerTests(unittest.TestCase):
 
     def test_verify_command_reports_integrity(self):
         with patch.object(W, "call_worker", side_effect=self.fake_worker):
-            CTL.run_phase3(self.args(), self.target, self.change, self.run_dir)
+            code = CTL.cmd_run(self.args())
+        self.assertEqual(code, 0)
         code = CTL.main(["verify", "--run-dir", str(self.run_dir), "--json"])
         self.assertEqual(code, 0)
+        self.assertEqual(json.loads((self.run_dir / "run.json").read_text())["status"], "completed")
 
 
 if __name__ == "__main__":

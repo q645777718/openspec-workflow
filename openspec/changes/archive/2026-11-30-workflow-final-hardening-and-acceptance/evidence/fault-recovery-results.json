@@ -1,0 +1,9 @@
+{
+  "cmd": "/Users/amireux/yes/bin/python3 -m unittest tests.test_fault_injection",
+  "exit": 0,
+  "seconds": 2.31,
+  "tail": [
+    "",
+    "OK"
+  ]
+}

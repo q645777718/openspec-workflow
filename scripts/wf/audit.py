@@ -149,8 +149,19 @@ class CostLedger:
 
     def _load(self) -> dict:
         if self.path.exists():
-            return json.loads(self.path.read_text(encoding="utf-8"))
-        return {"committed": {"tokens": 0, "cost": 0.0}, "reserved": {}, "entries": []}
+            state = json.loads(self.path.read_text(encoding="utf-8"))
+        else:
+            state = {}
+        state.setdefault("committed", {"tokens": 0, "cost": 0.0})
+        state.setdefault("reserved", {})
+        state.setdefault("entries", [])
+        state.setdefault("committed_keys", [])
+        state.setdefault("zero_calls", False)
+        # Legacy ledgers predate committed_keys: rebuild from entries so the
+        # idempotency guard also protects runs recorded by older versions.
+        if not state["committed_keys"] and state["entries"]:
+            state["committed_keys"] = [e.get("key") for e in state["entries"] if e.get("key")]
+        return state
 
     def _save(self) -> None:
         _atomic_write(self.path, json.dumps(self.state, ensure_ascii=False, indent=2) + "\n")
@@ -158,11 +169,23 @@ class CostLedger:
     def _lock(self):
         return file_lock(self.path.with_suffix(self.path.suffix + ".lock"))
 
+    def mark_zero_calls(self, reason: str = "no model calls") -> None:
+        """A legitimate zero-call run still needs an explicit ledger, not silence."""
+        with self._lock():
+            self.state = self._load()
+            self.state["zero_calls"] = True
+            self.state["zero_calls_reason"] = reason
+            self.state["entries"] = []
+            self.state["committed_keys"] = []
+            self.state["committed"] = {"tokens": 0, "cost": 0.0}
+            self._save()
+
     def totals(self) -> dict:
         if self.path.exists():
             self.state = self._load()
         reserved_tokens = sum(r["tokens"] for r in self.state["reserved"].values())
         reserved_cost = sum(r["cost"] for r in self.state["reserved"].values())
+        unpriced = sum(1 for e in self.state["entries"] if not e.get("priced", True))
         return {
             "committed_tokens": self.state["committed"]["tokens"],
             "committed_cost": round(self.state["committed"]["cost"], 6),
@@ -172,9 +195,13 @@ class CostLedger:
             "budget_cost": self.budget["cost"],
             "remaining_tokens": self.budget["tokens"] - self.state["committed"]["tokens"] - reserved_tokens,
             "remaining_cost": round(self.budget["cost"] - self.state["committed"]["cost"] - reserved_cost, 6),
+            "unpriced_entries": unpriced,
+            "entries": len(self.state["entries"]),
+            "zero_calls": bool(self.state.get("zero_calls")),
         }
 
-    def reserve(self, key: str, tokens: int, cost: float = 0.0) -> dict:
+    def reserve(self, key: str, tokens: int, cost: float = 0.0, *,
+                priced: bool = True, cost_source: str = "") -> dict:
         with self._lock():
             self.state = self._load()
             if key in self.state["reserved"]:
@@ -182,23 +209,42 @@ class CostLedger:
             totals = self.totals()
             if tokens > totals["remaining_tokens"]:
                 raise ValueError(f"token budget exhausted: need {tokens}, remaining {totals['remaining_tokens']}")
+            if not priced and self.budget["cost"] > 0:
+                raise ValueError("cost budget requires a price source or an explicit cost cap")
             if self.budget["cost"] > 0 and cost > totals["remaining_cost"]:
                 raise ValueError(f"cost budget exhausted: need {cost}, remaining {totals['remaining_cost']}")
-            self.state["reserved"][key] = {"tokens": int(tokens), "cost": float(cost), "at": time.time()}
+            self.state["reserved"][key] = {
+                "tokens": int(tokens), "cost": float(cost), "at": time.time(),
+                "priced": bool(priced), "cost_source": cost_source,
+            }
             self._save()
             return self.state["reserved"][key]
 
-    def commit(self, key: str, tokens: int, cost: float = 0.0, usage: dict | None = None) -> dict:
+    def commit(self, key: str, tokens: int, cost: float | None = None, usage: dict | None = None, *,
+               priced: bool | None = None, cost_source: str | None = None,
+               estimate: bool = False) -> dict:
+        """Idempotent by key: repeated usage events or recovery replays count once."""
         with self._lock():
             self.state = self._load()
+            for entry in self.state["entries"]:
+                if entry.get("key") == key:
+                    return entry
             reservation = self.state["reserved"].pop(key, {"tokens": 0, "cost": 0.0})
+            if priced is None:
+                priced = bool(reservation.get("priced", True))
+            if cost_source is None:
+                cost_source = str(reservation.get("cost_source", ""))
+            cost_value = 0.0 if cost is None else float(cost)
             self.state["committed"]["tokens"] += int(tokens)
-            self.state["committed"]["cost"] += float(cost)
+            self.state["committed"]["cost"] += cost_value
             entry = {
                 "key": key, "reserved_tokens": reservation["tokens"], "actual_tokens": int(tokens),
-                "cost": float(cost), "usage": redact(usage or {}), "at": time.time(),
+                "cost": cost_value, "usage": redact(usage or {}), "at": time.time(),
+                "priced": bool(priced), "cost_source": cost_source, "estimate": bool(estimate),
             }
             self.state["entries"].append(entry)
+            if key not in self.state["committed_keys"]:
+                self.state["committed_keys"].append(key)
             self._save()
             return entry
 
@@ -210,6 +256,8 @@ class CostLedger:
 
     def verify(self) -> tuple[bool, list[str]]:
         problems = []
+        if self.path.exists():
+            self.state = self._load()
         committed = sum(e["actual_tokens"] for e in self.state["entries"])
         if committed != self.state["committed"]["tokens"]:
             problems.append("committed tokens do not match entry sum")
@@ -218,6 +266,14 @@ class CostLedger:
             problems.append("committed cost does not match entry sum")
         if self.budget["tokens"] > 0 and committed > self.budget["tokens"]:
             problems.append("committed tokens exceed budget")
+        # The reverse sample that motivated this fix: budget 1, spent 2 must fail.
+        if self.budget["cost"] > 0 and self.state["committed"]["cost"] > self.budget["cost"] + 1e-9:
+            problems.append("committed cost exceed budget")
+        if self.budget["cost"] > 0 and any(not e.get("priced", True) for e in self.state["entries"]):
+            problems.append("cost budget set but some entries have no price source")
+        keys = [e.get("key") for e in self.state["entries"]]
+        if len(keys) != len(set(keys)):
+            problems.append("duplicate committed ledger keys (non-idempotent commit)")
         return (not problems, problems)
 
 

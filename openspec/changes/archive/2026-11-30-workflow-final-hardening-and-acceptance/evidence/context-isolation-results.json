@@ -1,0 +1,9 @@
+{
+  "cmd": "/Users/amireux/yes/bin/python3 -m unittest tests.test_final_hardening.ContextIsolationTests tests.test_context_governance",
+  "exit": 0,
+  "seconds": 2.75,
+  "tail": [
+    "",
+    "OK"
+  ]
+}

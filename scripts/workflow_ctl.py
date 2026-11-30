@@ -491,7 +491,20 @@ def cmd_run(args) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     phase = str(args.phase)
     if phase == "3":
-        result = run_phase3(args, target, change, run_dir)
+        run_id = f"run-{change.name}-{uuid.uuid4().hex[:12]}"
+        _write_run_meta(run_dir, run_id=run_id, change=change.name, phase=phase,
+                        status="running", started_at=now(),
+                        budget_tokens=int(getattr(args, "budget_tokens", 0) or 0),
+                        budget_cost=float(getattr(args, "budget_cost", 0.0) or 0.0),
+                        source_revision=_repo_revision())
+        try:
+            result = run_phase3(args, target, change, run_dir)
+        except Exception as exc:  # noqa: BLE001 - failure must be visible in run.json
+            _write_run_meta(run_dir, status="failed", finished_at=now(),
+                            error=f"{type(exc).__name__}: {exc}"[:500])
+            raise
+        _write_run_meta(run_dir, status="completed", finished_at=now(),
+                        completed=len(result["completed"]))
         emit(result, args.json, [f"completed {len(result['completed'])} task(s) -> review",
                                  f"run_dir={result['run_dir']}"])
         return 0
@@ -511,24 +524,144 @@ def cmd_run(args) -> int:
     return 0 if rc2 == 0 else 2
 
 
+def _write_run_meta(run_dir: Path, **fields) -> dict:
+    path = run_dir / "run.json"
+    meta = {}
+    if path.is_file():
+        try:
+            meta = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            meta = {}
+    meta.update(fields)
+    path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return meta
+
+
+def _repo_revision() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(ROOT),
+                              capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:  # noqa: BLE001 - metadata only, never blocks a run
+        return ""
+
+
+def _read_audit_records(path: Path) -> list[dict]:
+    records = []
+    if not path.is_file():
+        return records
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            records.append({"kind": "<unparsable>", "bad": True})
+    return records
+
+
+def _verify_run(run_dir: Path) -> tuple[str, list[str], dict]:
+    """Five-state run verification: NOT_STARTED / RUNNING / FAILED / INCOMPLETE / VERIFIED."""
+    problems: list[str] = []
+    if not run_dir.is_dir():
+        return "NOT_STARTED", [f"run directory does not exist: {run_dir}"], {}
+    meta_path = run_dir / "run.json"
+    if not meta_path.is_file():
+        return "NOT_STARTED", ["run.json is missing: run was never started"], {}
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return "INCOMPLETE", [f"run.json is not valid JSON: {type(exc).__name__}"], {}
+    run_status = str(meta.get("status") or "").lower()
+    if not str(meta.get("run_id") or "").strip():
+        problems.append("run.json: missing run_id")
+    if run_status not in ("running", "completed", "failed"):
+        problems.append(f"run.json: invalid status {run_status!r}")
+    required = {"audit.jsonl": "audit log", "evidence.json": "evidence index",
+                "cost-ledger.json": "cost ledger"}
+    missing = []
+    for name, label in required.items():
+        path = run_dir / name
+        if not path.is_file():
+            missing.append(f"missing {label} ({name})")
+        elif path.stat().st_size == 0:
+            missing.append(f"empty {label} ({name})")
+    problems.extend(missing)
+
+    audit_records = _read_audit_records(run_dir / "audit.jsonl")
+    audit_ok, audit_problems = AUDIT.AuditLog(run_dir / "audit.jsonl").verify()
+    problems.extend(f"audit: {p}" for p in audit_problems)
+    if not audit_records and (run_dir / "audit.jsonl").is_file():
+        problems.append("audit log has no records")
+    kinds = {r.get("kind") for r in audit_records}
+    if audit_records and "run-start" not in kinds:
+        problems.append("audit log missing run-start event")
+    if run_status == "completed" and "run-end" not in kinds:
+        problems.append("run completed but audit log has no run-end event")
+    if run_status == "failed" and "run-end" in kinds:
+        problems.append("run marked failed but audit log has run-end")
+
+    evidence_ok, evidence_problems = AUDIT.EvidenceIndex(run_dir / "evidence.json").verify()
+    problems.extend(f"evidence: {p}" for p in evidence_problems)
+    evidence_entries = []
+    if (run_dir / "evidence.json").is_file():
+        try:
+            evidence_entries = json.loads((run_dir / "evidence.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            problems.append(f"evidence index is not valid JSON: {type(exc).__name__}")
+        if isinstance(evidence_entries, list) and not evidence_entries:
+            problems.append("evidence index is empty")
+
+    budget = {"tokens": int(meta.get("budget_tokens", 0) or 0),
+              "cost": float(meta.get("budget_cost", 0.0) or 0.0)}
+    ledger = AUDIT.CostLedger(run_dir / "cost-ledger.json", budget)
+    ledger_ok, ledger_problems = ledger.verify()
+    problems.extend(f"cost: {p}" for p in ledger_problems)
+    totals = ledger.totals()
+    if totals.get("zero_calls"):
+        if evidence_entries:
+            problems.append("zero-call run declared but evidence index is non-empty")
+    elif (run_dir / "cost-ledger.json").is_file() and not totals.get("entries"):
+        problems.append("cost ledger has no entries and no zero_calls declaration")
+
+    usage_events = sum(1 for r in audit_records
+                       if r.get("kind") in ("candidate", "decision-required")
+                       and isinstance(r.get("data"), dict) and r["data"].get("usage"))
+    if totals.get("entries") and usage_events and totals["entries"] > usage_events:
+        problems.append(f"cost ledger entries ({totals['entries']}) exceed audited usage events ({usage_events})")
+
+    detail = {"run_id": meta.get("run_id"), "run_status": run_status,
+              "audit": {"verified": audit_ok, "problems": audit_problems,
+                        "records": len(audit_records)},
+              "evidence": {"verified": evidence_ok, "problems": evidence_problems,
+                           "entries": len(evidence_entries) if isinstance(evidence_entries, list) else None},
+              "cost": {"verified": ledger_ok, "problems": ledger_problems, "totals": totals},
+              "source_revision": meta.get("source_revision", ""),
+              "finished_at": meta.get("finished_at", "")}
+    if run_status == "running":
+        return "RUNNING", problems, detail
+    if run_status == "failed":
+        return "FAILED", problems, detail
+    if problems:
+        return "INCOMPLETE", problems, detail
+    return "VERIFIED", [], detail
+
+
 def cmd_verify(args) -> int:
     run_dir = Path(args.run_dir).absolute()
-    problems: list[str] = []
-    audit_ok, audit_problems = AUDIT.AuditLog(run_dir / "audit.jsonl").verify()
-    problems += audit_problems
-    evidence_ok, evidence_problems = AUDIT.EvidenceIndex(run_dir / "evidence.json").verify()
-    problems += evidence_problems
-    ledger = AUDIT.CostLedger(run_dir / "cost-ledger.json")
-    ledger_ok, ledger_problems = ledger.verify()
-    problems += ledger_problems
-    ok = audit_ok and evidence_ok and ledger_ok and not problems
-    payload = {"run_dir": str(run_dir), "verified": ok,
-               "audit": {"verified": audit_ok, "problems": audit_problems},
-               "evidence": {"verified": evidence_ok, "problems": evidence_problems},
-               "cost": {"verified": ledger_ok, "problems": ledger_problems,
-                        "totals": ledger.totals()}}
-    emit(payload, args.json, [f"verify: {'PASS' if ok else 'FAIL'} ({run_dir})"] + [f"  {p}" for p in problems])
-    return 0 if ok else 1
+    status, problems, detail = _verify_run(run_dir)
+    ok = status == "VERIFIED"
+    payload = {"run_dir": str(run_dir), "status": status, "verified": ok,
+               "problems": problems, **detail}
+    if not detail:
+        payload["audit"] = {"verified": False, "problems": problems}
+        payload["evidence"] = {"verified": False, "problems": problems}
+        payload["cost"] = {"verified": False, "problems": problems}
+    human = [f"verify: {status}" + (" (PASS)" if ok else "") + f" ({run_dir})"]
+    human += [f"  {p}" for p in problems]
+    emit(payload, args.json, human)
+    if ok:
+        return 0
+    return 2 if status == "RUNNING" else 1
 
 
 def cmd_doctor(args) -> int:

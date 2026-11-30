@@ -1,0 +1,74 @@
+{
+  "note": "修复前反向样本（真实入口/真实模块），2026-11-30",
+  "cases": {
+    "BUG-01-cost": {
+      "budget_cost": 1.0,
+      "committed_cost": 2.0,
+      "remaining_cost": -1.0,
+      "verify": [
+        true,
+        []
+      ],
+      "expected": "FAIL",
+      "observed": "verify True ⇒ 缺陷存在"
+    },
+    "BUG-04-comment": {
+      "ok": true,
+      "reason": "candidate references reuse candidate",
+      "hit": [
+        "CurrencyFormatter"
+      ]
+    },
+    "BUG-04-string": {
+      "ok": true,
+      "reason": "candidate references reuse candidate",
+      "hit": [
+        "CurrencyFormatter"
+      ]
+    },
+    "BUG-05-executed-only": {
+      "ok": true,
+      "reason": "NEW evidence present"
+    },
+    "BUG-03-no-field": {
+      "requirement_hardening": false,
+      "codebase_aware": false
+    },
+    "BUG-08-explicit-override": {
+      "strategy": "ARTIFACT_ONLY",
+      "expected": "FRESH_CONTEXT",
+      "observed": "ARTIFACT_ONLY"
+    },
+    "BUG-02-empty-audit": {
+      "cmd": "workflow_ctl verify --run-dir /tmp/nonexistent-audit-run --json",
+      "exit": 1,
+      "before_fix_reported": "verified=true, exit=0 (独立验收记录)",
+      "current_output": {
+        "run_dir": "/tmp/nonexistent-audit-run",
+        "status": "NOT_STARTED",
+        "verified": false,
+        "problems": [
+          "run directory does not exist: /tmp/nonexistent-audit-run"
+        ],
+        "audit": {
+          "verified": false,
+          "problems": [
+            "run directory does not exist: /tmp/nonexistent-audit-run"
+          ]
+        },
+        "evidence": {
+          "verified": false,
+          "problems": [
+            "run directory does not exist: /tmp/nonexistent-audit-run"
+          ]
+        },
+        "cost": {
+          "verified": false,
+          "problems": [
+            "run directory does not exist: /tmp/nonexistent-audit-run"
+          ]
+        }
+      }
+    }
+  }
+}

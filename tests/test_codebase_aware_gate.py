@@ -57,11 +57,32 @@ class GateTest(unittest.TestCase):
         text = "\n".join(res.lines)
         self.assertIn("重大决策", text)
 
-    def test_non_opted_change_is_not_blocked(self):
-        (self.change / ".openspec.yaml").write_text("name: probe\nstatus: aligned\n", encoding="utf-8")
+    def test_missing_capability_field_still_enforced(self):
+        # Current profile: deleting the field must not disable the gate.
+        (self.change / ".openspec.yaml").write_text(
+            "name: probe\nstatus: aligned\ncapability_profile: current-2026-11\n",
+            encoding="utf-8")
+        res = FG.build_res("probe")
+        FG._codebase_aware_gate(str(self.change), str(self.target), "1", res)
+        self.assertNotEqual(res.status, "PASS")
+        self.assertIn("缺项目画像", "\n".join(res.lines))
+
+    def test_legacy_profile_with_source_may_opt_out(self):
+        (self.change / ".openspec.yaml").write_text(
+            "name: probe\nstatus: aligned\ncapability_profile: legacy\n"
+            "legacy_source: docs/adr/0001-single-authoritative-state-and-reconcile.md\n"
+            "legacy_reason: pre-policy fixture\ncodebase_aware: false\n", encoding="utf-8")
         res = FG.build_res("probe")
         FG._codebase_aware_gate(str(self.change), str(self.target), "1", res)
         self.assertEqual(res.status, "PASS")
+
+    def test_missing_legacy_source_cannot_opt_out(self):
+        (self.change / ".openspec.yaml").write_text(
+            "name: probe\nstatus: aligned\ncapability_profile: legacy\n"
+            "codebase_aware: false\n", encoding="utf-8")
+        res = FG.build_res("probe")
+        FG._codebase_aware_gate(str(self.change), str(self.target), "1", res)
+        self.assertNotEqual(res.status, "PASS")
 
 
 if __name__ == "__main__":
