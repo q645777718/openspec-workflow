@@ -1,0 +1,13 @@
+digraph G {
+graph [bgcolor="#ffffff", pad="0.35", nodesep="0.38", ranksep="0.52", splines=polyline, fontname="Noto Sans CJK SC", fontsize=22, fontcolor="#173b65", labelloc=t];
+node [shape=box, style="rounded,filled", color="#a8c1dd", fillcolor="#eef5fc", fontcolor="#173b65", fontname="Noto Sans CJK SC", fontsize=15, margin="0.19,0.13", penwidth=1.4];
+edge [color="#6989ab", fontcolor="#415e7b", fontname="Noto Sans CJK SC", fontsize=12, arrowsize=0.75, penwidth=1.4];
+label="多专家协作与上下文治理  /  Multi-Agent";
+
+rankdir=TB;
+C [label="统一主 Agent",fillcolor="#dbeafa"]; D [label="DAG / 专家路由"]; K [label="共享项目知识 · 需求基线\n规约 · 合法结构化交接",fillcolor="#e1f4ed",color="#7eb8a4"];
+A [label="需求与架构专家"]; B [label="开发专家 A"]; E [label="开发专家 B"]; R [label="独立测试 / 评审专家\n私有会话隔离",fillcolor="#e1f4ed"];
+W1 [label="隔离候选 A"]; W2 [label="隔离候选 B"]; M [label="受控集成\n冲突检查 / 回归"];
+C->D; D->A; D->B; D->E; D->R [style=dashed]; {rank=same; D; K}; {rank=same; A; B; E}; K->A [color="#459b84"]; K->B [color="#459b84"]; K->E [color="#459b84"]; K->R [color="#459b84"]; B->W1; E->W2; {rank=same; W1; W2}; W1->M; W2->M; M->R; R->C [label="审查反馈",constraint=false,style=dashed];
+
+}

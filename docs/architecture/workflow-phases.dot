@@ -1,0 +1,18 @@
+digraph G {
+graph [bgcolor="#ffffff", pad="0.35", nodesep="0.38", ranksep="0.52", splines=polyline, fontname="Noto Sans CJK SC", fontsize=22, fontcolor="#173b65", labelloc=t];
+node [shape=box, style="rounded,filled", color="#a8c1dd", fillcolor="#eef5fc", fontcolor="#173b65", fontname="Noto Sans CJK SC", fontsize=15, margin="0.19,0.13", penwidth=1.4];
+edge [color="#6989ab", fontcolor="#415e7b", fontname="Noto Sans CJK SC", fontsize=12, arrowsize=0.75, penwidth=1.4];
+label="六阶段研发流程  /  SDD Lifecycle";
+
+rankdir=TB;
+A [label="启动 SDD\n识别目标仓",fillcolor="#dbeafa"]; B [label="项目探索\nCodeGraph 自动准备"];
+P0 [label="Phase 0  ·  对齐\n需求访谈与对抗"]; Q [shape=diamond,style=filled,fillcolor="#fff4df",label="真实需求共识\n及 G0 有效？"];
+P1 [label="Phase 1  ·  设计与规约\n调研 / 复用 / 选型"]; P2 [label="Phase 2  ·  方案质检\n测试设计 / 任务契约"];
+V [shape=diamond,style=filled,fillcolor="#fff4df",label="适用门禁通过？"];
+P3 [label="Phase 3  ·  实现\nDAG / 候选 / 集成测试"]; P4 [label="Phase 4  ·  审查\n独立评审 / 回归"];
+J [shape=diamond,style=filled,fillcolor="#fff4df",label="适用质量及\n发布条件满足？"];
+P5 [label="Phase 5  ·  归档与同步"]; F [label="更新规约 / 项目知识 / 索引",fillcolor="#e1f4ed",color="#7eb8a4"];
+A->B->P0->Q; Q->P1 [label="是"]; Q->P0 [label="否",color="#b46f40",constraint=false]; P1->P2->V; V->P3 [label="是"]; V->P1 [label="否",color="#b46f40",constraint=false]; P3->P4->J; J->P5 [label="是"]; J->P3 [label="否",color="#b46f40",constraint=false]; P5->F;
+P1->P0 [label="重大需求变更",style=dashed,constraint=false]; P3->P0 [style=dashed,constraint=false]; P4->P0 [style=dashed,constraint=false];
+
+}

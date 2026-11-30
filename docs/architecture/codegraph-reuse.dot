@@ -1,0 +1,14 @@
+digraph G {
+graph [bgcolor="#ffffff", pad="0.35", nodesep="0.38", ranksep="0.52", splines=polyline, fontname="Noto Sans CJK SC", fontsize=22, fontcolor="#173b65", labelloc=t];
+node [shape=box, style="rounded,filled", color="#a8c1dd", fillcolor="#eef5fc", fontcolor="#173b65", fontname="Noto Sans CJK SC", fontsize=15, margin="0.19,0.13", penwidth=1.4];
+edge [color="#6989ab", fontcolor="#415e7b", fontname="Noto Sans CJK SC", fontsize=12, arrowsize=0.75, penwidth=1.4];
+label="项目认知与代码复用  /  Reuse First";
+
+rankdir=TB;
+P [label="目标工作区",fillcolor="#dbeafa"]; L [label="索引探测\n自动初始化或复用"]; C [label="CodeGraph 结构查询"]; A [label="AST / LSP / 构建配置\n源码 / 测试"];
+K [label="项目及模块知识",fillcolor="#dbeafa"]; R [label="按专家和任务检索"]; V [label="阅读真实实现与调用方"]; D [shape=diamond,style=filled,fillcolor="#fff4df",label="已有能力适用？"];
+RE [label="REUSE\n直接适用",fillcolor="#e1f4ed"]; EX [label="EXTEND\n部分适用"]; RF [label="REFACTOR\n合理重构"]; NE [label="NEW\n无法合理复用且有依据",fillcolor="#fff4df"];
+G [label="复用与架构检查"]; U [label="变更检测与知识更新",fillcolor="#e1f4ed"];
+P->L->C->K; P->A->K; {rank=same; C; A}; K->R->V->D; D->RE; D->EX; D->RF; D->NE; {rank=same; RE; EX; RF; NE}; RE->G; EX->G; RF->G; NE->G; G->U [label="集成后"]; U->L [style=dashed,constraint=false,label="刷新索引"];
+
+}

@@ -1,446 +1,327 @@
-# OpenSpec Workflow — 专家配对版多 Agent Pipeline
+# OpenSpec Workflow
 
-**Spec-Driven Development (SDD) + Matt Pocock 工程技能 + agency-agents-zh 专家角色** —— 融合规约驱动开发、代码质量工程实践与精选专家人设的多 Agent 工作流模板。
+**简体中文** | [English](README.en.md)
 
-本项目是一个 **OpenCode / ZCode / Cursor 多运行时 Agent 工作流模板**：流程骨架来自 OpenSpec，方法论来自 Matt Pocock 工程技能，各阶段角色由 [agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh) 精选专家担任（每个专家文件末尾附**职责边界硬约束**）。
+**面向存量工程的 AI-Native SDD 研发工作流｜项目认知 · 需求共识 · 复用优先 · 多专家协作 · 人机决策 · 程序化门禁**
 
-**专家回答「我是谁」，skill 回答「我怎么干活」—— 两层互补。**
+OpenSpec Workflow 将 Spec-Driven Development（SDD）、OpenSpec 规约体系、Matt Pocock 工程技能与 agency-agents-zh 专家角色结合，通过统一控制面协调需求、设计、实现、验证与归档。用户只需与一个主 Agent 交互；专家依据职责协作，核心业务和技术决策由用户掌控，工程质量由可执行检查和真实证据保障。
 
----
+> **文档状态（2026-11-30）**：本文描述最新综合改造的目标架构，并保留可核对的现有使用入口。源码参考为已上传 master 快照 `36f16ea8e9ac0105393a58796d96f6cf0b60b166`，并非重新验证的远端最新提交。统一宿主实时审批、CodeGraph 默认生命周期、项目认知、复用门禁及强化需求访谈属于待落实或待复验的改造能力，不应据此宣称已经全部交付。本文不替代冻结契约、AGENTS.md 或 WORKFLOW.md。
 
-## 最近变更
+## 目录
 
-### 2026-11-30 · 最终工程收敛：缺陷修复与强制接线
+- [设计原则](#设计原则)
+- [总体架构](#总体架构)
+- [六阶段研发流程](#六阶段研发流程)
+- [项目认知与代码复用](#项目认知与代码复用)
+- [SDD 需求深度对齐](#sdd-需求深度对齐)
+- [全宿主人机协作](#全宿主人机协作)
+- [多专家协作与上下文治理](#多专家协作与上下文治理)
+- [执行面与工程治理](#执行面与工程治理)
+- [质量门禁与证据](#质量门禁与证据)
+- [快速开始](#快速开始)
+- [目录与权威文档](#目录与权威文档)
+- [验收与能力状态](#验收与能力状态)
 
-在现有模块内做 fail-closed 修复（未扩充架构）：
+## 设计原则
 
-- 审计证据：`workflow_ctl verify` 增加 run.json 五态与必需文件/哈希链校验，**空证据/不存在目录不再通过**；
-- 默认能力：`scripts/wf/capabilities.py` 统一解析，缺配置不得关闭强制能力；`new_change` 默认写入 current profile；
-- 成本治理：价格表 + 显式上限估算，Token/金额双预算，幂等 keyset，超限 `verify` 失败；
-- 复用校验：去注释/字符串后按调用/构造/继承/注入/类型引用判定；查询证据由执行层记录；
-- 审批边界：nonce + decision/run/input/gate 哈希绑定，重放/跨 run 拒绝；同机剩余风险如实登记；
-- 强制隔离：显式或任务声明不得弱化 Phase 4 `FRESH_CONTEXT`。
+| 原则 | 工程含义 |
+|---|---|
+| Codebase-Aware | 先了解已有业务、代码和模块，再分析需求及方案 |
+| Requirement-Aware | 先与用户形成真实需求共识，再进入正式设计 |
+| Architecture-Aware | 继承项目及模块的实际架构、规范和约束 |
+| Reuse-First | 先检索、验证现有能力，再决定复用、扩展、重构或新增 |
+| Human-in-the-Loop | 重大业务、架构、预算和发布决策由用户掌控 |
+| Multi-Agent | 专家分工、结构化交接、有条件并行及独立审查 |
+| Gate-Driven | 通过程序化检查和证据控制推进，不只依赖提示词 |
+| Evidence-Driven | 决策、需求、代码、测试、审批及版本均可追溯 |
 
-验收状态（详见 `openspec/changes/workflow-final-hardening-and-acceptance/acceptance-matrix.md`）：
-FH01—FH06/FH08 PASS；FH07 本机 PASS（agent-mediated L2 已拒；其他宿主 NOT_EVALUATED）；FH09/FH10/FH11 与 A01—A12 原文 **NOT_EVALUATED**（缺真实用户/CodeGraph/多宿主/原文）。全量 460 测试：454 通过、5 跳过、1 个环境失败（基线同失败）。
+## 总体架构
 
-### 2026-11-24 · 入口接线：flow_gate / targetctl / 多任务 E2E
+![OpenSpec Workflow 总体架构](docs/architecture/architecture.png)
 
-扩展能力不再只是独立脚本：
+[SVG 矢量图](docs/architecture/architecture.svg) · [Draw.io 可编辑源文件](docs/architecture/architecture.drawio)
 
-- `/sdd` 与 `/workflow-conductor` 每阶段强制调用 `scripts/flow_gate.py start/phase`；
-  Phase 3 按 `dispatch → task-done → merge`；Phase 4/5 用 `done/archived`；
-- 目标业务仓用 `scripts/targetctl.py init/check/upgrade/uninstall`（manifest + 本地修改/冲突检测）；
-- `scripts/new_change.py` 生成 change 脚手架；风险信号默认“未知”，必须先评估；
-- `scripts/e2e_flow_demo.py` 在临时目标仓跑通轻量 + 两任务隔离 + 汇合；
-- 新 holdout 模型盲测仍为 `NOT EVALUATED`（无独立模型运行）；单/多 Agent 已跑 3 组小任务探索性对照
-  （multi 更慢、token 约 2.5 倍，无质量收益）；运行时副本已窄同步。
+图为目标逻辑架构，模块名称表示职责，不代表必须新增同名文件。控制面负责状态、授权、任务和门禁；执行面负责受控模型及工具调用、候选产出。项目知识和人工决策是贯穿六阶段的共享能力，门禁在各关键入口执行，而非只在末尾执行一次。
 
-入口说明：[`docs/ext/flow-entry.md`](docs/ext/flow-entry.md)；验收报告：
-[`docs/testing/acceptance-report-flow-integration.md`](docs/testing/acceptance-report-flow-integration.md)。
+| 架构域 | 核心职责 | 实现原则 |
+|---|---|---|
+| Host SPI | 宿主识别、能力探测、用户交互 | 宿主差异留在适配器 |
+| Controller | 路由、阶段状态、DAG、恢复 | workpad 为权威状态源，派生证据不替代状态 |
+| Human Decision | 问题分类、请求持久化、真实授权、恢复 | 用户未回答时依赖任务阻塞 |
+| Project Knowledge | 索引、架构、规范、资产与复用 | 有源码依据、增量更新、按需加载 |
+| Expert & Context | 角色分工、规则包、结构化交接 | 合法知识共享，私有会话隔离 |
+| Runtime | SDK、模型、工具、候选代码及隔离 | 候选成功不等于门禁通过 |
+| Quality | G0–G5、测试、评审、证据校验 | 按原契约定义执行，失败关闭 |
+| Governance | 预算、审计、权限、故障恢复 | 全链路一致、可复盘 |
 
-### 2026-11-24 · 扩展层：风险档位 / 规则包 / 多 Agent 任务图 / CI
+## 六阶段研发流程
 
-在**不改核心状态机**的前提下新增四个可复跑扩展（workpad、reconcile、门禁分级、哈希/drift 不变）：
+阶段名称沿用现有 WORKFLOW.md：Phase 0 对齐、Phase 1 设计与规约、Phase 2 方案质检、Phase 3 实现、Phase 4 审查、Phase 5 归档与同步。下表为目标职责摘要，不重新定义原有门禁编号、审批权限和出口条件。
 
-- **风险档位**：`light / standard / high`，按硬/软信号与证据判定，轻量不跳门禁；
-  `scripts/risk_profile.py check --change-dir <dir> --stage plan|done`
-- **阶段化规则包**：core + Phase 0–5 按需加载，完整性/重复定义/核心不变量/体积下降机械核对；
-  实测 core+Phase 包相对全量基线减少 **38%–65%**（近似 token 法，非精确 tokenizer）；
-  `scripts/rules_pack.py verify | compose --phase N | measure`
-- **多 Agent 任务图**：DAG、写集冲突、三种协作模式、隔离 worktree、任务级双评审、handoff；
-  `scripts/task_graph.py validate|next|handoff` + `scripts/worktree_iso.sh`
-- **安装诊断与 CI**：`scripts/doctor.py`、`scripts/ci_check.py`、
-  [`.github/workflows/openspec-verify.yml`](.github/workflows/openspec-verify.yml)；
-  NOT EVALUATED 不转 PASS。
+![六阶段研发流程](docs/architecture/workflow-phases.png)
 
-入口与边界：[`docs/ext/README.md`](docs/ext/README.md)。
-自检：`python3 scripts/ext_selftest.py`、`python3 -m unittest tests.test_workflow_ext -v`、
-`python3 scripts/ci_check.py --config .openspec-ci.json`（无活动 change ⇒ 退出 2 属预期）。
+[SVG 矢量图](docs/architecture/workflow-phases.svg)
 
-### 2026-11-24 · 校验汇总三态（NOT EVALUATED）
+| 阶段 | 主要活动 | 典型产物与控制点 |
+|---|---|---|
+| 初始化（非新增阶段） | 宿主探测、项目探索、索引健康检查 | 项目画像、索引清单、工程规范、资产地图 |
+| Phase 0 | 需求意图、现有业务检索、动态访谈、独立需求对抗 | 需求拆解、假设台账、共同理解、真实确认、G0 |
+| Phase 1 | 约束分析、本地调研优先、必要外部调研与实验、架构选型和复用分析 | proposal/design/specs、ADR、复用依据、可执行质量属性 |
+| Phase 2 | 独立方案质检、验收等价类与攻击样本、任务规划和冲突检查 | QC、验收样本、任务契约、DAG、测试策略 |
+| Phase 3 | 开发前检索、隔离执行、候选应用、测试与业务闭环取证 | 候选代码、运行日志、测试、handoff、集成及合并证据 |
+| Phase 4 | 独立代码与规约审查、架构一致性、回归及缺陷回流 | review-report、需求追溯、评审及发布验证证据 |
+| Phase 5 | 按授权归档、同步共享规约、必要发布确认及知识刷新 | 归档 Change、最终证据、更新后的项目画像和索引 |
 
-`verify.py all` 的汇总改为**分组三态**：空组或全 SKIP 不再打印「业务门禁通过」，而是 `NOT EVALUATED` 且退出 **2**；有活动 change 且全过仍退出 0，任一失败退出 1。
+重大决策可在任一阶段产生，通过统一决策中心暂停依赖任务。修复回流到责任阶段；重大需求变更回到必要的 Phase 0 对齐范围，而非无条件重跑全流程。
 
-- 自检：`python3 scripts/verify.py all`（无活动 change ⇒ 退出 2 属预期）
-- 规约：[`verify-honesty`](openspec/specs/verify-honesty/spec.md) / [`verify-json-summary`](openspec/specs/verify-json-summary/spec.md)
+## 项目认知与代码复用
 
-### 2026-11-23～24 · A–D 量具 + Change E 订单导出狗粮
+![项目认知与代码复用](docs/architecture/codegraph-reuse.png)
 
-A–D 四能力已归档：需求歧义映射、选型证据顺序、实现交接三动作、拓扑故障推导。Change E 把 `docs/examples/order-export` 升级为可运行 change：19 个 unittest、定向变异、四判据实际生效。
+[SVG 矢量图](docs/architecture/codegraph-reuse.svg)
 
-- 新增子命令：`ambiguity-scan` / `selection-order` / `fault-derivation` / `implement-trace`
-- 狗粮归档：[`openspec/changes/archive/2026-11-24-order-export-dogfood/`](openspec/changes/archive/2026-11-24-order-export-dogfood/)
-- 自检：`python3 scripts/verify.py all`（归档后活动扫描为 0，历史证据见上方归档）
+### 自动初始化与索引生命周期
 
-### 2026-11-16 · `constituent-depth-exploration-loop`（业务落地主路径）
+正常 SDD 启动应自动准备有效索引，无需用户传入 `--codegraph` 或提前执行 `codegraph init`。已有索引应复用；工作区身份、分支、未提交文件、增删改名、依赖配置及工具版本变化应纳入有效性判断。不同项目、不同 Worktree 的候选内容必须隔离，合并后刷新相关知识。
 
-强制 **业务结果↔机制↔验收** 映射 + 默认两候选 + 条件架构探深；`verify.py business-landing`；与构成深度表正交（禁止冒充）。
+CodeGraph 不可用时，根据实际能力使用 AST、LSP、符号/全文检索与依赖分析降级，并记录范围；关键证据不足则阻塞。原契约明确要求真实 CodeGraph 的场景不得以降级冒充通过。自动安装或外部源码传输必须处于已有授权范围内。
 
-- 归档：[`openspec/changes/archive/2026-11-16-constituent-depth-exploration-loop/`](openspec/changes/archive/2026-11-16-constituent-depth-exploration-loop/)
-- 自检：`python3 scripts/verify.py business-landing`
+### 架构及工程规范画像
 
-### 2026-11-16 · `marketing-system-dogfood`
+| 画像 | 内容 |
+|---|---|
+| 项目画像 | 语言、构建工具、模块、依赖、运行入口、技术栈 |
+| 架构画像 | MVC、DDD、六边形、事件驱动等特征及实际依赖方向；允许混合和未知 |
+| 工程规范 | 命名、分层、DTO、异常、日志、事务、缓存、测试、权限及部署惯例 |
+| 业务能力地图 | 业务实体、状态、入口、上下游联动与相关测试 |
+| 代码资产地图 | 公共组件、接口、方法、调用方、适用范围及限制 |
 
-本仓狗粮：假装营销活动走通构成深度表 + `verify.py constituent-depth` 种红；**不**同步共享规约、**不**写根 CONTEXT 营销词。
+根据源码、依赖关系及职责判断架构，不能仅凭目录命名。记录已证实事实、推断、正式规则及例外；历史违规不自动成为规范。Java/Spring/Maven/Gradle 优先深度支持，其他语言按实际支持矩阵披露。
 
-- 归档：[`openspec/changes/archive/2026-11-16-marketing-system-dogfood/`](openspec/changes/archive/2026-11-16-marketing-system-dogfood/)
+### 复用决策与验证
 
-### 2026-11-16 · `implementation-depth-adjudication`
+例如需求为设备告警增加幂等，专家应先搜索已有幂等执行器、锁及告警去重服务，再读取接口、实现、调用和测试，判断是否满足业务语义、线程安全、性能及模块边界。适合则复用；部分适合则扩展；合理时重构；确实不适用才新增。一次搜索无结果不足以证明需要新增核心能力。
 
-构成深度裁决：Phase 1 强制 `constituent-depth.md`（或合法整表 N/A）；`deep`↔VM/DoD；`shallow` 须 `upgrade:`；G2/G3 经 `verify.py constituent-depth`；与 `DEEPENING` 正交。
+复用分析须记录真实查询、源码引用、候选评估、结论和影响面。重大公共组件替换、新框架、大规模重构等进入人工决策。开发结束检查实际调用关系，而不是只审查报告中的复用声明。
 
-- 归档：[`openspec/changes/archive/2026-11-16-implementation-depth-adjudication/`](openspec/changes/archive/2026-11-16-implementation-depth-adjudication/)
-- 自检：`python3 scripts/verify.py constituent-depth`
+## SDD 需求深度对齐
 
-### 2026-11-16 · `human-readable-spec-layer`
+需求专家优先复用 `grill-with-docs`、`domain-modeling`、`cross-capability-probe` 及现有 G0，不再建设重复的需求体系。
 
-人读层：change 根 `human-brief.md` + proposal/design/tasks 扫读节；G2 **形状 fatal**（`verify.py human-brief`），文笔仅 advisory；不新增斜杠技能。
+![需求访谈状态机](docs/architecture/requirement-interview.png)
 
-- 归档：[`openspec/changes/archive/2026-11-16-human-readable-spec-layer/`](openspec/changes/archive/2026-11-16-human-readable-spec-layer/)
+[SVG 矢量图](docs/architecture/requirement-interview.svg)
 
-### 2026-11-16 · 固定斜杠挂载（gstack 式）+ 业务闭环 / 跨能力探测
+访谈不是固定问卷。先查已有业务、代码、配置和测试，主动识别真实目标、范围、角色、状态、异常、跨业务联动、权限、数据一致性、非功能要求及验收条件。可由事实查明的内容自行探索；低风险技术细节自主决定；关键业务规则及重大取舍向用户确认。保留原契约要求的最低需求对抗样本数，不能用数量替代质量。
 
-拉仓到 Cursor / ZCode 后**必须**安装固定斜杠（禁止只拷规则集）：
+**示例（预期行为，不是实测记录）**：用户提出“增加设备告警智能诊断”。专家先发现项目已有告警收敛及诊断服务，再询问哪些告警触发、是否合并同一设备的诊断、证据不足是否拒答、人工处理如何衔接。用户回答后动态更新需求及验收标准。独立需求对抗检查遗漏，最终展示共同理解摘要，由用户确认后通过 G0。
 
-```bash
-./scripts/install-agent-runtime.sh
-python3 scripts/verify.py pinned-skills
-```
+需求台账应区分用户原始输入、真实回答、明确决策、工程事实、专家推断及未验证假设。未解决阻塞问题、伪造用户确认、跨 Change 或旧版本确认，必须阻止相关流程。详细需求文档不自动等于已经达成共识；合法且仍有效的确认可复用。需求重大变更时重新计算受影响需求、设计、任务、候选、测试与门禁，不必无意义地重跑无关步骤。
 
-必暴露：`/sdd` · `/workflow-conductor` · `/cross-capability-probe` · `/business-closed-loop-check`  
-清单：[runtime-skills/PINNED.md](runtime-skills/PINNED.md)
+## 全宿主人机协作
 
-同日落地并归档：
+![人工决策交互时序](docs/architecture/human-decision-sequence.png)
 
-- **业务闭环检测**：Phase 3 hop 证据表（WIRED/BROKEN）+ `verify.py closed-loop`  
-  归档：[2026-11-16-business-closed-loop-check](openspec/changes/archive/2026-11-16-business-closed-loop-check/)
-- **跨能力交互探测**：Phase 0 WHEN→THEN 成文 + `delivery-chain` 形状核对  
-  归档：[2026-11-16-cross-capability-interaction-probe](openspec/changes/archive/2026-11-16-cross-capability-interaction-probe/)
+[SVG 矢量图](docs/architecture/human-decision-sequence.svg)
 
-技能口径见 [`AGENTS.md` §技能清单](AGENTS.md)（流水线 **33** = 24+5+4；`/sdd` 为运行时前台，不计入该口径）。
+| 决策级别 | 示例 | 行为 |
+|---|---|---|
+| L1 自主 | 局部实现、命名、低风险测试 | 专家自主处理 |
+| L2 条件人工 | 核心方案分歧、需求歧义、超出授权 | 达到条件时向用户交互 |
+| L3 强制人工 | 冻结契约规定审批、重大范围/架构变更、风险授权、发布 | 必须取得有效用户决策 |
 
-### 2026-11-12 · `test-quality-depth-ladder` + `acceptance-coverage-anti-lazy`
+目标适配范围：P0 为 ZCode、Cursor、Claude Code、OpenAI Codex、Cline；P1 为 Roo Code、Windsurf、GitHub Copilot、Gemini CLI、OpenCode；支持通用终端及扩展适配器。这是目标范围，不是各宿主均已验收的声明。
 
-两刀正交、均已归档并同步 Cursor / ZCode：
+| 能力级别 | 实际交互 |
+|---|---|
+| H3 | 宿主原生结构化弹窗 |
+| H2 | 宿主原生问答/确认控件 |
+| H1 | 明确告知降级后的真实聊天或终端交互 |
+| H0 | 无可信人工通道，阻塞必须人工决策的任务 |
 
-**层 A · 边界类深度地板**（`test-quality` 7→10）
+宿主接口需要真实探测。若原生工具只能由宿主模型调用，控制器发出结构化事件，由宿主执行交互，不虚构 Python 到 UI 的接口。决策记录绑定用户来源、decision/run/change/task、选项、需求及门禁哈希；超时不视为同意。多个专家的相同请求去重、相关请求协调，重启后恢复。人工决策不能豁免不可豁免的质量门禁。
 
-- 增补 **清洁上下文** / **耦合链路** / **量级阶梯**，堵住窗口污染假绿、单侧 mock 假绿、小 N 冒充容量
-- 词汇表、验收样本模板、`verify.py test-quality`（`TQ_CLASS_COUNT=10`）已对齐
-- 归档：[`openspec/changes/archive/2026-11-12-test-quality-depth-ladder/`](openspec/changes/archive/2026-11-12-test-quality-depth-ladder/)
+## 多专家协作与上下文治理
 
-**层 B · 验收完备度反偷懒**（新 capability `acceptance-coverage-completeness`）
+![多专家协作与上下文治理](docs/architecture/expert-collaboration.png)
 
-- 等价类/组合清单先行 + 样本映射；自建专家 `testing-acceptance-adversary`（Maker≠Checker）
-- Phase 2 增列四项 fatal（清单映射 / 攻击清单与角色分离 / 对抗关闭 / 活库勾选）；密度对照为 **advisory**
-- **不**采用「一律 ≥100 条」KPI；`python3 scripts/verify.py acceptance-coverage`
-- 归档：[`openspec/changes/archive/2026-11-12-acceptance-coverage-anti-lazy/`](openspec/changes/archive/2026-11-12-acceptance-coverage-anti-lazy/)
-- 派生 revision=`e067b4839a01`；专家 **17**（含验收对抗者）
+[SVG 矢量图](docs/architecture/expert-collaboration.svg)
 
-### 2026-11-05 · `command-style-dynamic-dispatch`
+专家回答“我是谁”，Skill 回答“我怎么干活”。用户只与主 Agent 交付，专家任务按原有路由及职责边界执行。采用串行、只读并行、隔离并行三种协作方式；依赖任务等待合法上游产物，冲突写集不得盲目并行；集成与权威状态更新受控串行或等价的确定性协调。
 
-- 规则层引入 **Command 式动态派发**（借鉴 LangGraph `Command` 语义，**不**引入图运行时）
-- 配置清单 `dispatch_table` + 台账「下一跳 Command」+ `python3 scripts/verify.py dispatch`
-- 旧「按需」支援触发表并入派发表；阶段主责路由与 WIP=1 / 串行派发不变
-- ADR-0005；词汇表新增相关机制术语
+| 上下文层 | 内容 |
+|---|---|
+| L0 | 全局规则与阶段规则包 |
+| L1 | 项目架构及工程规范 |
+| L2 | 模块、业务能力及代码资产 |
+| L3 | Change/任务需求、相关源码、决策、测试与结构化交接 |
+| L4 | 专家私有会话及执行过程 |
 
-## 本文件的权威范围与判定规则（上手引导）
+| 策略 | 语义 |
+|---|---|
+| ARTIFACT_ONLY | 跨专家默认传递合法结构化产物，而不是完整会话 |
+| SESSION_RESUME | 同专家同任务在身份、输入、门禁及版本匹配时恢复 |
+| SELECTIVE_CONTEXT | 按授权来源选择必要上下文 |
+| FRESH_CONTEXT | 独立评审不继承开发专家私有会话；可读取合法证据 |
 
-**本文件的权威范围 = 怎么上手**：环境要求、安装、跑一次变更的最短路径、目录结构。
+强制隔离规则优先于任务自行声明的策略。按职责检索：需求专家看业务流程，架构专家看依赖与规范，开发专家看相关实现和复用候选，测试专家看影响面与测试，评审专家看独立证据。项目知识缓存可共享，私有会话不得串用；不得把全项目索引无差别注入模型。
 
-**判定规则**：问题答案若为"新用户怎么开始" ⇒ 归本文件；若为"应该由谁做 / 是否阻断" ⇒ 归规则文档 [`AGENTS.md`](AGENTS.md)；若为"按什么步骤做 / 超时多少" ⇒ 归执行文档 [`WORKFLOW.md`](WORKFLOW.md)。
+## 执行面与工程治理
 
-**同一事实只有一个权威落点**：本文件**只允许链接**流程细节 —— 不复制阶段描述、阶段执行步骤、专家与技能清单、路由表、四条铁律与门禁分级（均为 [`AGENTS.md`](AGENTS.md) / [`WORKFLOW.md`](WORKFLOW.md) 的权威范围）。
+现有 Python 控制面与 Node Cline SDK 执行面应继续复用；其他 Runtime、Model、Tool 的 SPI 是扩展目标，不代表所有适配器已实现。宿主、Runtime、模型是独立概念，例如可由 Cursor 承载用户交互、Cline 承载任务执行、DeepSeek 提供推理（须以实际集成能力为准）。
 
-**先读哪一份**：
+- **权限与隔离**：真实 OS 沙箱、Worktree、文件和工具白名单各自承担不同责任；Worktree 不等于安全沙箱。强隔离任务不得静默降级。排除密钥、无关构建产物及未授权目录。
+- **成本**：模型价格/保守上限、Token 与金额预算、并发预留、Usage 结算、失败调用计费、幂等去重。金额超限与缺失账本不得通过校验。
+- **恢复**：任务租约、有界重试、候选持久化、输入及门禁指纹。处理模型调用、候选写入、Apply、Commit、Merge 等中断边界；不重复提交或计费，不复用失效候选。供应商不支持幂等且调用结果未知时，应明确待确认成本与恢复限制。
+- **性能**：大型项目分层探索、缓存、增量索引、按需检索、有界并发与上下文预算。已确认问题不重复问；低风险需求不机械执行全量访谈。
+- **审计**：运行元数据、日志链、证据索引、成本账本、审批事件和候选版本关联。哈希校验不等于证据完整性或真实用户授权；缺少必需证据必须拒绝最终通过。
 
-| 你想知道 | 读哪份 |
-|---------|--------|
-| 谁做什么、路由到哪个专家、专家与技能清单、门禁分级 | [`AGENTS.md`](AGENTS.md) |
-| 每个阶段的具体步骤、产物、出口条件、超时预算 | [`WORKFLOW.md`](WORKFLOW.md) |
-| 机制术语（workpad / reconcile / drift / blocked / attempt / gate 分级 / Validation Matrix / DoD …） | [`docs/glossary.md`](docs/glossary.md) |
-| 难回退决策的"为什么" | [`docs/adr/`](docs/adr/) |
-| 一次完整变更长什么样（提案 → 设计 → 质检 → 三轴审查 → 归档的真实实例） | [`openspec/changes/archive/`](openspec/changes/archive/) |
+## 质量门禁与证据
 
----
+原有 G0–G5 及其实际定义、适用性、Fatal/Advisory 规则以冻结契约、AGENTS.md、WORKFLOW.md、配置及校验源码为准。新增检查嵌入适用门禁，不另建可绕过的平行流程。
 
-## 环境要求
+| 检查 | 主要验证内容 | 责任方 |
+|---|---|---|
+| Project Discovery | 项目及相关模块认知真实、版本匹配 | 项目认知组件 / 需求专家 |
+| Index Freshness | 索引身份、新鲜度及降级依据 | 生命周期管理器 |
+| Requirement Readiness | 阻塞问题关闭、对抗完成、真实需求确认 | 需求专家 / 用户 / G0 |
+| Reuse First | 实际查询、候选评估、新增必要性 | 架构及开发专家 |
+| Architecture Consistency | 模块边界、规范及新增违规 | 独立评审 / 确定性校验 |
+| Decision Integrity | 真实用户来源、权限、版本及哈希 | Decision Broker / 门禁 |
+| Evidence Integrity | 必需文件、索引、日志链、账本及完成状态 | 验证器 / 独立验收 |
 
-- **OpenCode**（Agent 运行环境）
-- **Git**（版本管理）
-- **Node.js**（**可选**）>= 18 —— 仅在改用下方"在线安装技能"这一替代路径时才需要。技能与专家**已内置于本仓库**，正常使用不需要 Node
-- **Python 3**（**可选**）—— 用于仓库内校验器 `scripts/verify.py`（**仅标准库**，无需安装任何包）。跑 `python3 scripts/verify.py all` 即可复跑判据证据；不跑它也不影响流程
+每项遵循五项闭环：**产物 + 可执行校验 + 主流程门禁位置 + 正反向样本 + 责任角色**。确定性规则由程序验证，业务语义及架构合理性由专家结合源码评审。需求追溯链为 `需求 ID → 用户决策 → 设计/规约 → 任务 → 代码 → 测试 → 证据 → 门禁`。
 
-## 安装
+## 快速开始
 
-### 1. 克隆项目
+以下命令来自已上传快照的 README 及入口；不是新增目标能力已落地的证明。在目标业务仓使用前应检查版本、权限及环境。
+
+### 1. 环境与安装
+
+- Git、Python 3；Cline Runtime 另需 Node.js ≥ 22、npm 及合法模型凭据。
+- CodeGraph 依据实际版本安装；强隔离测试需要 Docker 或契约认可的等价机制。
+- 现有宿主安装脚本主要挂载 Cursor/ZCode；其他宿主以实际可用入口为准。
 
 ```bash
 git clone https://gitee.com/October123123/openspec-workflow.git
 cd openspec-workflow
+./scripts/install-agent-runtime.sh
+python3 scripts/verify.py pinned-skills
 ```
 
-### 2. 技能（已内置）+ 固定斜杠挂载（必做）
+固定斜杠：`/sdd`、`/workflow-conductor`、`/cross-capability-probe`、`/business-closed-loop-check`。OpenCode 可按原文使用 `/setup-matt-pocock-skills` 初始化配置及 `opsx-*` 命令。
 
-上游 Matt Pocock 方法论技能（中文版）已内置于 `.opencode/skills/`。**数量口径与内嵌清单见 [`AGENTS.md` §技能清单](AGENTS.md)**（含上游快照标识与技能库同步记录的位置）。
-
-**像 gstack 一样**：拉仓到 Cursor / ZCode 后，必须跑安装脚本，才能在 Agent 输入 `/` 时稳定看到固定斜杠：
+### 2. 安装到目标业务仓
 
 ```bash
-./scripts/install-agent-runtime.sh          # 默认挂 Cursor + ZCode
-# 或：./scripts/install-agent-runtime.sh --host cursor
-python3 scripts/verify.py pinned-skills     # 源文件 + 挂载点自检
+# 先检查变更范围，再正式安装
+python3 scripts/targetctl.py init --target /abs/repo --dry-run
+python3 scripts/targetctl.py init --target /abs/repo
+python3 scripts/targetctl.py check --target /abs/repo
+python3 scripts/targetctl.py doctor --target /abs/repo
 ```
 
-固定斜杠（必暴露）：`/sdd` · `/workflow-conductor` · `/cross-capability-probe` · `/business-closed-loop-check`  
-清单见 [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md)。
+已有安装可用 `targetctl.py upgrade --target /abs/repo --dry-run` 检查；默认冲突策略为 abort。安装不应覆盖业务仓已有本地修改。SDK 依赖需按锁文件安装（安装脚本不分发 node_modules）。
 
-如改用在线安装上游技能，与内置**二选一**（双装会导致每个技能装两遍）：
+### 3. 启动 SDD
+
+在已正确挂载规则及技能的宿主中输入 `/sdd`，随后描述需求。目标体验为自动探索项目、主动需求访谈、核心决策交互、需求共识及六阶段执行。当前快照的 CodeGraph 默认自动加载与原生交互尚待改造验收，不能将上述目标体验作为现版使用保证。
+
+### 4. Cline Runtime（现有入口）
 
 ```bash
-npx skills@latest add vinvcn/mattpocock-skills-zh-CN
+(cd runtime/cline && npm ci --ignore-scripts && npm test && npm run probe)
+python3 scripts/workflow_ctl.py doctor --from-zcode deepseek
+# 在真实前置门禁与任务契约已满足时执行 Phase 3
+python3 scripts/workflow_ctl.py run --target /abs/repo \
+  --change-dir /abs/repo/openspec/changes/CHANGE_NAME \
+  --phase 3 --from-zcode deepseek --run-dir /abs/outside/run --sandbox docker
+python3 scripts/workflow_ctl.py verify --run-dir /abs/outside/run
 ```
 
-### 3. 专家 Agent（已随本项目提供）
+`--from-zcode deepseek` 是快照已有模型配置读取方式，不代表 Cline 必须以 ZCode 作为宿主。其他配置选项以 `--help` 和 [Cline 接入文档](docs/ext/cline-runtime.md) 为准。现有 `--codegraph` 是显式开关；目标改造完成后才应默认自动准备及使用。运行目录使用授权的工作区外路径；真实调用会产生费用。`workflow_run.py` 返回成功只说明候选产出，不代表正式验收通过。
 
-精选专家已在 `.opencode/agents/`，在 OpenCode 中通过 `@slug` 调用（如 `@engineering-code-reviewer`）。**数量口径与清单见 [`AGENTS.md` §专家清单](AGENTS.md)**。
-
-如需重新生成或更新：
+### 5. 校验与回归
 
 ```bash
-git clone https://github.com/jnMetaCode/agency-agents-zh.git
-cd agency-agents-zh
-./scripts/convert.sh --tool opencode
-# 按需挑选 output/opencode/agents/*.md 复制到本项目 .opencode/agents/
-# ⚠️ 只保留 AGENTS.md 专家清单中列出的专家 —— 全量安装上游专家库会稀释 Agent 匹配命中率
+python3 scripts/verify.py selftest
+python3 scripts/verify.py all
+python3 -m pytest -q tests/ --tb=short
+(cd runtime/cline && npm test)
 ```
 
-### 4. 初始化配置
+`verify.py all`：退出 0 为适用分组通过，1 为失败，2 为至少一组 NOT EVALUATED（例如无活动 Change）。具体子命令见 `--help`、WORKFLOW.md。上述命令是复跑方式，本 README 生成过程未重新执行测试。
 
-在 OpenCode 中运行一次：
+## 目录与权威文档
 
-```
-/setup-matt-pocock-skills
-```
-
-这将配置 Issue Tracker（GitHub Issues）和 triage labels。
-
-### 交付模型（重要）
-
-**用户只与一个主 Agent 交付。** 全部专家均为 `mode: subagent`，不进入主 Agent 选择器，由主 Agent 按路由表调度，所有产物回流主 Agent 统一汇总。权威表述见 [`AGENTS.md` 铁律 4 与「单一对外入口」](AGENTS.md)。
-
-### 两个入口
-
-本仓库的规则集（`AGENTS.md` / `WORKFLOW.md` / `docs/glossary.md`）是**唯一权威源**；运行时有两种进入方式：
-
-1. **直接用 OpenCode** —— 主 Agent + `@slug` 专家 + `opsx-*` 命令（见下方最短路径）。
-2. **经 ZCode 侧的 `/sdd` 运行时入口**（可选）—— 该入口是规则集的**派生副本**，只承载调度协议；权威源仍是本仓库，副本头部带派生标记（规则集路径 + `revision`）用于自检是否落后。派生关系与同步纪律见 [`AGENTS.md` §运行时副本是派生副本](AGENTS.md)。
-
-> **ZCode 侧还需一份规则集副本**用于解析专家人设、模板与 `verify.py`（推荐落在 `~/.zcode/openspec-workflow/`）。各 skill 内对该路径的引用应指向 ZCode 自身副本，**不要指向 Cursor 安装路径**，避免形成跨运行时隐式依赖。
-
----
-
-## 架构工作硬化（2026-10-19）
-
-在既有六阶段 + 交付 harness 之上，新增“架构是否选对、是否被验证、是否被独立审查”的机械控制面：
-
-- **候选方案与决策因素**：design 模板强制至少两个候选 + 驱动因素 + 可逆性 + 否决理由 + 改选触发。
-- **QAS → fitness function**：每条高优先级质量属性必须映射到可执行检查（命令/测试/指标/断言），`N/A` 必须带理由。
-- **W0 走通骨架**：跨 seam / 新基础设施 / 跨进程契约的 change，W0 的 `DoD 层` 必须是 **L3**；L1/L2 会被 `guard` 拒绝。
-- **ADR 生命周期**：`docs/adr/INDEX.md` + `0000-template.md`；架构关键 ADR 必须有 Options / Decision Factors / Consequences / Revisit Triggers。
-- **Architecture & Risk 第三轴**：Phase 4 三轴（Standards / Spec / Architecture & Risk）；第三轴首轮 advisory，报告必须声明隔离状态。
-- **阶段上下文清单**：`templates/context-manifest.yaml` 声明每阶段必读/禁读/可写/预算；`guard` 检查其存在。
-- **G3/G4 可复算**：配置未声明 `paths` 时，校验器解析契约的「落地文件集」复算实现产物集。
-- **L3 证据**：真实跨进程 harness 示例（gateway→alert→agent，trace chain、并发、负样本、metrics）见目标仓 `ai-timeseries-platform` 的归档 change `tenant-quota-l3`。
-
----
-
-## 交付链硬化（2026-10-22）
-
-在六阶段 + 架构控制面之上，把「需求拆解 → 契约左移 → 测试一体化 → 联调诊断 → 发布校验」补成一条**可机械核对的端到端交付链**。**不新增编排 Phase，不引入外部 runtime。**
-
-- **Phase 0 需求拆解流水线**：`product-manager` 须读取需求源（多模输入 A/B/C）+ 项目知识库，产出独立「需求拆解文档」（业务点 / **跨能力业务交互**或合法无联动声明 / 接口清单 / 业务约束 / 风险点）；无成文不得进 Phase 1。交互探测见技能 `cross-capability-probe` 与 2026-11-16 最近变更。
-- **Phase 1 契约条件强制**：跨 FE·BE / HTTP·MQ / 事件 ⇒ design 必须含接口契约；触及持久化模型 ⇒ 必须含 DDL/迁移草案。单模块无跨端可 `N/A` + 理由，G2 对适用项缺失判 `fatal`。
-- **Phase 3 测试一体化**：实现票完成后派发 `testing-integration`，生成并执行 L2/L3（适用时 UI）用例、出测试报告与缺陷清单、识别联调阻塞点；**不得自填 `verified` / 自称 G3 `pass`**（L1 主路径仍归实现者 TDD）。
-- **Phase 3 联调回修环**：L2/L3 失败派发 `integration-diagnosis`，workpad 须记诊断摘要（契约 / 后端 / 前端 / 环境）与迭代计数；默认最大迭代 **3** 次，达上限 ⇒ `blocked` 或人工 `ACCEPT_WITH_RISKS`，**禁止无限空转或静默标绿**。
-- **Phase 3 可选发布校验票**：仅当 change/拆解/契约**显式声明**需要上线或发版时，由 `release-verification` 执行静态检查摘要 / 变更风险评估 / 发版前清单 / 冒烟；未声明则 `N/A`。
-- **机械门禁**：`verify.py delivery-chain` 核对需求拆解模板、契约条件强制、联调槽、三位新专家与清单计数。
-
-专家数量曾由 **13 → 16**（三位交付链专家均为本仓库自建）；**2026-11-12** 再增 `testing-acceptance-adversary` ⇒ 现为 **17**。完整清单与触发条件见 [`AGENTS.md` §专家清单](AGENTS.md)。
-
-> 阶段级细则（执行步骤 / 产物 / 出口条件 / 超时预算）以 [`WORKFLOW.md`](WORKFLOW.md) 的 Phase 0 / Phase 1 / Phase 3 为准；本段只作增量速览。
-
----
-
-## 跑一次变更的最短路径
-
-```bash
-/grill-with-docs "我想要实现..."      # Phase 0 需求对齐 + 需求拆解（@product-manager）
-/cross-capability-probe             # Phase 0 跨能力 WHEN→THEN（可单独补跑）
-opsx-propose "my-change"            # Phase 1 设计与规约（@engineering-software-architect）
-# 人读审阅（推荐）：先打开 openspec/changes/<name>/human-brief.md，再扫 proposal/design/tasks 开头「扫读摘要」
-python3 scripts/verify.py human-brief   # G2 形状：五节非空 + 模板扫读节
-# Phase 2 方案质检（@project-manager-senior，只审不修；含 human-brief 形状 fatal）
-opsx-apply "my-change"              # Phase 3 实现（@engineering-frontend-developer / @engineering-backend-architect）
-#   ├─ 测试一体化（@testing-integration：L2/L3，不自填 verified）
-#   ├─ /business-closed-loop-check  # 跨 seam 闭环 hop 取证（可单独跑）
-#   ├─ 联调失败 → @integration-diagnosis 回流（默认 ≤3 轮）
-#   └─ 声明发版 → @release-verification（否则 N/A）
-/code-review                        # Phase 4 三轴审查（@engineering-code-reviewer，只审不修）
-opsx-archive "my-change"            # Phase 5 归档与规约同步（@engineering-technical-writer）
-```
-
-人读层示例见 [`openspec/changes/audit-pass-inbox-notify/human-brief.md`](openspec/changes/audit-pass-inbox-notify/human-brief.md)。  
-每步的具体步骤、产物与出口条件见 [`WORKFLOW.md`](WORKFLOW.md)；路由判定见 [`AGENTS.md` §Routing Rules](AGENTS.md)。
-
-**独立流程（按需）**：
-
-```bash
-/improve-codebase-architecture      # 架构体检（定期）
-# Bug 诊断：@testing-reality-checker 只诊断，修复回流实现阶段
-```
-
-细节见 [`WORKFLOW.md` §独立流程](WORKFLOW.md)。
-
----
-
-## 质量与完成判定（本文件只链接，不复制定义）
-
-本流水线对「交付是否可信」有多层**可机械核对**的要求，其**定义不在本文件**：
-
-- **极端场景测试**（`test-quality`）：边界类覆盖（R↔E 差集为空）+ 可证伪证据；清单固定 **10** 类（含清洁上下文 / 耦合链路 / 量级阶梯）。规约见 [`openspec/specs/test-quality/spec.md`](openspec/specs/test-quality/spec.md)。
-- **验收完备度反偷懒**（`acceptance-coverage-completeness`）：等价类清单先行 + 对抗攻击关闭 + 活库勾选（fatal）；样本密度对照（advisory）。与 `test-quality` 正交（类目深度 vs 完备度流程）。规约见 [`openspec/specs/acceptance-coverage-completeness/spec.md`](openspec/specs/acceptance-coverage-completeness/spec.md)。
-- **完成判定**（`completion-verification`）：门禁结论 `pass` 须同时满足**五门合取**（证据 / 独立 / 自洽 / 完整 / 对齐）；台账「门禁记录行」带**独立验证位列 `verified`**（`pass` 且 `verified != true` ⇒ 门禁不成立）；被审产物集的删除/改名未申报 ⇒ 判 `drift`。规约见 [`openspec/specs/completion-verification/spec.md`](openspec/specs/completion-verification/spec.md)，分级判定见 [`AGENTS.md` §门禁分级](AGENTS.md)。
-- 共享规约总览：[`openspec/specs/INDEX.md`](openspec/specs/INDEX.md)。
-
-一句话：**「完成」= 在当前判据与 oracle 下不可证伪的完成**，不是绝对真理；报告须含 `limitations` 段登记未解决的未知。
-
----
-
-## 能力补全模板
-
-澄清 / 假设 / 未决问题 / 选型矩阵 / 架构 / 测试策略 / 覆盖矩阵 / Java 标准与审查清单见 `templates/`（及仓库根 `standards/`、`review-checklist-java.md`）。  
-填满样例（订单导出）：[`docs/examples/order-export/README.md`](docs/examples/order-export/README.md)。
-
-校验子命令：`clarify` / `assumptions` / `selection` / `coverage` / `standards` / `presence`（已接线命令表与 `BUSINESS_SEGMENT`）。  
-`presence` 按变更清单 status 要求 clarify/assumptions/selection/coverage；缺文件 FAIL；N/A 须显式理由。  
-**分级 fatal**（依据 `capability-completeness`）：Phase 0 clarify/assumptions、Phase 2 selection、Phase 3 coverage、Phase 4 standards（标准文件双缺仍 SKIP）、以及 `presence`。规约见 [`openspec/specs/capability-completeness/spec.md`](openspec/specs/capability-completeness/spec.md)。
-
-## 校验器命令
-
-```bash
-python3 scripts/verify.py all                  # 全部门禁；0=两组 pass，1=任一 FAIL，2=至少一组 NOT EVALUATED
-python3 scripts/verify.py delivery-chain       # 需求拆解模板（含跨能力交互节）/ 活动拆解形状 / 契约条件强制 / 联调槽 / 新专家 / 清单计数
-python3 scripts/verify.py closed-loop          # 业务闭环 hop 证据表形状（WIRED/BROKEN；未处理 BROKEN ⇒ FAIL）
-python3 scripts/verify.py pinned-skills        # 固定斜杠 /sdd 等源文件 + 挂载点
-python3 scripts/verify.py architecture         # 候选方案 / QAS 可执行检查 / W0 / ADR 扩展字段
-python3 scripts/verify.py guard                # WIP=1 / 契约字段 / W0 L3 / context manifest
-python3 scripts/verify.py metrics              # 台账派生聚合：耗时 / attempt / 门禁失败 / findings
-python3 scripts/verify.py dispatch             # Command 式派发：下一跳 Command 形状 + row-id∈派发表
-python3 scripts/verify.py test-quality         # 边界类 10 类接线 / 词汇表 / Phase 2·3 核对项
-python3 scripts/verify.py acceptance-coverage  # 完备度接线：对抗者 / 四 fatal+两 advisory / 模板 / 活库
-python3 scripts/verify.py clarify              # 能力补全：覆盖网格 / 问题卡 / DoR（advisory）
-python3 scripts/verify.py assumptions          # 能力补全：假设表（advisory）
-python3 scripts/verify.py selection            # 能力补全：选型矩阵（advisory）
-python3 scripts/verify.py coverage             # 能力补全：覆盖矩阵（advisory）
-python3 scripts/verify.py standards            # 能力补全：Java 标准与审查清单（advisory）
-python3 scripts/verify.py presence             # 阶段产物存在性：按变更清单 status 要求文件；缺则 FAIL；N/A 须显式理由
-python3 scripts/verify.py ambiguity-scan       # 歧义扫描 / 示例映射 / 问题召回双统计（advisory）
-python3 scripts/verify.py selection-order      # 选型顺序四步闸：约束→本地→外查→实验（advisory）
-python3 scripts/verify.py fault-derivation     # 七信号故障推导 + 反向验证（advisory）
-python3 scripts/verify.py implement-trace      # 实现票三动作：改前读路径 / 改中真实入口 / 改后可用可读（advisory）
-python3 scripts/verify.py selftest             # 量具自证：好样本必过、坏样本必被抓
-```
-
-> 完整子命令见 `--help` / `WORKFLOW.md` 命令表（含 `revision` / `copies` / `skills` / `experts` / `completion` / `record-skills` 与上列能力补全五项等）。
-
-目标项目可用 `./scripts/sdd-verify.sh guard` 调用同一校验器；规则集不可用时 fail closed。
-
----
-
-## 目录结构
-
-```
+```text
 .
-├── AGENTS.md                    ← 规则文档：谁做什么（路由 / 铁律 / 门禁分级 / 专家与技能清单）
-├── WORKFLOW.md                  ← 执行文档：怎么做（阶段步骤 / 产物 / 出口条件 / 超时预算）
-├── CONTEXT.md                   ← 领域术语表（需求对齐时填充）
-├── README.md                    ← 本文件（上手引导）
-├── CURSOR.md                    ← Cursor 适配说明与路径映射
-├── package.json                 ← 项目元信息
-├── templates/                   ← design / proposal / requirements-decomposition / qc-report / review-report / execution-contract / acceptance-samples / equivalence-inventory / acceptance-attack-list / context-manifest 模板
-├── agents/                      ← Cursor 布局的专家副本（OpenCode 用 .opencode/agents/）
-├── .opencode/                   ← 系统文件（勿手动编辑）
-│   ├── agents/                  ← 精选专家定义（末尾附「🚧 职责边界」；含验收对抗者）
-│   ├── commands/opsx-*          ← OpenSpec 命令
-│   └── skills/                  ← 内嵌技能库（含 UPSTREAM.md 同步记录）
-├── docs/
-│   ├── glossary.md              ← 流水线机制术语的唯一定义点
-│   ├── testing/                 ← 漏测探针活库示范（业务仓可复制演进）
-│   ├── adr/                     ← 架构决策记录（INDEX.md + 0000-template.md）
-│   └── agents/
-│       ├── issue-tracker.md     ← Issue 跟踪器配置
-│       └── domain.md            ← 领域文档布局规范
+├── README.md                 # 架构总览及上手指南
+├── AGENTS.md                 # 专家路由、职责与硬约束（权威）
+├── WORKFLOW.md               # 阶段步骤、出口、门禁和预算（权威）
+├── CONTEXT.md                # 领域术语
+├── runtime-skills/           # SDD / conductor 等宿主技能
+├── runtime/cline/            # Node SDK Worker / 协议 / 依赖锁
+├── scripts/
+│   ├── targetctl.py          # 目标仓安装与检查
+│   ├── workflow_ctl.py       # 控制面入口
+│   ├── workflow_run.py       # 单任务候选执行
+│   ├── flow_gate.py          # 阶段门禁
+│   ├── verify.py             # 工程校验
+│   └── wf/                   # DAG / context / session / audit / recovery 等
+├── templates/                # 规约、契约、验收与交接模板
+├── .opencode/                # OpenCode 专家、命令、内嵌技能
+├── agents/                   # Cursor 布局专家副本
 ├── openspec/
-│   ├── config.yaml              ← 配置清单（技能引用 / 门禁字段 / 契约字段）
-│   ├── specs/                   ← 共享规约（归档阶段的同步目标）
-│   └── changes/
-│       ├── archive/             ← 已归档变更
-│       └── {name}/              ← 活动变更
-│           └── specs/           ← 变更局部规约
-├── skills/
-│   └── engineering/README.md    ← 技能参考文档
-└── .superpowers/                ← 进度追踪（台账）
+│   ├── config.yaml           # 配置及门禁声明
+│   ├── specs/                # 共享规约
+│   └── changes/              # 活动变更及 archive
+└── docs/                     # ADR、扩展说明、术语及测试证据
 ```
 
----
+新增目标模块应先审计并复用现有源码；上图和本文的逻辑组件名称不是新增目录承诺。项目知识与 Change 证据分开存放，按项目/工作区/版本引用，而非复制整份索引。
+
+权威入口：[AGENTS.md](AGENTS.md) · [WORKFLOW.md](WORKFLOW.md) · [术语表](docs/glossary.md) · [ADR](docs/adr/) · [扩展说明](docs/ext/README.md) · [固定技能](runtime-skills/PINNED.md) · [Cline 证据](docs/testing/evidence/cline-runtime/) · [历史 Change](openspec/changes/archive/)。本 README 是导航和架构视图，不另行定义阶段硬约束；若与冻结契约冲突，以冻结契约为准并完成正式变更评审。
+
+## 验收与能力状态
+
+| 能力 | 已知源码快照状态 / 目标 |
+|---|---|
+| 六阶段、原门禁、任务调度、Cline Runtime | 已有实现与部分运行证据；不等于整套独立验收完成 |
+| 专家上下文治理 | 已有四策略基础；强制隔离及主流程反向测试仍需核实 |
+| CodeGraph | 已有显式查询与测试证据；默认生命周期及全面项目认知为改造目标 |
+| 需求访谈 | 已有 Skill 与 G0 机制；动态状态机、真实确认、防绕过须增强或复验 |
+| 宿主交互 | 已有部分挂载及审批规则；全宿主真实交互闭环待验证 |
+| 成本与审计 | 既有基础；此前发现的金额及空证据校验缺陷须确认修复 |
+| 独立验收与发布 | 不宣称通过；以最终候选源码及实际测试证据判定 |
+
+### 验收编号与追溯
+
+原冻结 A 系列以原文为准（已提供交接契约定义 A01–A12；若另有正式 A13 则按原文执行）。新增 CB 与 RA 编号不覆盖原契约。统一人工决策体系沿用其独立验收矩阵，各宿主分别验证真实交互能力。
+
+| 编号 | 项目认知及复用验收 | 编号 | 需求对齐验收 |
+|---|---|---|---|
+| CB01 | 项目自动探索 | RA01 | SDD 正常入口及需求访谈 |
+| CB02 | CodeGraph 自动生命周期 | RA02 | 基于项目知识的需求分析 |
+| CB03 | 架构识别准确性 | RA03 | 真实意图识别 |
+| CB04 | 工程规范识别 | RA04 | 隐含需求及跨业务联动 |
+| CB05 | 代码资产发现 | RA05 | 问题分类及访谈效率 |
+| CB06 | 复用优先决策 | RA06 | 多轮需求访谈状态机 |
+| CB07 | 六阶段主流程接入 | RA07 | 需求来源及假设治理 |
+| CB08 | 专家按需上下文 | RA08 | 独立需求对抗 |
+| CB09 | 程序化门禁 | RA09 | 真实用户交互 |
+| CB10 | 索引新鲜度及增量更新 | RA10 | 需求共同理解确认 |
+| CB11 | 故障恢复及降级 | RA11 | G0 需求就绪门禁 |
+| CB12 | 成本及性能治理 | RA12 | 需求变更重新对齐 |
+| CB13 | 重大人工决策 | RA13 | 专家需求上下文继承 |
+| CB14 | 真实业务 E2E | RA14 | 防止绕过及虚假审批 |
+| CB15 | 独立验收及原功能回归 | RA15 | 完整需求到代码工程闭环 |
+
+必须验证：无索引首次启动、有效索引复用、MVC/DDD/混合及误导目录识别、正确复用及错误复用反例、模糊与完整需求、跨业务联动、用户拒绝/未答/修改、伪造审批、直接入口绕过、Worktree 隔离、并行部分失败、成本超限、空审计证据及完整存量业务 E2E。真实宿主交互、真实模型、真实隔离和模拟测试分别标识。A/B 在相同任务、模型和可比预算下衡量需求遗漏、复用、架构违规、质量、耗时及 Token；不得编造效果。
+
+验收产物记录 Git SHA、源码位置、主流程调用链、命令、退出码、正反向证据、原始日志、证据哈希及缺陷等级。已有证据经版本及覆盖复核后可复用；独立验收者不继承开发私有会话、不修改被验收代码。判定为 PASS / FAIL / NOT_EVALUATED，缺环境不得冒充通过。所有适用的强制条款及发布条件满足，且阻断缺陷关闭后方可宣称整体通过。
 
 ## License
 
-MIT
-
-## Cline Runtime 集成（控制面 + 执行面）
-
-把 Cline 作为**可替换的 Agent Runtime** 接入既有流水线：Python 控制面负责门禁/状态机/DAG/
-上下文/预算/审计/恢复，Node 执行面是单次、单任务、只带三个虚拟工具的 SDK worker。
-workpad 仍是唯一权威状态源；候选与门禁 PASS 强制分离。
-
-```bash
-# 1) 安装并锁定 SDK（Node >= 22）
-(cd runtime/cline && npm ci --ignore-scripts && npm test && npm run probe)
-
-# 2) 环境自检（不打印密钥）
-python3 scripts/workflow_ctl.py doctor --from-zcode deepseek
-
-# 3) Phase 3：真实门禁 + 真实模型 + 隔离 worktree + 受控测试
-python3 scripts/workflow_ctl.py run --target /abs/repo --change-dir /abs/repo/openspec/changes/<name> \
-  --phase 3 --from-zcode deepseek --run-dir /abs/outside/run --sandbox auto
-python3 scripts/workflow_ctl.py verify --run-dir /abs/outside/run
-
-# 4) 真实业务端到端（合成“订单导出”仓，含证据落盘）
-python3 scripts/cline_e2e_real.py --from-zcode deepseek --evidence-dir /abs/outside/evidence
-
-# 5) 强隔离（Docker）：worker 与测试都在容器内，无宿主挂载
-python3 scripts/cline_e2e_real.py --from-zcode deepseek \
-  --sandbox docker --test-image python:3.12-slim --evidence-dir /abs/outside/evidence-docker
-
-# 6) CodeGraph 真实查询 / 串行 vs 隔离并行 A/B / Java 业务样例
-python3 scripts/cline_e2e_real.py --from-zcode deepseek --sandbox docker --codegraph \
-  --evidence-dir /abs/outside/evidence-codegraph
-python3 scripts/cline_ab_real.py --from-zcode deepseek --sandbox docker \
-  --evidence-dir /abs/outside/evidence-ab
-python3 scripts/cline_java_e2e_real.py --from-zcode deepseek --sandbox docker \
-  --test-sandbox off --evidence-dir /abs/outside/evidence-java
-```
-
-- 单任务候选入口：`scripts/workflow_run.py`（退出码 0 仅表示生成候选，**不是**门禁 PASS）。
-- 六阶段控制器：`scripts/workflow_ctl.py`（`status/run/resume/verify/doctor/gate`）。
-- 目标仓安装：`scripts/targetctl.py init|upgrade|doctor`（只装源码与锁文件，不装 `node_modules`）。
-
-**真实验收现状**：真实 SDK/模型/工具调用/usage/测试闭环已跑通并有仓库内证据；
-**Docker 强隔离模式实测 `enforced=true`**；CodeGraph 真实查询、串行 vs 隔离并行 A/B、
-Java order-service 业务 E2E、故障注入/恢复均已实跑。`sandbox-exec` 模式仍因宿主联软 DLP
-拦截为 NOT EVALUATED；IoT 无真实环境。完整人类审批与独立评审未执行，因此状态为
-`WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
-详见 [接入说明、命令与 A01–A12 验收对照](docs/ext/cline-runtime.md)。
+MIT（沿用原 README 声明）。

@@ -1,0 +1,11 @@
+digraph G {
+graph [bgcolor="#ffffff", pad="0.35", nodesep="0.38", ranksep="0.52", splines=polyline, fontname="Noto Sans CJK SC", fontsize=22, fontcolor="#173b65", labelloc=t];
+node [shape=box, style="rounded,filled", color="#a8c1dd", fillcolor="#eef5fc", fontcolor="#173b65", fontname="Noto Sans CJK SC", fontsize=15, margin="0.19,0.13", penwidth=1.4];
+edge [color="#6989ab", fontcolor="#415e7b", fontname="Noto Sans CJK SC", fontsize=12, arrowsize=0.75, penwidth=1.4];
+label="需求访谈状态机  /  Requirement Alignment";
+
+rankdir=TB;
+S [label="开始",shape=oval,fillcolor="#dbeafa"]; Explore [label="项目及需求探索"]; Analyze [label="分析意图与需求缺口"]; Waiting [label="等待用户回答",fillcolor="#fff4df"]; Adversary [label="独立需求对抗"]; Confirm [label="等待共同理解确认",fillcolor="#fff4df"]; Ready [label="需求已确认",fillcolor="#e1f4ed"]; Invalidated [label="确认失效",fillcolor="#fff4df"]; F [label="G0 及原契约条件通过",shape=oval,fillcolor="#e1f4ed"];
+S->Explore->Analyze; Explore->Analyze [style=invis]; Analyze->Waiting [label="必须由用户回答"]; Waiting->Analyze [label="收到有效回答",constraint=false]; Waiting->Waiting [label="暂停 / 恢复"]; Analyze->Adversary [label="初步需求完整"]; Adversary->Analyze [label="发现阻塞缺口",constraint=false]; Adversary->Confirm [label="阻塞问题关闭"]; Confirm->Analyze [label="用户补充或拒绝",constraint=false]; Confirm->Ready [label="真实用户确认当前版本"]; Ready->Invalidated [label="重大需求或证据变化"]; Invalidated->Analyze [constraint=false]; Ready->F; {rank=same; Analyze; Waiting}; {rank=same; Ready; Invalidated};
+
+}
