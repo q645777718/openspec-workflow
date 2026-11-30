@@ -317,6 +317,44 @@ def _phase_project_context(change_dir, target, phase, res):
         res.note(f"项目知识上下文: Phase {phase} DEGRADED（{type(exc).__name__}）")
 
 
+def _requirement_hardening(change_dir) -> bool:
+    try:
+        text = open(os.path.join(change_dir, ".openspec.yaml"), encoding="utf-8").read()
+    except OSError:
+        return False
+    return bool(re.search(r"^requirement_hardening:\s*true\s*$", text, re.M))
+
+
+def _requirement_gate(change_dir, phase, res):
+    if not _requirement_hardening(change_dir) or str(phase) not in ("1", "2", "3", "4", "5"):
+        return
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from wf import requirements as _R
+        from wf.decision.store import DecisionStore
+        from wf.decision.model import APPROVED_STATUSES
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"requirement-hardening: 不可评估（{type(exc).__name__}）")
+        return
+    data = _R.load(change_dir)
+    problems = _R.verify(data)
+    if problems:
+        res.add(False, "requirement-hardening: " + "；".join(problems))
+        return
+    decision_id = (data.get("baseline") or {}).get("decision_id") or ""
+    try:
+        store = DecisionStore(Path(change_dir) / ".decisions")
+        record = store.load(decision_id) if decision_id else None
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"requirement-hardening: 决策库不可读（{type(exc).__name__}）")
+        return
+    if not record or record.status not in APPROVED_STATUSES:
+        res.add(False, "requirement-hardening: 基线决策未获真实批准")
+        return
+    res.note(f"requirement-hardening: baseline v{(data.get('baseline') or {}).get('version')} OK")
+
+
 def _codebase_aware(change_dir) -> bool:
     path = os.path.join(change_dir, ".openspec.yaml")
     try:
@@ -518,6 +556,7 @@ def cmd_phase(args):
     else:
         res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     _codebase_aware_gate(change_dir, args.repo or default_repo(change_dir), args.phase, res)
+    _requirement_gate(change_dir, args.phase, res)
     _phase_project_context(change_dir, args.repo or default_repo(change_dir), args.phase, res)
     return emit(res, args.json)
 

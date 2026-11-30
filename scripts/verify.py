@@ -2398,6 +2398,7 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "selection-order",
                "fault-derivation",
                "decision",
+               "requirement-ledger",
                "project-discovery", "index-freshness", "reuse-first",
                "architecture-consistency",
                "record-skills", "selftest"]
@@ -5851,6 +5852,36 @@ def check_architecture_consistency(root, cfg, report):
                [f"{path}: style={data.get('project_style')}"] + problems)
 
 
+def check_requirement_ledger(root, cfg, report):
+    """Opted-in changes must have a confirmed, untampered requirement baseline."""
+    lines, problems, checked = [f"核对 {len(change_dirs(root))} 个活动 change"], [], 0
+    for d in change_dirs(root):
+        name = os.path.basename(d)
+        yml = os.path.join(d, ".openspec.yaml")
+        try:
+            opted = "requirement_hardening: true" in open(yml, encoding="utf-8").read()
+        except OSError:
+            opted = False
+        if not opted:
+            continue
+        checked += 1
+        try:
+            import sys as _sys
+            _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from wf import requirements as R
+            data = R.load(d)
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f"{name}: requirements store 不可读（{type(exc).__name__}）")
+            continue
+        probs = R.verify(data)
+        problems.extend(f"{name}: {p}" for p in probs)
+    if checked == 0:
+        report.add("requirement-ledger", SKIP, ["无 requirement_hardening 活动 change"])
+        return
+    report.add("requirement-ledger", FAIL if problems else PASS,
+               lines + [f"opt-in {checked}"] + problems)
+
+
 ALL_CHECKS = (
     ("revision", check_revision),
     ("copies", check_copies),
@@ -5877,6 +5908,7 @@ ALL_CHECKS = (
     ("selection-order", check_selection_order),
     ("fault-derivation", check_fault_derivation),
     ("decision", check_decisions),
+    ("requirement-ledger", check_requirement_ledger),
     ("project-discovery", check_project_discovery),
     ("index-freshness", check_index_freshness),
     ("reuse-first", check_reuse_first),
