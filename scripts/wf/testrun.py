@@ -15,13 +15,17 @@ from pathlib import Path
 from .audit import sha256_text
 from .errors import NotEvaluated
 from .sandbox import Sandbox, SandboxSpec, probe, readable_under_sandbox
+from . import docker as DOCKER
 
 MAX_LOG = 256 * 1024
 
 
 def run(command: str, cwd: Path, *, timeout: int = 1800, sandbox_mode: str = "auto",
-        allow_network: bool = False, extra_write: tuple[Path, ...] = ()) -> dict:
+        allow_network: bool = False, extra_write: tuple[Path, ...] = (),
+        image: str | None = None) -> dict:
     cwd = Path(cwd)
+    if sandbox_mode == "docker":
+        return _run_docker(command, cwd, timeout, allow_network, image)
     spec = SandboxSpec(allow_network=allow_network,
                        write_roots=(cwd, *extra_write),
                        read_deny=(Path.home() / ".zcode", Path.home() / ".ssh"),
@@ -56,6 +60,35 @@ def run(command: str, cwd: Path, *, timeout: int = 1800, sandbox_mode: str = "au
             return {"status": "NE", "reason": f"test runner failed: {type(exc).__name__}",
                     "isolation": box.info}
         return _shape(proc, command, cwd, started, box.info)
+
+
+def _run_docker(command: str, cwd: Path, timeout: int, allow_network: bool,
+                image: str | None) -> dict:
+    import time as _time
+    info = DOCKER.probe()
+    isolation = {"enforced": bool(info.get("available")), "mechanism": "docker",
+                 "network": "bridge" if allow_network else "none",
+                 "host_mounts": False, "server": info.get("server")}
+    if not info.get("available"):
+        isolation["enforced"] = False
+        isolation["reason"] = info.get("reason")
+        return {"status": "NE", "reason": f"docker unavailable: {info.get('reason')}",
+                "isolation": isolation}
+    base = image or DOCKER.TEST_BASE
+    try:
+        built = DOCKER.build_test_image(cwd, base=base)
+    except Exception as exc:  # noqa: BLE001 - surface as NE, never PASS
+        isolation["reason"] = f"test image build failed: {type(exc).__name__}"
+        return {"status": "NE", "reason": isolation["reason"], "isolation": isolation}
+    isolation.update({"image": built["image"], "base": base, "image_built": built.get("built")})
+    argv = DOCKER.test_argv(built["image"], command, network=allow_network)
+    started = _time.time()
+    try:
+        proc = DOCKER.run(argv, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "NE", "reason": f"test runner failed: {type(exc).__name__}",
+                "isolation": isolation}
+    return _shape(proc, command, cwd, started, isolation)
 
 
 def _run_plain(command: str, cwd: Path, timeout: int, isolation: dict) -> dict:

@@ -38,6 +38,7 @@ from wf import context as CTX
 from wf import dag as DAG
 from wf import recovery as RECOVERY
 from wf import sandbox as SANDBOX
+from wf import docker as DOCKER
 from wf import testrun as TESTRUN
 from wf.apply import apply_candidate
 from wf.provider import RoleRouter, resolve as resolve_provider
@@ -203,7 +204,7 @@ def _produce(args, target: Path, change: Path, task: dict, run_dir: Path, router
         tool_calls=int(getattr(args, "tool_calls", 50)),
         budget_tokens=int(getattr(args, "budget_tokens", 0) or 10_000_000),
         budget_cost=float(getattr(args, "budget_cost", 0.0)),
-        skip_gates=True,
+        skip_gates=True, quiet=True,
     )
     rc = W.execute(namespace)
     if rc != 0:
@@ -527,6 +528,12 @@ def cmd_doctor(args) -> int:
         sandbox_detail = (f"{info['mechanism']} readable" if sandbox_usable
                           else f"{info['mechanism']} present but sandboxed reads BLOCKED: {res['detail']}")
     add("os-sandbox", sandbox_usable, sandbox_detail)
+    dinfo = DOCKER.probe()
+    add("docker-isolation", dinfo.get("available"),
+        f"{dinfo.get('mechanism')} server={dinfo.get('server')}" if dinfo.get("available")
+        else f"{dinfo.get('reason')}")
+    add("strong-isolation", bool(sandbox_usable or dinfo.get("available")),
+        "docker" if dinfo.get("available") else ("sandbox-exec" if sandbox_usable else "none"))
     cg = shutil.which("codegraph")
     add("codegraph", bool(cg),
         subprocess.run([cg, "version"], capture_output=True, text=True).stdout.strip() if cg else "missing")
@@ -538,7 +545,7 @@ def cmd_doctor(args) -> int:
         add("provider", False, str(exc))
     if target is not None:
         add("target-git", (target / ".git").exists(), str(target))
-    ok = all(c["ok"] for c in checks)
+    ok = all(c["ok"] for c in checks if c["check"] not in ("os-sandbox", "docker-isolation"))
     emit({"ok": ok, "checks": checks}, args.json,
          [f"{'PASS' if c['ok'] else 'FAIL'} {c['check']}: {c['detail']}" for c in checks])
     return 0 if ok else 2
@@ -591,7 +598,8 @@ def main(argv=None) -> int:
     s.add_argument("--change-dir", required=True)
     s.add_argument("--phase", required=True, choices=[str(i) for i in range(6)])
     s.add_argument("--run-dir")
-    s.add_argument("--sandbox", choices=["auto", "on", "off"], default="auto")
+    s.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
+    s.add_argument("--test-image")
     s.add_argument("--codegraph", action="store_true")
     s.add_argument("--max-tasks", type=int, default=0)
     s.add_argument("--max-attempts", type=int, default=2)
@@ -610,7 +618,8 @@ def main(argv=None) -> int:
     s.add_argument("--target", required=True)
     s.add_argument("--change-dir", required=True)
     s.add_argument("--run-dir")
-    s.add_argument("--sandbox", choices=["auto", "on", "off"], default="auto")
+    s.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
+    s.add_argument("--test-image")
     s.add_argument("--codegraph", action="store_true")
     s.add_argument("--max-tasks", type=int, default=0)
     s.add_argument("--max-attempts", type=int, default=2)

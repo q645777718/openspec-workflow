@@ -5,9 +5,10 @@
 本接入**复用**这些门禁与状态机，不另造工作流、不 fork Cline 进仓库。
 
 > 结论先行：**功能链路已真实跑通**（真实 `@cline/sdk@0.2.2` + 真实模型 + 真实 Git
-> 工作区 + 真实测试），但 **OS 强隔离在本机为 NOT EVALUATED**（宿主安全代理拦截
-> 沙箱内进程读文件），**完整六阶段人类审批/独立评审未执行**。因此本提交**不是**
-> 整套 D01–D12 验收通过，状态为 `WAITING_INDEPENDENT_REVIEW`，不得推送。
+> 工作区 + 真实测试），并且 **Docker 隔离模式在本机已实测 `enforced=true`**（worker 与
+> 测试均在容器内，无宿主挂载、测试断网）。`sandbox-exec` 模式仍为 `NOT EVALUATED`
+> （宿主联软 DLP 拦截沙箱内读文件）。**完整六阶段人类审批/独立评审未执行**，因此本提交
+> **不是**整套 D01–D12 验收通过，状态为 `WAITING_INDEPENDENT_REVIEW`，不得推送。
 
 ## 1. 分层与权威
 
@@ -104,6 +105,11 @@ python3 scripts/workflow_ctl.py gate   --target T --change-dir C --action task-d
 ```bash
 python3 scripts/cline_e2e_real.py --from-zcode deepseek \
         --evidence-dir /abs/outside/evidence --json
+
+# 强隔离（Docker）：worker 与测试都在容器内，无宿主挂载
+python3 scripts/cline_e2e_real.py --from-zcode deepseek \
+        --sandbox docker --test-image python:3.12-slim \
+        --evidence-dir /abs/outside/evidence-docker --json
 ```
 
 它构造一个“订单导出加币种列”的临时业务仓（初始测试失败），驱动上述控制器，验证：
@@ -115,16 +121,36 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 - **应用层强制**：写路径必须在 `--write` 与 task-graph `write_set` 内；拒绝绝对路径、
   `..`、隐藏路径、符号链接、保护目录（`openspec/`、`scripts/`、`runtime/`、`WORKFLOW.md`、
   `workpad.md`、`task-graph.json` 等）；只接受有界 UTF-8；写任务必须产生真实改变。
-- **OS 层**：macOS 用 `sandbox-exec` 生成 SBPL 配置（默认拒绝、写集限定、网络按需、
-  拒绝读取凭据目录）；控制器先把运行时**暂存**为沙箱可读副本并做**可读性探测**。
-- **本机限制（如实登记）**：宿主内容加密/DLP 代理会向沙箱内进程返回 `EACCES`
-  （探测证据见 `docs/testing/evidence/cline-runtime/summary.json` 的
-  `worker_isolation.read_probe`）。因此真实模型 E2E **在无 OS 隔离下运行**，
-  `runtime.sandbox.enforced=false` 且 `reason` 明确写 `isolation NOT EVALUATED`。
-  **不得**把该模式标记为强隔离 PASS。换到无此拦截的宿主或容器后应按 `--sandbox on` 复验。
+- **`--sandbox docker`（本机已实测 PASS）**：`wf/docker.py` 用控制器自身（受信任）生成
+  tar 流直接 pipe 给 `docker build`，把运行时复制进镜像——绕开宿主 DLP 对 bind mount
+  的“密文/8192 字节”破坏。worker 容器：
+  `--read-only`、`--cap-drop ALL`、`--security-opt no-new-privileges`、`--user 1000:1000`、
+  pids/memory/cpu 限制、**无任何宿主挂载**、API key 仅经 `-e OPENSPEC_MODEL_API_KEY`
+  从客户端环境透传（不出现在 argv）；worker 需要模型网络，故网络为 bridge。
+  测试容器：同样无宿主挂载、`--network=none`（默认）、镜像内 `/work` 为一次性环境。
+  证据：`docs/testing/evidence/cline-runtime/summary.json` 的
+  `worker_isolation={enforced:true,mechanism:docker,host_mounts:false,rootfs:read-only}`、
+  `test_isolation_enforced=true`。
+- **`--sandbox auto/on`（macOS `sandbox-exec`）**：生成 SBPL 配置（默认拒绝、写集限定、
+  网络按需、拒绝读取凭据目录），并先把运行时**暂存**为沙箱可读副本、做**可读性探测**。
+  **本机限制（如实登记）**：宿主联软（LeagSoft）终端安全/DLP 的系统扩展
+  `com.leagsoft.epp1.gui.filemonitor` 会向沙箱内进程返回 `EACCES`，因此该模式在本机
+  **NOT EVALUATED**。`--sandbox on` 会 `BLOCKED`，不会静默降级。
 - **凭据**：只从既有凭据库（`--from-zcode`）或环境变量读取，经子进程环境变量
   `OPENSPEC_MODEL_API_KEY` 传给 worker；不写入请求、候选、审计、日志或提交。
   审计日志按 key 名与 `sk-`/`Bearer` 模式脱敏。
+
+### 5.1 Docker 模式的边界与代价
+
+- 需要 Docker 守护进程运行；`--sandbox docker` 在不可用时直接 `BLOCKED`，不降级为无隔离。
+- 首次构建 worker 镜像会打包 `node_modules`（约 305MB → 镜像约 639MB），按锁文件哈希缓存；
+  之后复用。
+- 测试镜像**按 worktree 构建**（小仓秒级）。依赖需联网安装的语言（如 Maven）需要
+  `--test-network` 或预先准备带依赖的基础镜像；本轮只有 Python 业务样例实测。
+- 容器隔离的是“宿主文件/凭据/其它工作区”，不限制 worker 访问模型网络（这是功能必需）；
+  若要求“只允许 provider 域名”，需在容器外加代理/防火墙，当前未实现。
+- 不把 Docker 当作“不可信代码的绝对安全沙箱”；它仍是本机 Docker Desktop 的 Linux VM，
+  但相比 `sandbox-exec` 黑名单，容器默认没有任何宿主挂载，边界更清晰。
 
 ## 6. 调度、成本、观测、恢复
 
@@ -145,11 +171,12 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 | 项 | 证据 |
 |----|------|
 | 真实 SDK + 工具调用 + usage | `tests/test_cline_real_sdk.py`（`OPENSPEC_REAL_MODEL=1`）3/3 通过；worker 返回 `modelInfo.sdk=0.2.2`、`usageEvents>=1` |
-| 真实模型端到端（业务样例） | `scripts/cline_e2e_real.py` → `docs/testing/evidence/cline-runtime/summary.json`（`status=PASS`，`task_status=review`，`base_tree_untouched=true`，`audit_verified=true`，`evidence_verified=true`） |
+| 真实模型端到端（业务样例，Docker 隔离） | `scripts/cline_e2e_real.py --sandbox docker` → `docs/testing/evidence/cline-runtime/summary.json`（`status=PASS`，`task_status=review`，`worker_isolation={enforced:true,mechanism:docker,host_mounts:false}`，`test_isolation_enforced=true`，`audit_verified=true`，`evidence_verified=true`） |
 | 候选（真实模型输出） | `docs/testing/evidence/cline-runtime/candidates/T01-1.json`（`src/order_export.py`，usage 见文件） |
 | 测试日志 | `docs/testing/evidence/cline-runtime/tests/T01-1.log` |
 | 审计链 / 证据索引 / 成本账本 | `docs/testing/evidence/cline-runtime/{audit.jsonl,evidence.json,cost-ledger.json}`，均已复算通过 |
-| 确定性回归 | `python3 -m unittest discover -s tests` → 269 通过（3 个真实模型用例默认 skip）；`(cd runtime/cline && npm test)` → 18 通过 |
+| Docker 隔离 | `OPENSPEC_DOCKER_TESTS=1 python3 -m unittest tests.test_docker_isolation -v` → 5/5（含容器内测试 PASS、无宿主文件可见、只读根拒绝写）；worker 镜像 `openspec-cline-worker:<key>` |
+| 确定性回归 | `python3 -m unittest discover -s tests` → 274 通过（2 个 Docker 集成 + 3 个真实模型用例默认 skip）；`(cd runtime/cline && npm test)` → 18 通过 |
 
 ## 8. 冻结验收对照（A01–A12）
 
@@ -162,7 +189,7 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 | A03 六阶段控制器 | NE | 控制器驱动真实 `start/phase/dispatch` 与 Phase 3 闭环；人类 G0/G2 审批与 G3–G5 独立门禁未在本轮执行 |
 | A04 DAG/并行 | PASS(确定性) / NE(真实) | 三模式规划、写集冲突、租约、独立 worktree、并行 worker 重叠有测试；真实模型双写任务并行未跑 |
 | A05 上下文/CodeGraph | NE | 分层上下文 + 真实 CodeGraph 查询已实现；本机目标仓未建索引，E2E 未启用 CodeGraph |
-| A06 权限/强隔离 | FAIL/NE | 应用层策略 PASS；OS 强隔离被宿主 DLP 阻断 → NE；未标记为 PASS |
+| A06 权限/强隔离 | PASS(Docker) / NE(sandbox-exec) | Docker 模式实测 `enforced=true`、无宿主挂载、测试断网、只读根；`sandbox-exec` 被宿主 DLP 阻断，如实 NE；应用层策略 PASS |
 | A07 恢复/幂等 | PARTIAL→NE | checkpoint/幂等/失败分类/有限重试有测试；apply/merge 边界崩溃注入未跑 |
 | A08 成本/模型 | PASS | 角色路由、预留/提交/释放、真实预算拒绝、usage 记账、账本复算 |
 | A09 审计/评审 | NE | 脱敏哈希链与证据索引可复算；**独立评审会话未执行** |
@@ -172,8 +199,10 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 
 ## 9. 已知空白（不得静默省略）
 
-1. **OS 强隔离**：本机不可用（宿主 DLP）。换宿主/容器后按 `--sandbox on` 复验；在此之前
-   任何“强隔离 PASS”声明都是伪造。
+1. **OS 强隔离**：Docker 模式已在本机实测 PASS（需 Docker 守护进程；worker 镜像约 639MB、
+   按锁文件缓存；测试镜像按 worktree 构建）。`sandbox-exec` 模式仍因宿主联软 DLP 拦截为 NE；
+   换无此拦截的宿主后可按 `--sandbox on` 复验。worker 网络为 bridge（模型调用必需），
+   尚未做“仅允许 provider 域名”的出口限制。
 2. **完整六阶段闭环**：G0/G2 人类审批、Phase 4 三轴独立评审、G3/G4/G5 结论需由人类/
    独立会话完成；控制器只准备候选与证据。
 3. **Java / IoT / Kafka 真实业务**：未提供环境，NE。

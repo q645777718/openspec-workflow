@@ -1,6 +1,6 @@
 {
   "committed": {
-    "tokens": 148534,
+    "tokens": 149425,
     "cost": 0.0
   },
   "reserved": {},
@@ -8,7 +8,7 @@
     {
       "key": "order-export-currency:T01",
       "reserved_tokens": 250000,
-      "actual_tokens": 148534,
+      "actual_tokens": 149425,
       "cost": 0.0,
       "usage": {
         "inputTokens": "<redacted>",
@@ -20,7 +20,7 @@
         "usageEvents": 4,
         "toolCalls": 3
       },
-      "at": 1796007613.314847
+      "at": 1796008459.733398
     }
   ]
 }

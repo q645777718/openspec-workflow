@@ -31,6 +31,7 @@ import task_graph as TG
 from wf import Blocked, NotEvaluated, Rejected
 from wf import audit as AUDIT
 from wf import context as CTX
+from wf import docker as DOCKER
 from wf import policy as POLICY
 from wf import provider as PROVIDER
 from wf import recovery as RECOVERY
@@ -219,13 +220,16 @@ def worker_sandbox(change: Path, target: Path, stage: Path, mode: str = "auto") 
 
 def call_worker(request: dict, timeout: int, env: dict | None = None,
                 sandbox: Sandbox | None = None, workdir: Path | None = None,
-                worker_path: Path | None = None):
+                worker_path: Path | None = None, docker_argv: list[str] | None = None):
     payload = json.dumps(request, ensure_ascii=False)
     if len(payload.encode()) > MAX_REQUEST:
         raise Rejected("request size limit exceeded")
-    argv = ["node", str(worker_path or WORKER)]
-    if sandbox is not None:
-        argv = sandbox.argv(argv)
+    if docker_argv is not None:
+        argv = docker_argv
+    else:
+        argv = ["node", str(worker_path or WORKER)]
+        if sandbox is not None:
+            argv = sandbox.argv(argv)
     try:
         proc = subprocess.run(argv, input=payload, text=True, capture_output=True,
                               cwd=str(workdir or WORKER.parent), timeout=timeout, env=env)
@@ -286,9 +290,20 @@ def execute(args):
     sandbox_mode = getattr(args, "sandbox", "auto")
     box = None
     worker_path = WORKER
+    docker_argv = None
     isolation = {"enforced": False, "mechanism": "off" if sandbox_mode == "off" else "none",
                  "staged": False}
-    if sandbox_mode != "off":
+    if sandbox_mode == "docker":
+        info = DOCKER.probe()
+        if not info["available"]:
+            raise Blocked(f"docker requested but unavailable: {info.get('reason')}")
+        image = DOCKER.ensure_worker_image(WORKER.parent)
+        docker_argv = DOCKER.worker_argv(image["image"])
+        isolation = {"enforced": True, "mechanism": "docker", "image": image["image"],
+                     "image_built": image.get("built"), "network": "bridge",
+                     "rootfs": "read-only", "host_mounts": False,
+                     "server": info.get("server")}
+    elif sandbox_mode != "off":
         try:
             stage = SANDBOX.stage_runtime(WORKER.parent)
             stage_path = Path(stage["path"])
@@ -339,8 +354,8 @@ def execute(args):
             "sandbox": isolation,
         })
         result = call_worker(request, args.timeout, env=provider.child_env(), sandbox=box,
-                             workdir=(worker_path.parent if box is not None else None),
-                             worker_path=worker_path)
+                             workdir=(worker_path.parent if box is not None and docker_argv is None else None),
+                             worker_path=worker_path, docker_argv=docker_argv)
         edits = validate_result(request, result)
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during execution; candidate discarded")
@@ -373,7 +388,8 @@ def execute(args):
             "candidate_sha256": sha(out.read_bytes()), "usage": result["usage"],
             "changed_paths": [c["path"] for c in changes],
         })
-        print(f"CANDIDATE {out} (business gate NOT_EVALUATED)")
+        if not getattr(args, "quiet", False):
+            print(f"CANDIDATE {out} (business gate NOT_EVALUATED)")
         return 0
     except Exception:
         if ledger is not None and reservation is not None:
@@ -399,7 +415,7 @@ def main(argv=None):
     p.add_argument("--base-url")
     p.add_argument("--out", required=True)
     p.add_argument("--run-dir")
-    p.add_argument("--sandbox", choices=["auto", "on", "off"], default="auto")
+    p.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
     p.add_argument("--codegraph-query")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--tokens", type=int, default=50000)

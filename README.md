@@ -406,13 +406,18 @@ python3 scripts/workflow_ctl.py verify --run-dir /abs/outside/run
 
 # 4) 真实业务端到端（合成“订单导出”仓，含证据落盘）
 python3 scripts/cline_e2e_real.py --from-zcode deepseek --evidence-dir /abs/outside/evidence
+
+# 5) 强隔离（Docker）：worker 与测试都在容器内，无宿主挂载
+python3 scripts/cline_e2e_real.py --from-zcode deepseek \
+  --sandbox docker --test-image python:3.12-slim --evidence-dir /abs/outside/evidence-docker
 ```
 
 - 单任务候选入口：`scripts/workflow_run.py`（退出码 0 仅表示生成候选，**不是**门禁 PASS）。
 - 六阶段控制器：`scripts/workflow_ctl.py`（`status/run/resume/verify/doctor/gate`）。
 - 目标仓安装：`scripts/targetctl.py init|upgrade|doctor`（只装源码与锁文件，不装 `node_modules`）。
 
-**真实验收现状**：真实 SDK/模型/工具调用/usage/测试闭环已跑通并有仓库内证据；但
-**OS 强隔离在本机为 NOT EVALUATED**（宿主安全代理拦截沙箱内读文件），完整人类审批与
-独立评审未执行。因此状态为 `WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
+**真实验收现状**：真实 SDK/模型/工具调用/usage/测试闭环已跑通并有仓库内证据；
+**Docker 强隔离模式在本机实测 `enforced=true`**（worker 与测试均在容器内、无宿主挂载、
+测试断网、只读根）。`sandbox-exec` 模式仍因宿主联软 DLP 拦截为 NOT EVALUATED。
+完整人类审批与独立评审未执行，因此状态为 `WAITING_INDEPENDENT_REVIEW`，**不得**宣称整套验收通过或推送。
 详见 [接入说明、命令与 A01–A12 验收对照](docs/ext/cline-runtime.md)。

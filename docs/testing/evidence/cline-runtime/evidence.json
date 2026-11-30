@@ -5,11 +5,11 @@
       "change": "order-export-currency",
       "task": "T01",
       "attempt": 1,
-      "artifact": "/Users/mjl/openspec-cline-evidence/final/run/candidates/T01-1.json",
-      "bytes": 5534
+      "artifact": "/Users/mjl/openspec-cline-evidence/docker-final/run/candidates/T01-1.json",
+      "bytes": 6136
     },
-    "sha256": "f930e0c50b06b4989c5042690fe70b907a24b9a8ffdd9346e82d7f638d2be212",
-    "at": 1796007613.3174589
+    "sha256": "501d95fa532600d5bb51b58220fd8c878ade59da6393d8255e37bde5239022ed",
+    "at": 1796008459.737118
   },
   {
     "kind": "test",
@@ -18,11 +18,11 @@
       "task": "T01",
       "attempt": 1,
       "exit": 0,
-      "isolation": false,
-      "artifact": "/Users/mjl/openspec-cline-evidence/final/run/tests/T01-1.log",
+      "isolation": true,
+      "artifact": "/Users/mjl/openspec-cline-evidence/docker-final/run/tests/T01-1.log",
       "bytes": 190
     },
     "sha256": "c312a402c6764e308d1318585292d8dfc0e5a9db5c6518adcac0dc1a9a78c205",
-    "at": 1796007613.499539
+    "at": 1796008460.4817111
   }
 ]

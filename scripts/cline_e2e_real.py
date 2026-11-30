@@ -87,7 +87,7 @@ def build_change(target: Path) -> Path:
         "inputs": [{"artifact": "execution-contract.md", "version": "revision:abcdef123456"}],
         "outputs": ["src/order_export.py"], "acceptance": ["export_row({'id':1,'amount':2}) == '1,2,CNY'"],
         "owner": "engineering-backend-architect", "depends_on": [], "write_set": ["src/"],
-        "test_command": f"{sys.executable} -m unittest tests.test_order_export -v",
+        "test_command": "python3 -m unittest tests.test_order_export -v",
         "expected_evidence": ["evidence/T01.md"], "collaboration": "serial", "status": "pending",
         "status_log": [{"at": "2026-01-01T00:00:00Z", "from": "", "to": "pending", "reason": "created"}],
     }
@@ -120,7 +120,8 @@ def main() -> int:
     ap.add_argument("--provider-config")
     ap.add_argument("--from-zcode")
     ap.add_argument("--base-url")
-    ap.add_argument("--sandbox", choices=["auto", "on", "off"], default="auto")
+    ap.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
+    ap.add_argument("--test-image", default="python:3.12-slim")
     ap.add_argument("--tokens", type=int, default=250000)
     ap.add_argument("--tool-calls", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=300)
@@ -147,6 +148,7 @@ def main() -> int:
             target=str(target), change_dir=str(change), phase="3", run_dir=str(run_dir),
             sandbox=args.sandbox, codegraph=False, max_tasks=1, max_attempts=1,
             timeout=args.timeout, test_timeout=600, test_network=False,
+            test_image=args.test_image,
             tokens=args.tokens, tool_calls=args.tool_calls, budget_tokens=0, budget_cost=0.0,
             provider=provider.provider, model=provider.model,
             provider_config=None, from_zcode=None, base_url=provider.base_url,
@@ -171,6 +173,12 @@ def main() -> int:
                                capture_output=True, text=True)
         audit_ok = (run_dir / "audit.jsonl").exists() and AUDIT.AuditLog(run_dir / "audit.jsonl").verify()[0]
         evidence_ok = (run_dir / "evidence.json").exists() and AUDIT.EvidenceIndex(run_dir / "evidence.json").verify()[0]
+        test_isolation = None
+        evidence_path = run_dir / "evidence.json"
+        if evidence_path.exists():
+            for entry in json.loads(evidence_path.read_text(encoding="utf-8")):
+                if entry.get("kind") == "test":
+                    test_isolation = entry.get("link", {}).get("isolation")
         head_sha = subprocess.run(["git", "-C", str(target), "rev-parse", "HEAD"],
                                   capture_output=True, text=True).stdout.strip()
         branch_sha = subprocess.run(["git", "-C", str(target), "rev-parse", branch],
@@ -188,6 +196,7 @@ def main() -> int:
             "base_tree_untouched": base_untouched,
             "worktree_has_edit": "CNY" in shown.stdout,
             "audit_verified": audit_ok, "evidence_verified": evidence_ok,
+            "test_isolation_enforced": test_isolation,
             "run_dir": str(run_dir),
             "duration_s": round(time.time() - started, 2),
             "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -202,8 +211,9 @@ def main() -> int:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
             print(f"E2E {'PASS' if ok else 'FAIL'}  task={task_status}  duration={report['duration_s']}s")
-            for key in ("provider", "worker_isolation", "usage", "base_tree_untouched",
-                        "worktree_has_edit", "audit_verified", "evidence_verified", "run_dir"):
+            for key in ("provider", "worker_isolation", "test_isolation_enforced", "usage",
+                        "base_tree_untouched", "worktree_has_edit", "audit_verified",
+                        "evidence_verified", "run_dir"):
                 print(f"  {key}: {report[key]}")
             if error:
                 print(f"  error: {error}")

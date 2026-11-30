@@ -10,7 +10,8 @@
 - 开发分支：`feature/cline-runtime`
 - 环境：macOS 26.5.1 / Node v26.7.0 / Python 3.14.0 / `@cline/sdk@0.2.2`
 - 模型：用户既有 `--from-zcode deepseek`（Anthropic 兼容端点，`deepseek-flash`）
-- 宿主限制：内容加密/DLP 代理使沙箱内进程读 `.py/.js/.json` 返回 `EACCES` ⇒ OS 强隔离 NE
+- 宿主限制：联软（LeagSoft）DLP 使 `sandbox-exec` 沙箱内读 `.py/.js/.json` 返回 `EACCES` ⇒ 该模式 NE；
+  **Docker 模式已实测 PASS**（worker/测试均在容器内，无宿主挂载，测试 `--network=none`）
 
 ## 能力复用矩阵（不重复建设）
 
@@ -33,7 +34,7 @@
 | D03 六阶段控制器 | 部分 | `scripts/workflow_ctl.py` 驱动真实门禁与 Phase 3；人类 G0/G2、G3–G5 未执行（NE） |
 | D04 DAG 三模式 | 完成（确定性） | `scripts/wf/dag.py`、租约、并行 produce/串行 finalize；并行重叠测试 |
 | D05 上下文/CodeGraph | 部分 | `scripts/wf/context.py` 分层 + 真实 CodeGraph 查询；本机目标仓未建索引（NE） |
-| D06 权限/隔离 | 应用层完成；OS 层 NE | `wf/policy.py`、`wf/sandbox.py`、暂存+可读性探测；本机 DLP 阻断沙箱读 |
+| D06 权限/隔离 | 完成（Docker 模式）；sandbox-exec NE | `wf/policy.py`、`wf/sandbox.py`、`wf/docker.py`；Docker E2E `enforced=true`、`host_mounts=false`、`test_isolation_enforced=true`；`sandbox-exec` 受 DLP 阻断 |
 | D07 恢复/幂等 | 部分 | `wf/recovery.py`、checkpoint 自校验、失败分类、有限重试；崩溃注入未跑 |
 | D08 成本/模型 | 完成 | `wf/provider.py`、`wf/audit.CostLedger`、真实预算拒绝、账本复算 |
 | D09 审计/证据 | 完成（链） | 哈希链 `audit.jsonl`、`evidence.json`、脱敏；独立评审未执行 |
@@ -59,21 +60,23 @@ python3 -m unittest discover -s tests -p 'test_*.py'         # 269, 3 skipped (r
 (cd runtime/cline && npm test)                                # 18
 OPENSPEC_REAL_MODEL=1 OPENSPEC_REAL_FROM_ZCODE=deepseek \
   python3 -m unittest tests.test_cline_real_sdk -v            # 3 real-model tests
-python3 scripts/cline_e2e_real.py --from-zcode deepseek \
-  --evidence-dir "$HOME/openspec-cline-evidence/order-export" --json
-python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/order-export/run"
+OPENSPEC_DOCKER_TESTS=1 python3 -m unittest tests.test_docker_isolation -v   # 5 (needs Docker)
+python3 scripts/cline_e2e_real.py --from-zcode deepseek --sandbox docker \
+  --test-image python:3.12-slim --evidence-dir "$HOME/openspec-cline-evidence/docker" --json
+python3 scripts/workflow_ctl.py verify --run-dir "$HOME/openspec-cline-evidence/docker/run"
 ```
 
 ## 证据文件
 
-- `summary.json`：真实 E2E 汇总（PASS，`task_status=review`，`worker_isolation.enforced=false`）
+- `summary.json`：真实 E2E 汇总（PASS，`task_status=review`，`worker_isolation={enforced:true,mechanism:docker,host_mounts:false}`，`test_isolation_enforced=true`）
 - `candidates/T01-1.json`：真实模型候选（含 usage；无密钥）
 - `tests/T01-1.log`：受控测试输出
 - `audit.jsonl` / `evidence.json` / `cost-ledger.json`：哈希链/证据索引/成本，均可复算
 
 ## 风险与遗留
 
-- OS 强隔离、完整人类审批/独立评审、Java/IoT 真实业务、真实多任务并行失败恢复、崩溃窗口注入：均 NE。
+- Docker 隔离已 PASS；`sandbox-exec` 模式因宿主 DLP 为 NE。完整人类审批/独立评审、Java/IoT 真实业务、
+  真实多任务并行失败恢复、崩溃窗口注入：均 NE。
 - CI 的 strict `verify-all` 在**基线**即失败（`quality-metrics`/`ambiguity-scan`/`intake`/`trace`），
   与本变更无关；本变更未新增 verify 子命令，不触发“判据可达性”接线义务。
 - 不得把本记录当作独立验收结论；发布前必须由全新会话复跑冻结 commit。

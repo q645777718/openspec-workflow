@@ -423,7 +423,20 @@ def cmd_doctor(args):
         add("os-sandbox", False, f"probe failed: {type(exc).__name__}")
     add("codegraph", bool(shutil.which("codegraph")),
         shutil.which("codegraph") or "missing (optional; structural queries degrade to NE)")
-    ok = all(c["ok"] for c in checks)
+    docker_ok = False
+    try:
+        from wf import docker as _docker
+        dinfo = _docker.probe()
+        docker_ok = bool(dinfo.get("available"))
+        add("docker-isolation", docker_ok,
+            f"{dinfo.get('mechanism')} server={dinfo.get('server')}" if docker_ok
+            else f"{dinfo.get('reason')}")
+    except Exception as exc:  # noqa: BLE001
+        add("docker-isolation", False, f"probe failed: {type(exc).__name__}")
+    sandbox_ok = next((c["ok"] for c in checks if c["check"] == "os-sandbox"), False)
+    add("strong-isolation", bool(sandbox_ok or docker_ok),
+        "docker" if docker_ok else ("sandbox-exec" if sandbox_ok else "none"))
+    ok = all(c["ok"] for c in checks if c["check"] not in ("os-sandbox", "docker-isolation"))
     if getattr(args, "json", False):
         print(json.dumps({"ok": ok, "checks": checks}, ensure_ascii=False, indent=2))
     else:
