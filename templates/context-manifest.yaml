@@ -118,3 +118,7 @@ phases:
 # - “禁读”是硬约束；无法遵守时必须在报告中显式声明降级，不得宣称独立。
 # - Architecture & Risk 审查轴默认只读工具（Read/Grep/Glob），不读实现者的中间推理。
 # - W0 / spike 使用独立 worktree；spike 代码可丢弃或带证据晋升。
+
+# 专家级上下文治理（策略/权限/交接/预算/溯源）
+# 机器可读权威 = templates/context-governance.json
+# 策略：ARTIFACT_ONLY（跨专家默认）/ SESSION_RESUME（同专家重试）/ SELECTIVE_CONTEXT / FRESH_CONTEXT（Phase 2/4/独立评审）

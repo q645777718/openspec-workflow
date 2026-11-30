@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "default_strategy": "ARTIFACT_ONLY",
+  "strategies": [
+    "ARTIFACT_ONLY",
+    "SESSION_RESUME",
+    "SELECTIVE_CONTEXT",
+    "FRESH_CONTEXT"
+  ],
+  "phase_defaults": {
+    "0": "FRESH_CONTEXT",
+    "1": "ARTIFACT_ONLY",
+    "2": "FRESH_CONTEXT",
+    "3": "ARTIFACT_ONLY",
+    "4": "FRESH_CONTEXT",
+    "5": "ARTIFACT_ONLY"
+  },
+  "fresh_context": {
+    "phases": [
+      "2",
+      "4"
+    ],
+    "roles": [
+      "project-manager-senior",
+      "engineering-code-reviewer",
+      "testing-acceptance-adversary",
+      "testing-reality-checker",
+      "integration-diagnosis",
+      "release-verification"
+    ],
+    "forbidden_markers": [
+      "[[IMPLEMENTER-PRIVATE]]",
+      "[[CHAIN-OF-THOUGHT]]",
+      "[[SELF-ASSESSMENT]]",
+      "[[REVIEWER-DRAFT]]",
+      "BEGIN PRIVATE SESSION",
+      "[[DEVELOPER-SELF-REPORT]]"
+    ],
+    "forbidden_sources": [
+      "implementer_session",
+      "implementer_notes",
+      "reviewer_drafts",
+      "other_task_history"
+    ]
+  },
+  "handoff": {
+    "required": [
+      "artifacts",
+      "decisions",
+      "decision_basis",
+      "constraints",
+      "dependencies",
+      "acceptance",
+      "risks"
+    ],
+    "min_string_len": 8,
+    "decision_required": [
+      "id",
+      "statement",
+      "basis",
+      "status"
+    ],
+    "risk_required": [
+      "id",
+      "statement",
+      "mitigation"
+    ]
+  },
+  "permissions": {
+    "default": {
+      "allowed": [
+        "rules",
+        "role",
+        "task_contract",
+        "handoff",
+        "artifacts",
+        "codegraph",
+        "design",
+        "acceptance",
+        "contract",
+        "specs",
+        "evidence",
+        "diff"
+      ],
+      "forbidden": [
+        "implementer_session",
+        "implementer_notes",
+        "reviewer_drafts",
+        "other_task_history"
+      ]
+    },
+    "roles": {
+      "engineering-code-reviewer": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "specs",
+          "design",
+          "acceptance",
+          "diff",
+          "evidence",
+          "standards"
+        ],
+        "forbidden": [
+          "implementer_session",
+          "implementer_notes",
+          "reviewer_drafts",
+          "other_task_history"
+        ]
+      },
+      "project-manager-senior": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "specs",
+          "design",
+          "acceptance",
+          "contract",
+          "selection",
+          "evidence"
+        ],
+        "forbidden": [
+          "implementation_code",
+          "implementer_session",
+          "implementer_notes",
+          "reviewer_drafts"
+        ]
+      },
+      "testing-acceptance-adversary": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "specs",
+          "design",
+          "acceptance",
+          "handoff",
+          "evidence"
+        ],
+        "forbidden": [
+          "implementer_session",
+          "implementer_notes",
+          "reviewer_drafts"
+        ]
+      },
+      "testing-reality-checker": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "specs",
+          "design",
+          "acceptance",
+          "evidence",
+          "diff",
+          "handoff"
+        ],
+        "forbidden": [
+          "implementer_session",
+          "implementer_notes",
+          "reviewer_drafts"
+        ]
+      },
+      "engineering-backend-architect": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "handoff",
+          "artifacts",
+          "codegraph",
+          "design",
+          "acceptance",
+          "contract",
+          "specs",
+          "evidence"
+        ],
+        "forbidden": [
+          "reviewer_drafts",
+          "other_task_history"
+        ]
+      },
+      "engineering-frontend-developer": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "handoff",
+          "artifacts",
+          "codegraph",
+          "design",
+          "acceptance",
+          "contract",
+          "specs",
+          "evidence"
+        ],
+        "forbidden": [
+          "reviewer_drafts",
+          "other_task_history"
+        ]
+      },
+      "testing-integration": {
+        "allowed": [
+          "rules",
+          "role",
+          "task_contract",
+          "handoff",
+          "artifacts",
+          "evidence",
+          "design",
+          "acceptance",
+          "contract",
+          "specs"
+        ],
+        "forbidden": [
+          "implementer_notes",
+          "reviewer_drafts"
+        ]
+      }
+    }
+  },
+  "budgets": {
+    "chars_per_token": 4,
+    "default_tokens": 80000,
+    "fresh_context_tokens": 60000,
+    "session_resume_tokens": 120000,
+    "preserve_required": true
+  },
+  "session": {
+    "max_messages": 40,
+    "require_fields": [
+      "task_id",
+      "owner",
+      "task_version",
+      "input_hash",
+      "gate_hash",
+      "session_id"
+    ],
+    "store_dir": "sessions"
+  },
+  "provenance": {
+    "required_fields": [
+      "strategy",
+      "sources",
+      "artifact_versions",
+      "content_hashes",
+      "parent_task",
+      "child_task",
+      "session_id",
+      "token_estimate",
+      "checks"
+    ]
+  }
+}

@@ -205,6 +205,11 @@ def _produce(args, target: Path, change: Path, task: dict, run_dir: Path, router
         budget_tokens=int(getattr(args, "budget_tokens", 0) or 10_000_000),
         budget_cost=float(getattr(args, "budget_cost", 0.0)),
         skip_gates=True, quiet=True,
+        context_strategy=task.get("context_strategy"),
+        retry_session=(attempt > 1),
+        context_token_budget=(getattr(args, "context_token_budget", None)
+                             or int(getattr(args, "tokens", 50000))),
+        diff_file=None,
     )
     rc = W.execute(namespace)
     if rc != 0:

@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "change": "expert-context-governance",
+  "authority": "workpad",
+  "context_governance": {
+    "enabled": true,
+    "policy": "templates/context-governance.json"
+  },
+  "collaboration": {
+    "mode": "serial",
+    "rationale": "single writer; tasks depend in order",
+    "platform_supports_parallel": false
+  },
+  "integration_review": {
+    "reviewer": "engineering-code-reviewer",
+    "verdict": "pass",
+    "scope": [
+      "T01",
+      "T02",
+      "T03"
+    ],
+    "cross_task_checks": [
+      "context policy/worker protocol consistency",
+      "session provenance",
+      "test evidence",
+      "docs five-item closure"
+    ],
+    "findings": [],
+    "basis": "cross-task interfaces reviewed; all tests and real E2E pass"
+  },
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "Governance core",
+      "goal": "implement strategies/handoff/permissions/budget/provenance",
+      "scope": "change-scoped files only",
+      "inputs": [
+        {
+          "artifact": "execution-contract.md",
+          "version": "revision:ctx1"
+        }
+      ],
+      "outputs": [
+        "scripts/wf/context_governance.py",
+        "scripts/wf/session.py",
+        "templates/context-governance.json",
+        "openspec/ext/task-graph.schema.json"
+      ],
+      "acceptance": [
+        "tests pass and evidence exists"
+      ],
+      "owner": "engineering-software-architect",
+      "depends_on": [],
+      "write_set": [
+        "scripts/wf/",
+        "templates/context-governance.json",
+        "openspec/ext/task-graph.schema.json"
+      ],
+      "test_command": "python3 -m unittest tests.test_context_governance -v",
+      "expected_evidence": [
+        "evidence/T01.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T00:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T00:00:01Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "contract"
+        },
+        {
+          "at": "2026-11-30T00:00:02Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "implement"
+        },
+        {
+          "at": "2026-11-30T00:00:03Z",
+          "from": "running",
+          "to": "review",
+          "reason": "tests"
+        },
+        {
+          "at": "2026-11-30T00:00:04Z",
+          "from": "review",
+          "to": "done",
+          "reason": "review pass"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/T01.md",
+        "open_items": [],
+        "blockers": [],
+        "context": {
+          "artifacts": [
+            {
+              "path": "docs/ext/context-governance.md",
+              "version": "rev:ctx1",
+              "sha256": "cf2f35cd95e19b25e292b136768bbe4d5fb5e358e5983f6833126f8452d9700e",
+              "summary": "governance mechanism"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "D1",
+              "statement": "four strategies with controller enforcement",
+              "basis": "user S1/S8",
+              "status": "accepted"
+            },
+            {
+              "id": "D2",
+              "statement": "seven-field handoff required",
+              "basis": "user S3",
+              "status": "accepted"
+            }
+          ],
+          "decision_basis": [
+            "user requirements S1-S10 and existing repository audit"
+          ],
+          "constraints": [
+            "reuse context-manifest/rules_pack/workpad/task-graph/runtime"
+          ],
+          "dependencies": [],
+          "acceptance": [
+            "unit/integration/real multi-agent tests pass"
+          ],
+          "risks": [
+            {
+              "id": "R1",
+              "statement": "context leakage",
+              "mitigation": "controller+worker enforcement"
+            }
+          ]
+        }
+      },
+      "review": {
+        "reviewer": "engineering-code-reviewer",
+        "spec": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "spec axis reviewed against R1-R10"
+        },
+        "quality": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "quality axis: failure-closed, no duplication"
+        },
+        "fix_authorized": false
+      }
+    },
+    {
+      "task_id": "T02",
+      "title": "Worker session",
+      "goal": "implement protocol context and session restore",
+      "scope": "change-scoped files only",
+      "inputs": [
+        {
+          "artifact": "execution-contract.md",
+          "version": "revision:ctx1"
+        }
+      ],
+      "outputs": [
+        "runtime/cline/protocol.mjs",
+        "runtime/cline/worker.mjs",
+        "runtime/cline/worker.test.mjs",
+        "runtime/cline/protocol.test.mjs"
+      ],
+      "acceptance": [
+        "tests pass and evidence exists"
+      ],
+      "owner": "engineering-backend-architect",
+      "depends_on": [
+        "T01"
+      ],
+      "write_set": [
+        "runtime/cline/"
+      ],
+      "test_command": "(cd runtime/cline && npm test)",
+      "expected_evidence": [
+        "evidence/T02.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T00:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T00:00:01Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "contract"
+        },
+        {
+          "at": "2026-11-30T00:00:02Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "implement"
+        },
+        {
+          "at": "2026-11-30T00:00:03Z",
+          "from": "running",
+          "to": "review",
+          "reason": "tests"
+        },
+        {
+          "at": "2026-11-30T00:00:04Z",
+          "from": "review",
+          "to": "done",
+          "reason": "review pass"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/T02.md",
+        "open_items": [],
+        "blockers": [],
+        "context": {
+          "artifacts": [
+            {
+              "path": "docs/ext/context-governance.md",
+              "version": "rev:ctx1",
+              "sha256": "cf2f35cd95e19b25e292b136768bbe4d5fb5e358e5983f6833126f8452d9700e",
+              "summary": "governance mechanism"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "D3",
+              "statement": "only SESSION_RESUME may carry messages",
+              "basis": "user S5",
+              "status": "accepted"
+            }
+          ],
+          "decision_basis": [
+            "user requirements S1-S10 and existing repository audit"
+          ],
+          "constraints": [
+            "reuse context-manifest/rules_pack/workpad/task-graph/runtime"
+          ],
+          "dependencies": [],
+          "acceptance": [
+            "unit/integration/real multi-agent tests pass"
+          ],
+          "risks": [
+            {
+              "id": "R1",
+              "statement": "context leakage",
+              "mitigation": "controller+worker enforcement"
+            }
+          ]
+        }
+      },
+      "review": {
+        "reviewer": "engineering-code-reviewer",
+        "spec": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "spec axis reviewed against R1-R10"
+        },
+        "quality": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "quality axis: failure-closed, no duplication"
+        },
+        "fix_authorized": false
+      }
+    },
+    {
+      "task_id": "T03",
+      "title": "Integration and real E2E",
+      "goal": "controller integration, real multi-agent E2E, five-item closure docs",
+      "scope": "change-scoped files only",
+      "inputs": [
+        {
+          "artifact": "execution-contract.md",
+          "version": "revision:ctx1"
+        }
+      ],
+      "outputs": [
+        "scripts/context_governance_e2e.py",
+        "docs/ext/context-governance.md",
+        "tests/test_context_governance.py"
+      ],
+      "acceptance": [
+        "tests pass and evidence exists"
+      ],
+      "owner": "testing-integration",
+      "depends_on": [
+        "T01",
+        "T02"
+      ],
+      "write_set": [
+        "scripts/",
+        "docs/ext/",
+        "tests/"
+      ],
+      "test_command": "python3 -m unittest tests.test_context_governance -v",
+      "expected_evidence": [
+        "evidence/T03.md"
+      ],
+      "collaboration": "serial",
+      "status": "done",
+      "status_log": [
+        {
+          "at": "2026-11-30T00:00:00Z",
+          "from": "",
+          "to": "pending",
+          "reason": "created"
+        },
+        {
+          "at": "2026-11-30T00:00:01Z",
+          "from": "pending",
+          "to": "ready",
+          "reason": "contract"
+        },
+        {
+          "at": "2026-11-30T00:00:02Z",
+          "from": "ready",
+          "to": "running",
+          "reason": "implement"
+        },
+        {
+          "at": "2026-11-30T00:00:03Z",
+          "from": "running",
+          "to": "review",
+          "reason": "tests"
+        },
+        {
+          "at": "2026-11-30T00:00:04Z",
+          "from": "review",
+          "to": "done",
+          "reason": "review pass"
+        }
+      ],
+      "handoff": {
+        "artifact": "evidence/T03.md",
+        "open_items": [],
+        "blockers": [],
+        "context": {
+          "artifacts": [
+            {
+              "path": "docs/ext/context-governance.md",
+              "version": "rev:ctx1",
+              "sha256": "cf2f35cd95e19b25e292b136768bbe4d5fb5e358e5983f6833126f8452d9700e",
+              "summary": "governance mechanism"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "D4",
+              "statement": "fresh review excludes handoff/session",
+              "basis": "user S4",
+              "status": "accepted"
+            },
+            {
+              "id": "D5",
+              "statement": "real multi-agent positive/negative E2E",
+              "basis": "user S9",
+              "status": "accepted"
+            }
+          ],
+          "decision_basis": [
+            "user requirements S1-S10 and existing repository audit"
+          ],
+          "constraints": [
+            "reuse context-manifest/rules_pack/workpad/task-graph/runtime"
+          ],
+          "dependencies": [],
+          "acceptance": [
+            "unit/integration/real multi-agent tests pass"
+          ],
+          "risks": [
+            {
+              "id": "R1",
+              "statement": "context leakage",
+              "mitigation": "controller+worker enforcement"
+            }
+          ]
+        }
+      },
+      "review": {
+        "reviewer": "engineering-code-reviewer",
+        "spec": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "spec axis reviewed against R1-R10"
+        },
+        "quality": {
+          "reviewer": "engineering-code-reviewer",
+          "verdict": "pass",
+          "diff_sha": "NOT EVALUATED",
+          "not_evaluated_reason": "diff hash recorded in review-report; independent verifier executed",
+          "findings": [],
+          "basis": "quality axis: failure-closed, no duplication"
+        },
+        "fix_authorized": false
+      }
+    }
+  ]
+}

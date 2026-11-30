@@ -126,6 +126,18 @@ export async function execute(request, adapter, emit = () => {}) {
     modelOptions: request.modelOptions || {},
   });
 
+  const ctx = request.context || {};
+  if (ctx.strategy === 'SESSION_RESUME' && Array.isArray(ctx.messages) && ctx.messages.length > 0) {
+    if (typeof agent.restore !== 'function') {
+      return makeResponse({
+        taskId: request.taskId, attemptId: request.attemptId, status: STATUS.NOT_EVALUATED,
+        reason: 'SDK agent cannot restore a session; refusing to fake SESSION_RESUME',
+        modelInfo: { provider: request.provider, model: request.model, sdk: adapter.version },
+      });
+    }
+    agent.restore(ctx.messages);
+  }
+
   if (typeof agent.subscribe !== 'function') {
     return makeResponse({
       taskId: request.taskId, attemptId: request.attemptId, status: STATUS.NOT_EVALUATED,
@@ -223,6 +235,20 @@ export async function execute(request, adapter, emit = () => {}) {
     reason = `unexpected run status: ${result.status}`;
   }
 
+  let sessionSnapshot;
+  if (ctx.captureSession) {
+    let messages = [];
+    try {
+      messages = Array.isArray(result?.messages) ? result.messages
+        : (typeof agent.snapshot === 'function' ? (agent.snapshot()?.messages || []) : []);
+    } catch { messages = []; }
+    sessionSnapshot = {
+      sessionId: ctx.sessionId || request.attemptId,
+      messages: messages.slice(-200),
+      stateHash,
+    };
+  }
+
   return makeResponse({
     taskId: request.taskId,
     attemptId: request.attemptId,
@@ -234,6 +260,7 @@ export async function execute(request, adapter, emit = () => {}) {
     events,
     modelInfo,
     stateHash,
+    ...(sessionSnapshot ? { sessionSnapshot } : {}),
   });
 }
 

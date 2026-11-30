@@ -55,3 +55,21 @@ test('response envelope defaults to NOT_EVALUATED', () => {
 test('byteLength counts UTF-8 bytes', () => {
   assert.equal(byteLength('中'), 3);
 });
+
+test('SESSION_RESUME context requires sessionId and messages', () => {
+  const request = base();
+  request.context = { strategy: 'SESSION_RESUME', sessionId: 's', messages: [{ role: 'user', content: 'x' }] };
+  assert.equal(validateRequest(request).context.strategy, 'SESSION_RESUME');
+  assert.throws(() => validateRequest({ ...base(), context: { strategy: 'SESSION_RESUME', sessionId: 's' } }));
+  assert.throws(() => validateRequest({ ...base(), context: { strategy: 'SESSION_RESUME', messages: [{ role: 'user', content: 'x' }] } }));
+});
+
+test('non-resume strategies reject session messages', () => {
+  for (const strategy of ['ARTIFACT_ONLY', 'SELECTIVE_CONTEXT', 'FRESH_CONTEXT']) {
+    assert.throws(() => validateRequest({
+      ...base(), context: { strategy, messages: [{ role: 'user', content: 'x' }] },
+    }));
+  }
+  assert.equal(validateRequest({ ...base(), context: { strategy: 'FRESH_CONTEXT', captureSession: false } }).context.strategy,
+    'FRESH_CONTEXT');
+});

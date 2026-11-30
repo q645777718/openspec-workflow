@@ -15,7 +15,7 @@ const request = (overrides = {}) => ({
 });
 
 function fakeAdapter(run, { subscribe = true } = {}) {
-  return {
+  const adapter = {
     version: '0.2.2',
     createTool: cfg => cfg,
     Agent: class {
@@ -23,17 +23,21 @@ function fakeAdapter(run, { subscribe = true } = {}) {
         this.options = options;
         this.handlers = [];
         this.aborted = false;
+        this.restored = null;
+        adapter.lastAgent = this;
       }
       subscribe(fn) { this.handlers.push(fn); return () => { this.handlers = []; }; }
       emit(event) { for (const fn of this.handlers) fn(event); }
       abort() { this.aborted = true; }
-      snapshot() { return { status: 'completed', messages: [] }; }
+      restore(messages) { this.restored = messages; }
+      snapshot() { return { status: 'completed', messages: this.restored || [] }; }
       async run() {
         return run(this.options, event => this.emit(event));
       }
     },
     ...(subscribe ? {} : { Agent: class { constructor() {} async run() { return {}; } } }),
   };
+  return adapter;
 }
 
 const usage = emit => emit({ type: 'usage-updated', usage: { inputTokens: 10, outputTokens: 5 } });
@@ -123,4 +127,36 @@ test('a write path missing from the snapshot is rejected before the model runs',
   await assert.rejects(execute(request({ writePaths: ['src/zzz.py'] }),
     fakeAdapter(async () => { ran = true; return {}; })));
   assert.equal(ran, false);
+});
+
+test('SESSION_RESUME restores the prior session and captures a new snapshot', async () => {
+  const adapter = fakeAdapter(async (options, emit) => { usage(emit); return completed(options); });
+  const result = await execute(request({
+    context: { strategy: 'SESSION_RESUME', sessionId: 'sess-1', captureSession: true,
+      messages: [{ role: 'user', content: 'prior private message' }] },
+  }), adapter);
+  assert.equal(result.status, 'CANDIDATE');
+  assert.equal(adapter.lastAgent.restored.length, 1);
+  assert.equal(result.sessionSnapshot.sessionId, 'sess-1');
+  assert.equal(result.sessionSnapshot.messages.length, 1);
+});
+
+test('non-resume strategies reject session messages', async () => {
+  await assert.rejects(execute(request({
+    context: { strategy: 'FRESH_CONTEXT', messages: [{ role: 'user', content: 'leak' }] },
+  }), fakeAdapter(async () => ({}))));
+});
+
+test('SESSION_RESUME without messages is rejected', async () => {
+  await assert.rejects(execute(request({
+    context: { strategy: 'SESSION_RESUME', sessionId: 's' },
+  }), fakeAdapter(async () => ({}))));
+});
+
+test('captureSession=false does not return a session snapshot', async () => {
+  const result = await execute(request({
+    context: { strategy: 'ARTIFACT_ONLY', captureSession: false },
+  }), fakeAdapter(async (options, emit) => { usage(emit); return completed(options); }));
+  assert.equal(result.status, 'CANDIDATE');
+  assert.equal(result.sessionSnapshot, undefined);
 });

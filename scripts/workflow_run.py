@@ -31,6 +31,8 @@ import task_graph as TG
 from wf import Blocked, NotEvaluated, Rejected
 from wf import audit as AUDIT
 from wf import context as CTX
+from wf import context_governance as GOV
+from wf import session as SESSION
 from wf import docker as DOCKER
 from wf import policy as POLICY
 from wf import provider as PROVIDER
@@ -141,11 +143,28 @@ def preflight(target: Path, change: Path, tid: str, skip_gates: bool = False):
 
 
 def compose_prompt(change: Path, task: dict, target: Path | None = None,
-                   codegraph_query: str | None = None) -> dict:
-    # flow_gate.py generates the rule pack. The controller, not the model,
-    # selects role, gate-approved requirements and task context.
-    return CTX.assemble(change, ROOT, phase=3, task=task, target=target,
-                        codegraph_query=codegraph_query)
+                   codegraph_query: str | None = None, *, graph: dict | None = None,
+                   strategy: str | None = None, session_record: dict | None = None,
+                   retry: bool = False, token_budget: int | None = None,
+                   diff_text: str | None = None) -> dict:
+    # Governance decides which sources cross this expert boundary; the model
+    # never browses arbitrary paths and never receives another expert's history.
+    return GOV.assemble(change, ROOT, phase=3, task=task, graph=graph, strategy=strategy,
+                        target=target, codegraph_query=codegraph_query,
+                        token_budget=token_budget, session_record=session_record,
+                        retry=retry, diff_text=diff_text)
+
+
+def task_version(task: dict) -> str:
+    contract = {k: v for k, v in task.items() if k not in ("status", "status_log")}
+    return sha(json.dumps(contract, ensure_ascii=False, sort_keys=True).encode())
+
+
+def gate_state_hash(change: Path) -> str:
+    rows = RP.parse_gates(str(change / "workpad.md"))
+    state = {gid: {key: (rows.get(gid) or {}).get(key) for key in ("baseline-hash", "结论", "verified")}
+             for gid in ("G0", "G2", "G3", "G4", "G5")}
+    return sha(json.dumps(state, ensure_ascii=False, sort_keys=True).encode())
 
 
 def current_stamp(target: Path, change: Path, files: dict, task: dict):
@@ -343,8 +362,43 @@ def execute(args):
                                 skip_gates=bool(getattr(args, "skip_gates", False)))
         files = snapshot(target, args.read, args.write, task)
         stamp = current_stamp(target, change, files, task)
+        try:
+            graph = json.loads(read_file(change, "task-graph.json"))
+        except (OSError, ValueError, TypeError):
+            graph = None
+        version = task_version(task)
+        gate_hash = gate_state_hash(change)
+        input_hash = AUDIT.sha256_text(AUDIT.canonical(stamp))
+        run_dir = Path(getattr(args, "run_dir")) if getattr(args, "run_dir", None) else None
+        session_store = SESSION.SessionStore(run_dir) if run_dir else None
+        retry = bool(getattr(args, "retry_session", False))
+        prior = session_store.load(args.task, task.get("owner", "")) if (session_store and retry) else None
+        policy = GOV.load_policy(ROOT, change)
+        strategy = GOV.strategy_for(3, task.get("owner", ""), task, policy,
+                                    explicit=getattr(args, "context_strategy", None),
+                                    retry=retry, has_session=bool(prior))
+        if strategy == "SESSION_RESUME":
+            if prior is None:
+                raise Rejected("SESSION_RESUME requested but no prior session exists")
+            ok, reasons = session_store.validate(prior, task_id=args.task,
+                                                 owner=task.get("owner", ""),
+                                                 task_version=version,
+                                                 input_hash=input_hash, gate_hash=gate_hash)
+            if not ok:
+                raise Rejected("session resume rejected: " + "; ".join(reasons))
+        diff_text = None
+        diff_file = getattr(args, "diff_file", None)
+        if diff_file:
+            diff_path = Path(diff_file)
+            if diff_path.is_file() and diff_path.stat().st_size <= MAX_FILE:
+                diff_text = diff_path.read_text(encoding="utf-8", errors="replace")
         context = compose_prompt(change, task, target=target,
-                                 codegraph_query=getattr(args, "codegraph_query", None))
+                                 codegraph_query=getattr(args, "codegraph_query", None),
+                                 graph=graph, strategy=strategy,
+                                 session_record=prior if strategy == "SESSION_RESUME" else None,
+                                 retry=retry,
+                                 token_budget=getattr(args, "context_token_budget", None),
+                                 diff_text=diff_text)
         prompt = context["text"]
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during preparation")
@@ -355,6 +409,15 @@ def execute(args):
             "writePaths": args.write,
             "limits": {"tokens": args.tokens, "toolCalls": args.tool_calls},
         }
+        if strategy != "FRESH_CONTEXT" or context.get("session"):
+            request["context"] = {
+                "strategy": strategy,
+                "sessionId": (prior or {}).get("session_id", request["attemptId"]),
+                "captureSession": strategy != "FRESH_CONTEXT",
+                **({"messages": prior["messages"]} if strategy == "SESSION_RESUME" and prior else {}),
+            }
+        else:
+            request["context"] = {"strategy": strategy, "captureSession": False}
         _audit(run_dir, "dispatch", {
             "task": args.task, "attempt": request["attemptId"],
             "provider": provider.safe(), "input_hashes": stamp,
@@ -367,6 +430,13 @@ def execute(args):
         if stamp != current_stamp(target, change, files, task):
             raise Rejected("input drift during execution; candidate discarded")
         check_predecessors(target, change)
+        session_snapshot = result.get("sessionSnapshot")
+        if session_store and session_snapshot and request["context"].get("captureSession"):
+            session_store.save(task_id=args.task, owner=task.get("owner", ""),
+                               session_id=session_snapshot.get("sessionId") or request["attemptId"],
+                               task_version=version, input_hash=input_hash, gate_hash=gate_hash,
+                               messages=session_snapshot.get("messages") or [],
+                               usage=result.get("usage"))
         changes = [
             {"path": path, "beforeSha256": stamp["file:" + path],
              "afterSha256": sha(content.encode()), "content": content}
@@ -374,6 +444,8 @@ def execute(args):
         ]
         if args.write and not changes:
             raise Rejected("write task returned no changes")
+        if isinstance(context.get("provenance"), dict):
+            context["provenance"]["token_usage"] = result.get("usage", {})
         payload = {
             "version": 1, "status": "CANDIDATE", "businessGate": "NOT_EVALUATED",
             "taskId": args.task, "attemptId": request["attemptId"],
@@ -385,10 +457,12 @@ def execute(args):
             "preflight": gates, "usage": result["usage"], "changes": changes,
             "analysis": str(result.get("text", ""))[:8192],
             "stateHash": result.get("stateHash", ""),
-            "context": {"layers": context["layers"], "bytes": context["bytes"],
-                        "truncated": context["truncated"],
-                        "sensitive_skipped": context["sensitive_skipped"],
-                        "codegraph": context["codegraph"]},
+            "context": {"strategy": context.get("strategy"),
+                        "provenance": context.get("provenance"),
+                        "layers": context.get("layers"), "bytes": context.get("bytes"),
+                        "truncated": context.get("truncated"),
+                        "sensitive_skipped": context.get("sensitive_skipped"),
+                        "codegraph": context.get("codegraph")},
         }
         write_result(out, payload)
         if ledger is not None and reservation is not None:
@@ -428,6 +502,10 @@ def main(argv=None):
     p.add_argument("--run-dir")
     p.add_argument("--sandbox", choices=["auto", "on", "off", "docker"], default="auto")
     p.add_argument("--codegraph-query")
+    p.add_argument("--context-strategy", choices=list(GOV.STRATEGIES))
+    p.add_argument("--context-token-budget", type=int)
+    p.add_argument("--retry-session", action="store_true")
+    p.add_argument("--diff-file")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--tokens", type=int, default=50000)
     p.add_argument("--tool-calls", type=int, default=50)

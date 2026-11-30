@@ -5,6 +5,10 @@ export const PROTOCOL_VERSION = 1;
 export const MAX_FILE = 256 * 1024;
 export const MAX_REQUEST = 4 * 1024 * 1024;
 
+export const CONTEXT_STRATEGIES = Object.freeze([
+  'ARTIFACT_ONLY', 'SESSION_RESUME', 'SELECTIVE_CONTEXT', 'FRESH_CONTEXT',
+]);
+
 export const STATUS = Object.freeze({
   CANDIDATE: 'CANDIDATE',
   REJECTED: 'REJECTED',
@@ -81,6 +85,25 @@ export function validateRequest(request) {
     assert(Number.isSafeInteger(limits.timeoutMs) && limits.timeoutMs > 0, 'bad timeout');
   }
   if (request.modelOptions !== undefined) assert(isObject(request.modelOptions), 'bad modelOptions');
+
+  if (request.context !== undefined) {
+    const context = request.context;
+    assert(isObject(context), 'bad context');
+    assert(CONTEXT_STRATEGIES.includes(context.strategy), 'bad context strategy');
+    if (context.captureSession !== undefined) {
+      assert(typeof context.captureSession === 'boolean', 'bad captureSession');
+    }
+    if (context.strategy === 'SESSION_RESUME') {
+      assert(typeof context.sessionId === 'string' && context.sessionId.length > 0,
+        'SESSION_RESUME requires sessionId');
+      assert(Array.isArray(context.messages) && context.messages.length > 0,
+        'SESSION_RESUME requires messages');
+      assert(context.messages.length <= 200, 'too many session messages');
+    } else {
+      assert(!Array.isArray(context.messages) || context.messages.length === 0,
+        'session messages are only allowed for SESSION_RESUME');
+    }
+  }
   return request;
 }
 

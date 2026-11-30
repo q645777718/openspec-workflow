@@ -1,0 +1,258 @@
+{
+  "ok": true,
+  "checks": {
+    "strategies": {
+      "T00_first": "ARTIFACT_ONLY",
+      "T00_resume": "SESSION_RESUME",
+      "T02": "ARTIFACT_ONLY",
+      "T03": "FRESH_CONTEXT"
+    },
+    "decision_crossed_experts": true,
+    "constraints_crossed_experts": true,
+    "acceptance_crossed_experts": true,
+    "private_not_in_T02": true,
+    "decision_not_in_fresh_review": true,
+    "private_not_in_fresh_review": true,
+    "fresh_review_has_specs": true,
+    "resume_carried_messages": true,
+    "resume_session_id": "0a62b92215c7482e8e1c8e985a93d9ff",
+    "session_captured": true,
+    "provenance_T02": {
+      "strategy": "ARTIFACT_ONLY",
+      "role": "engineering-frontend-developer",
+      "phase": "3",
+      "sources": [
+        {
+          "name": "rules",
+          "sha256": "53f23f63c8a4e2ca425fc37f971dc68ed7c8bb149b7a14b73937cf4fa88260e6",
+          "bytes": 120775,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "role",
+          "sha256": "31aa21a095bbc3a80460517dc80170ccbfaf85ccf08aa8ee22bd2ae2c338d0bb",
+          "bytes": 10601,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "task_contract",
+          "sha256": "782f4d872a0b4f80a74b9862b325ad204c98ce0687acce23998fb813974593f3",
+          "bytes": 739,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "artifacts",
+          "sha256": "2b69ddbd664972be86fe69d2d414b5bc3fd1154da3d00ba61341f35f654e76e5",
+          "bytes": 403,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "handoff",
+          "sha256": "e1ebfae040411d384194252ab33ac9cae58afd574f0ed0d0ac61d50ee2fbeb92",
+          "bytes": 1356,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "design",
+          "sha256": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+          "bytes": 59,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "acceptance",
+          "sha256": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+          "bytes": 109,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "contract",
+          "sha256": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+          "bytes": 320,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "specs",
+          "sha256": "1d2c6bc27a0f545690b4a5eeb407ab2b017c999a630a739a9c0a617d2a32908b",
+          "bytes": 276,
+          "version": "demo/spec.md,spec.md",
+          "required": false
+        },
+        {
+          "name": "evidence",
+          "sha256": "6deb2ca1b06a053dc3a7fb97ee84e80433246eb29f7f246abedd76e41eddcc5d",
+          "bytes": 359,
+          "version": "",
+          "required": false
+        }
+      ],
+      "artifact_versions": [
+        "rev:abc123",
+        "rev:abc123"
+      ],
+      "content_hashes": {
+        "rules": "53f23f63c8a4e2ca425fc37f971dc68ed7c8bb149b7a14b73937cf4fa88260e6",
+        "role": "31aa21a095bbc3a80460517dc80170ccbfaf85ccf08aa8ee22bd2ae2c338d0bb",
+        "task_contract": "782f4d872a0b4f80a74b9862b325ad204c98ce0687acce23998fb813974593f3",
+        "artifacts": "2b69ddbd664972be86fe69d2d414b5bc3fd1154da3d00ba61341f35f654e76e5",
+        "handoff": "e1ebfae040411d384194252ab33ac9cae58afd574f0ed0d0ac61d50ee2fbeb92",
+        "design": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+        "acceptance": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+        "contract": "b85b72ccf548b72b88edce84ac28b4807c097c673e62d3828b9394344ed99039",
+        "specs": "1d2c6bc27a0f545690b4a5eeb407ab2b017c999a630a739a9c0a617d2a32908b",
+        "evidence": "6deb2ca1b06a053dc3a7fb97ee84e80433246eb29f7f246abedd76e41eddcc5d"
+      },
+      "parent_task": "T00",
+      "child_task": "T02",
+      "session_id": null,
+      "token_estimate": 33856,
+      "token_budget": 80000,
+      "checks": {
+        "handoff_complete": true,
+        "contamination": "clean",
+        "permissions": "allowed",
+        "required_preserved": true,
+        "truncated": false,
+        "dropped": []
+      },
+      "token_usage": {
+        "inputTokens": 150557,
+        "outputTokens": 400,
+        "cacheReadTokens": 146048,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 176,
+        "totalCost": 0,
+        "usageEvents": 4,
+        "toolCalls": 3
+      }
+    },
+    "provenance_T03": {
+      "strategy": "FRESH_CONTEXT",
+      "role": "engineering-code-reviewer",
+      "phase": "3",
+      "sources": [
+        {
+          "name": "rules",
+          "sha256": "53f23f63c8a4e2ca425fc37f971dc68ed7c8bb149b7a14b73937cf4fa88260e6",
+          "bytes": 120775,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "role",
+          "sha256": "2fe7b0245f4e56d3dadaff3eb7efb07154ee3c721b03d0c536c07e7e1e9ac4b2",
+          "bytes": 12371,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "task_contract",
+          "sha256": "15db760aeb3f7601c83ea988a8921bc89da3a8f03de664178d72aeb70b094f30",
+          "bytes": 767,
+          "version": "",
+          "required": true
+        },
+        {
+          "name": "design",
+          "sha256": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+          "bytes": 59,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "acceptance",
+          "sha256": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+          "bytes": 109,
+          "version": "",
+          "required": false
+        },
+        {
+          "name": "specs",
+          "sha256": "1d2c6bc27a0f545690b4a5eeb407ab2b017c999a630a739a9c0a617d2a32908b",
+          "bytes": 276,
+          "version": "demo/spec.md,spec.md",
+          "required": false
+        },
+        {
+          "name": "evidence",
+          "sha256": "b473d25ca3482118bf87d4be74bfe65aad1d237775786a60e1bec1ad2712796c",
+          "bytes": 383,
+          "version": "",
+          "required": false
+        }
+      ],
+      "artifact_versions": [
+        "rev:abc123",
+        "rev:abc123"
+      ],
+      "content_hashes": {
+        "rules": "53f23f63c8a4e2ca425fc37f971dc68ed7c8bb149b7a14b73937cf4fa88260e6",
+        "role": "2fe7b0245f4e56d3dadaff3eb7efb07154ee3c721b03d0c536c07e7e1e9ac4b2",
+        "task_contract": "15db760aeb3f7601c83ea988a8921bc89da3a8f03de664178d72aeb70b094f30",
+        "design": "7d1f658ec7bbcb4ffbb8d1657baec7cc8e72f387456d1c5c8373a375d89f036f",
+        "acceptance": "5067b0df73ef7fbd925e7b1253b850e4f98d98bba6d5ab749efd90f4fcc39685",
+        "specs": "1d2c6bc27a0f545690b4a5eeb407ab2b017c999a630a739a9c0a617d2a32908b",
+        "evidence": "b473d25ca3482118bf87d4be74bfe65aad1d237775786a60e1bec1ad2712796c"
+      },
+      "parent_task": "T00",
+      "child_task": "T03",
+      "session_id": null,
+      "token_estimate": 33780,
+      "token_budget": 60000,
+      "checks": {
+        "handoff_complete": false,
+        "contamination": "clean",
+        "permissions": "allowed",
+        "required_preserved": true,
+        "truncated": false,
+        "dropped": []
+      },
+      "token_usage": {
+        "inputTokens": 301679,
+        "outputTokens": 8642,
+        "cacheReadTokens": 295808,
+        "cacheWriteTokens": 0,
+        "reasoningTokenCount": 6592,
+        "totalCost": 0,
+        "usageEvents": 7,
+        "toolCalls": 4
+      }
+    },
+    "candidate_has_no_session_messages": true,
+    "input_drift_rejected": true,
+    "no_worker_after_drift": true
+  },
+  "results": {
+    "T00_first": 0,
+    "T00_resume": 0,
+    "T02": 0,
+    "T03": 0
+  },
+  "model": {
+    "provider": "anthropic",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com/anthropic",
+    "source": "zcode:deepseek",
+    "credential": "env"
+  },
+  "usage": {
+    "usage": {
+      "inputTokens": 150557,
+      "outputTokens": 400,
+      "cacheReadTokens": 146048,
+      "cacheWriteTokens": 0,
+      "reasoningTokenCount": 176,
+      "totalCost": 0,
+      "usageEvents": 4,
+      "toolCalls": 3
+    }
+  },
+  "duration_s": 125.22
+}
