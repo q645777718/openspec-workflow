@@ -79,14 +79,14 @@
       },
       {
         "name": "project_profile",
-        "sha256": "3e73679b8bc99afad85b17c75bb1d7194805f74d4055fb6c85b87db91769aa9d",
+        "sha256": "2b91ce3384225d0d54fe46ebb2860ac18ba199ce3baa912fc1f8ef692330c1ee",
         "bytes": 60020,
         "version": "",
         "required": false
       },
       {
         "name": "code_assets",
-        "sha256": "f29a335cb92eed066ebac2287c87567f4a23dc3638eb346b78d3abc81f259d79",
+        "sha256": "46474535c692dc470ddc0297a4b32b0ca5cd57acc3bc019111e38ddd4e3156af",
         "bytes": 34618,
         "version": "",
         "required": false
@@ -100,8 +100,8 @@
       },
       {
         "name": "codegraph",
-        "sha256": "c6282dc2386f8e66caa50b7de459063ee11b101eebd0d2ccf6570d079f9b7e85",
-        "bytes": 12076,
+        "sha256": "9beb9a6bc788dc04d21be8bc9af63b461c29d16f7313da50bdaee9ef46a748c6",
+        "bytes": 12075,
         "version": "",
         "required": false
       }
@@ -116,10 +116,10 @@
       "contract": "8c0eeebb07ec1b938fba724ce221a86ba025595a0e9252bd752dd97035a1a850",
       "specs": "3297f3a185d08c6b36fecd0ee225c134b27bdcca8e790ff690e301896685de59",
       "evidence": "546ef2c3fe42275a464db16de6977d73d554c8ea2d7d741abb5961c33d8b118b",
-      "project_profile": "3e73679b8bc99afad85b17c75bb1d7194805f74d4055fb6c85b87db91769aa9d",
-      "code_assets": "f29a335cb92eed066ebac2287c87567f4a23dc3638eb346b78d3abc81f259d79",
+      "project_profile": "2b91ce3384225d0d54fe46ebb2860ac18ba199ce3baa912fc1f8ef692330c1ee",
+      "code_assets": "46474535c692dc470ddc0297a4b32b0ca5cd57acc3bc019111e38ddd4e3156af",
       "requirement_baseline": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec",
-      "codegraph": "c6282dc2386f8e66caa50b7de459063ee11b101eebd0d2ccf6570d079f9b7e85"
+      "codegraph": "9beb9a6bc788dc04d21be8bc9af63b461c29d16f7313da50bdaee9ef46a748c6"
     },
     "parent_task": null,
     "child_task": "P0-context",
@@ -135,7 +135,7 @@
       "dropped": []
     }
   },
-  "bytes": 313102,
+  "bytes": 313101,
   "codegraph": {
     "status": "OK",
     "version": "1.6.4",
@@ -163,7 +163,7 @@
           "isAbstract": false,
           "updatedAt": 1796077989784
         },
-        "score": 26.683638601591298
+        "score": 26.683779195738456
       },
       {
         "node": {
@@ -185,7 +185,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414497
         },
-        "score": 21.68347575881128
+        "score": 21.683840196722056
       },
       {
         "node": {
@@ -207,7 +207,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414424
         },
-        "score": 19.654314838844662
+        "score": 19.654797319799503
       },
       {
         "node": {
@@ -229,7 +229,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414498
         },
-        "score": 19.490484702119655
+        "score": 19.49094682575677
       },
       {
         "node": {
@@ -252,7 +252,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702925
         },
-        "score": 19.394556849827794
+        "score": 19.39500653136647
       },
       {
         "node": {
@@ -275,7 +275,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702925
         },
-        "score": 19.328685075664055
+        "score": 19.329126534230525
       },
       {
         "node": {
@@ -298,7 +298,7 @@
           "isAbstract": false,
           "updatedAt": 1796124055221
         },
-        "score": 18.972193430193684
+        "score": 18.972591629203162
       },
       {
         "node": {
@@ -320,7 +320,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702925
         },
-        "score": 18.52944010210368
+        "score": 18.52981625007967
       },
       {
         "node": {
@@ -343,7 +343,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702925
         },
-        "score": 18.114843691663477
+        "score": 18.115146439763443
       },
       {
         "node": {
@@ -365,7 +365,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 17.56141742662824
+        "score": 17.56188860245755
       },
       {
         "node": {
@@ -387,7 +387,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 17.500825958099444
+        "score": 17.50128792378261
       },
       {
         "node": {
@@ -409,7 +409,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 17.500825958099444
+        "score": 17.50128792378261
       },
       {
         "node": {
@@ -431,7 +431,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414424
         },
-        "score": 16.88698680935784
+        "score": 16.887227546293566
       },
       {
         "node": {
@@ -453,7 +453,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414424
         },
-        "score": 16.88698680935784
+        "score": 16.887227546293566
       },
       {
         "node": {
@@ -475,7 +475,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 16.723312813614562
+        "score": 16.723712133225277
       },
       {
         "node": {
@@ -497,7 +497,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 16.723312813614562
+        "score": 16.723712133225277
       },
       {
         "node": {
@@ -519,7 +519,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 16.625287164212704
+        "score": 16.625674686576595
       },
       {
         "node": {
@@ -541,7 +541,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 16.166446992562335
+        "score": 16.166781503430066
       },
       {
         "node": {
@@ -563,7 +563,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 15.996295141819886
+        "score": 15.996610919785166
       },
       {
         "node": {
@@ -585,14 +585,14 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 15.833088965891655
+        "score": 15.833387246050645
       }
     ],
     "hit_count": 20,
     "skipped_sensitive": [],
-    "output_sha256": "66d54b87af87ec63d8af38000d148207f1ac1cd2d566a4ac5751bfc662d89a58",
+    "output_sha256": "67d288b7a311c23dc8fc03d34a5bcf80b19e5e7a4f387875a49b26c6eeac22a1",
     "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "query_attempts": 1
   },
-  "generated_at": "2026-12-01T12:27:29Z"
+  "generated_at": "2026-12-01T12:28:14Z"
 }

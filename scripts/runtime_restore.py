@@ -27,7 +27,7 @@ SKIP_PARTS = ("secret", "credential", "private-key")
 def _bundle_rel(rel: Path) -> Path:
     """Encode ignored runtime directory names so the bundle can be committed."""
     mapping = {".flow": "__flow__", ".decisions": "__decisions__",
-               ".openspec": "__openspec__"}
+               ".openspec": "__openspec__", ".codegraph": "__codegraph__"}
     return Path(*[mapping.get(part, part) for part in rel.parts])
 
 

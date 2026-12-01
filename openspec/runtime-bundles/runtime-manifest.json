@@ -1,20 +1,20 @@
 {
-  "created_at": "2026-12-01T12:28:06Z",
+  "created_at": "2026-12-01T12:28:24Z",
   "files": [
     {
       "bytes": 4765,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/codegraph-lifecycle.json",
-      "sha256": "17f733c7613d9f388e56b8f91913417b266935668e70cb2f969dc0b68f8d50dd"
+      "sha256": "d91389c24fd9dfce4653f6018e951e1a7b3e12a4efde52097de801af98fa6721"
     },
     {
       "bytes": 1225,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/load-phase-0.json",
-      "sha256": "e90b42e7309a5b03774f7d357cc46ded5bc0ea06fd135db59ea5279edc8f7e54"
+      "sha256": "e80c4cb3956e871ff23546b550b96dcb4fc24d9664146e79a7134b0bcfd60c9a"
     },
     {
-      "bytes": 20817,
+      "bytes": 20816,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/project-context-phase-0.json",
-      "sha256": "85b15888055cf99f846821cc5d990e10a45c237d68196303191abfcaff28b84f"
+      "sha256": "4a4fc15eb051153b43f1a4560b2c02baf78ab8c4974284b4a4e805fab1be10e2"
     },
     {
       "bytes": 18620,
@@ -24,7 +24,7 @@
     {
       "bytes": 2175,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/route.json",
-      "sha256": "80a50c9e5b33e43f16c1820ed23418f7177a8cfe8cde67270e547b7a930b885a"
+      "sha256": "c86287fb1c3fc4a419cbf2f9f011b58fbfb12f3a04f299dab5d90563cebca360"
     },
     {
       "bytes": 112477,

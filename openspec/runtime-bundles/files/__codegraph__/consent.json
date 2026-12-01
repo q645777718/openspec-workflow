@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "kind": "codegraph-consent",
+  "granted": true,
+  "pin": "1.6.4",
+  "target": "/Users/amireux/Documents/project/openspec-workflow",
+  "granted_by": "session-user (user requested full workflow)",
+  "granted_at": "2026-11-30T12:06:15Z",
+  "scope": [
+    "init",
+    "sync"
+  ]
+}
