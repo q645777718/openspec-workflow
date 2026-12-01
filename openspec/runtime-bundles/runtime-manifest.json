@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-12-01T12:27:33Z",
+  "created_at": "2026-12-01T12:28:06Z",
   "files": [
     {
       "bytes": 4765,
@@ -527,24 +527,9 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 7086,
-      "path": ".openspec/architecture-profile.json",
-      "sha256": "2d5d1810d9cf18688510e8c74ba3a9167e0ec4f486ae3849ca5456848076002e"
-    },
-    {
-      "bytes": 34618,
-      "path": ".openspec/code-assets.json",
-      "sha256": "f29a335cb92eed066ebac2287c87567f4a23dc3638eb346b78d3abc81f259d79"
-    },
-    {
-      "bytes": 220703,
-      "path": ".openspec/project-profile.json",
-      "sha256": "c378ad4f6c5542e7ffc1caec6c2cf75416d98eeb585e442d96b6b405d78ea44b"
-    },
-    {
-      "bytes": 269,
-      "path": ".codegraph/lifecycle.json",
-      "sha256": "214db9ce32afe9b32645a850672835e3aa50dbae8aa69e68ef09c271c4be2136"
+      "bytes": 297,
+      "path": ".codegraph/consent.json",
+      "sha256": "4c17c32cd2cc634a7bfa84c4ee569abe1f595b99421215865cf14208cd5b9cb5"
     }
   ],
   "root": "/Users/amireux/Documents/project/openspec-workflow",

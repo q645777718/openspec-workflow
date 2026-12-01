@@ -21,8 +21,8 @@ class RuntimeRestoreTests(unittest.TestCase):
         (change / ".decisions" / "decisions").mkdir(parents=True)
         (change / ".flow" / "requirements.json").write_text('{"version": 1}\n')
         (change / ".decisions" / "decisions" / "dec-1.json").write_text('{"decision_id": "dec-1"}\n')
-        (root / ".openspec").mkdir()
-        (root / ".openspec" / "project-profile.json").write_text('{"status": "OK"}\n')
+        (root / ".codegraph").mkdir()
+        (root / ".codegraph" / "consent.json").write_text('{"consented": true}\n')
         return root
 
     def test_snapshot_and_restore_roundtrip(self):
@@ -30,7 +30,7 @@ class RuntimeRestoreTests(unittest.TestCase):
             root = self._repo(tmp)
             RR.snapshot(root, force=True)
             (root / "openspec" / "changes" / "demo" / ".flow" / "requirements.json").unlink()
-            (root / ".openspec" / "project-profile.json").unlink()
+            (root / ".codegraph" / "consent.json").unlink()
             out = RR.restore(root, force=True)
             self.assertEqual(out["restored"], 3)
             self.assertEqual(

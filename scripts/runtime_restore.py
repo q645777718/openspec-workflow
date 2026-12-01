@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -49,12 +50,9 @@ def _ignored_runtime_files(root: Path):
                 p = change / name
                 if p.is_dir():
                     roots.append(p)
-    openspec = root / ".openspec"
-    if openspec.is_dir():
-        roots.append(openspec)
-    lifecycle = root / ".codegraph" / "lifecycle.json"
-    if lifecycle.is_file():
-        roots.append(lifecycle)
+    consent = root / ".codegraph" / "consent.json"
+    if consent.is_file():
+        roots.append(consent)
     for base in roots:
         if base.is_file():
             yield base
@@ -91,7 +89,7 @@ def snapshot(root: Path, *, force: bool = False) -> dict:
     return payload
 
 
-def restore(root: Path, *, force: bool = False) -> dict:
+def restore(root: Path, *, force: bool = False, bootstrap: bool = False) -> dict:
     root = root.resolve()
     manifest = root / MANIFEST
     if not manifest.is_file():
@@ -116,7 +114,20 @@ def restore(root: Path, *, force: bool = False) -> dict:
         restored += 1
     if problems:
         raise SystemExit("restore failed:\n- " + "\n- ".join(problems))
-    return {"version": payload.get("version"), "restored": restored}
+    if bootstrap:
+        script = root / "scripts" / "flow_gate.py"
+        changes = root / "openspec" / "changes"
+        for change in sorted(changes.rglob("*")):
+            if not change.is_dir():
+                continue
+            if not (change / ".flow" / "requirements.json").is_file():
+                continue
+            proc = subprocess.run(
+                [sys.executable, str(script), "start", "--change-dir", str(change), "--phase", "0"],
+                cwd=str(root), capture_output=True, text=True)
+            if proc.returncode != 0:
+                raise SystemExit(f"bootstrap failed for {change}: {proc.stdout}{proc.stderr}")
+    return {"version": payload.get("version"), "restored": restored, "bootstrapped": bool(bootstrap)}
 
 
 def main(argv=None) -> int:
@@ -124,8 +135,12 @@ def main(argv=None) -> int:
     ap.add_argument("action", choices=["snapshot", "restore"])
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--bootstrap", action="store_true")
     args = ap.parse_args(argv)
-    result = (snapshot if args.action == "snapshot" else restore)(Path(args.root), force=args.force)
+    if args.action == "snapshot":
+        result = snapshot(Path(args.root), force=args.force)
+    else:
+        result = restore(Path(args.root), force=args.force, bootstrap=args.bootstrap)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
