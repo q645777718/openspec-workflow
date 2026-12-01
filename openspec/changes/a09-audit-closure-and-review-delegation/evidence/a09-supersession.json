@@ -1,0 +1,33 @@
+{
+  "change": "a09-audit-closure-and-review-delegation",
+  "old_change": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision",
+  "authority": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/requirements.json",
+  "authority_sha256": "db8f7d8a7bf8b0851c9daa0151ec9b52f4593e16d515825ecbf37e9fdb65903d",
+  "historical_files": [
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/evidence/requirement-ledger-status.md",
+      "sha256": "e4f81bd7941ffbc0a35bee456bbcac500e53445355c1e29e2efa8b2d795cddf4",
+      "status": "HISTORICAL",
+      "superseded_by": "signed .flow/requirements.json + workpad current authority"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/evidence/fh09-interview-status.txt",
+      "sha256": "4e921166e63c6092e2b870b56723b16e59c00de451dc9b0b6e6f792237536ebd",
+      "status": "HISTORICAL",
+      "superseded_by": "signed .flow/requirements.json + workpad current authority"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/defect-closure-report.md",
+      "sha256": "69263bf36f41eba3d19fe47c3ac7680f60dfd584e43c03a679fe3c506a710bee",
+      "status": "HISTORICAL",
+      "superseded_by": "signed .flow/requirements.json + workpad current authority"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/workpad.md",
+      "sha256": "19b93db8c48c5cd4e8992f37992f18efbc52089028ede3eddba486caecc82a0c",
+      "status": "HISTORICAL",
+      "superseded_by": "signed .flow/requirements.json + workpad current authority"
+    }
+  ],
+  "decision": "old NE snapshots are historical; signed requirement baseline is current authority"
+}

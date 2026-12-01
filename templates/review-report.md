@@ -8,6 +8,11 @@
 （`return` 时必填）
 **attempt**: `<整数>`
 **被审产物集**: `<清单>`
+**review_mode**: `fresh-session` / `delegated-no-memory-subagent` / `degraded`
+**delegation_decision**: `dec-...`（`delegated-no-memory-subagent` 时必填）
+**context_inheritance**: `none`（`delegated-no-memory-subagent` 时必填）
+**shared_inputs**: `<文件>:<sha256>`, ...（`delegated-no-memory-subagent` 时必填）
+**identity_verified**: `true` / `false`
 
 ## Standards
 

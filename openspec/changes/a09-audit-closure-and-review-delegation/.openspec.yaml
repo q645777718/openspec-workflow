@@ -1,0 +1,8 @@
+name: a09-audit-closure-and-review-delegation
+status: aligned
+capability_profile: current-2026-11
+requirement_hardening: true
+codebase_aware: true
+decision_gate: true
+audit_evidence: true
+gate_binding: required

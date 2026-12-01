@@ -55,6 +55,7 @@
 
 - **禁读是硬约束**：实现者的中间推理不得进入评审上下文；其他审查轴的草稿不得互相污染。
 - **评审独立**：Phase 2 / Phase 4 **默认**新 context / 新 subagent（`isolation=new-context`）；无法隔离时报告必须声明 `isolation=degraded`（未独立/已降级）。QC 报告形状以 `templates/qc-report.md` 为准（含语义对抗三节填空纪律）。
+- **无记忆子代理审核（无法开新会话时）**：审核者确认无法自行开全新会话时，主 Agent 必须发起 L3 `independent_review_delegation` 决策并等待用户弹窗批准；批准后只能启动**无记忆子代理**，其输入严格限于主 Agent 的 task brief + 共享文档清单（含文件 sha256），不得继承当前会话上下文/历史。报告必须写 `review_mode=delegated-no-memory-subagent`、`delegation_decision=<id>`、`context_inheritance=none`、`shared_inputs`；缺少任一字段 ⇒ 报告不成立。该模式不得表述为“全新独立会话”。
 - **生成器 ≠ 批评者**：QC / Review 优先独立 subagent；有条件时可换模型，不作硬门禁。
 - **spike 隔离**：W0 / 可行性探针使用独立 worktree；spike 代码可丢弃或带证据晋升。
 - 本清单是输入声明，不是第二状态源；状态仍只在 workpad。

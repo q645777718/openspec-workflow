@@ -1659,6 +1659,16 @@ def check_reports(root, cfg, report):
                             f"（唯一后续动作 = 按 return 等价处置并计入 attempt）")
             continue
         verdict = _field(text, "结论")
+        review_mode = _field(text, "review_mode")
+        if review_mode == "delegated-no-memory-subagent":
+            missing_delegation = [f for f in
+                                  ("delegation_decision", "context_inheritance", "shared_inputs")
+                                  if not _field(text, f)]
+            if missing_delegation:
+                problems.append(
+                    f"{rel}：delegated 审核缺字段 {missing_delegation} ⇒ 报告不成立")
+            if (_field(text, "context_inheritance") or "").lower() != "none":
+                problems.append(f"{rel}：delegated 审核 context_inheritance 必须为 none")
         if verdict not in enum:
             problems.append(f"{rel}：结论取值越域 {verdict!r}（允许 {list(enum)}）")
         if verdict and verdict.startswith("return"):
@@ -2401,6 +2411,45 @@ def check_decisions(root, cfg, report):
     report.add("decision", _advisory_status("decision", problems), lines)
 
 
+def check_archive(root, cfg, report, name):
+    """Explicitly validate an archived change (never included in `all`)."""
+    archive_dir = os.path.join(root, "openspec", "changes", "archive", name)
+    if not os.path.isdir(archive_dir):
+        report.add("archive", FAIL, [f"归档 change 不存在：{name}"])
+        return
+    try:
+        sys.path.insert(0, os.path.dirname(__file__))
+        import risk_profile as RP
+        gates = RP.parse_gates(os.path.join(archive_dir, "workpad.md"))
+    except Exception as exc:  # noqa: BLE001
+        report.add("archive", NOT_EVALUATED, [f"workpad 不可解析：{type(exc).__name__}"])
+        return
+    paths = load_gate_paths(root)
+    problems, lines = [], []
+    for gid in ("G0", "G2", "G3", "G4", "G5"):
+        row = gates.get(gid)
+        if not row:
+            problems.append(f"{gid}: 缺门禁记录行")
+            continue
+        if row.get("结论") != "pass" or row.get("verified") != "true":
+            problems.append(f"{gid}: 结论/verified 不成立")
+            continue
+        rels = gate_files(paths, gid, name, root)
+        if rels is None:
+            if gid == "G4" and "N/A" in (row.get("被审产物集") or ""):
+                lines.append(f"{gid}: N/A 接受（语义审查）")
+            else:
+                problems.append(f"{gid}: 不可复算且无合法 N/A")
+            continue
+        want = aggregate(rels, root)
+        got = row.get("baseline-hash")
+        if got != want:
+            problems.append(f"{gid}: baseline-hash 不符（台账 {got} ≠ 复算 {want}）")
+        else:
+            lines.append(f"{gid}: baseline-hash {want} 与归档产物一致")
+    report.add("archive", FAIL if problems else PASS, problems + lines)
+
+
 SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
                "skill-count", "closed-loop", "refactor-log", "human-brief", "constituent-depth",
                "business-landing", "pinned-skills",
@@ -2418,7 +2467,7 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "requirement-ledger",
                "project-discovery", "index-freshness", "reuse-first",
                "architecture-consistency",
-               "record-skills", "selftest"]
+               "record-skills", "selftest", "archive"]
 
 _CMD_ROW = re.compile(r"\|\s*`python3 scripts/verify\.py ([a-z][a-z-]*)`")
 
@@ -7463,6 +7512,17 @@ def main(argv=None):
         if args.check == "selftest":
             print(f"量具自证（root={root}）")
             return 0 if selftest(root, cfg) else 1
+
+        if args.check == "archive":
+            if not args.change:
+                print("archive 需要 --change <归档目录名>", file=sys.stderr)
+                return 2
+            report = Report()
+            check_archive(root, cfg, report, args.change)
+            if args.json:
+                return emit_json(report, args.change, scoped=True)
+            report.print()
+            return report.print_summary(scoped=True)
 
         report = Report()
         dispatch = {name: fn for name, fn in ALL_CHECKS}

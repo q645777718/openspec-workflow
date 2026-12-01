@@ -371,6 +371,13 @@ class NewChangeTests(unittest.TestCase):
                   "- 一致: `true`", "- 升级理由: `—`", ""]
         return "\n".join(lines)
 
+    def test_verify_archive_checks_archived_change(self):
+        report = V.Report()
+        V.check_archive(ROOT, V.load_cfg(ROOT), report,
+                        "2026-12-01-trusted-evidence-and-reuse-precision")
+        failed = [row for row in report.rows if row[1] == V.FAIL]
+        self.assertEqual(failed, [], report.rows)
+
     def test_scaffold_after_assessment_records_degraded_phase_zero_context(self):
         tmp = tempfile.mkdtemp(prefix="newchange-ok-")
         try:

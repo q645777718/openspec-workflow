@@ -365,6 +365,7 @@ class DecisionResponse:
     reason: str = ""
     response_id: str = field(default_factory=lambda: new_id("resp"))
     nonce: str = field(default_factory=lambda: secrets.token_hex(8))
+    challenge: str = ""
     at: str = field(default_factory=now_iso)
     identity_verified: bool = False
     attestation: dict = field(default_factory=dict)
@@ -390,5 +391,6 @@ class DecisionResponse:
             "identity_verified": bool(self.identity_verified),
             "attestation": dict(self.attestation),
             "nonce": self.nonce,
+            "challenge": self.challenge,
             "at": self.at,
         }

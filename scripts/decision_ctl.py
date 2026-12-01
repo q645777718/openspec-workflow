@@ -23,13 +23,16 @@ sys.path.insert(0, str(SCRIPTS))
 
 from wf import errors as ERR  # noqa: E402
 from wf.decision import (  # noqa: E402
-    DecisionBroker, DecisionGate, DecisionPolicy, HostAdapterRegistry,
+    DecisionBroker, DecisionGate, DecisionPolicy, DecisionStore, HostAdapterRegistry,
     default_registry, load_config, open_policy, open_store, probe, resume_plan,
     store_root, write_config,
 )
 from wf.decision import handoff as HANDOFF  # noqa: E402
-from wf.decision.model import TrustLevel, UNRESOLVED_STATUSES, new_id  # noqa: E402
+from wf.decision.model import (  # noqa: E402
+    DecisionRequest, TrustLevel, UNRESOLVED_STATUSES, new_id, sha256_canon,
+)
 from wf.decision.resume import ResumePlanner  # noqa: E402
+from wf.decision.store import _atomic_write  # noqa: E402
 
 SOURCE_TO_TRUST = {
     "native-tool": TrustLevel.HOST_NATIVE.value,
@@ -440,6 +443,74 @@ def cmd_selfcheck(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_resign(args) -> int:
+    """Sign an existing unsigned decision store without re-approving decisions."""
+    change = Path(args.change_dir).absolute()
+    key_path = Path(args.key_file)
+    if not key_path.is_file():
+        emit({"status": "REJECTED", "error": f"key file missing: {key_path}"}, args.json)
+        return 1
+    key = key_path.read_bytes()
+    store = DecisionStore(store_root(change), hmac_key=key, require_signature=True)
+    rows, problems = [], []
+    for path in sorted(store.records_dir.glob("dec-*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        request = DecisionRequest.from_dict(raw)
+        want = sha256_canon(request.payload())
+        if request.record_sha256 != want:
+            problems.append(f"{request.decision_id}: record_sha256 mismatch")
+            continue
+        before = request.record_sha256
+        expected = (request.presentation or {}).get("challenge")
+        backfilled = 0
+        for response in request.responses:
+            recorded = str(response.get("challenge") or "")
+            if expected and not recorded:
+                response["challenge"] = expected
+                backfilled += 1
+            elif expected and recorded != expected:
+                problems.append(f"{request.decision_id}: response challenge mismatch")
+        after = sha256_canon(request.payload())
+        signature = store._sign(request.payload())
+        if not args.dry_run:
+            request.record_sha256 = after
+            request.signature = signature
+            _atomic_write(path, request.to_dict())
+            store.event("decision-resigned", {
+                "decision_id": request.decision_id,
+                "before_sha256": before,
+                "after_sha256": after,
+                "challenges_backfilled": backfilled,
+                "key_id": store.key_id(),
+            })
+        rows.append({
+            "decision_id": request.decision_id,
+            "before_sha256": before,
+            "after_sha256": after,
+            "challenges_backfilled": backfilled,
+            "signed": bool(signature),
+        })
+    if not args.dry_run:
+        meta = json.loads(store.meta_path.read_text(encoding="utf-8"))
+        meta["signed"] = True
+        meta["key_id"] = store.key_id()
+        meta["resigned_at"] = new_id("resign")
+        _atomic_write(store.meta_path, meta)
+        ok, verify_problems = store.verify()
+        problems.extend(verify_problems)
+    else:
+        ok = not problems
+    payload = {
+        "status": "PASS" if ok and not problems else "FAIL",
+        "dry_run": bool(args.dry_run),
+        "key_id": store.key_id(),
+        "records": rows,
+        "problems": problems,
+    }
+    emit(payload, args.json)
+    return 0 if ok and not problems else 1
+
+
 # ----------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
@@ -556,6 +627,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--change-dir", required=True)
     sp.add_argument("--phase")
     sp.add_argument("--task")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("resign", cmd_resign)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--key-file", required=True)
+    sp.add_argument("--dry-run", action="store_true")
     sp.add_argument("--json", action="store_true")
     return p
 

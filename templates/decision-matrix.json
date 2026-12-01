@@ -508,6 +508,31 @@
         "release-manifest.json",
         "acceptance-matrix.md"
       ]
+    },
+    "independent_review_delegation": {
+      "title": "无记忆子代理审核授权",
+      "default_level": "L3",
+      "phases": [
+        "2",
+        "4",
+        "5"
+      ],
+      "owners": [
+        "project-manager-senior",
+        "engineering-code-reviewer",
+        "engineering-technical-writer"
+      ],
+      "escalate_if": [
+        "conflict",
+        "risk_high",
+        "security"
+      ],
+      "why_human": "审核者无法自行开新会话；是否允许无记忆子代理代替独立会话，必须由用户显式批准。",
+      "evidence": [
+        "review-report.md",
+        "delegation-decision.json",
+        "shared-inputs.json"
+      ]
     }
   }
 }

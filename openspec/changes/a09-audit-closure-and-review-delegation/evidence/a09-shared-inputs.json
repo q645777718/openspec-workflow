@@ -1,0 +1,26 @@
+{
+  "frozen_sha": "9a3230c0893455cce6e2c39f7bb93c48ce9c3e06",
+  "shared_inputs": [
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/final-acceptance-matrix.md",
+      "sha256": "35710fe62a438919edd4b63108805da77f5b7b102bef35fc7ea8fdf09e4faf73"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/fh10-all-phases-2026-12-01.txt",
+      "sha256": "bfeeb8630d00a91491fba6f23a910cda6fe64df8ed196194b847966334105e6f"
+    },
+    {
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/review-report-fh10.md",
+      "sha256": "1c93b0a3bac0e0b1d71b19ade3d6aa73b221d932aaa85ba3ac2bfeedf620790f"
+    },
+    {
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/evidence/a09-supersession.json",
+      "sha256": "1d4a7b4d0b8e4af80d74bc2f4784e6eb7c1afe6e2dc13512ab60925f0828c564"
+    },
+    {
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/evidence/a09-decision-resign.json",
+      "sha256": "56b800d45764a3648dfa9bfce3888cd579a12a55f9a13ceb0e8ee81dc0a7bfdb"
+    }
+  ],
+  "task": "A09 独立审计/评审（无记忆子代理，用户授权）"
+}

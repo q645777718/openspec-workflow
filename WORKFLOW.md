@@ -238,6 +238,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | 命令 | 覆盖的判据 |
 |------|-----------|
 | `python3 scripts/verify.py all` | 下列全部；汇总分列 `PASS=`/`FAIL=`/`SKIP=`（SKIP 不计通过）；同次打印「OpenSpec 产物齐全」与「业务门禁通过」，按分组三态给标签（`pass` / `fail` / `NOT EVALUATED`）；退出码 **0 = 两组 pass / 1 = 任一 FAIL / 2 = 无 FAIL 但至少一组未评估**；可选 `--change NAME` 只扫该活动 change |
+| `python3 scripts/verify.py archive` | 显式校验归档 change（需 `--change NAME`）：G0/G2/G3/G4/G5 台账行与归档产物复算、G4 合法 N/A；**不进入 `all` 默认扫描** |
 | `python3 scripts/verify.py revision` | `revision` 复算 + 两份运行时副本的派生标记比对（**缺基准哈希即门禁不成立**的证据） |
 | `python3 scripts/verify.py copies` | 两份运行时副本**逐字节一致** |
 | `python3 scripts/verify.py skills` | 技能库 vs `scripts/baselines/skills.sha256` 基线（**技能库字节级未改动**的跨 change 证据） |
@@ -533,6 +534,8 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 **Agent**: `project-manager-senior`（**只审不修**）
 
 **Skill**: 无外部技能依赖 — QC 检查清单内嵌于该专家的职责边界（上游技能库不存在 plan-qc，刻意不引用以防幻觉）
+
+**隔离**：默认新 context / 新 subagent。审核者确认无法自行开新会话时，主 Agent 必须发起 L3 `independent_review_delegation` 弹窗；批准后只能启动无记忆子代理（仅 task brief + 共享文档清单，不继承上下文），报告须写 `review_mode=delegated-no-memory-subagent` / `delegation_decision` / `context_inheritance=none` / `shared_inputs`。
 
 ### 阶段进入协议（派发前必做）
 
@@ -838,6 +841,8 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 **支援**: `testing-api-tester` / `testing-performance-benchmarker`（出证据，按需，不评判）
 
 **Skills**: `code-review`
+
+**隔离**：默认新 context / 新 subagent。审核者确认无法自行开新会话时，主 Agent 必须发起 L3 `independent_review_delegation` 弹窗；批准后只能启动无记忆子代理（仅 task brief + 共享文档清单，不继承上下文），报告须写 `review_mode=delegated-no-memory-subagent` / `delegation_decision` / `context_inheritance=none` / `shared_inputs`。
 
 ### 阶段进入协议（派发前必做）
 

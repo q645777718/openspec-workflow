@@ -77,6 +77,9 @@ _Avoid_: 重做、打回
 - **popup_verified**：人类实际完成一次弹窗确认后才为 `true`；它不等于身份已认证。
 - **identity_verified**：只有 HMAC 签名或外部 command 验证器返回 `verified=true`（OIDC/GitHub 适配）才为 `true`；
   默认 `none` 为 `false`。`reviewer` 字符串本身不是认证。
+- **independent_review_delegation**：审核者无法开新会话时，经 L3 弹窗批准的**无记忆子代理**审核授权；
+  只接收主 Agent 的 task brief 与共享文档清单，不继承会话上下文；报告必须写 `review_mode=delegated-no-memory-subagent`、
+  `delegation_decision`、`context_inheritance=none`、`shared_inputs`。它**不等于**全新独立会话。
 - **reviewer_source**：`host-popup-confirmed` / `fallback-confirmed` / `hmac` / `command` 等，说明身份来源。
 - **BLOCKED**：缺人类通道、身份验证失败或 profile 未 READY；不得自动降级为通过。
 

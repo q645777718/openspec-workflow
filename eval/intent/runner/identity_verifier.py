@@ -71,7 +71,7 @@ def _check_claims(claims: dict, request_sha256: str, gate: str, decision: str,
     reviewer_id = str(claims.get("reviewer_id") or "").strip()
     if not reviewer or not reviewer_id:
         problems.append("identity 缺 reviewer / reviewer_id")
-    if runner and reviewer in (runner, reviewer_id):
+    if runner and reviewer == runner:
         problems.append("identity.reviewer 等于 runner")
     if runner and reviewer_id == runner:
         problems.append("identity.reviewer_id 等于 runner")

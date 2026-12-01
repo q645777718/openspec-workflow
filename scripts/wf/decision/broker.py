@@ -221,6 +221,7 @@ class DecisionBroker:
             comment=comment,
             reason=reason,
             nonce=nonce or secrets.token_hex(8),
+            challenge=challenge,
             identity_verified=bool(identity_verified),
             attestation=attestation,
         )

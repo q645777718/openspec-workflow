@@ -171,6 +171,28 @@ class StoreTests(unittest.TestCase):
             with self.assertRaises(StoreCorrupt):
                 store.load(record.decision_id)
 
+    def test_resign_signs_existing_store_and_keeps_chain_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, store, _, _ = make_broker(change)
+            result = broker.submit(spec())
+            broker.respond(result["decision_id"], action="accept", responder="u",
+                           source="terminal", option_id="yes",
+                           challenge=challenge_of(result))
+            key_file = Path(tmp) / "decision.key"
+            key_file.write_bytes(b"k" * 32)
+            args = argparse.Namespace(change_dir=str(change), key_file=str(key_file),
+                                      dry_run=False, json=False)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(DC.cmd_resign(args), 0)
+            signed = DecisionStore(store.root, hmac_key=b"k" * 32,
+                                   require_signature=True)
+            ok, problems = signed.verify()
+            self.assertTrue(ok, problems)
+            record = signed.load(result["decision_id"])
+            self.assertTrue(record.signature)
+            self.assertEqual(len(record.responses[0]["challenge"]), 32)
+
     def test_cancelled_unbound_l3_does_not_corrupt_store(self):
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)

@@ -1,0 +1,94 @@
+{
+  "baseline": {
+    "version": 2,
+    "change_id": "a09-audit-closure-and-review-delegation",
+    "hash": "91c1656e75954197",
+    "hash_full": "91c1656e75954197affda0f1ccd86c38dbd5b6f982d21717f56b23a5c6d4a0dd",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2"
+    ],
+    "finding_ids": [
+      "F1"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "findings_digest": "dc70aba13ec5426d",
+    "decision_id": "dec-f91c959ff03a47e6",
+    "confirmed_by": "user",
+    "confirmed_at": "2026-12-01T11:22:44Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "b7ae41989b7b2d5a",
+      "value": "a4365be94bb1c39be2b0121a2c38c70a57efa9f0dcc408d6aba342e5f78bc437"
+    },
+    "signed_by_key_id": "b7ae41989b7b2d5a"
+  },
+  "requirements": [
+    {
+      "acceptance": "带 key verified true",
+      "at": "2026-12-01T11:21:08Z",
+      "evidence": "decision_ctl resign",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "旧 decision store 可用外部 key 重签并验证",
+      "status": "open"
+    },
+    {
+      "acceptance": "archive PASS",
+      "at": "2026-12-01T11:21:08Z",
+      "evidence": "verify.py archive",
+      "id": "REQ-2",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "归档 change 有显式 verify 入口",
+      "status": "open"
+    }
+  ],
+  "assumptions": [],
+  "questions": [],
+  "adversarial": [
+    {
+      "at": "2026-12-01T11:21:32Z",
+      "blocking": true,
+      "closed_by": "testing-integration",
+      "evidence": "a09 clean review",
+      "id": "F1",
+      "independent": true,
+      "resolution": "verify.py reports 已强制 delegated 字段；测试覆盖",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "high",
+      "status": "closed",
+      "text": "delegated 审核缺 decision 字段时必须拒绝"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-01T11:21:05Z",
+      "evidence": "a09 clean review",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-subagent",
+      "role": "testing-acceptance-adversary",
+      "scope": "A09"
+    }
+  ],
+  "findings_summary": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "dc70aba13ec5426d"
+  }
+}

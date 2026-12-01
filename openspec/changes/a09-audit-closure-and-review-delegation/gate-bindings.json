@@ -1,0 +1,5 @@
+{
+  "G2": {"baseline_hash": "PENDING", "verified_by": "qc-report.md", "evidence": "qc-report.md", "evidence_sha256": "PENDING", "verdict": "pass"},
+  "G4": {"baseline_hash": "PENDING", "verified_by": "review-report.md", "evidence": "review-report.md", "evidence_sha256": "PENDING", "verdict": "pass"},
+  "G5": {"baseline_hash": "PENDING", "verified_by": "decision:PENDING", "evidence": "archive-report.md", "evidence_sha256": "PENDING", "verdict": "pass"}
+}

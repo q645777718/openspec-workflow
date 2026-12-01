@@ -241,6 +241,26 @@ class CommandVerifierTest(unittest.TestCase):
             self.assertEqual(res2["status"], "BLOCKED")
 
 
+class ClaimsEqualityTest(unittest.TestCase):
+    def _claims(self, reviewer="reviewer-a", reviewer_id="reviewer-a"):
+        return {
+            "request_sha256": "r", "gate": "decision", "decision": "accept",
+            "reviewer": reviewer, "reviewer_id": reviewer_id,
+            "expires_at": "2099-01-01T00:00:00Z",
+            "issued_at": "2026-01-01T00:00:00Z",
+        }
+
+    def test_reviewer_may_equal_reviewer_id(self):
+        self.assertEqual(
+            IV._check_claims(self._claims(), "r", "decision", "accept", "runner"), [])
+
+    def test_reviewer_may_not_equal_runner(self):
+        problems = IV._check_claims(
+            self._claims(reviewer="runner", reviewer_id="runner-a"),
+            "r", "decision", "accept", "runner")
+        self.assertIn("identity.reviewer 等于 runner", problems)
+
+
 class HostBindingTest(unittest.TestCase):
     def test_ready_request_blocks_decide_after_host_change(self):
         # Negative sample: a host switch after bootstrap invalidates the profile.

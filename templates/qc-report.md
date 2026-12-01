@@ -7,6 +7,11 @@
 **attempt**: `<整数>`
 **审查者角色**: `project-manager-senior`（只审不修）
 **isolation**: `new-context` / `degraded`（无法新 context 时必填理由：…）
+**review_mode**: `fresh-session` / `delegated-no-memory-subagent` / `degraded`
+**delegation_decision**: `dec-...`（`delegated-no-memory-subagent` 时必填）
+**context_inheritance**: `none`（`delegated-no-memory-subagent` 时必填）
+**shared_inputs**: `<文件>:<sha256>`, ...（`delegated-no-memory-subagent` 时必填）
+**identity_verified**: `true` / `false`
 **被审产物集**: `specs/**` + `execution-contract.md` + `design.md` + `acceptance-samples.md`（对照 proposal / CONTEXT / ADR）
 
 > **硬隔离**：默认新 Session / 新 subagent 且禁带实现者中间推理。`degraded` 时本报告结论效力降级，须在 limitations 声明。

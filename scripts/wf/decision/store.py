@@ -205,6 +205,15 @@ class DecisionStore:
                     and request.status not in ("CANCELLED", "INVALIDATED", "EXPIRED")):
                 if not request.input_hash or not request.gate_hash:
                     problems.append(f"{request.decision_id}: L3 decision is not hash-bound")
+            expected_challenge = (request.presentation or {}).get("challenge")
+            for response in request.responses:
+                recorded = str(response.get("challenge") or "")
+                if expected_challenge and not recorded:
+                    problems.append(
+                        f"{request.decision_id}: response is missing challenge binding")
+                elif expected_challenge and recorded != expected_challenge:
+                    problems.append(
+                        f"{request.decision_id}: response challenge mismatch")
         ok, audit_problems = AUDIT.AuditLog(self.event_path).verify()
         if not ok:
             problems.extend(f"event log: {p}" for p in audit_problems)
