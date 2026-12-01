@@ -1,20 +1,20 @@
 {
-  "created_at": "2026-12-01T12:27:09Z",
+  "created_at": "2026-12-01T12:27:33Z",
   "files": [
     {
       "bytes": 4765,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/codegraph-lifecycle.json",
-      "sha256": "d38022b382ee51286a94863b10c6a55b74417ebb4af126dc7e39bdecb8655597"
+      "sha256": "17f733c7613d9f388e56b8f91913417b266935668e70cb2f969dc0b68f8d50dd"
     },
     {
       "bytes": 1225,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/load-phase-0.json",
-      "sha256": "11a805cbad10e442ff241e650b913f8b3efcf15c16412af468c31f8c8163ad2c"
+      "sha256": "e90b42e7309a5b03774f7d357cc46ded5bc0ea06fd135db59ea5279edc8f7e54"
     },
     {
       "bytes": 20817,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/project-context-phase-0.json",
-      "sha256": "0b97a68012fc4d07ebfde3094e58949e372b2466b2ff10a81f8ece4d9769a19f"
+      "sha256": "85b15888055cf99f846821cc5d990e10a45c237d68196303191abfcaff28b84f"
     },
     {
       "bytes": 18620,
@@ -24,7 +24,7 @@
     {
       "bytes": 2175,
       "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/route.json",
-      "sha256": "89bad0909360d752ded17c57a3ca0be8ae76d054ab7639dd546bdb1739938afc"
+      "sha256": "80a50c9e5b33e43f16c1820ed23418f7177a8cfe8cde67270e547b7a930b885a"
     },
     {
       "bytes": 112477,
@@ -529,22 +529,22 @@
     {
       "bytes": 7086,
       "path": ".openspec/architecture-profile.json",
-      "sha256": "22b10c5d2bd6fd5a8d229a00d491a1ab64eedb2740301488ef9c6dbc6d2dfc79"
+      "sha256": "2d5d1810d9cf18688510e8c74ba3a9167e0ec4f486ae3849ca5456848076002e"
     },
     {
       "bytes": 34618,
       "path": ".openspec/code-assets.json",
-      "sha256": "293ca815d03998bf55dabe633c1bbb64f27bab9c4e4ed07eec08be31de4a56f6"
+      "sha256": "f29a335cb92eed066ebac2287c87567f4a23dc3638eb346b78d3abc81f259d79"
     },
     {
       "bytes": 220703,
       "path": ".openspec/project-profile.json",
-      "sha256": "2dcd4017611c708b7c3c7450b4b5ec8de81000968df5c07eeaf6cf01988b8ec5"
+      "sha256": "c378ad4f6c5542e7ffc1caec6c2cf75416d98eeb585e442d96b6b405d78ea44b"
     },
     {
       "bytes": 269,
       "path": ".codegraph/lifecycle.json",
-      "sha256": "861b1d522e13a55607acda20be11d4bdf2834cadc002f89f8fa8395d05e5f4ae"
+      "sha256": "214db9ce32afe9b32645a850672835e3aa50dbae8aa69e68ef09c271c4be2136"
     }
   ],
   "root": "/Users/amireux/Documents/project/openspec-workflow",

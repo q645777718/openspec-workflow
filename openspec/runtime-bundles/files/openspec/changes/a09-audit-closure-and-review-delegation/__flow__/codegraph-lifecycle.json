@@ -18,12 +18,12 @@
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
-  "fingerprint": "d32bdcf480f0799434387b156ab6b6fe671ddfde7739724747cdc72bc52a2567",
+  "fingerprint": "0d7aa8ccadb00f5e4b53d784df3cd2a96292c72b05176ab297135e57f58323b3",
   "state": {
-    "checked_at": "2026-12-01T12:27:08Z",
+    "checked_at": "2026-12-01T12:27:28Z",
     "dirty_count": 0,
-    "fingerprint": "d32bdcf480f0799434387b156ab6b6fe671ddfde7739724747cdc72bc52a2567",
-    "head": "b9959fcafc2a63a699f5e9426199dab6afc9006a",
+    "fingerprint": "0d7aa8ccadb00f5e4b53d784df3cd2a96292c72b05176ab297135e57f58323b3",
+    "head": "71287ace197db3615a44697bc59ced818703300f",
     "kind": "codegraph-lifecycle",
     "pin": "1.6.4",
     "version": 1
@@ -58,5 +58,5 @@
     }
   ],
   "target": "/Users/amireux/Documents/project/openspec-workflow",
-  "at": "2026-12-01T12:27:08Z"
+  "at": "2026-12-01T12:27:28Z"
 }
