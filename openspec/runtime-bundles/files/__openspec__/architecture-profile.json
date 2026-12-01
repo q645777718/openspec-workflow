@@ -2,8 +2,8 @@
   "version": 1,
   "kind": "architecture-profile",
   "target": "/Users/amireux/Documents/project/openspec-workflow",
-  "generated_at": "2026-12-01T12:26:51Z",
-  "fingerprint": "69217f5aa12c18717e622f60dc1ebdafd4004528e4c4c763c9f1ac17091e0365",
+  "generated_at": "2026-12-01T12:27:09Z",
+  "fingerprint": "d32bdcf480f0799434387b156ab6b6fe671ddfde7739724747cdc72bc52a2567",
   "project_style": "ddd",
   "confidence": 1.0,
   "modules": [

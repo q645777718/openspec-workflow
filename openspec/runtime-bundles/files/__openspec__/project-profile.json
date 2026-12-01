@@ -2,9 +2,9 @@
   "version": 1,
   "kind": "project-profile",
   "target": "/Users/amireux/Documents/project/openspec-workflow",
-  "generated_at": "2026-12-01T12:26:51Z",
+  "generated_at": "2026-12-01T12:27:08Z",
   "git": {
-    "head": "b012af2c608de4adfb30f8aab0e814c8d1b63c10",
+    "head": "b9959fcafc2a63a699f5e9426199dab6afc9006a",
     "dirty_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "dirty_count": 0,
     "tracked": [
@@ -2489,7 +2489,7 @@
     ],
     "tracked_ok": true
   },
-  "fingerprint": "69217f5aa12c18717e622f60dc1ebdafd4004528e4c4c763c9f1ac17091e0365",
+  "fingerprint": "d32bdcf480f0799434387b156ab6b6fe671ddfde7739724747cdc72bc52a2567",
   "languages": {
     "JSON": 311,
     "Python": 149,
