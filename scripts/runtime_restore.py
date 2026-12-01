@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Snapshot and restore ignored runtime evidence for reproducible acceptance.
+
+The workflow keeps approvals/baselines in ``.decisions``/``.flow`` and project
+knowledge in ``.openspec``/``.codegraph``. Those paths are gitignored, so a clean
+worktree cannot reproduce ``verify.py all`` / ``flow_gate archived``. This tool
+stores a hash-manifested copy under a tracked path and restores it explicitly.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+BUNDLE = Path("openspec") / "runtime-bundles"
+MANIFEST = BUNDLE / "runtime-manifest.json"
+SKIP_NAMES = {"approval-profile.json", "req-hmac.key"}
+SKIP_PARTS = ("secret", "credential", "private-key")
+
+
+def _sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _ignored_runtime_files(root: Path):
+    roots = []
+    changes = root / "openspec" / "changes"
+    if changes.is_dir():
+        for change in changes.rglob("*"):
+            if not change.is_dir():
+                continue
+            for name in (".flow", ".decisions"):
+                p = change / name
+                if p.is_dir():
+                    roots.append(p)
+    openspec = root / ".openspec"
+    if openspec.is_dir():
+        roots.append(openspec)
+    lifecycle = root / ".codegraph" / "lifecycle.json"
+    if lifecycle.is_file():
+        roots.append(lifecycle)
+    for base in roots:
+        if base.is_file():
+            yield base
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(root)
+            if path.name in SKIP_NAMES or any(part in str(rel).lower() for part in SKIP_PARTS):
+                continue
+            yield path
+
+
+def snapshot(root: Path, *, force: bool = False) -> dict:
+    root = root.resolve()
+    out = root / BUNDLE
+    if out.exists():
+        if not force:
+            raise SystemExit(f"bundle exists: {out} (use --force)")
+        shutil.rmtree(out)
+    (out / "files").mkdir(parents=True)
+    rows = []
+    for path in _ignored_runtime_files(root):
+        rel = path.relative_to(root)
+        dest = out / "files" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dest)
+        rows.append({"path": str(rel), "sha256": _sha(path), "bytes": path.stat().st_size})
+    payload = {"version": 1, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "root": str(root), "files": rows}
+    (out / "runtime-manifest.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    return payload
+
+
+def restore(root: Path, *, force: bool = False) -> dict:
+    root = root.resolve()
+    manifest = root / MANIFEST
+    if not manifest.is_file():
+        raise SystemExit(f"missing runtime bundle manifest: {manifest}")
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    problems, restored = [], 0
+    for row in payload.get("files", []):
+        rel = Path(row["path"])
+        src = root / BUNDLE / "files" / rel
+        if not src.is_file():
+            problems.append(f"missing bundle file: {rel}")
+            continue
+        if _sha(src) != row["sha256"]:
+            problems.append(f"bundle hash mismatch: {rel}")
+            continue
+        dest = root / rel
+        if dest.exists() and not force:
+            problems.append(f"target exists (use --force): {rel}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+        restored += 1
+    if problems:
+        raise SystemExit("restore failed:\n- " + "\n- ".join(problems))
+    return {"version": payload.get("version"), "restored": restored}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", choices=["snapshot", "restore"])
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args(argv)
+    result = (snapshot if args.action == "snapshot" else restore)(Path(args.root), force=args.force)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

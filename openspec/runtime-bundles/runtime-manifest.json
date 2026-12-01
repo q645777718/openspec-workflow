@@ -1,0 +1,552 @@
+{
+  "created_at": "2026-12-01T12:25:28Z",
+  "files": [
+    {
+      "bytes": 4765,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/codegraph-lifecycle.json",
+      "sha256": "3157d6312741eebae708e351a44ca82632a3b2296fec9b0bbb75156db674a0b9"
+    },
+    {
+      "bytes": 1225,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/load-phase-0.json",
+      "sha256": "ada4b17acc12701455ad6e7a7f15e9a744d156e325e1894df68ab21beeb7b53e"
+    },
+    {
+      "bytes": 20818,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/project-context-phase-0.json",
+      "sha256": "c5d9c7767523861ab7493480f17de7b4b18cddbe7e803a570e7c6a9638af21e2"
+    },
+    {
+      "bytes": 18620,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/requirements.json",
+      "sha256": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec"
+    },
+    {
+      "bytes": 2175,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/route.json",
+      "sha256": "ae0e179d03594a526de927d7af5a1b8357281625debcf41686d62652af51eb10"
+    },
+    {
+      "bytes": 112477,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/rules-phase-0.md",
+      "sha256": "18a18bb01d7d3f3612bf6c7d468ba5561afed8cdf531d668308ebdbacc256647"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/broker.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3140,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions/dec-5100fae683a2727d.json",
+      "sha256": "b7a10416973e10af9bda9601d0acd5fc76acad39944c03761db622cbf872032a"
+    },
+    {
+      "bytes": 3024,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions/dec-f91c959ff03a47e6.json",
+      "sha256": "89fdb9f33bdae35f70aa7f57dbdb3178c5cdab1726386b43258a872f24800e3c"
+    },
+    {
+      "bytes": 2990,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl",
+      "sha256": "c88358129719e5882cf03d70fcfda0bb41cad99f133456e14cb14543f42435af"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3371,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/inbox/dec-5100fae683a2727d.request.json",
+      "sha256": "199a551f7886bde8713cfc1889c6451ce6de5a5e6de294e6e14b4107d0fa98f0"
+    },
+    {
+      "bytes": 3282,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/inbox/dec-f91c959ff03a47e6.request.json",
+      "sha256": "a3eb92dec6b62ec565e85a503194b3381e8ea34a374660bdb14655f2aef361a9"
+    },
+    {
+      "bytes": 16,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/requirements.json",
+      "sha256": "8995accab6476b9733a348a6f1c8e4871de12919ee04876817c0042884ecf8b4"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/requirements.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 270,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/store.json",
+      "sha256": "78081ad41d66f991b17b578f27e7b091893fd01789f2ff218a793575af04846f"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/store.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2720,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/codegraph-lifecycle.json",
+      "sha256": "b255e6baa835e2097cd5a2bf9aad0a90be1f8b9c150cd70f66475132ad163e01"
+    },
+    {
+      "bytes": 213,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/decision-gate.json",
+      "sha256": "1c8101cacee582931745be65753057c456df2580e511f9e30e83e573ed8d5540"
+    },
+    {
+      "bytes": 1241,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-0.json",
+      "sha256": "38793a5732c11d8629d969c1060049dca1dce68f96f17784d1f27789c0107115"
+    },
+    {
+      "bytes": 1392,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-1.json",
+      "sha256": "6d38dd0c493d7c449c8fc2d739079e8a71667546534121bb232570c9dbe8c2bb"
+    },
+    {
+      "bytes": 1156,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-2.json",
+      "sha256": "998f654f5734959181a90c185b06dc324945a741805a8d272c6bf7b7907ca486"
+    },
+    {
+      "bytes": 1288,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-3.json",
+      "sha256": "cd56010e347845401d76fc8801d49ed15580d5a1dc7fddafe11221f629597ebb"
+    },
+    {
+      "bytes": 1235,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-4.json",
+      "sha256": "791ecb060310c5f33568307d38254fdecf971a9a1050cc1db0c472d47b7c3b58"
+    },
+    {
+      "bytes": 1195,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-5.json",
+      "sha256": "a125fa8031d4013ff2925ab25d4959c048b3bc6fe01bad74d142ca8ecaa27dab"
+    },
+    {
+      "bytes": 19931,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-0.json",
+      "sha256": "f0f4c7be8010f4b6143ae2edfb7dbbf61d8c6cdd65623e2f9be2ca1ca5aa4e33"
+    },
+    {
+      "bytes": 20354,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-1.json",
+      "sha256": "0070400223649911a8a9ece4fc22f6eef3e6e40d2b0fbc388d2a1897395324a1"
+    },
+    {
+      "bytes": 20709,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-2.json",
+      "sha256": "36e2ba3565092ce9930afba6b3668c631e7a6d65f706d70ee21fbd74861f8a27"
+    },
+    {
+      "bytes": 20260,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-3.json",
+      "sha256": "e814048afcfad874a8b8990d5f94856e12ef42be1a5317f64047cf6fe67b9dc4"
+    },
+    {
+      "bytes": 20392,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-4.json",
+      "sha256": "9cf732c1978570737fc9cc892167f5a29a7798f43f52d97ede52cf4865fc51c0"
+    },
+    {
+      "bytes": 19725,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-5.json",
+      "sha256": "c752d672ea4f661f85cbf2b1555699c5c3d4940ece7bf19c47e77203fd2c3116"
+    },
+    {
+      "bytes": 44339,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/requirements.json",
+      "sha256": "db8f7d8a7bf8b0851c9daa0151ec9b52f4593e16d515825ecbf37e9fdb65903d"
+    },
+    {
+      "bytes": 2471,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/route.json",
+      "sha256": "ecb851863b8c7a26c542c508daa5b4369001bdc4850add64ac6786e50f574065"
+    },
+    {
+      "bytes": 111673,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-0.md",
+      "sha256": "3cb84574ed1584fad81ee651add6984057caf544e10ef423218c28337b609f55"
+    },
+    {
+      "bytes": 126045,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-1.md",
+      "sha256": "8b7940ac65087a7c7bf42ccfe2f596668f647041731d8f5042d87a6eb92a2558"
+    },
+    {
+      "bytes": 86845,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-2.md",
+      "sha256": "d2c56b4408538f7b824f51deace9339e3b505621e747b90c686ed5c8e93f65b1"
+    },
+    {
+      "bytes": 124392,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-3.md",
+      "sha256": "47a193e97fd1e65e6687a6a35bcf189100a829dafbf5716e3a1a8286827d430d"
+    },
+    {
+      "bytes": 89727,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-4.md",
+      "sha256": "c297fb51adeff1ca15d83cc60fc6cf837213418c139ca896596ef136711f1fe9"
+    },
+    {
+      "bytes": 73799,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-5.md",
+      "sha256": "6ac087b20522ef2d3003b186b1476010a0c580bce07a8dca790fc8c35c15959e"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/broker.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4315,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-112dcfd969ffc222.json",
+      "sha256": "2d9035913d2cc8b85b168244f1ca74f1e741493948a8cfd98894b6ff4225d0f8"
+    },
+    {
+      "bytes": 4026,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-1759baa6fe614e6a.json",
+      "sha256": "2215e889bdb1ae4eb85e0b7f933d616f49c4c9330405f74751889f71019b05ca"
+    },
+    {
+      "bytes": 3579,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-1b87814312eac831.json",
+      "sha256": "05f4e48e563ee40306cdfa968590fd792a58c1f7359cf8b50feb338a697ca670"
+    },
+    {
+      "bytes": 2784,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-20c6df75a22e417d.json",
+      "sha256": "1a64de5f2e5bf42fdd75e54485136837dcb08b4ad238c6edecbaa92bc90d54d9"
+    },
+    {
+      "bytes": 3212,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-23a75444089eff24.json",
+      "sha256": "9b10e4d175fa1e8baf83ce233626532d88cfa55265acec453bddeaa0d73dfd63"
+    },
+    {
+      "bytes": 3545,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-28e4f507c0059991.json",
+      "sha256": "e9eaa77f6e2914fa25443610b682a66b08b7d23876bc73f086907fbd1632ebd3"
+    },
+    {
+      "bytes": 3783,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-599aea180ecfdabf.json",
+      "sha256": "250db16a8d819c63f5b5a02b0746b6b7edfbe0c60eca0d0806b4f70096c6264d"
+    },
+    {
+      "bytes": 3321,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-6d939e40d15b8a8e.json",
+      "sha256": "eee66804987a9fcb59bd5221367d22d7e1466620679ca8c7dd49f48ac08c9b6e"
+    },
+    {
+      "bytes": 3964,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-79a3cd27d06be97f.json",
+      "sha256": "377833ec37b70fa7e0430fb8f96d7f5ff7c4d99377ef865b39ae2de6f068b278"
+    },
+    {
+      "bytes": 3254,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-84fa61e321d2f82a.json",
+      "sha256": "7dd9a344d76f81c0e4afac980c644d760f41f4b735ed05c0b4d82ee09a747574"
+    },
+    {
+      "bytes": 3534,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-8d4f243d52cf1388.json",
+      "sha256": "185c8b76d7c04bd675eecdf83e97fb53566a25b0a1c871cd9bf075b80ffddcaa"
+    },
+    {
+      "bytes": 2675,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-b2eefb5d3474d582.json",
+      "sha256": "3521f7ee382610f3dd4459b8b47ed40e06b392876a93d532c3744b69b0514999"
+    },
+    {
+      "bytes": 3372,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-d7c9d0d3d5485746.json",
+      "sha256": "2c3a4ba68653a5983133a10f2c792585cefb6a9f536a4c43a517b70551e63667"
+    },
+    {
+      "bytes": 3721,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-db835ecf39d16e9f.json",
+      "sha256": "85a1882eb4c22659c8f68bd19f13cd1ee991d79ed6382eee156fb9623d6f19dc"
+    },
+    {
+      "bytes": 3351,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-e112847280b8146e.json",
+      "sha256": "51c0f5b5e704d79f1ae450c0613026e442fc73cbcebea79e473b40df6bf8a224"
+    },
+    {
+      "bytes": 4087,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-e1b383e7202a4a79.json",
+      "sha256": "c888a0372c6869600a8176a9f8f11783677fda7ae45ef490ee2f468325bca4ab"
+    },
+    {
+      "bytes": 3201,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-f146b42dcea94d73.json",
+      "sha256": "f477d2fac40be55b876ca9e2e49f0111ffa01895cd98ddf90704ae468d2160c3"
+    },
+    {
+      "bytes": 32465,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions.jsonl",
+      "sha256": "84890f1f9cca24c66d12c9cfc946729d6c8bbe608345d86b28c412583a91b806"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions.jsonl.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3831,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-112dcfd969ffc222.request.json",
+      "sha256": "f083fee9a89b55ac937013c8d8059f46548c248d019c0e1705fbfaeaf05cbabc"
+    },
+    {
+      "bytes": 4204,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-1759baa6fe614e6a.request.json",
+      "sha256": "9d7083914028d9c4cbf732684801e8e1ed161482b4ed2cb9a25f99f4989339fb"
+    },
+    {
+      "bytes": 3832,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-1b87814312eac831.request.json",
+      "sha256": "db3d28722b54165580b1aa2242743e359ec6f037ae43be021763c0886c3be7f4"
+    },
+    {
+      "bytes": 3708,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-20c6df75a22e417d.request.json",
+      "sha256": "511fa2cc19021a572c86f9da970e8872c660d107385faf3227f8e1d70f993fc7"
+    },
+    {
+      "bytes": 3431,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-23a75444089eff24.request.json",
+      "sha256": "0e28ec5d59bee501afd898fcf9063243b95d24c429dd06dff471e4d3715b99b8"
+    },
+    {
+      "bytes": 3813,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-28e4f507c0059991.request.json",
+      "sha256": "822de49e095f428966cfd424abe337cbd4024cfbff12678013976cb2e296bc1b"
+    },
+    {
+      "bytes": 3507,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-599aea180ecfdabf.request.json",
+      "sha256": "ad5f333d56428b34da63e17d12b2140a5a134fd9297c183ded164238a2b49dae"
+    },
+    {
+      "bytes": 3567,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-6d939e40d15b8a8e.request.json",
+      "sha256": "6d2a203ffc160bc0a640a06e6dc64fc5ad19f432ce9b5441e807f88712838198"
+    },
+    {
+      "bytes": 3734,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-79a3cd27d06be97f.request.json",
+      "sha256": "130ce38fcc8ac9a50b9d29209bc301314fa0cc083bbc32bad5be2d3b3231848c"
+    },
+    {
+      "bytes": 3526,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-84fa61e321d2f82a.request.json",
+      "sha256": "dd9fc38824b51f6b6c6e3f31a91e21f17dd86dadc1f17d4ba1c1ebaf81001af8"
+    },
+    {
+      "bytes": 3721,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-8d4f243d52cf1388.request.json",
+      "sha256": "5afb5d246e75bce43f1b686219209400a8869dfe3b5cd74229bf3d030d91f0fb"
+    },
+    {
+      "bytes": 3727,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-b2eefb5d3474d582.request.json",
+      "sha256": "7ab094197578ba3b2f644952e4c38b1dea08750dd8861198a450f316eefe9f18"
+    },
+    {
+      "bytes": 3739,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-d7c9d0d3d5485746.request.json",
+      "sha256": "05f0fc6f40dba9fc18f5562e0baa36e1789d6ae444ca8f905ab641238294eca9"
+    },
+    {
+      "bytes": 3971,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-db835ecf39d16e9f.request.json",
+      "sha256": "c77d429ba89779393402453a5201044c96921e435cbb6eadd2062ebae92efcce"
+    },
+    {
+      "bytes": 3694,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-e112847280b8146e.request.json",
+      "sha256": "49d7932a19f47b73235741d70f3e71ef9c34652b34bc42a8f509c566986588ac"
+    },
+    {
+      "bytes": 3861,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-e1b383e7202a4a79.request.json",
+      "sha256": "985b1d5f51597a5449ecd6ce830fcab7cb4b2b6ea6c68eacb879ea8dbe492d4d"
+    },
+    {
+      "bytes": 3469,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-f146b42dcea94d73.request.json",
+      "sha256": "219f97399628e67d045b26bcd3e84f874dca00bca8df9c0a3ed899348040d317"
+    },
+    {
+      "bytes": 307,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/nonces/identity-nonces.json",
+      "sha256": "fa8b38abff2fec34222874fd18129e0177eff966c58ba29c1f0f598b8bea6d66"
+    },
+    {
+      "bytes": 81,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/requirements.json",
+      "sha256": "3593f8a3dc4c0db44b7c57f48970f7eb77898a6ea514a5f49bc870ef8b546a7f"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/requirements.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 326,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/store.json",
+      "sha256": "25477f36767173ca46c6c640b292d617346983febb86d92c82346005076a8f70"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/store.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 233,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/codegraph-lifecycle.json",
+      "sha256": "be916602cb19e188ba6ef69bc3c728e00543a7cfee2d4473af843742bb2c554c"
+    },
+    {
+      "bytes": 213,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/decision-gate.json",
+      "sha256": "eafa0da2c1508e62962da1403820a94271cd49aeba29a3cc079b8472327b0fe1"
+    },
+    {
+      "bytes": 1225,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/load-phase-0.json",
+      "sha256": "532c32f991f727b16681b02cc29368dad59f03fcae883949c244d750cd625eaa"
+    },
+    {
+      "bytes": 1140,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/load-phase-2.json",
+      "sha256": "3bb4a1de0e89cdbf7bd68c722c6fc835467786d9448eb3d4031d2c998e97bf14"
+    },
+    {
+      "bytes": 1272,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/load-phase-3.json",
+      "sha256": "b5dafeffcca485b72702fa37136b9698dfe02fcd20b72588bbb4b423b38f657d"
+    },
+    {
+      "bytes": 1219,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/load-phase-4.json",
+      "sha256": "c799bd2cba3bb857b389c7c51b66a9f01eb88bee3d53a04c4717b4679dccef6d"
+    },
+    {
+      "bytes": 1198,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/load-phase-5.json",
+      "sha256": "0417f842a36491317172dec72e26e0fe36418cf49383101e48584e451662e8b1"
+    },
+    {
+      "bytes": 20861,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/project-context-phase-2.json",
+      "sha256": "b7cc165623fe7743c81071b2ad4ec04d6b2f43addf3cd95452b7d3141970128e"
+    },
+    {
+      "bytes": 4274,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/requirements.json",
+      "sha256": "61b2c540d6aca0bf0b311b57cdb2603bcbba41afe3122dc54b61b6604ec5eb4b"
+    },
+    {
+      "bytes": 2734,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/route.json",
+      "sha256": "01c4e63442b2c3be0a52921819172073e7e86f694fb67da2385c864fea976352"
+    },
+    {
+      "bytes": 111673,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/rules-phase-0.md",
+      "sha256": "3cb84574ed1584fad81ee651add6984057caf544e10ef423218c28337b609f55"
+    },
+    {
+      "bytes": 86845,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/rules-phase-2.md",
+      "sha256": "d2c56b4408538f7b824f51deace9339e3b505621e747b90c686ed5c8e93f65b1"
+    },
+    {
+      "bytes": 124392,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/rules-phase-3.md",
+      "sha256": "47a193e97fd1e65e6687a6a35bcf189100a829dafbf5716e3a1a8286827d430d"
+    },
+    {
+      "bytes": 89727,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/rules-phase-4.md",
+      "sha256": "c297fb51adeff1ca15d83cc60fc6cf837213418c139ca896596ef136711f1fe9"
+    },
+    {
+      "bytes": 72995,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.flow/rules-phase-5.md",
+      "sha256": "06cbf15f686b1c4b6ab21c7fc808cada757a33de99245a0f6a2bd7894a87be88"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/broker.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2808,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/decisions/dec-4c3fd7ef343985d1.json",
+      "sha256": "f469902e67c8ab8aa0eebe7d5d444cbbbb31ce180a829a381660267526c8dc1e"
+    },
+    {
+      "bytes": 1495,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/decisions.jsonl",
+      "sha256": "4448c8a5d9de9a87880745c323268db4aeb730d7294554c50807675134bc366f"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/decisions.jsonl.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3232,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/inbox/dec-4c3fd7ef343985d1.request.json",
+      "sha256": "5f074a028fb9ddecb92b6a52e195f976e0a1b2bd88d30d7b600b3eeccf71a03a"
+    },
+    {
+      "bytes": 55,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/requirements.json",
+      "sha256": "c7d5e88aedce0438717245ad9dc2a97bc13849075f1c98f0890f8e5b1fe6666b"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/requirements.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 270,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/store.json",
+      "sha256": "f991c9266f81b1823c845e7ff7fbb3599f44607e60344b2c8ae5e220989f2f1c"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/store.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7086,
+      "path": ".openspec/architecture-profile.json",
+      "sha256": "e06133bfdc384a7f8f30bb365831b88df1b207054cc63d1c5e18d22df023ec21"
+    },
+    {
+      "bytes": 34618,
+      "path": ".openspec/code-assets.json",
+      "sha256": "dce50bc1b18270623692706a2c5a8ec68f715ce7969bfa1e5a4cf409a1d3a9d8"
+    },
+    {
+      "bytes": 204678,
+      "path": ".openspec/project-profile.json",
+      "sha256": "eba09e8ff836e3104cfc090a856c588c4508c67b1296d02f206e26d288dd4feb"
+    },
+    {
+      "bytes": 269,
+      "path": ".codegraph/lifecycle.json",
+      "sha256": "3a7524bfe89dcbb29a69bb31c293df62fc34e2c373bea8b0c9696fbf28e1f2b5"
+    }
+  ],
+  "root": "/Users/amireux/Documents/project/openspec-workflow",
+  "version": 1
+}
