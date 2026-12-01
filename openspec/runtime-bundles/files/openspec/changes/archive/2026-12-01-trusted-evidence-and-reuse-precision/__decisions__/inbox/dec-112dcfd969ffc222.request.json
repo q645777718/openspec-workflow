@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "f6facc28a7246392a491aa77b570707f",
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T11:10:32Z",
+  "decision_id": "dec-112dcfd969ffc222",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：A09 无记忆子代理审核授权\n推荐：approve（A09 需要独立审核；当前环境无法开新会话，只能无记忆子代理。）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-112dcfd969ffc222 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge f6facc28a7246392a491aa77b570707f",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T11:10:32Z",
+    "decision_id": "dec-112dcfd969ffc222",
+    "decision_level": "L3",
+    "decision_type": "independent_review_delegation",
+    "depends_on": [],
+    "evidence_refs": [
+      "evidence/a09-shared-inputs.json"
+    ],
+    "expert_role": "engineering-code-reviewer",
+    "expires_at": "2026-12-01T13:10:32Z",
+    "gate_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T11:10:32Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "允许无记忆子代理执行 A09",
+        "is_recommended": true,
+        "label": "批准",
+        "option_id": "approve",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "继续等待全新会话",
+        "is_recommended": false,
+        "label": "拒绝",
+        "option_id": "reject",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "4",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "f6facc28a7246392a491aa77b570707f",
+      "host": "zcode"
+    },
+    "question": "A09 审核者无法开新会话，是否授权由无记忆子代理执行？输入绑定共享文档哈希 e8aaf7…",
+    "recommendation_reason": "A09 需要独立审核；当前环境无法开新会话，只能无记忆子代理。",
+    "recommended_option": "approve",
+    "responses": [],
+    "risks": [
+      "子代理与主 Agent 同宿主/同 OS 用户"
+    ],
+    "run_id": "a09-independent-review-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "A09 无记忆子代理审核授权",
+    "tradeoffs": [
+      "审核独立性从全新会话降级为无记忆子代理"
+    ],
+    "updated_at": "2026-12-01T11:10:32Z",
+    "version": 1,
+    "why_human": "审核者无法自行开新会话；是否允许无记忆子代理代替独立会话，必须由用户显式批准。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-112dcfd969ffc222.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,105 @@
+{
+  "tier": "high",
+  "computed_tier": "high",
+  "reasons": [
+    "硬信号命中：authz, security, data-migration, irreversible, public-api-compat"
+  ],
+  "required_gates": [
+    "G0",
+    "G2",
+    "G3",
+    "G4"
+  ],
+  "archive_gate": "G5",
+  "required_artifacts": [
+    "risk-profile.md",
+    "clarify.md",
+    "assumptions.md",
+    "open-questions.md",
+    "architecture.md",
+    "design.md",
+    "execution-contract.md",
+    "specs/**/spec.md",
+    "acceptance-samples.md",
+    "equivalence-inventory.md",
+    "acceptance-attack-list.md",
+    "human-brief.md",
+    "constituent-depth.md",
+    "test-strategy.md",
+    "requirement-trace.md",
+    "selection-matrix.md",
+    "architecture-fitness.md",
+    "qc-report.md",
+    "review-report.md",
+    "workpad.md",
+    "evidence/test-results.md",
+    "evidence/coverage-matrix.md"
+  ],
+  "signals": {
+    "authz": {
+      "state": "hit",
+      "why": "无记忆子代理与身份验证"
+    },
+    "security": {
+      "state": "hit",
+      "why": "decision key 与 challenge"
+    },
+    "data-migration": {
+      "state": "hit",
+      "why": "旧 decision store 重签与挑战回填"
+    },
+    "irreversible": {
+      "state": "hit",
+      "why": "重签/归档证据"
+    },
+    "pii": {
+      "state": "miss",
+      "why": ""
+    },
+    "payment": {
+      "state": "miss",
+      "why": ""
+    },
+    "public-api-compat": {
+      "state": "hit",
+      "why": "新增 CLI 子命令"
+    },
+    "concurrency-distributed": {
+      "state": "miss",
+      "why": ""
+    },
+    "infra-runtime": {
+      "state": "miss",
+      "why": ""
+    },
+    "cross-module": {
+      "state": "hit",
+      "why": "decision/verify/模板/文档"
+    },
+    "user-facing": {
+      "state": "hit",
+      "why": "弹窗授权"
+    },
+    "observability": {
+      "state": "hit",
+      "why": "迁移/验证输出"
+    },
+    "test-infra": {
+      "state": "hit",
+      "why": "579 tests"
+    },
+    "docs-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "typo-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "isolated-util": {
+      "state": "miss",
+      "why": ""
+    }
+  },
+  "generated_at": "2026-12-01T12:26:10Z"
+}

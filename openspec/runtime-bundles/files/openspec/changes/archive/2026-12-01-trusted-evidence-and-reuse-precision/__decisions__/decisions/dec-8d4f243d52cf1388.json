@@ -1,0 +1,117 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T08:07:28Z",
+  "decision_id": "dec-8d4f243d52cf1388",
+  "decision_level": "L3",
+  "decision_type": "acceptance_criteria_change",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/acceptance-2026-12-01/popup-fix-round.md"
+  ],
+  "expert_role": "project-manager-senior",
+  "expires_at": "2026-12-01T08:37:28Z",
+  "gate_hash": "cff4ac2a797313e855837086532d28a553fc45dca13036a36e721519c0774630",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T08:07:29Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T08:07:29Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T08:08:20Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "42d2bb2e4f9fc3b22711da30f85b5c597135e4ea0266cb5a930a9fa55bdf7c0c",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "确认通过",
+      "option_id": "确认通过",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "要求继续修复",
+      "option_id": "要求继续修复",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "0",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "7dfc4f904f9a1021db69e0852b4f8496",
+    "host": "zcode"
+  },
+  "question": "是否确认 ZCode 适配器端到端验证通过：flow_gate 报 NEEDS_DECISION，present --format zcode 输出 AskUserQuestion 参数，真实弹窗响应写回 decision_ctl，flow_gate 由阻断转为 PASS？",
+  "recommendation_reason": "真实 pending + 真实弹窗 + 写回 + gate 转 PASS",
+  "recommended_option": "确认通过",
+  "record_sha256": "ca248d11161bb6683b77ff4d4c703aa3a8a37030518de5dd73ebd7b5b005e818",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T08:08:20Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:51d542b3",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "7dfc4f904f9a1021db69e0852b4f8496",
+      "comment": "用户通过 ZCode AskUserQuestion 选择确认通过",
+      "decision_id": "dec-8d4f243d52cf1388",
+      "identity_verified": false,
+      "nonce": "f2c0b63c19be97be",
+      "option_id": "确认通过",
+      "reason": "",
+      "responder": "human:acceptance-requester",
+      "response_id": "resp-cb4df549fe485053",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "只验证载荷未弹窗等于没验证"
+  ],
+  "run_id": "popup-e2e-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "6478a468855173b4ba10c5bc7bf433529b344888c131ef3c77131b2ed4c8d2e2"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "ZCode适配器端到端",
+  "tradeoffs": [
+    "确认则接受该适配器路径；否则继续修"
+  ],
+  "updated_at": "2026-12-01T08:08:20Z",
+  "version": 1,
+  "why_human": "验收标准变更会改变全部下游门禁的判定基准。"
+}

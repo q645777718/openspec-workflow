@@ -1,0 +1,117 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T09:32:27Z",
+  "decision_id": "dec-84fa61e321d2f82a",
+  "decision_level": "L3",
+  "decision_type": "release_irreversible",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/acceptance-2026-12-01/final-acceptance-matrix.md"
+  ],
+  "expert_role": "engineering-technical-writer",
+  "expires_at": "2026-12-01T10:02:27Z",
+  "gate_hash": "b6e4dd8a0052",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T09:32:27Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T09:32:27Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T09:32:54Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "b6e4dd8a0052",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "批准并绑定",
+      "option_id": "批准并绑定",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "拒绝",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "5",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "a3c62acaf90dd3a92a431164d2e87fef",
+    "host": "zcode"
+  },
+  "question": "是否批准 FH10 证据修正后的重归档，并将本次 release 绑定到新的 G5 baseline-hash b6e4dd8a0052？",
+  "recommendation_reason": "G3/G5 因 FH10 证据修正变化；需重新绑定",
+  "recommended_option": "批准并绑定",
+  "record_sha256": "0adfe3219ddf7ebbe4abb361e9374861962a866c0ac8faa9949aa5928470686f",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T09:32:54Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:51d542b3",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "a3c62acaf90dd3a92a431164d2e87fef",
+      "comment": "",
+      "decision_id": "dec-84fa61e321d2f82a",
+      "identity_verified": false,
+      "nonce": "70bead1d0381a1fe",
+      "option_id": "批准并绑定",
+      "reason": "",
+      "responder": "human:acceptance-requester",
+      "response_id": "resp-6bdc0ef18ca8a6d7",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "未绑定则 archived FAIL"
+  ],
+  "run_id": "fh10-regate-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "b296554f193e38b5b47190ec16f689c55bce4a0c73f9b1693468d5c211a76e65"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "FH10证据修正后重归档",
+  "tradeoffs": [
+    "批准后归档门禁可复算"
+  ],
+  "updated_at": "2026-12-01T09:32:54Z",
+  "version": 1,
+  "why_human": "发布与不可逆操作无法由专家单方面决定。"
+}

@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "0b37fad4319462ae5e89559e03cc3f6a",
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T08:17:45Z",
+  "decision_id": "dec-db835ecf39d16e9f",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：需求基线批准\n推荐：批准基线（9 轮真实用户访谈已完成；仅缺非核心 A–I 官方清单）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-db835ecf39d16e9f --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 0b37fad4319462ae5e89559e03cc3f6a",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T08:17:45Z",
+    "decision_id": "dec-db835ecf39d16e9f",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [
+      ".flow/requirements.json"
+    ],
+    "expert_role": "product-manager",
+    "expires_at": "2026-12-01T08:47:45Z",
+    "gate_hash": "dc9e829b4dfd4776c07262595df20d2b76fdca7367f92cb1398a4fbd5efbc8ec",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T08:17:45Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "0592082533ca54d1a3ed5f65388f73ed842c0594430cd6f52b595de22c2859ae",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "批准基线",
+        "option_id": "批准基线",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "需修正",
+        "option_id": "需修正",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "0",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "0b37fad4319462ae5e89559e03cc3f6a",
+      "host": "zcode"
+    },
+    "question": "是否批准 FH09 需求基线：目标=已有能力在 /sdd 生效；能力=决策门禁/需求硬化/CodeGraph/复用校验；非目标=不重写底座/不新增宿主框架/不引入蜂群/不替换 CodeGraph；风险=NE冒充PASS、派生/自述证据、门禁绕过、真实对象缺失仍推进；联动=决策↔需求基线、CodeGraph↔复用、宿主↔证据；验收=代码全绿、证据缺失维持NE；NE处置=弹窗说明原因由用户审核？",
+    "recommendation_reason": "9 轮真实用户访谈已完成；仅缺非核心 A–I 官方清单",
+    "recommended_option": "批准基线",
+    "responses": [],
+    "risks": [
+      "若基线范围有误，后续门禁基准全部偏移"
+    ],
+    "run_id": "fh09-baseline-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "需求基线批准",
+    "tradeoffs": [
+      "批准后 G0/requirement-ledger 可继续；NE 项仍不转 PASS"
+    ],
+    "updated_at": "2026-12-01T08:17:45Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision/.decisions/inbox/dec-db835ecf39d16e9f.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

@@ -202,6 +202,8 @@ def fingerprint(target: Path | str, root: Path | str) -> dict:
             if truncated:
                 break
     for rel in sorted(names)[:MAX_FILES]:
+        if rel.startswith("openspec/runtime-bundles/"):
+            continue
         path = target / rel
         try:
             st = path.stat()

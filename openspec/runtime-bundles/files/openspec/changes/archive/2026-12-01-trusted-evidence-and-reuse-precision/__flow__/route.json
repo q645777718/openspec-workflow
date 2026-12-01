@@ -1,0 +1,105 @@
+{
+  "tier": "high",
+  "computed_tier": "high",
+  "reasons": [
+    "硬信号命中：authz, security, data-migration, public-api-compat"
+  ],
+  "required_gates": [
+    "G0",
+    "G2",
+    "G3",
+    "G4"
+  ],
+  "archive_gate": "G5",
+  "required_artifacts": [
+    "risk-profile.md",
+    "clarify.md",
+    "assumptions.md",
+    "open-questions.md",
+    "architecture.md",
+    "design.md",
+    "execution-contract.md",
+    "specs/**/spec.md",
+    "acceptance-samples.md",
+    "equivalence-inventory.md",
+    "acceptance-attack-list.md",
+    "human-brief.md",
+    "constituent-depth.md",
+    "test-strategy.md",
+    "requirement-trace.md",
+    "selection-matrix.md",
+    "architecture-fitness.md",
+    "qc-report.md",
+    "review-report.md",
+    "workpad.md",
+    "evidence/test-results.md",
+    "evidence/coverage-matrix.md"
+  ],
+  "signals": {
+    "authz": {
+      "state": "hit",
+      "why": "legacy 例外曾由 change 自声明；现由签名登记按 change/工作区/能力子集授权"
+    },
+    "security": {
+      "state": "hit",
+      "why": "查询记录 HMAC 签名；分析 JSON 可由调用方编辑"
+    },
+    "data-migration": {
+      "state": "hit",
+      "why": "新增证据存储与登记文件；旧分析无记录时行为改变"
+    },
+    "irreversible": {
+      "state": "miss",
+      "why": ""
+    },
+    "pii": {
+      "state": "miss",
+      "why": ""
+    },
+    "payment": {
+      "state": "miss",
+      "why": ""
+    },
+    "public-api-compat": {
+      "state": "hit",
+      "why": "`verify_applied` 拒绝原因与 `verify.py reuse-first` 结论收紧；能力解析语义收紧"
+    },
+    "concurrency-distributed": {
+      "state": "miss",
+      "why": ""
+    },
+    "infra-runtime": {
+      "state": "miss",
+      "why": ""
+    },
+    "cross-module": {
+      "state": "hit",
+      "why": "code_assets → workflow_ctl/flow_gate/verify；capabilities → flow_gate/decision gate"
+    },
+    "user-facing": {
+      "state": "miss",
+      "why": ""
+    },
+    "observability": {
+      "state": "hit",
+      "why": "拒绝原因含具体字段；登记可用 `legacy_ctl verify` 核对"
+    },
+    "test-infra": {
+      "state": "hit",
+      "why": "56 项新测试 + 定向/全量回归"
+    },
+    "docs-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "typo-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "isolated-util": {
+      "state": "miss",
+      "why": ""
+    }
+  },
+  "generated_at": "2026-12-01T10:43:48Z"
+}

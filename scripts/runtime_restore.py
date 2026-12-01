@@ -23,6 +23,13 @@ SKIP_NAMES = {"approval-profile.json", "req-hmac.key"}
 SKIP_PARTS = ("secret", "credential", "private-key")
 
 
+def _bundle_rel(rel: Path) -> Path:
+    """Encode ignored runtime directory names so the bundle can be committed."""
+    mapping = {".flow": "__flow__", ".decisions": "__decisions__",
+               ".openspec": "__openspec__"}
+    return Path(*[mapping.get(part, part) for part in rel.parts])
+
+
 def _sha(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -72,7 +79,7 @@ def snapshot(root: Path, *, force: bool = False) -> dict:
     rows = []
     for path in _ignored_runtime_files(root):
         rel = path.relative_to(root)
-        dest = out / "files" / rel
+        dest = out / "files" / _bundle_rel(rel)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, dest)
         rows.append({"path": str(rel), "sha256": _sha(path), "bytes": path.stat().st_size})
@@ -93,7 +100,7 @@ def restore(root: Path, *, force: bool = False) -> dict:
     problems, restored = [], 0
     for row in payload.get("files", []):
         rel = Path(row["path"])
-        src = root / BUNDLE / "files" / rel
+        src = root / BUNDLE / "files" / _bundle_rel(rel)
         if not src.is_file():
             problems.append(f"missing bundle file: {rel}")
             continue

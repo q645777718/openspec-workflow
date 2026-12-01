@@ -1,0 +1,97 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "5b966536ab0250d8969cb2021c8b9734",
+  "change_id": "workflow-final-hardening-and-acceptance",
+  "created_at": "2026-11-30T11:31:30Z",
+  "decision_id": "dec-4c3fd7ef343985d1",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：需求范围确认\n推荐：全量 17 项（用户已确认全量执行）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-4c3fd7ef343985d1 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 5b966536ab0250d8969cb2021c8b9734",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "workflow-final-hardening-and-acceptance",
+    "created_at": "2026-11-30T11:31:30Z",
+    "decision_id": "dec-4c3fd7ef343985d1",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [],
+    "expert_role": "product-manager",
+    "expires_at": "2026-11-30T13:31:30Z",
+    "gate_hash": "f71ba256f3997fcf",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-11-30T11:31:30Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "f71ba256f3997fcf",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "全量 17 项",
+        "option_id": "全量 17 项",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "仅 P0+P1",
+        "option_id": "仅 P0+P1",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "0",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "5b966536ab0250d8969cb2021c8b9734",
+      "host": "zcode"
+    },
+    "question": "确认需求基线（REQ-1..REQ-3，hash f71ba256f3997fcf）并批准进入设计",
+    "recommendation_reason": "用户已确认全量执行",
+    "recommended_option": "全量 17 项",
+    "responses": [],
+    "risks": [],
+    "run_id": "run-fh-acceptance",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "需求范围确认",
+    "tradeoffs": [],
+    "updated_at": "2026-11-30T11:31:30Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/workflow-final-hardening-and-acceptance/.decisions/inbox/dec-4c3fd7ef343985d1.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

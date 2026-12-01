@@ -41,7 +41,7 @@ class RuntimeRestoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = self._repo(tmp)
             RR.snapshot(root, force=True)
-            (root / RR.BUNDLE / "files" / "openspec/changes/demo/.flow/requirements.json").write_text("tampered")
+            (root / RR.BUNDLE / "files" / RR._bundle_rel(Path("openspec/changes/demo/.flow/requirements.json"))).write_text("tampered")
             (root / "openspec/changes/demo/.flow/requirements.json").unlink()
             with self.assertRaises(SystemExit):
                 RR.restore(root)

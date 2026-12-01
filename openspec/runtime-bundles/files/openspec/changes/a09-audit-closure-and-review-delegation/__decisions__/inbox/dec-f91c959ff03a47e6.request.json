@@ -1,0 +1,97 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "8716493fce37234e73fddc2e0612b8a6",
+  "change_id": "a09-audit-closure-and-review-delegation",
+  "created_at": "2026-12-01T11:21:48Z",
+  "decision_id": "dec-f91c959ff03a47e6",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：A09 需求基线确认\n推荐：approve（需求条目、独立评审与对抗 finding 已闭环。）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-f91c959ff03a47e6 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 8716493fce37234e73fddc2e0612b8a6",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "a09-audit-closure-and-review-delegation",
+    "created_at": "2026-12-01T11:21:48Z",
+    "decision_id": "dec-f91c959ff03a47e6",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [],
+    "expert_role": "product-manager",
+    "expires_at": "2026-12-01T13:21:48Z",
+    "gate_hash": "91c1656e75954197",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T11:21:48Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "91c1656e75954197",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "绑定基线并继续",
+        "is_recommended": true,
+        "label": "确认",
+        "option_id": "approve",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "退回",
+        "is_recommended": false,
+        "label": "拒绝",
+        "option_id": "reject",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "1",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "8716493fce37234e73fddc2e0612b8a6",
+      "host": "zcode"
+    },
+    "question": "是否确认 A09 需求基线 91c1656e75954197？",
+    "recommendation_reason": "需求条目、独立评审与对抗 finding 已闭环。",
+    "recommended_option": "approve",
+    "responses": [],
+    "risks": [],
+    "run_id": "a09-requirement-baseline-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "A09 需求基线确认",
+    "tradeoffs": [],
+    "updated_at": "2026-12-01T11:21:48Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/a09-audit-closure-and-review-delegation/.decisions/inbox/dec-f91c959ff03a47e6.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "5",
+  "loaded": [
+    "core",
+    "phase-5"
+  ],
+  "core_invariants": [
+    "AGENTS.md::四条铁律",
+    "AGENTS.md::门禁分级（fatal / advisory）：判定规则与适用范围",
+    "AGENTS.md::证据形态（可复跑优先）",
+    "AGENTS.md::工具取证卫生（硬约束）",
+    "AGENTS.md::判据可达性",
+    "AGENTS.md::阶段上下文清单",
+    "AGENTS.md::阶段执行细节（不在本文件）",
+    "WORKFLOW.md::阶段进入协议（唯一派发入口）",
+    "WORKFLOW.md::工具取证卫生（Shell / 脚本触发前）",
+    "WORKFLOW.md::门禁质量（preflight 校验、门禁清单与超时预算）",
+    "docs/glossary.md::状态机语义",
+    "docs/glossary.md::门禁质量",
+    "docs/glossary.md::工具取证卫生"
+  ],
+  "phase_anchors": [
+    "AGENTS.md::运行时副本是派生副本（防再漂移）",
+    "WORKFLOW.md::Phase 5: 归档 & 同步 (Archive & Sync)"
+  ],
+  "tokens": 20828,
+  "method": "approx:cjk+ascii/4",
+  "rules_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/rules-phase-5.md",
+  "generated_at": "2026-12-01T12:11:37Z"
+}

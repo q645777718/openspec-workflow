@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "32b104c992e7e50ab39c2547fb0b4ee2",
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T09:11:04Z",
+  "decision_id": "dec-f146b42dcea94d73",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：G5归档审批\n推荐：批准并绑定（flow_gate archived 将校验 release 决策与 G5 hash 绑定）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-f146b42dcea94d73 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 32b104c992e7e50ab39c2547fb0b4ee2",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T09:11:04Z",
+    "decision_id": "dec-f146b42dcea94d73",
+    "decision_level": "L3",
+    "decision_type": "release_irreversible",
+    "depends_on": [],
+    "evidence_refs": [
+      "archive-report.md"
+    ],
+    "expert_role": "engineering-technical-writer",
+    "expires_at": "2026-12-01T09:41:04Z",
+    "gate_hash": "90bec28589a1",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T09:11:04Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "90bec28589a1",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "批准并绑定",
+        "option_id": "批准并绑定",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝",
+        "option_id": "拒绝",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "5",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "32b104c992e7e50ab39c2547fb0b4ee2",
+      "host": "zcode"
+    },
+    "question": "是否批准 G5 归档，并将该批准绑定到 G5 baseline-hash 90bec28589a1？",
+    "recommendation_reason": "flow_gate archived 将校验 release 决策与 G5 hash 绑定",
+    "recommended_option": "批准并绑定",
+    "responses": [],
+    "risks": [
+      "未绑定 G5 的批准不能放行"
+    ],
+    "run_id": "g5-binding-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "G5归档审批",
+    "tradeoffs": [
+      "批准后 archived 可过；拒绝则归档无效"
+    ],
+    "updated_at": "2026-12-01T09:11:04Z",
+    "version": 1,
+    "why_human": "发布与不可逆操作无法由专家单方面决定。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-f146b42dcea94d73.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

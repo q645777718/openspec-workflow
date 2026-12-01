@@ -1,0 +1,92 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T10:09:10Z",
+  "decision_id": "dec-b2eefb5d3474d582",
+  "decision_level": "L3",
+  "decision_type": "release_irreversible",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/acceptance-2026-12-01/fh10-all-phases-2026-12-01.txt"
+  ],
+  "expert_role": "engineering-technical-writer",
+  "expires_at": "2026-12-01T12:09:10Z",
+  "gate_hash": "ee4464cbe633",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T10:09:10Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T10:09:10Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "controller",
+      "at": "2026-12-01T10:10:05Z",
+      "from": "PRESENTED",
+      "reason": "重建为 input_hash+gate_hash 双绑定",
+      "to": "CANCELLED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "接受当前证据并完成归档",
+      "is_recommended": true,
+      "label": "批准并绑定",
+      "option_id": "approve",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "不归档，继续修正",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "reject",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "5",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "e21bfb460d6945193988549c43b20074",
+    "host": "zcode"
+  },
+  "question": "是否批准 FH10 全阶段修复后的归档？批准将绑定 G5 ee4464cbe633。",
+  "recommendation_reason": "Phase 0/1/2/3/4/5 均产出 project-context-phase-N.json，CodeGraph 1.6.4/pin=true/20 hits；全量 576 tests 通过。",
+  "recommended_option": "approve",
+  "record_sha256": "b3bbdf8f70086fd0a987062134008bd9dd8e5b28e04b4edc834de7c0ea200d9a",
+  "responses": [],
+  "risks": [
+    "若后续再改 evidence/**，G5 哈希会再次失效"
+  ],
+  "run_id": "fh10-final-regate-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "d889ab42f460220b7fb7cb4ab7961f99ec8e30031f0a64531826677e01bf1c5b"
+  },
+  "status": "CANCELLED",
+  "task_id": "",
+  "title": "FH10 全阶段修复后重归档",
+  "tradeoffs": [
+    "批准即把当前归档目录内容作为 G5 被审产物集"
+  ],
+  "updated_at": "2026-12-01T10:10:05Z",
+  "version": 1,
+  "why_human": "发布与不可逆操作无法由专家单方面决定。"
+}

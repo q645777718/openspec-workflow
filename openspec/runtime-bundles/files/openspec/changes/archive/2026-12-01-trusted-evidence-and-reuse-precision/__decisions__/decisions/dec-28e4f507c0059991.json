@@ -1,0 +1,117 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T09:04:35Z",
+  "decision_id": "dec-28e4f507c0059991",
+  "decision_level": "L3",
+  "decision_type": "release_irreversible",
+  "depends_on": [],
+  "evidence_refs": [
+    "archive-report.md; workpad.md"
+  ],
+  "expert_role": "engineering-technical-writer",
+  "expires_at": "2026-12-01T09:34:35Z",
+  "gate_hash": "26e23935cade09744ea63d2634db00da877d33341cc670ff5683000355e0e5aa",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T09:04:35Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T09:04:35Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T09:05:04Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "4ea88b4122feb2cef0115d390bb7768ea9dda2429a86c5832884d448faf81aaa",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "批准归档",
+      "option_id": "批准归档",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "拒绝并回滚",
+      "option_id": "拒绝并回滚",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "5",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "fee081b2a210107ca8eba41597d15596",
+    "host": "zcode"
+  },
+  "question": "是否批准将 trusted-evidence-and-reuse-precision 归档为 2026-12-01-trusted-evidence-and-reuse-precision：G0–G5 全 PASS、verify.py all=42 PASS/0 FAIL/3 SKIP、555 tests/0 failures；FH11 多宿主/FH12 断电与跨机/A01–A12 部分行按用户选择维持 NE？",
+  "recommendation_reason": "门禁与测试均通过；NE 项已由用户选择保留",
+  "recommended_option": "批准归档",
+  "record_sha256": "273b516ec0c657f12153deef0f29049d48a2e0c67e728ba8a110885fb7fe9d2f",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T09:05:04Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:51d542b3",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "fee081b2a210107ca8eba41597d15596",
+      "comment": "",
+      "decision_id": "dec-28e4f507c0059991",
+      "identity_verified": false,
+      "nonce": "f4543a318d52aa79",
+      "option_id": "批准归档",
+      "reason": "",
+      "responder": "human:acceptance-requester",
+      "response_id": "resp-2f5695db6e6ddd95",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "把未获人类批准的归档当成通过"
+  ],
+  "run_id": "archive-approval-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "d36446a4c2df47059049e1b9590fa8dbbdaee448a15aa7429e6dfed1392f1685"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "最终归档批准",
+  "tradeoffs": [
+    "批准后 change 移入 archive；拒绝则回滚到活动目录"
+  ],
+  "updated_at": "2026-12-01T09:05:04Z",
+  "version": 1,
+  "why_human": "发布与不可逆操作无法由专家单方面决定。"
+}

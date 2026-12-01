@@ -1,0 +1,130 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T11:12:24Z",
+  "decision_id": "dec-e1b383e7202a4a79",
+  "decision_level": "L3",
+  "decision_type": "independent_review_delegation",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/a09-shared-inputs.json"
+  ],
+  "expert_role": "engineering-code-reviewer",
+  "expires_at": "2026-12-01T13:12:24Z",
+  "gate_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:12:24Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:12:24Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T11:13:55Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "允许无记忆子代理执行 A09",
+      "is_recommended": true,
+      "label": "批准",
+      "option_id": "approve",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "继续等待全新会话",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "reject",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "4",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "ba12ddc733132e176cc2d1b8cc44225b",
+    "host": "zcode"
+  },
+  "question": "A09 审核者无法开新会话，是否授权由无记忆子代理执行？共享文档哈希 e8aaf7…",
+  "recommendation_reason": "A09 需要独立审核；当前环境无法开新会话，只能无记忆子代理。",
+  "recommended_option": "approve",
+  "record_sha256": "2fd98ebd399fea437456457390418ab98b0507bfa64963bb966fdf5a2c0b2013",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T11:13:55Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:b2eefb5d",
+        "identity": {
+          "decision": "accept",
+          "expires_at": "2026-12-01T12:13:07.519661Z",
+          "gate": "decision",
+          "issued_at": "2026-12-01T11:13:07.519661Z",
+          "nonce_sha256": "6e21d7e31cb38d01c3523cd13eea1a7e36344a74d3717e191d9a05ac5da89ea9",
+          "request_sha256": "dec-e1b383e7202a4a79|ba12ddc733132e176cc2d1b8cc44225b|accept|human-xyz",
+          "reviewer": "os-amireux",
+          "reviewer_id": "os-amireux",
+          "source": "os-user",
+          "verified": true,
+          "verified_by": "command:os-user"
+        },
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "ba12ddc733132e176cc2d1b8cc44225b",
+      "comment": "",
+      "decision_id": "dec-e1b383e7202a4a79",
+      "identity_verified": true,
+      "nonce": "762023f1cd48c3ec",
+      "option_id": "approve",
+      "reason": "",
+      "responder": "human-xyz",
+      "response_id": "resp-6e098efb9da398dc",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "子代理与主 Agent 同宿主/同 OS 用户"
+  ],
+  "run_id": "a09-independent-review-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "6edcb990ac3bf770c1518716448a0203a47056e42efe83de1a7b0979c0f22f77"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "A09 无记忆子代理审核授权（OS 用户验证）",
+  "tradeoffs": [
+    "审核独立性从全新会话降级为无记忆子代理"
+  ],
+  "updated_at": "2026-12-01T11:13:55Z",
+  "version": 1,
+  "why_human": "审核者无法自行开新会话；是否允许无记忆子代理代替独立会话，必须由用户显式批准。"
+}

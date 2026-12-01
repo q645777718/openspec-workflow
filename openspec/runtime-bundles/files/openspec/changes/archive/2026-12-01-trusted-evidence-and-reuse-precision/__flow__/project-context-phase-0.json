@@ -1,0 +1,575 @@
+{
+  "phase": "0",
+  "owner": "product-manager",
+  "status": "OK",
+  "layers": [
+    "acceptance",
+    "contract",
+    "design",
+    "evidence",
+    "project_profile",
+    "role",
+    "rules",
+    "specs",
+    "task_contract"
+  ],
+  "provenance": {
+    "strategy": "ARTIFACT_ONLY",
+    "role": "product-manager",
+    "phase": "0",
+    "sources": [
+      {
+        "name": "rules",
+        "sha256": "3cb84574ed1584fad81ee651add6984057caf544e10ef423218c28337b609f55",
+        "bytes": 111673,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "role",
+        "sha256": "f2a54e827a74b94d393e20c219b6fdc6716d363619b15d4049c8312f328d8fab",
+        "bytes": 27084,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "task_contract",
+        "sha256": "eefa0e56f823839e8569bc82ff34dc9473960468dda8a1ef821d06886246f0ba",
+        "bytes": 95,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "design",
+        "sha256": "d1ec216874c85717830526cbd891bbf6f748928e278d519e8a85610e84c8c1c8",
+        "bytes": 11708,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "acceptance",
+        "sha256": "7b1b41ad6078989d3a90987d42e376e846206c73eee091b17b17325678ebf259",
+        "bytes": 8913,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "contract",
+        "sha256": "ef7e84b7ecb0cfe5f77e550c71edbea5ffb8bae9fc237749da303f67989027da",
+        "bytes": 2340,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "specs",
+        "sha256": "8083254ec6f859a670cd68e35d3d578fbf3055ded153cb29b2dc9b6bd6921a63",
+        "bytes": 5520,
+        "version": "trusted-evidence-and-reuse-precision/spec.md",
+        "required": false
+      },
+      {
+        "name": "evidence",
+        "sha256": "d92577dfba20becedb112451fabb7a30b8a781349fef3180a0948ecf231c4f20",
+        "bytes": 82687,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "project_profile",
+        "sha256": "dd1e7808de7232fbdf728fff6e75a93337daa92fd871de16d59dfd76e4d0d499",
+        "bytes": 60020,
+        "version": "",
+        "required": false
+      }
+    ],
+    "artifact_versions": [],
+    "content_hashes": {
+      "rules": "3cb84574ed1584fad81ee651add6984057caf544e10ef423218c28337b609f55",
+      "role": "f2a54e827a74b94d393e20c219b6fdc6716d363619b15d4049c8312f328d8fab",
+      "task_contract": "eefa0e56f823839e8569bc82ff34dc9473960468dda8a1ef821d06886246f0ba",
+      "design": "d1ec216874c85717830526cbd891bbf6f748928e278d519e8a85610e84c8c1c8",
+      "acceptance": "7b1b41ad6078989d3a90987d42e376e846206c73eee091b17b17325678ebf259",
+      "contract": "ef7e84b7ecb0cfe5f77e550c71edbea5ffb8bae9fc237749da303f67989027da",
+      "specs": "8083254ec6f859a670cd68e35d3d578fbf3055ded153cb29b2dc9b6bd6921a63",
+      "evidence": "d92577dfba20becedb112451fabb7a30b8a781349fef3180a0948ecf231c4f20",
+      "project_profile": "dd1e7808de7232fbdf728fff6e75a93337daa92fd871de16d59dfd76e4d0d499"
+    },
+    "parent_task": null,
+    "child_task": "P0-context",
+    "session_id": null,
+    "token_estimate": 77615,
+    "token_budget": 80000,
+    "checks": {
+      "handoff_complete": true,
+      "contamination": "clean",
+      "permissions": "allowed",
+      "required_preserved": true,
+      "truncated": true,
+      "dropped": [
+        "codegraph",
+        "requirement_baseline",
+        "code_assets"
+      ]
+    }
+  },
+  "bytes": 310460,
+  "codegraph": {
+    "status": "OK",
+    "version": "1.6.4",
+    "pinned": "1.6.4",
+    "version_matches_pin": true,
+    "command": "codegraph query 'project background, existing capabilities and constraints' --json -p /Users/amireux/Documents/project/openspec-workflow",
+    "hits": [
+      {
+        "node": {
+          "id": "file:scripts/wf/capabilities.py",
+          "kind": "file",
+          "name": "capabilities.py",
+          "qualifiedName": "scripts/wf/capabilities.py",
+          "filePath": "scripts/wf/capabilities.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 384,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "Effective capability policy.\n\nPrecedence: frozen constraints > mandatory workflow capabilities > project\npolicy > change applicability > task config. A missing (or quoted/false)\ncapability field on a current-profile change never disables a mandatory\ncapability.\n\nHistorical compatibility is *not* self-declared. A change that declares\n``capability_profile: legacy`` still gets every mandatory capability unless a\nrepo-level, HMAC-signed registry entry names that exact change, workspace and\ncapability subset. The registry is controller-owned\n(``openspec/legacy-registry.json`` + ``.flow/legacy/registry.key``); editing a\nchange's own ``.openspec.yaml`` can request compatibility but cannot grant it.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796077989784
+        },
+        "score": 26.673759895632923
+      },
+      {
+        "node": {
+          "id": "file:scripts/wf/project_discovery.py",
+          "kind": "file",
+          "name": "project_discovery.py",
+          "qualifiedName": "scripts/wf/project_discovery.py",
+          "filePath": "scripts/wf/project_discovery.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 224,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "Project discovery: build a project profile from real files, not dir names.\n\nThe profile is evidence-first: every claim carries a path, a marker count and a\ncontent hash where applicable. Unsupported languages are listed explicitly; the\nengine never invents coverage.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414497
+        },
+        "score": 21.707763491144977
+      },
+      {
+        "node": {
+          "id": "function:4eb7c6ef34d0a1fb0760bb4831093e17",
+          "kind": "function",
+          "name": "project_commands",
+          "qualifiedName": "project_commands",
+          "filePath": "scripts/ci_check.py",
+          "language": "python",
+          "startLine": 115,
+          "endLine": 120,
+          "startColumn": 0,
+          "endColumn": 39,
+          "signature": "(project)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414424
+        },
+        "score": 19.68014566904735
+      },
+      {
+        "node": {
+          "id": "function:98ecaef87b1596db124337f156ef9978",
+          "kind": "function",
+          "name": "set_project_context",
+          "qualifiedName": "set_project_context",
+          "filePath": "scripts/wf/requirements.py",
+          "language": "python",
+          "startLine": 510,
+          "endLine": 514,
+          "startColumn": 0,
+          "endColumn": 18,
+          "signature": "(data: dict, payload: dict) -> dict",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414498
+        },
+        "score": 19.516061747175616
+      },
+      {
+        "node": {
+          "id": "function:00ab044936c59bcff59086a3e0b02738",
+          "kind": "function",
+          "name": "_refresh_project_knowledge",
+          "qualifiedName": "_refresh_project_knowledge",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 1042,
+          "endLine": 1053,
+          "startColumn": 0,
+          "endColumn": 52,
+          "docstring": "Phase 5: refresh project/architecture/asset knowledge after archive.",
+          "signature": "(target)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702925
+        },
+        "score": 19.419993219055733
+      },
+      {
+        "node": {
+          "id": "function:31f23520569f3ce19c4f3eca61a0fcb0",
+          "kind": "function",
+          "name": "_project_cognition_note",
+          "qualifiedName": "_project_cognition_note",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 658,
+          "endLine": 688,
+          "startColumn": 0,
+          "endColumn": 24,
+          "docstring": "Surface project-profile freshness at the real entry (read-only).",
+          "signature": "(change_dir, res)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702925
+        },
+        "score": 19.35401998259001
+      },
+      {
+        "node": {
+          "id": "function:dcc82afe8bfd9cc7c055512bb84707c6",
+          "kind": "function",
+          "name": "check_project_discovery",
+          "qualifiedName": "check_project_discovery",
+          "filePath": "scripts/verify.py",
+          "language": "python",
+          "startLine": 5743,
+          "endLine": 5771,
+          "startColumn": 0,
+          "endColumn": 75,
+          "docstring": "共用有序清单：`all` 与 `run_all` / selftest 必须同源（R2）。\nALL_CHECKS 名称 ⊆ 两段集合；空闲态混合检查额外以 `<name>-wiring` 名归 OpenSpec 段。\n\nProject profile exists, is parseable, evidence-backed and fresh.",
+          "signature": "(root, cfg, report)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796116452053
+        },
+        "score": 18.996960413933152
+      },
+      {
+        "node": {
+          "id": "function:b7c3d61d2166959a2547ce6a1f5fa88b",
+          "kind": "function",
+          "name": "blocked",
+          "qualifiedName": "_phase_project_context::blocked",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 402,
+          "endLine": 406,
+          "startColumn": 4,
+          "endColumn": 29,
+          "signature": "(message)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702925
+        },
+        "score": 18.553021319587828
+      },
+      {
+        "node": {
+          "id": "function:923c42cc8930fa2031839de789f68327",
+          "kind": "function",
+          "name": "_phase_project_context",
+          "qualifiedName": "_phase_project_context",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 380,
+          "endLine": 448,
+          "startColumn": 0,
+          "endColumn": 29,
+          "docstring": "Assemble and persist role-specific project knowledge for every phase.\n\nPhase 0 runs at scaffold/alignment time, before CodeGraph consent may exist;\nit records a DEGRADED context but does not block the scaffold. Phase 1+\nrequires the Phase 0 record to be OK, and a codebase-aware change may only\npass when CodeGraph was actually queried and returned hits. Missing/failed\ncontext is never silently treated as a successful injection.",
+          "signature": "(change_dir, target, phase, res, *, strict=None)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702925
+        },
+        "score": 18.138114748019618
+      },
+      {
+        "node": {
+          "id": "method:b03fc8ab1c6603801bbca58173905e6d",
+          "kind": "method",
+          "name": "test_mixed_project",
+          "qualifiedName": "ArchitectureTest::test_mixed_project",
+          "filePath": "tests/test_project_discovery.py",
+          "language": "python",
+          "startLine": 108,
+          "endLine": 116,
+          "startColumn": 4,
+          "endColumn": 48,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 17.587100738765635
+      },
+      {
+        "node": {
+          "id": "method:ed8fb357fae9ce5c9384248ec6548d30",
+          "kind": "method",
+          "name": "test_project_knowledge_in_artifact_only",
+          "qualifiedName": "ProjectKnowledgeTest::test_project_knowledge_in_artifact_only",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 46,
+          "endLine": 53,
+          "startColumn": 4,
+          "endColumn": 52,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 17.52644090495348
+      },
+      {
+        "node": {
+          "id": "method:5de73381cca662f151c7edbc80bb4ad8",
+          "kind": "method",
+          "name": "test_project_knowledge_in_fresh_context",
+          "qualifiedName": "ProjectKnowledgeTest::test_project_knowledge_in_fresh_context",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 55,
+          "endLine": 59,
+          "startColumn": 4,
+          "endColumn": 55,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 17.52644090495348
+      },
+      {
+        "node": {
+          "id": "function:66e69ab2f4f91252b9265c61db0f5579",
+          "kind": "function",
+          "name": "verify_command",
+          "qualifiedName": "verify_command",
+          "filePath": "scripts/ci_check.py",
+          "language": "python",
+          "startLine": 105,
+          "endLine": 112,
+          "startColumn": 0,
+          "endColumn": 27,
+          "signature": "(check, project, root)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414424
+        },
+        "score": 16.906982535192302
+      },
+      {
+        "node": {
+          "id": "function:19572096fad84407d11f3b6415efbd8c",
+          "kind": "function",
+          "name": "run_check",
+          "qualifiedName": "run_check",
+          "filePath": "scripts/ci_check.py",
+          "language": "python",
+          "startLine": 123,
+          "endLine": 174,
+          "startColumn": 0,
+          "endColumn": 68,
+          "signature": "(check, root, project)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414424
+        },
+        "score": 16.906982535192302
+      },
+      {
+        "node": {
+          "id": "method:a39a9ef7ea6c62f867844515577472a7",
+          "kind": "method",
+          "name": "setUp",
+          "qualifiedName": "ProjectKnowledgeTest::setUp",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 17,
+          "endLine": 34,
+          "startColumn": 4,
+          "endColumn": 84,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 16.747208256843088
+      },
+      {
+        "node": {
+          "id": "method:c1672a9b9170deea8e33835dfd6be007",
+          "kind": "method",
+          "name": "tearDown",
+          "qualifiedName": "ProjectKnowledgeTest::tearDown",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 36,
+          "endLine": 38,
+          "startColumn": 4,
+          "endColumn": 51,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 16.747208256843088
+      },
+      {
+        "node": {
+          "id": "method:b194131a8f22a3af23fbe19622481b18",
+          "kind": "method",
+          "name": "_task",
+          "qualifiedName": "ProjectKnowledgeTest::_task",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 40,
+          "endLine": 44,
+          "startColumn": 4,
+          "endColumn": 19,
+          "signature": "(self, **over)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 16.64902495971249
+      },
+      {
+        "node": {
+          "id": "method:1421cc5f2cdd29d5381b575b1acb605d",
+          "kind": "method",
+          "name": "test_role_specific_knowledge",
+          "qualifiedName": "ProjectKnowledgeTest::test_role_specific_knowledge",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 61,
+          "endLine": 67,
+          "startColumn": 4,
+          "endColumn": 61,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 16.18941339828646
+      },
+      {
+        "node": {
+          "id": "method:f1672e31e572d9809631a4d128012408",
+          "kind": "method",
+          "name": "test_codegraph_query_is_default",
+          "qualifiedName": "ProjectKnowledgeTest::test_codegraph_query_is_default",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 69,
+          "endLine": 72,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 16.018961472409632
+      },
+      {
+        "node": {
+          "id": "method:138764f30e623f1d0117ebdbff3191c5",
+          "kind": "method",
+          "name": "test_fresh_context_still_rejects_session",
+          "qualifiedName": "ProjectKnowledgeTest::test_fresh_context_still_rejects_session",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 74,
+          "endLine": 78,
+          "startColumn": 4,
+          "endColumn": 68,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 15.855460342486694
+      }
+    ],
+    "hit_count": 20,
+    "skipped_sensitive": [],
+    "output_sha256": "1192737af901a402ff1283f526444652f8456f2c3ad5808f24f731e39ea28600",
+    "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "query_attempts": 1
+  },
+  "generated_at": "2026-12-01T10:43:49Z"
+}

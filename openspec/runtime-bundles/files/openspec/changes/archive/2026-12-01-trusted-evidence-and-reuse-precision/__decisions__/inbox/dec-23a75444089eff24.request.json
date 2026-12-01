@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "c9b645b6a75f9b750b39af84e269df5b",
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T08:23:45Z",
+  "decision_id": "dec-23a75444089eff24",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：基线短哈希绑定\n推荐：批准（gate 比对 baseline.hash 短哈希）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-23a75444089eff24 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge c9b645b6a75f9b750b39af84e269df5b",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T08:23:45Z",
+    "decision_id": "dec-23a75444089eff24",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [
+      ".flow/requirements.json"
+    ],
+    "expert_role": "product-manager",
+    "expires_at": "2026-12-01T08:53:45Z",
+    "gate_hash": "dc9e829b4dfd4776c07262595df20d2b76fdca7367f92cb1398a4fbd5efbc8ec",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T08:23:45Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "d5d01e2b76de8072",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "批准",
+        "option_id": "批准",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝",
+        "option_id": "拒绝",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "0",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "c9b645b6a75f9b750b39af84e269df5b",
+      "host": "zcode"
+    },
+    "question": "是否批准把需求基线决策绑定到短哈希 d5d01e2b76de8072（与 gate 的 baseline.hash 一致）？",
+    "recommendation_reason": "gate 比对 baseline.hash 短哈希",
+    "recommended_option": "批准",
+    "responses": [],
+    "risks": [
+      "绑定错误导致回滚判定"
+    ],
+    "run_id": "fh09-baseline-short-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "基线短哈希绑定",
+    "tradeoffs": [
+      "批准后 requirement-ledger 通过"
+    ],
+    "updated_at": "2026-12-01T08:23:45Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision/.decisions/inbox/dec-23a75444089eff24.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

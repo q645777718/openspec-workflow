@@ -1,0 +1,576 @@
+{
+  "adversarial": [
+    {
+      "at": "2026-12-01T11:21:32Z",
+      "blocking": true,
+      "closed_by": "testing-integration",
+      "evidence": "a09 clean review",
+      "id": "F1",
+      "independent": true,
+      "resolution": "verify.py reports 已强制 delegated 字段；测试覆盖",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "high",
+      "status": "closed",
+      "text": "delegated 审核缺 decision 字段时必须拒绝"
+    }
+  ],
+  "assumptions": [],
+  "baseline": {
+    "change_id": "a09-audit-closure-and-review-delegation",
+    "confirmed_at": "2026-12-01T11:22:44Z",
+    "confirmed_by": "user",
+    "decision_id": "dec-f91c959ff03a47e6",
+    "finding_ids": [
+      "F1"
+    ],
+    "findings_digest": "dc70aba13ec5426d",
+    "hash": "91c1656e75954197",
+    "hash_algo": "semantic-v2",
+    "hash_full": "91c1656e75954197affda0f1ccd86c38dbd5b6f982d21717f56b23a5c6d4a0dd",
+    "requirements": [
+      "REQ-1",
+      "REQ-2"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "signature": {
+      "alg": "hmac-sha256",
+      "key_id": "b7ae41989b7b2d5a",
+      "v": 2,
+      "value": "a4365be94bb1c39be2b0121a2c38c70a57efa9f0dcc408d6aba342e5f78bc437"
+    },
+    "signed_by_key_id": "b7ae41989b7b2d5a",
+    "status": "confirmed",
+    "version": 2
+  },
+  "budget": 10,
+  "change_id": "a09-audit-closure-and-review-delegation",
+  "hash_algo": "semantic-v2",
+  "history": [
+    {
+      "at": "2026-12-01T11:21:34Z",
+      "decision_id": "dec-5100fae683a2727d",
+      "event": "baseline_confirmed",
+      "signed": true,
+      "version": 1
+    },
+    {
+      "at": "2026-12-01T11:22:44Z",
+      "decision_id": "dec-f91c959ff03a47e6",
+      "event": "baseline_confirmed",
+      "signed": true,
+      "version": 2
+    }
+  ],
+  "paused": false,
+  "project_context": {
+    "asset_count": 42,
+    "at": "2026-12-01T11:21:05Z",
+    "codegraph": {
+      "command": "codegraph query 'a09 audit decision store verify archive' --json -p /Users/amireux/Documents/project/openspec-workflow",
+      "hit_count": 20,
+      "hits": [
+        {
+          "node": {
+            "docstring": "----------------------------------------------------------------- verify",
+            "endColumn": 39,
+            "endLine": 233,
+            "filePath": "scripts/wf/decision/store.py",
+            "id": "method:533ea651201f0bd8a4c6063ba6f96261",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "method",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "DecisionStore::verify",
+            "signature": "(self) -> tuple[bool, list[str]]",
+            "startColumn": 4,
+            "startLine": 194,
+            "updatedAt": 1796124055309,
+            "visibility": null
+          },
+          "score": 101.800584151791
+        },
+        {
+          "node": {
+            "endColumn": 39,
+            "endLine": 157,
+            "filePath": "scripts/wf/audit.py",
+            "id": "method:136cff7f5c88132099e6f30e8ef12225",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "method",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "AuditLog::verify",
+            "signature": "(self) -> tuple[bool, list[str]]",
+            "startColumn": 4,
+            "startLine": 145,
+            "updatedAt": 1796079443786,
+            "visibility": null
+          },
+          "score": 99.20850931519314
+        },
+        {
+          "node": {
+            "endColumn": 39,
+            "endLine": 302,
+            "filePath": "scripts/wf/audit.py",
+            "id": "method:ecb069965a110c011e7ecf3162f84a75",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "method",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "CostLedger::verify",
+            "signature": "(self) -> tuple[bool, list[str]]",
+            "startColumn": 4,
+            "startLine": 282,
+            "updatedAt": 1796079443786,
+            "visibility": null
+          },
+          "score": 91.82139261198873
+        },
+        {
+          "node": {
+            "endColumn": 39,
+            "endLine": 338,
+            "filePath": "scripts/wf/audit.py",
+            "id": "method:8b74e1c10c8a0b54470abc481249a9bb",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "method",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "EvidenceIndex::verify",
+            "signature": "(self) -> tuple[bool, list[str]]",
+            "startColumn": 4,
+            "startLine": 328,
+            "updatedAt": 1796079443786,
+            "visibility": null
+          },
+          "score": 91.82139261198873
+        },
+        {
+          "node": {
+            "endColumn": 34,
+            "endLine": 244,
+            "filePath": "eval/intent/runner/identity_verifier.py",
+            "id": "function:48d884c86719f4e0df53a4f1f5ea69d2",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "function",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "(verifier: str, token_path: str, request_sha256: str, gate: str,\n           decision: str, runner: str, out_dir: str,\n           cmd: str = \"\") -> dict",
+            "startColumn": 0,
+            "startLine": 211,
+            "updatedAt": 1796124055128,
+            "visibility": null
+          },
+          "score": 81.63996239697565
+        },
+        {
+          "node": {
+            "endColumn": 23,
+            "endLine": 246,
+            "filePath": "scripts/rules_pack.py",
+            "id": "function:2a82314ffda16f7de428c57477224ed9",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "function",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "(root: str)",
+            "startColumn": 0,
+            "startLine": 153,
+            "updatedAt": 1796040414437,
+            "visibility": null
+          },
+          "score": 78.91004156326001
+        },
+        {
+          "node": {
+            "endColumn": 19,
+            "endLine": 586,
+            "filePath": "scripts/wf/requirements.py",
+            "id": "function:44ca644b81736976ffd689bc85a3d3a6",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "function",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "(data: dict, *, hmac_key: bytes | None = None,\n           require_signature: bool = False,\n           require_independent_review: bool = False) -> list[str]",
+            "startColumn": 0,
+            "startLine": 560,
+            "updatedAt": 1796040414498,
+            "visibility": null
+          },
+          "score": 78.56572297676453
+        },
+        {
+          "node": {
+            "endColumn": 51,
+            "endLine": 36,
+            "filePath": "scripts/intent_loop_demo.py",
+            "id": "variable:f451abd0c33d3ecdef1b79e1047918d3",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "variable",
+            "language": "python",
+            "name": "VERIFY",
+            "qualifiedName": "VERIFY",
+            "signature": "= os.path.join(ROOT, \"scripts\", \"verify.py\")",
+            "startColumn": 0,
+            "startLine": 36,
+            "updatedAt": 1796040414434,
+            "visibility": null
+          },
+          "score": 70.82488624397378
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 24,
+            "filePath": "scripts/cline_ab_real.py",
+            "id": "import:ff59803e1834da6b85fab4d4196230ba",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 24,
+            "updatedAt": 1796040414424,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 33,
+            "filePath": "scripts/cline_e2e_real.py",
+            "id": "import:be2ee63bc1a303d9d1d83595b284c2d7",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 33,
+            "updatedAt": 1796040414424,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 24,
+            "filePath": "scripts/cline_java_e2e_real.py",
+            "id": "import:cf354cab8b2a42322ebd620d9320c59a",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 24,
+            "updatedAt": 1796040414425,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 33,
+            "filePath": "scripts/context_governance_e2e.py",
+            "id": "import:67d45caa72fa1c57093ebd93118c158d",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 33,
+            "updatedAt": 1796040414425,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 25,
+            "filePath": "scripts/doctor.py",
+            "id": "import:d357ba58fdc77ecb2d3f0f482ec214ec",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 25,
+            "updatedAt": 1796040414427,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 34,
+            "filePath": "scripts/intent_loop_demo.py",
+            "id": "import:827d262998e862e8a045276e0c5e9fcd",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 34,
+            "updatedAt": 1796040414434,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 44,
+            "filePath": "scripts/flow_gate.py",
+            "id": "import:6fa1d29f948e016e15c36612687acaa8",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 44,
+            "updatedAt": 1796119702925,
+            "visibility": null
+          },
+          "score": 69.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 39,
+            "endLine": 16,
+            "filePath": "examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java",
+            "id": "field:b34d84735a1bf66237b088d520de31bb",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "field",
+            "language": "java",
+            "name": "audit",
+            "qualifiedName": "com.example.orders.service::OrderStatusService::audit",
+            "signature": "AuditRepository audit",
+            "startColumn": 34,
+            "startLine": 16,
+            "updatedAt": 1796040414409,
+            "visibility": "private"
+          },
+          "score": 68.1536692681594
+        },
+        {
+          "node": {
+            "endColumn": 25,
+            "endLine": 43,
+            "filePath": "examples/java-order-service/src/test/java/com/example/orders/OrderEventConsumerIntegrationTest.java",
+            "id": "field:3bc78f12d185ab98787371af3cf89227",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "field",
+            "language": "java",
+            "name": "audit",
+            "qualifiedName": "com.example.orders::OrderEventConsumerIntegrationTest::audit",
+            "signature": "AuditRepository audit",
+            "startColumn": 20,
+            "startLine": 43,
+            "updatedAt": 1796040414410,
+            "visibility": null
+          },
+          "score": 68.1536692681594
+        },
+        {
+          "node": {
+            "endColumn": 25,
+            "endLine": 33,
+            "filePath": "examples/java-order-service/src/test/java/com/example/orders/OrderStatusServiceTest.java",
+            "id": "field:28472e2af7635f6aee3d6524df78ddf8",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "field",
+            "language": "java",
+            "name": "audit",
+            "qualifiedName": "com.example.orders::OrderStatusServiceTest::audit",
+            "signature": "AuditRepository audit",
+            "startColumn": 20,
+            "startLine": 33,
+            "updatedAt": 1796040414409,
+            "visibility": null
+          },
+          "score": 68.1536692681594
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 29,
+            "filePath": "tests/test_decision_wiring.py",
+            "id": "import:e4caa15bdb338ee1edaa14158641300e",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 29,
+            "updatedAt": 1796046457163,
+            "visibility": null
+          },
+          "score": 67.88630835286257
+        },
+        {
+          "node": {
+            "endColumn": 18,
+            "endLine": 17,
+            "filePath": "tests/test_intent_preflight.py",
+            "id": "import:87454c02a5d6ed5aadcc19515d3d99f5",
+            "isAbstract": false,
+            "isAsync": false,
+            "isExported": false,
+            "isStatic": false,
+            "kind": "import",
+            "language": "python",
+            "name": "verify",
+            "qualifiedName": "verify",
+            "signature": "import verify as V",
+            "startColumn": 0,
+            "startLine": 17,
+            "updatedAt": 1796040414511,
+            "visibility": null
+          },
+          "score": 54.88630835286257
+        }
+      ],
+      "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": "f7df7051ebd6eedb9a5a3a280e4386d6dfec0c1f2f7de626223e4a03aa75fd84",
+      "pinned": "1.6.4",
+      "query_attempts": 1,
+      "skipped_sensitive": [],
+      "status": "OK",
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "fingerprint": "7d3f7906dc53ce0b0133f6dbab4dccd17f7df2d38747d6c8db7bc99e862ca190",
+    "languages": {
+      "JSON": 220,
+      "Java": 21,
+      "Python": 147,
+      "SQL": 1,
+      "YAML": 82
+    },
+    "project_style": "ddd",
+    "target": "/Users/amireux/Documents/project/openspec-workflow"
+  },
+  "questions": [],
+  "requirements": [
+    {
+      "acceptance": "带 key verified true",
+      "at": "2026-12-01T11:21:08Z",
+      "evidence": "decision_ctl resign",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "旧 decision store 可用外部 key 重签并验证",
+      "status": "open"
+    },
+    {
+      "acceptance": "archive PASS",
+      "at": "2026-12-01T11:21:08Z",
+      "evidence": "verify.py archive",
+      "id": "REQ-2",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "归档 change 有显式 verify 入口",
+      "status": "open"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-01T11:21:05Z",
+      "evidence": "a09 clean review",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-subagent",
+      "role": "testing-acceptance-adversary",
+      "scope": "A09"
+    }
+  ],
+  "state": "confirmed",
+  "updated_at": "2026-12-01T11:22:44Z",
+  "version": 1
+}

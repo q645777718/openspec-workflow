@@ -1,0 +1,105 @@
+{
+  "tier": "high",
+  "computed_tier": "high",
+  "reasons": [
+    "硬信号命中：authz, security, data-migration, irreversible, payment, public-api-compat, concurrency-distributed"
+  ],
+  "required_gates": [
+    "G0",
+    "G2",
+    "G3",
+    "G4"
+  ],
+  "archive_gate": "G5",
+  "required_artifacts": [
+    "risk-profile.md",
+    "clarify.md",
+    "assumptions.md",
+    "open-questions.md",
+    "architecture.md",
+    "design.md",
+    "execution-contract.md",
+    "specs/**/spec.md",
+    "acceptance-samples.md",
+    "equivalence-inventory.md",
+    "acceptance-attack-list.md",
+    "human-brief.md",
+    "constituent-depth.md",
+    "test-strategy.md",
+    "requirement-trace.md",
+    "selection-matrix.md",
+    "architecture-fitness.md",
+    "qc-report.md",
+    "review-report.md",
+    "workpad.md",
+    "evidence/test-results.md",
+    "evidence/coverage-matrix.md"
+  ],
+  "signals": {
+    "authz": {
+      "state": "hit",
+      "why": "`scripts/wf/decision/policy.py` trust 分级；`templates/approval-profile.json` `identity_verified=false`"
+    },
+    "security": {
+      "state": "hit",
+      "why": "`scripts/wf/requirements.py` HMAC key（`key_from_env`）；`.flow/` 凭据目录"
+    },
+    "data-migration": {
+      "state": "hit",
+      "why": "`scripts/wf/audit.py` CostLedger `entries[]` 结构扩展"
+    },
+    "irreversible": {
+      "state": "hit",
+      "why": "`scripts/flow_gate.py` gate FAIL 阻断阶段；`merge`/`done`"
+    },
+    "pii": {
+      "state": "miss",
+      "why": ""
+    },
+    "payment": {
+      "state": "hit",
+      "why": "`CostLedger.reserve/commit/verify`；`workflow_run.py` 传 `0.0`"
+    },
+    "public-api-compat": {
+      "state": "hit",
+      "why": "`workflow_ctl verify` 退出码 0/1；JSON `verified/problems`"
+    },
+    "concurrency-distributed": {
+      "state": "hit",
+      "why": "`file_lock` 保护 reserve/commit；恢复入口重放"
+    },
+    "infra-runtime": {
+      "state": "hit",
+      "why": "Cline runtime（Node）、CodeGraph 生命周期、宿主弹窗"
+    },
+    "cross-module": {
+      "state": "hit",
+      "why": "flow_gate 调 requirements/decision/codebase-aware/context"
+    },
+    "user-facing": {
+      "state": "hit",
+      "why": "/sdd 入口默认能力；宿主审批弹窗"
+    },
+    "observability": {
+      "state": "hit",
+      "why": "`audit.jsonl` 哈希链、`evidence.json`"
+    },
+    "test-infra": {
+      "state": "hit",
+      "why": "`tests/` 定向 + 反向样本；需 pytest"
+    },
+    "docs-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "typo-only": {
+      "state": "miss",
+      "why": ""
+    },
+    "isolated-util": {
+      "state": "miss",
+      "why": ""
+    }
+  },
+  "generated_at": "2026-11-30T11:31:38Z"
+}

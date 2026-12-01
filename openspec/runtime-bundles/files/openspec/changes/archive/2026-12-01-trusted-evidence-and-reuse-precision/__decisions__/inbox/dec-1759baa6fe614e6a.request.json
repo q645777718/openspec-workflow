@@ -1,0 +1,111 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "9ac23991ce3c991cfb580965b864fef7",
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T07:47:20Z",
+  "decision_id": "dec-1759baa6fe614e6a",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：验收范围与 NE 处置\n推荐：接受：代码层 PASS，证据层 NE，不归档（可执行回归全绿；缺真实对象的部分不得冒充 PASS）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-1759baa6fe614e6a --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 9ac23991ce3c991cfb580965b864fef7",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T07:47:20Z",
+    "decision_id": "dec-1759baa6fe614e6a",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [
+      "evidence/acceptance-2026-12-01/final-acceptance-matrix.md"
+    ],
+    "expert_role": "product-manager",
+    "expires_at": "2026-12-01T08:47:20Z",
+    "gate_hash": "d52402695228159957a4177e5a972fd1991bb2443844ab9b064e8fbbaa36a10f",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T07:47:20Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "734b6b5766d9540a2571b038ac6073a0e038b0731d47c3311a10900a1d4c92bc",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "接受：代码层 PASS，证据层 NE，不归档",
+        "option_id": "接受：代码层 PASS，证据层 NE，不归档",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "要求先补齐真实证据再验收",
+        "option_id": "要求先补齐真实证据再验收",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝本次验收",
+        "option_id": "拒绝本次验收",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "0",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "9ac23991ce3c991cfb580965b864fef7",
+      "host": "zcode"
+    },
+    "question": "是否接受本次验收裁决：以 1e3fb0e 为被测基线，代码层无确认 FAIL；FH07 真实用户/FH09 访谈/FH11 真实弹窗与多宿主/FH12 其它故障/A01-A12 原文/macOS enforced 隔离维持 NOT_EVALUATED；当前不归档、不弱化门禁？",
+    "recommendation_reason": "可执行回归全绿；缺真实对象的部分不得冒充 PASS",
+    "recommended_option": "接受：代码层 PASS，证据层 NE，不归档",
+    "responses": [],
+    "risks": [
+      "高风险：把 NE 误读为通过"
+    ],
+    "run_id": "acceptance-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "验收范围与 NE 处置",
+    "tradeoffs": [
+      "接受则维持不可归档状态；补齐需真实用户/宿主/原文"
+    ],
+    "updated_at": "2026-12-01T07:47:20Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision/.decisions/inbox/dec-1759baa6fe614e6a.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

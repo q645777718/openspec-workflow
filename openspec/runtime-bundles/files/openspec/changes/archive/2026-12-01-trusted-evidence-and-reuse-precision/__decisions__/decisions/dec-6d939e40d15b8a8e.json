@@ -1,0 +1,117 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T08:23:19Z",
+  "decision_id": "dec-6d939e40d15b8a8e",
+  "decision_level": "L3",
+  "decision_type": "requirement_scope",
+  "depends_on": [],
+  "evidence_refs": [
+    ".flow/requirements.json"
+  ],
+  "expert_role": "product-manager",
+  "expires_at": "2026-12-01T08:53:19Z",
+  "gate_hash": "dc9e829b4dfd4776c07262595df20d2b76fdca7367f92cb1398a4fbd5efbc8ec",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T08:23:19Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T08:23:19Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T08:23:29Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "d5d01e2b76de80729899f3bca0d635a098ea83839c7dc9b5ee44491d4d89127d",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "批准绑定",
+      "option_id": "批准绑定",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "拒绝",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "0",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "614bc01ba72c6d231fbf1dfc5fb44c81",
+    "host": "zcode"
+  },
+  "question": "是否批准把需求基线重新绑定到 semantic-v2 哈希 d5d01e2b76de8072… 并使用仓库外密钥签名？",
+  "recommendation_reason": "原决策绑定的是文件哈希，不是 semantic baseline hash",
+  "recommended_option": "批准绑定",
+  "record_sha256": "36e798b544b05c70994000f0f5e5fa93426da92d6e7a738ff22a39ceaddc6fd4",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T08:23:29Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:51d542b3",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "614bc01ba72c6d231fbf1dfc5fb44c81",
+      "comment": "",
+      "decision_id": "dec-6d939e40d15b8a8e",
+      "identity_verified": false,
+      "nonce": "e6d2e36bdcb6dfe4",
+      "option_id": "批准绑定",
+      "reason": "",
+      "responder": "human:acceptance-requester",
+      "response_id": "resp-9f259e453abda47c",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "绑定错误会导致基线漂移"
+  ],
+  "run_id": "fh09-baseline-bind-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "73c90a164bf4e9ebab2dbfe98dfcf75937734fc241161f303af199fecf985f08"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "基线哈希绑定",
+  "tradeoffs": [
+    "批准后 requirement-ledger 可校验"
+  ],
+  "updated_at": "2026-12-01T08:23:29Z",
+  "version": 1,
+  "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+}

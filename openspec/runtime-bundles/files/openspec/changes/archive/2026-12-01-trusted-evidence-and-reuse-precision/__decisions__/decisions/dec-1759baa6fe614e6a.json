@@ -1,0 +1,125 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T07:47:20Z",
+  "decision_id": "dec-1759baa6fe614e6a",
+  "decision_level": "L3",
+  "decision_type": "requirement_scope",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/acceptance-2026-12-01/final-acceptance-matrix.md"
+  ],
+  "expert_role": "product-manager",
+  "expires_at": "2026-12-01T08:47:20Z",
+  "gate_hash": "d52402695228159957a4177e5a972fd1991bb2443844ab9b064e8fbbaa36a10f",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T07:47:20Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T07:47:20Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T07:47:43Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "734b6b5766d9540a2571b038ac6073a0e038b0731d47c3311a10900a1d4c92bc",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "",
+      "is_recommended": true,
+      "label": "接受：代码层 PASS，证据层 NE，不归档",
+      "option_id": "接受：代码层 PASS，证据层 NE，不归档",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "要求先补齐真实证据再验收",
+      "option_id": "要求先补齐真实证据再验收",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "",
+      "is_recommended": false,
+      "label": "拒绝本次验收",
+      "option_id": "拒绝本次验收",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "0",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "9ac23991ce3c991cfb580965b864fef7",
+    "host": "zcode"
+  },
+  "question": "是否接受本次验收裁决：以 1e3fb0e 为被测基线，代码层无确认 FAIL；FH07 真实用户/FH09 访谈/FH11 真实弹窗与多宿主/FH12 其它故障/A01-A12 原文/macOS enforced 隔离维持 NOT_EVALUATED；当前不归档、不弱化门禁？",
+  "recommendation_reason": "可执行回归全绿；缺真实对象的部分不得冒充 PASS",
+  "recommended_option": "接受：代码层 PASS，证据层 NE，不归档",
+  "record_sha256": "1b60909f1f7af36826b49e23f46cfe444858446751864e3c6ce1fc8da1ad6f48",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T07:47:43Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:51d542b3",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "9ac23991ce3c991cfb580965b864fef7",
+      "comment": "用户通过 ZCode AskUserQuestion 选择：接受代码层 PASS、证据层 NE、不归档",
+      "decision_id": "dec-1759baa6fe614e6a",
+      "identity_verified": false,
+      "nonce": "565b883c4dbbd50b",
+      "option_id": "接受：代码层 PASS，证据层 NE，不归档",
+      "reason": "",
+      "responder": "human:acceptance-requester",
+      "response_id": "resp-d41289c0ade35126",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "高风险：把 NE 误读为通过"
+  ],
+  "run_id": "acceptance-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "48d79482eff40886ea1b01bdb79142f2c9817dc92cf08a68b87c1bc9f7cb0c31"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "验收范围与 NE 处置",
+  "tradeoffs": [
+    "接受则维持不可归档状态；补齐需真实用户/宿主/原文"
+  ],
+  "updated_at": "2026-12-01T07:47:43Z",
+  "version": 1,
+  "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+}

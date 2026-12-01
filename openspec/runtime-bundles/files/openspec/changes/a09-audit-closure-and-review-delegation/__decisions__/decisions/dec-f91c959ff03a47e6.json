@@ -1,0 +1,111 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "a09-audit-closure-and-review-delegation",
+  "created_at": "2026-12-01T11:21:48Z",
+  "decision_id": "dec-f91c959ff03a47e6",
+  "decision_level": "L3",
+  "decision_type": "requirement_scope",
+  "depends_on": [],
+  "evidence_refs": [],
+  "expert_role": "product-manager",
+  "expires_at": "2026-12-01T13:21:48Z",
+  "gate_hash": "91c1656e75954197",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:21:48Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:21:48Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T11:22:44Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "91c1656e75954197",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "绑定基线并继续",
+      "is_recommended": true,
+      "label": "确认",
+      "option_id": "approve",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "退回",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "reject",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "1",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "8716493fce37234e73fddc2e0612b8a6",
+    "host": "zcode"
+  },
+  "question": "是否确认 A09 需求基线 91c1656e75954197？",
+  "recommendation_reason": "需求条目、独立评审与对抗 finding 已闭环。",
+  "recommended_option": "approve",
+  "record_sha256": "2d64770d484804db1692887861481cfcd8cba11269856c3dd610cc0e1fa12df9",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T11:22:44Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:b2eefb5d",
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "8716493fce37234e73fddc2e0612b8a6",
+      "comment": "",
+      "decision_id": "dec-f91c959ff03a47e6",
+      "identity_verified": false,
+      "nonce": "a747a7b94c05b869",
+      "option_id": "approve",
+      "reason": "",
+      "responder": "user",
+      "response_id": "resp-02b68f80a0f73e91",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [],
+  "run_id": "a09-requirement-baseline-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "c8a8ce53b863897c838d8448a6db5504b89235f97adc5afff65841148a016698"
+  },
+  "status": "APPROVED",
+  "task_id": "",
+  "title": "A09 需求基线确认",
+  "tradeoffs": [],
+  "updated_at": "2026-12-01T11:22:44Z",
+  "version": 1,
+  "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+}

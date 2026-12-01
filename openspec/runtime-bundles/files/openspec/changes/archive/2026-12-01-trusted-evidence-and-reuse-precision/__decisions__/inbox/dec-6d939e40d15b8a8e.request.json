@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "614bc01ba72c6d231fbf1dfc5fb44c81",
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T08:23:19Z",
+  "decision_id": "dec-6d939e40d15b8a8e",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：基线哈希绑定\n推荐：批准绑定（原决策绑定的是文件哈希，不是 semantic baseline hash）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-6d939e40d15b8a8e --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge 614bc01ba72c6d231fbf1dfc5fb44c81",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T08:23:19Z",
+    "decision_id": "dec-6d939e40d15b8a8e",
+    "decision_level": "L3",
+    "decision_type": "requirement_scope",
+    "depends_on": [],
+    "evidence_refs": [
+      ".flow/requirements.json"
+    ],
+    "expert_role": "product-manager",
+    "expires_at": "2026-12-01T08:53:19Z",
+    "gate_hash": "dc9e829b4dfd4776c07262595df20d2b76fdca7367f92cb1398a4fbd5efbc8ec",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T08:23:19Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "d5d01e2b76de80729899f3bca0d635a098ea83839c7dc9b5ee44491d4d89127d",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "批准绑定",
+        "option_id": "批准绑定",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝",
+        "option_id": "拒绝",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "0",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "614bc01ba72c6d231fbf1dfc5fb44c81",
+      "host": "zcode"
+    },
+    "question": "是否批准把需求基线重新绑定到 semantic-v2 哈希 d5d01e2b76de8072… 并使用仓库外密钥签名？",
+    "recommendation_reason": "原决策绑定的是文件哈希，不是 semantic baseline hash",
+    "recommended_option": "批准绑定",
+    "responses": [],
+    "risks": [
+      "绑定错误会导致基线漂移"
+    ],
+    "run_id": "fh09-baseline-bind-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "基线哈希绑定",
+    "tradeoffs": [
+      "批准后 requirement-ledger 可校验"
+    ],
+    "updated_at": "2026-12-01T08:23:19Z",
+    "version": 1,
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision/.decisions/inbox/dec-6d939e40d15b8a8e.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

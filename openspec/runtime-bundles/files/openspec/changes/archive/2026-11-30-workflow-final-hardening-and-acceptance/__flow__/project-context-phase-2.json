@@ -1,0 +1,585 @@
+{
+  "phase": "2",
+  "owner": "project-manager-senior",
+  "layers": [
+    "acceptance",
+    "architecture_profile",
+    "design",
+    "evidence",
+    "project_profile",
+    "reuse_analysis",
+    "role",
+    "rules",
+    "specs",
+    "task_contract"
+  ],
+  "provenance": {
+    "strategy": "FRESH_CONTEXT",
+    "role": "project-manager-senior",
+    "phase": "2",
+    "sources": [
+      {
+        "name": "rules",
+        "sha256": "d2c56b4408538f7b824f51deace9339e3b505621e747b90c686ed5c8e93f65b1",
+        "bytes": 86845,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "role",
+        "sha256": "f531594f81cd5eef4171a7c29c910aabf5622aea88d621b922b776914f6196c1",
+        "bytes": 7486,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "task_contract",
+        "sha256": "d007098280d4902c85ef9131091ef2eee3a7e7b4a098efb28d8dd1f16fb70066",
+        "bytes": 101,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "design",
+        "sha256": "146ef2a5cf19fcb33e69ff033b8c4b1edafc8cfe5b167bd29da44f5fbdae0f14",
+        "bytes": 7256,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "acceptance",
+        "sha256": "02f85e1604b918d6d19bf5c7495e0a6fd2d960349bca67fd2cfd68cc019db5a2",
+        "bytes": 10716,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "specs",
+        "sha256": "ea171051c00cf06a41ab19830f09efab9f4ccb7d30697b5e4d5bf94f63183063",
+        "bytes": 14004,
+        "version": "workflow-final-hardening-and-acceptance/spec.md",
+        "required": false
+      },
+      {
+        "name": "evidence",
+        "sha256": "f3e1626f2705a6d890490f43d784ad7483e6c85f6d914f76e7ec31c04f0ececf",
+        "bytes": 9478,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "project_profile",
+        "sha256": "dae4270b95f9a16aeb6c8fd1db5b32e433be18e5ebac13932029b0125bf6e040",
+        "bytes": 60020,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "architecture_profile",
+        "sha256": "274dee4ff25f20a1c19f3611887ea00bf425f312a33ba3b72e6e25a8a808a6de",
+        "bytes": 7085,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "reuse_analysis",
+        "sha256": "38948c64b63b3bac9dfde827dcd82ad224bacc8e5c8340bb1e2efb3b1f87d013",
+        "bytes": 8960,
+        "version": "",
+        "required": false
+      }
+    ],
+    "artifact_versions": [],
+    "content_hashes": {
+      "rules": "d2c56b4408538f7b824f51deace9339e3b505621e747b90c686ed5c8e93f65b1",
+      "role": "f531594f81cd5eef4171a7c29c910aabf5622aea88d621b922b776914f6196c1",
+      "task_contract": "d007098280d4902c85ef9131091ef2eee3a7e7b4a098efb28d8dd1f16fb70066",
+      "design": "146ef2a5cf19fcb33e69ff033b8c4b1edafc8cfe5b167bd29da44f5fbdae0f14",
+      "acceptance": "02f85e1604b918d6d19bf5c7495e0a6fd2d960349bca67fd2cfd68cc019db5a2",
+      "specs": "ea171051c00cf06a41ab19830f09efab9f4ccb7d30697b5e4d5bf94f63183063",
+      "evidence": "f3e1626f2705a6d890490f43d784ad7483e6c85f6d914f76e7ec31c04f0ececf",
+      "project_profile": "dae4270b95f9a16aeb6c8fd1db5b32e433be18e5ebac13932029b0125bf6e040",
+      "architecture_profile": "274dee4ff25f20a1c19f3611887ea00bf425f312a33ba3b72e6e25a8a808a6de",
+      "reuse_analysis": "38948c64b63b3bac9dfde827dcd82ad224bacc8e5c8340bb1e2efb3b1f87d013"
+    },
+    "parent_task": null,
+    "child_task": "P2-review",
+    "session_id": null,
+    "token_estimate": 53101,
+    "token_budget": 60000,
+    "checks": {
+      "handoff_complete": false,
+      "contamination": "clean",
+      "permissions": "allowed",
+      "required_preserved": true,
+      "truncated": true,
+      "dropped": [
+        "requirement_baseline",
+        "code_assets"
+      ]
+    }
+  },
+  "bytes": 212404,
+  "codegraph": {
+    "status": "OK",
+    "version": "1.6.4",
+    "pinned": "1.6.4",
+    "version_matches_pin": true,
+    "command": "codegraph query 'project architecture review' --json -p /Users/amireux/Documents/project/openspec-workflow",
+    "hits": [
+      {
+        "node": {
+          "id": "function:0f46ae66810c59cb1f02ca738a3d40ba",
+          "kind": "function",
+          "name": "import_labels",
+          "qualifiedName": "import_labels",
+          "filePath": "eval/intent/runner/intent_review.py",
+          "language": "python",
+          "startLine": 299,
+          "endLine": 390,
+          "startColumn": 0,
+          "endColumn": 17,
+          "docstring": "---------------------------------------------------------------------------\n3) 导入标签审核\n---------------------------------------------------------------------------",
+          "signature": "(dataset_dir: str, split: str, review_path: str,\n                  runner_id: str, apply: bool = False) -> dict",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414407
+        },
+        "score": 27.781790589012296
+      },
+      {
+        "node": {
+          "id": "method:b03fc8ab1c6603801bbca58173905e6d",
+          "kind": "method",
+          "name": "test_mixed_project",
+          "qualifiedName": "ArchitectureTest::test_mixed_project",
+          "filePath": "tests/test_project_discovery.py",
+          "language": "python",
+          "startLine": 108,
+          "endLine": 116,
+          "startColumn": 4,
+          "endColumn": 48,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 26.76787357708396
+      },
+      {
+        "node": {
+          "id": "function:bec7528b848e5539f3ada71c2d13c481",
+          "kind": "function",
+          "name": "_refresh_project_knowledge",
+          "qualifiedName": "_refresh_project_knowledge",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 865,
+          "endLine": 876,
+          "startColumn": 0,
+          "endColumn": 52,
+          "docstring": "Phase 5: refresh project/architecture/asset knowledge after archive.",
+          "signature": "(target)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414432
+        },
+        "score": 23.85921177981438
+      },
+      {
+        "node": {
+          "id": "variable:dfaf5efb28711921dec918373d3d1b4b",
+          "kind": "variable",
+          "name": "LABEL_REVIEW_VERSION",
+          "qualifiedName": "LABEL_REVIEW_VERSION",
+          "filePath": "eval/intent/runner/intent_review.py",
+          "language": "python",
+          "startLine": 37,
+          "endLine": 37,
+          "startColumn": 0,
+          "endColumn": 40,
+          "signature": "= \"label-review-v1\"",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414407
+        },
+        "score": 23.737250290808216
+      },
+      {
+        "node": {
+          "id": "file:scripts/wf/architecture_profiler.py",
+          "kind": "file",
+          "name": "architecture_profiler.py",
+          "qualifiedName": "scripts/wf/architecture_profiler.py",
+          "filePath": "scripts/wf/architecture_profiler.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 216,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "Architecture and convention profiling from real source markers.\n\nRules\n-----\n* A directory name alone never establishes a style; each layer needs content\n  markers in at least two files (or one file plus a dependency edge).\n* Mixed projects stay mixed; per-module styles are reported separately.\n* Low evidence returns ``unknown`` with a confidence, never a guess.\n* Observed conventions are separated from explicitly declared rules.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414488
+        },
+        "score": 23.66970474543144
+      },
+      {
+        "node": {
+          "id": "function:3e2da5dbe00bb0e79195c4d8046dbf81",
+          "kind": "function",
+          "name": "_phase_project_context",
+          "qualifiedName": "_phase_project_context",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 297,
+          "endLine": 317,
+          "startColumn": 0,
+          "endColumn": 74,
+          "docstring": "Phase 2/4: actually assemble role-specific project knowledge for review.",
+          "signature": "(change_dir, target, phase, res)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414432
+        },
+        "score": 22.486682741112396
+      },
+      {
+        "node": {
+          "id": "file:scripts/wf/project_discovery.py",
+          "kind": "file",
+          "name": "project_discovery.py",
+          "qualifiedName": "scripts/wf/project_discovery.py",
+          "filePath": "scripts/wf/project_discovery.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 224,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "Project discovery: build a project profile from real files, not dir names.\n\nThe profile is evidence-first: every claim carries a path, a marker count and a\ncontent hash where applicable. Unsupported languages are listed explicitly; the\nengine never invents coverage.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414497
+        },
+        "score": 21.728023388387555
+      },
+      {
+        "node": {
+          "id": "import:9a7cef01143d53aa52afe289d67c84b2",
+          "kind": "import",
+          "name": ".",
+          "qualifiedName": ".",
+          "filePath": "scripts/wf/architecture_profiler.py",
+          "language": "python",
+          "startLine": 22,
+          "endLine": 22,
+          "startColumn": 0,
+          "endColumn": 37,
+          "signature": "from . import project_discovery as PD",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414488
+        },
+        "score": 21.07960477766074
+      },
+      {
+        "node": {
+          "id": "file:eval/intent/runner/intent_review.py",
+          "kind": "file",
+          "name": "intent_review.py",
+          "qualifiedName": "eval/intent/runner/intent_review.py",
+          "filePath": "eval/intent/runner/intent_review.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 569,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "独立标签审核与匿名评分流程工具。\n\n子命令：\n    label-packet    生成人工标签审核包（输入 + 候选标签 + 字段定义 + 审核表）\n    scoring-packet  生成匿名评分包（需求 + 匿名输出 + rubric + 随机 ID；不含标签）\n    import-labels   导入人工审核结果（校验 reviewer/时间/覆盖/哈希；--apply 才写盘）\n    import-scores   导入盲评结果（标签未批准时阻塞；解盲后生成评分卡与分歧报告）\n\n纪律：\n- 标签审核包不包含模型输出/运行者；评分包不包含标签/模型名/运行者/顺序线索。\n- 脚本不会自动把 draft 改成 approved：必须由独立 reviewer 提供 review 文件，\n  且 reviewer 不得等于 runner；本仓库的真实 intent-v3 标签保持 draft。\n- 不输出 API Key 或其他敏感配置。",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414407
+        },
+        "score": 20.651433634949893
+      },
+      {
+        "node": {
+          "id": "function:bf08af5d483111971cef33b5ce66872a",
+          "kind": "function",
+          "name": "check_architecture",
+          "qualifiedName": "check_architecture",
+          "filePath": "scripts/verify.py",
+          "language": "python",
+          "startLine": 1865,
+          "endLine": 1940,
+          "startColumn": 0,
+          "endColumn": 76,
+          "signature": "(root, cfg, report)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414479
+        },
+        "score": 20.519422283834402
+      },
+      {
+        "node": {
+          "id": "function:fe1a9b2824f9f3d138fedfdf79dc86b8",
+          "kind": "function",
+          "name": "check_architecture_consistency",
+          "qualifiedName": "check_architecture_consistency",
+          "filePath": "scripts/verify.py",
+          "language": "python",
+          "startLine": 5824,
+          "endLine": 5852,
+          "startColumn": 0,
+          "endColumn": 73,
+          "docstring": "Architecture profile must exist and report no dependency-direction violations.",
+          "signature": "(root, cfg, report)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414479
+        },
+        "score": 20.23692728902453
+      },
+      {
+        "node": {
+          "id": "function:d46218131c97095e86fb76d248adaf1f",
+          "kind": "function",
+          "name": "check_architecture_fitness",
+          "qualifiedName": "check_architecture_fitness",
+          "filePath": "scripts/verify.py",
+          "language": "python",
+          "startLine": 2037,
+          "endLine": 2205,
+          "startColumn": 0,
+          "endColumn": 53,
+          "docstring": "架构适应度表：§1 约束 / §2 QAS / §3 Seam / §4 ADR；拒假证据；默认 advisory。",
+          "signature": "(root, cfg, report)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414479
+        },
+        "score": 20.162947537870025
+      },
+      {
+        "node": {
+          "id": "function:4eb7c6ef34d0a1fb0760bb4831093e17",
+          "kind": "function",
+          "name": "project_commands",
+          "qualifiedName": "project_commands",
+          "filePath": "scripts/ci_check.py",
+          "language": "python",
+          "startLine": 115,
+          "endLine": 120,
+          "startColumn": 0,
+          "endColumn": 39,
+          "signature": "(project)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414424
+        },
+        "score": 19.706924638204224
+      },
+      {
+        "node": {
+          "id": "function:98ecaef87b1596db124337f156ef9978",
+          "kind": "function",
+          "name": "set_project_context",
+          "qualifiedName": "set_project_context",
+          "filePath": "scripts/wf/requirements.py",
+          "language": "python",
+          "startLine": 510,
+          "endLine": 514,
+          "startColumn": 0,
+          "endColumn": 18,
+          "signature": "(data: dict, payload: dict) -> dict",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414498
+        },
+        "score": 19.541716436752928
+      },
+      {
+        "node": {
+          "id": "function:3506692fc3766ce374ee0d2f58af177c",
+          "kind": "function",
+          "name": "_project_cognition_note",
+          "qualifiedName": "_project_cognition_note",
+          "filePath": "scripts/flow_gate.py",
+          "language": "python",
+          "startLine": 517,
+          "endLine": 547,
+          "startColumn": 0,
+          "endColumn": 24,
+          "docstring": "Surface project-profile freshness at the real entry (read-only).",
+          "signature": "(change_dir, res)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414432
+        },
+        "score": 19.378533543977234
+      },
+      {
+        "node": {
+          "id": "function:768410311fde69edfa8845fecdab44d4",
+          "kind": "function",
+          "name": "check_project_discovery",
+          "qualifiedName": "check_project_discovery",
+          "filePath": "scripts/verify.py",
+          "language": "python",
+          "startLine": 5726,
+          "endLine": 5754,
+          "startColumn": 0,
+          "endColumn": 75,
+          "docstring": "共用有序清单：`all` 与 `run_all` / selftest 必须同源（R2）。\nALL_CHECKS 名称 ⊆ 两段集合；空闲态混合检查额外以 `<name>-wiring` 名归 OpenSpec 段。\n\nProject profile exists, is parseable, evidence-backed and fresh.",
+          "signature": "(root, cfg, report)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414479
+        },
+        "score": 19.019084911491312
+      },
+      {
+        "node": {
+          "id": "function:809465ece38a43d4f15ae538416aa883",
+          "kind": "function",
+          "name": "cmd_review",
+          "qualifiedName": "cmd_review",
+          "filePath": "scripts/req_ctl.py",
+          "language": "python",
+          "startLine": 128,
+          "endLine": 139,
+          "startColumn": 0,
+          "endColumn": 12,
+          "signature": "(args)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414435
+        },
+        "score": 18.799787670454744
+      },
+      {
+        "node": {
+          "id": "function:7196fbdbcf36f4f55a719a7ec5f82b4b",
+          "kind": "function",
+          "name": "split_review_status",
+          "qualifiedName": "split_review_status",
+          "filePath": "eval/intent/runner/intent_dataset.py",
+          "language": "python",
+          "startLine": 367,
+          "endLine": 369,
+          "startColumn": 0,
+          "endColumn": 70,
+          "signature": "(manifest: dict, split: str)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414403
+        },
+        "score": 18.690374102949733
+      },
+      {
+        "node": {
+          "id": "function:85656fe91bed522380494a01529de1f5",
+          "kind": "function",
+          "name": "_independent_review_problems",
+          "qualifiedName": "_independent_review_problems",
+          "filePath": "scripts/wf/requirements.py",
+          "language": "python",
+          "startLine": 484,
+          "endLine": 507,
+          "startColumn": 0,
+          "endColumn": 19,
+          "signature": "(data: dict) -> list[str]",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414498
+        },
+        "score": 18.690374102949733
+      },
+      {
+        "node": {
+          "id": "function:0e30886a89a6afa185a3e54bbbe28a0f",
+          "kind": "function",
+          "name": "validate_review_axis",
+          "qualifiedName": "validate_review_axis",
+          "filePath": "scripts/task_graph.py",
+          "language": "python",
+          "startLine": 140,
+          "endLine": 192,
+          "startColumn": 0,
+          "endColumn": 13,
+          "signature": "(axis, owner, fix_authorized, label, res, stage)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414438
+        },
+        "score": 18.626022286265325
+      }
+    ],
+    "hit_count": 20,
+    "skipped_sensitive": [],
+    "output_sha256": "05a0d858762a688c731dd4240a25521d7ad6b7bb8b7ca1ac0ec4478f6c11babc",
+    "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "query_attempts": 1
+  },
+  "generated_at": "2026-11-30T12:07:00Z"
+}

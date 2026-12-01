@@ -1,0 +1,103 @@
+{
+  "adapter": "zcode",
+  "capability": "H3",
+  "challenge": "fee081b2a210107ca8eba41597d15596",
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T09:04:35Z",
+  "decision_id": "dec-28e4f507c0059991",
+  "host": "zcode",
+  "instruction": "ZCode 原生交互：请宿主模型调用结构化提问工具 AskUserQuestion，把下列选项原样展示给用户并等待选择。\n标题：最终归档批准\n推荐：批准归档（门禁与测试均通过；NE 项已由用户选择保留）\n用户选择后运行：python3 scripts/decision_ctl.py respond --decision dec-28e4f507c0059991 --action <accept|choose|reject|research|comment> --responder <name> --source native-tool --adapter zcode --host-session <current-session-id> --challenge fee081b2a210107ca8eba41597d15596",
+  "kind": "human-decision-request",
+  "mode": "host-model-tool",
+  "native_tool": "AskUserQuestion",
+  "request": {
+    "adapter": "zcode",
+    "affected_tasks": [],
+    "auto": false,
+    "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+    "created_at": "2026-12-01T09:04:35Z",
+    "decision_id": "dec-28e4f507c0059991",
+    "decision_level": "L3",
+    "decision_type": "release_irreversible",
+    "depends_on": [],
+    "evidence_refs": [
+      "archive-report.md; workpad.md"
+    ],
+    "expert_role": "engineering-technical-writer",
+    "expires_at": "2026-12-01T09:34:35Z",
+    "gate_hash": "26e23935cade09744ea63d2634db00da877d33341cc670ff5683000355e0e5aa",
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-01T09:04:35Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      }
+    ],
+    "host": "zcode",
+    "input_hash": "4ea88b4122feb2cef0115d390bb7768ea9dda2429a86c5832884d448faf81aaa",
+    "merged_into": null,
+    "merges": [],
+    "options": [
+      {
+        "description": "",
+        "is_recommended": true,
+        "label": "批准归档",
+        "option_id": "批准归档",
+        "risks": [],
+        "tradeoffs": []
+      },
+      {
+        "description": "",
+        "is_recommended": false,
+        "label": "拒绝并回滚",
+        "option_id": "拒绝并回滚",
+        "risks": [],
+        "tradeoffs": []
+      }
+    ],
+    "phase": "5",
+    "presentation": {
+      "adapter": "zcode",
+      "capability": "H3",
+      "challenge": "fee081b2a210107ca8eba41597d15596",
+      "host": "zcode"
+    },
+    "question": "是否批准将 trusted-evidence-and-reuse-precision 归档为 2026-12-01-trusted-evidence-and-reuse-precision：G0–G5 全 PASS、verify.py all=42 PASS/0 FAIL/3 SKIP、555 tests/0 failures；FH11 多宿主/FH12 断电与跨机/A01–A12 部分行按用户选择维持 NE？",
+    "recommendation_reason": "门禁与测试均通过；NE 项已由用户选择保留",
+    "recommended_option": "批准归档",
+    "responses": [],
+    "risks": [
+      "把未获人类批准的归档当成通过"
+    ],
+    "run_id": "archive-approval-2026-12-01",
+    "status": "PENDING",
+    "task_id": "",
+    "title": "最终归档批准",
+    "tradeoffs": [
+      "批准后 change 移入 archive；拒绝则回滚到活动目录"
+    ],
+    "updated_at": "2026-12-01T09:04:35Z",
+    "version": 1,
+    "why_human": "发布与不可逆操作无法由专家单方面决定。"
+  },
+  "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-28e4f507c0059991.response.json",
+  "response_protocol": {
+    "actions": [
+      "accept",
+      "choose",
+      "reject",
+      "research",
+      "comment"
+    ],
+    "command": "python3 scripts/decision_ctl.py respond",
+    "required": [
+      "decision_id",
+      "action",
+      "responder",
+      "challenge"
+    ]
+  },
+  "version": 1
+}

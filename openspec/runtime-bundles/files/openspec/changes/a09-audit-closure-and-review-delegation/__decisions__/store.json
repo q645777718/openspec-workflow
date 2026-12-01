@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-01T11:04:10Z",
+  "event_count": 6,
+  "event_head": "27c262f73360f1a54ee78b515ece8119e903ce17cd7b3335bbdd90a43699927c",
+  "key_id": "none",
+  "kind": "decision-store",
+  "signed": false,
+  "updated_at": "2026-12-01T11:22:44Z",
+  "version": 1
+}

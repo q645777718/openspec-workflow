@@ -1,0 +1,137 @@
+{
+  "adapter": "zcode",
+  "affected_tasks": [],
+  "auto": false,
+  "change_id": "2026-12-01-trusted-evidence-and-reuse-precision",
+  "created_at": "2026-12-01T11:10:32Z",
+  "decision_id": "dec-112dcfd969ffc222",
+  "decision_level": "L3",
+  "decision_type": "independent_review_delegation",
+  "depends_on": [],
+  "evidence_refs": [
+    "evidence/a09-shared-inputs.json"
+  ],
+  "expert_role": "engineering-code-reviewer",
+  "expires_at": "2026-12-01T13:10:32Z",
+  "gate_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+  "history": [
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:10:32Z",
+      "from": "PENDING",
+      "reason": "created",
+      "to": "PENDING"
+    },
+    {
+      "actor": "broker",
+      "at": "2026-12-01T11:10:32Z",
+      "from": "PENDING",
+      "reason": "presented via zcode",
+      "to": "PRESENTED"
+    },
+    {
+      "actor": "human",
+      "at": "2026-12-01T11:11:59Z",
+      "from": "PRESENTED",
+      "reason": "action=accept",
+      "to": "APPROVED"
+    },
+    {
+      "actor": "controller",
+      "at": "2026-12-01T11:12:04Z",
+      "from": "APPROVED",
+      "reason": "identity verifier returned static claims; not a real identity check; invalidated",
+      "to": "INVALIDATED"
+    }
+  ],
+  "host": "zcode",
+  "input_hash": "e8aaf7014932f65e6fff7f1a6d91684807d6ff026b5470aad33e6ae5039d28ab",
+  "merged_into": null,
+  "merges": [],
+  "options": [
+    {
+      "description": "允许无记忆子代理执行 A09",
+      "is_recommended": true,
+      "label": "批准",
+      "option_id": "approve",
+      "risks": [],
+      "tradeoffs": []
+    },
+    {
+      "description": "继续等待全新会话",
+      "is_recommended": false,
+      "label": "拒绝",
+      "option_id": "reject",
+      "risks": [],
+      "tradeoffs": []
+    }
+  ],
+  "phase": "4",
+  "presentation": {
+    "adapter": "zcode",
+    "capability": "H3",
+    "challenge": "f6facc28a7246392a491aa77b570707f",
+    "host": "zcode"
+  },
+  "question": "A09 审核者无法开新会话，是否授权由无记忆子代理执行？输入绑定共享文档哈希 e8aaf7…",
+  "recommendation_reason": "A09 需要独立审核；当前环境无法开新会话，只能无记忆子代理。",
+  "recommended_option": "approve",
+  "record_sha256": "3f67d477e7c89b1bf82c689cb7bd52e6591f04344f00c9b62ac80fb8e7e73c39",
+  "responses": [
+    {
+      "action": "accept",
+      "at": "2026-12-01T11:11:59Z",
+      "attestation": {
+        "adapter": "zcode",
+        "capability": "H3",
+        "channel": "native-tool",
+        "degraded": false,
+        "host_session": "zcode:local-1:3.9.1:b2eefb5d",
+        "identity": {
+          "decision": "accept",
+          "expires_at": "2026-12-01T12:11:59.022612Z",
+          "gate": "decision",
+          "issued_at": "2026-12-01T11:11:59.022612Z",
+          "nonce_sha256": "70d23a97256900a36899d1252ae94fdca94aae171dffacf51785a0ef1d6a7da5",
+          "request_sha256": "dec-112dcfd969ffc222|f6facc28a7246392a491aa77b570707f|accept|human-xyz",
+          "reviewer": "reviewer-abc",
+          "reviewer_id": "reviewer-def",
+          "source": "os-user",
+          "verified": true,
+          "verified_by": "command:os-user"
+        },
+        "local_user": "amireux",
+        "trust": "host-native"
+      },
+      "challenge": "f6facc28a7246392a491aa77b570707f",
+      "comment": "",
+      "decision_id": "dec-112dcfd969ffc222",
+      "identity_verified": true,
+      "nonce": "cbf499f537cc7e97",
+      "option_id": "approve",
+      "reason": "",
+      "responder": "human-xyz",
+      "response_id": "resp-8ffa782a44fa02ed",
+      "source": "native-tool",
+      "trust": "host-native"
+    }
+  ],
+  "risks": [
+    "子代理与主 Agent 同宿主/同 OS 用户"
+  ],
+  "run_id": "a09-independent-review-2026-12-01",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_id": "f2a66b623f8d5daa",
+    "value": "6e94dd1f9dfb399303977ec945da207103edc5d1d3bfe81468d7174292cf535c"
+  },
+  "status": "INVALIDATED",
+  "task_id": "",
+  "title": "A09 无记忆子代理审核授权",
+  "tradeoffs": [
+    "审核独立性从全新会话降级为无记忆子代理"
+  ],
+  "updated_at": "2026-12-01T11:12:04Z",
+  "version": 1,
+  "why_human": "审核者无法自行开新会话；是否允许无记忆子代理代替独立会话，必须由用户显式批准。"
+}

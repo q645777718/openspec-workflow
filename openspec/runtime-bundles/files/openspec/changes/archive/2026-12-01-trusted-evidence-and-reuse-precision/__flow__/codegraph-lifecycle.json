@@ -1,0 +1,44 @@
+{
+  "status": "OK",
+  "reason": "",
+  "probe": {
+    "ok": true,
+    "installed": true,
+    "exe": "/Users/amireux/.npm-global/bin/codegraph",
+    "version": "1.6.4",
+    "pin": "1.6.4",
+    "version_matches_pin": true,
+    "reason": "",
+    "evidence": {
+      "command": "/Users/amireux/.npm-global/bin/codegraph version",
+      "exit": 0,
+      "stdout": "1.6.4\n",
+      "stderr": "",
+      "stdout_sha256": "d7e7472c262184ba0da49b97c323fda8a0ecbeee33d7b34db48405efafd655de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "fingerprint": "942c15ad213ea250ed1b33b92ad1f7ba40b1cfcb226196bd20eae64408f74320",
+  "state": {
+    "checked_at": "2026-12-01T10:43:48Z",
+    "dirty_count": 0,
+    "fingerprint": "942c15ad213ea250ed1b33b92ad1f7ba40b1cfcb226196bd20eae64408f74320",
+    "head": "9a3230c0893455cce6e2c39f7bb93c48ce9c3e06",
+    "kind": "codegraph-lifecycle",
+    "pin": "1.6.4",
+    "version": 1
+  },
+  "actions": [
+    {
+      "action": "status",
+      "command": "/Users/amireux/.npm-global/bin/codegraph status /Users/amireux/Documents/project/openspec-workflow --json",
+      "exit": 0,
+      "stdout": "{\"initialized\":true,\"version\":\"1.6.4\",\"projectPath\":\"/Users/amireux/Documents/project/openspec-workflow\",\"indexPath\":\"/Users/amireux/Documents/project/openspec-workflow/.codegraph\",\"lastIndexed\":\"2026-12-01T10:16:26.844Z\",\"fileCount\":255,\"nodeCount\":4327,\"edgeCount\":10834,\"dbSizeBytes\":17481728,\"walSizeBytes\":0,\"backend\":\"node-sqlite\",\"journalMode\":\"wal\",\"nodesByKind\":{\"class\":196,\"constant\":39,\"enum\":2,\"enum_member\":8,\"field\":40,\"file\":174,\"function\":1060,\"import\":1181,\"interface\":1,\"method\":1074,\"namespace\":21,\"variable\":531},\"languages\":[\"java\",\"javascript\",\"python\",\"xml\",\"yaml\"],\"filesByLanguage\":{\"java\":21,\"javascript\":5,\"python\":147,\"xml\":1,\"yaml\":81},\"parsedFilesByLanguage\":{\"java\":21,\"javascript\":5,\"python\":141},\"unparsedLanguages\":[],\"pendingChanges\":{\"added\":0,\"modified\":0,\"removed\":0},\"worktreeMismatch\":null,\"rebuildInProgress\":false,\"index\":{\"builtWithVersion\":\"1.6.4\",\"builtWithExtractionVersion\":29,\"currentExtractionVersion\":29,\"reindexRecommended\":false,\"frameworksChangedSinceIndex\":null,\"state\":\"complete\",\"pendingRefs\":0,\"filesNeedingReindex\":0,\"filesWithParseErrors\":0}}\n",
+      "stderr": "",
+      "stdout_sha256": "31d53874d8fc875ed0431db73faaafde498807862ac3ffef9aaf567784821132",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "target": "/Users/amireux/Documents/project/openspec-workflow",
+  "at": "2026-12-01T10:43:48Z"
+}

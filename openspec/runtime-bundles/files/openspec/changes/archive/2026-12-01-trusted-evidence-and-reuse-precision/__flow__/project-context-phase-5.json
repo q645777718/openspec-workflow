@@ -1,0 +1,597 @@
+{
+  "phase": "5",
+  "owner": "engineering-technical-writer",
+  "status": "OK",
+  "layers": [
+    "acceptance",
+    "architecture_profile",
+    "code_assets",
+    "contract",
+    "design",
+    "evidence",
+    "project_profile",
+    "reuse_analysis",
+    "role",
+    "rules",
+    "specs",
+    "task_contract"
+  ],
+  "provenance": {
+    "strategy": "ARTIFACT_ONLY",
+    "role": "engineering-technical-writer",
+    "phase": "5",
+    "sources": [
+      {
+        "name": "rules",
+        "sha256": "6ac087b20522ef2d3003b186b1476010a0c580bce07a8dca790fc8c35c15959e",
+        "bytes": 73799,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "role",
+        "sha256": "3e55c798dea488f177440e36e2a4fb4427c5998e6f5d1b126f68e7ab4485a67e",
+        "bytes": 14981,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "task_contract",
+        "sha256": "109168bd22228ebb9718e5cc9a97354ab1d956b5e0a234c2893ea0db14b19ceb",
+        "bytes": 108,
+        "version": "",
+        "required": true
+      },
+      {
+        "name": "design",
+        "sha256": "d1ec216874c85717830526cbd891bbf6f748928e278d519e8a85610e84c8c1c8",
+        "bytes": 11708,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "acceptance",
+        "sha256": "7b1b41ad6078989d3a90987d42e376e846206c73eee091b17b17325678ebf259",
+        "bytes": 8913,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "contract",
+        "sha256": "ef7e84b7ecb0cfe5f77e550c71edbea5ffb8bae9fc237749da303f67989027da",
+        "bytes": 2340,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "specs",
+        "sha256": "8083254ec6f859a670cd68e35d3d578fbf3055ded153cb29b2dc9b6bd6921a63",
+        "bytes": 5520,
+        "version": "trusted-evidence-and-reuse-precision/spec.md",
+        "required": false
+      },
+      {
+        "name": "evidence",
+        "sha256": "38f4a337aded4e4b1d98a390a310a238749af9b31f28fe56b793282f357e697a",
+        "bytes": 83671,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "project_profile",
+        "sha256": "5b6e57b79c5d8a82aac5b2ceec2910fa7b409978b0faa6168e0da4698b624bce",
+        "bytes": 60020,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "architecture_profile",
+        "sha256": "4467bbb3be13a30900a2db6540da98f95135eafab5a1115202d504ded4be08ff",
+        "bytes": 7085,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "code_assets",
+        "sha256": "d93b34d19c7072921c966bad0309b2153f3d5b0639aa4ec611ac5ea5af5c0bf8",
+        "bytes": 34618,
+        "version": "",
+        "required": false
+      },
+      {
+        "name": "reuse_analysis",
+        "sha256": "ea458b59b323802632b9c3915c7bcc8dadb6e60a773d8f5d552743cc73d6f257",
+        "bytes": 13043,
+        "version": "",
+        "required": false
+      }
+    ],
+    "artifact_versions": [],
+    "content_hashes": {
+      "rules": "6ac087b20522ef2d3003b186b1476010a0c580bce07a8dca790fc8c35c15959e",
+      "role": "3e55c798dea488f177440e36e2a4fb4427c5998e6f5d1b126f68e7ab4485a67e",
+      "task_contract": "109168bd22228ebb9718e5cc9a97354ab1d956b5e0a234c2893ea0db14b19ceb",
+      "design": "d1ec216874c85717830526cbd891bbf6f748928e278d519e8a85610e84c8c1c8",
+      "acceptance": "7b1b41ad6078989d3a90987d42e376e846206c73eee091b17b17325678ebf259",
+      "contract": "ef7e84b7ecb0cfe5f77e550c71edbea5ffb8bae9fc237749da303f67989027da",
+      "specs": "8083254ec6f859a670cd68e35d3d578fbf3055ded153cb29b2dc9b6bd6921a63",
+      "evidence": "38f4a337aded4e4b1d98a390a310a238749af9b31f28fe56b793282f357e697a",
+      "project_profile": "5b6e57b79c5d8a82aac5b2ceec2910fa7b409978b0faa6168e0da4698b624bce",
+      "architecture_profile": "4467bbb3be13a30900a2db6540da98f95135eafab5a1115202d504ded4be08ff",
+      "code_assets": "d93b34d19c7072921c966bad0309b2153f3d5b0639aa4ec611ac5ea5af5c0bf8",
+      "reuse_analysis": "ea458b59b323802632b9c3915c7bcc8dadb6e60a773d8f5d552743cc73d6f257"
+    },
+    "parent_task": null,
+    "child_task": "P5-context",
+    "session_id": null,
+    "token_estimate": 79073,
+    "token_budget": 80000,
+    "checks": {
+      "handoff_complete": true,
+      "contamination": "clean",
+      "permissions": "allowed",
+      "required_preserved": true,
+      "truncated": true,
+      "dropped": [
+        "codegraph",
+        "requirement_baseline"
+      ]
+    }
+  },
+  "bytes": 316292,
+  "codegraph": {
+    "status": "OK",
+    "version": "1.6.4",
+    "pinned": "1.6.4",
+    "version_matches_pin": true,
+    "command": "codegraph query 'project architecture and archived change context' --json -p /Users/amireux/Documents/project/openspec-workflow",
+    "hits": [
+      {
+        "node": {
+          "id": "variable:c0ece33e860d0913c137b8fbeba37f19",
+          "kind": "variable",
+          "name": "change",
+          "qualifiedName": "change",
+          "filePath": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/acceptance-probe.py",
+          "language": "python",
+          "startLine": 56,
+          "endLine": 56,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "= repo / \"openspec\" / \"changes\" / \"c1\"",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796115530014
+        },
+        "score": 87.3315274624403
+      },
+      {
+        "node": {
+          "id": "method:2858db8994263a05464b287864478ef1",
+          "kind": "method",
+          "name": "change",
+          "qualifiedName": "LegacyRegistryTests::change",
+          "filePath": "tests/test_trusted_evidence_and_legacy.py",
+          "language": "python",
+          "startLine": 259,
+          "endLine": 263,
+          "startColumn": 4,
+          "endColumn": 19,
+          "signature": "(self, name=\"c1\", body=None)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796077989815
+        },
+        "score": 75.3315274624403
+      },
+      {
+        "node": {
+          "id": "method:e18531766b86105e47d66fa4b12eb063",
+          "kind": "method",
+          "name": "test_archived_writes_phase_five_context",
+          "qualifiedName": "PhaseProjectContextTest::test_archived_writes_phase_five_context",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 278,
+          "endLine": 300,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 41.331527462440306
+      },
+      {
+        "node": {
+          "id": "method:5de73381cca662f151c7edbc80bb4ad8",
+          "kind": "method",
+          "name": "test_project_knowledge_in_fresh_context",
+          "qualifiedName": "ProjectKnowledgeTest::test_project_knowledge_in_fresh_context",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 55,
+          "endLine": 59,
+          "startColumn": 4,
+          "endColumn": 55,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 38.47687232462994
+      },
+      {
+        "node": {
+          "id": "function:605f75a3c15e8d7eacd5de11861894d2",
+          "kind": "function",
+          "name": "fake_assemble",
+          "qualifiedName": "PhaseProjectContextTest::test_archived_writes_phase_five_context::fake_assemble",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 282,
+          "endLine": 283,
+          "startColumn": 8,
+          "endColumn": 77,
+          "signature": "(*args, **kwargs)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 38.082718147284396
+      },
+      {
+        "node": {
+          "id": "method:138764f30e623f1d0117ebdbff3191c5",
+          "kind": "method",
+          "name": "test_fresh_context_still_rejects_session",
+          "qualifiedName": "ProjectKnowledgeTest::test_fresh_context_still_rejects_session",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 74,
+          "endLine": 78,
+          "startColumn": 4,
+          "endColumn": 68,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 36.8054286932293
+      },
+      {
+        "node": {
+          "id": "method:ed8fb357fae9ce5c9384248ec6548d30",
+          "kind": "method",
+          "name": "test_project_knowledge_in_artifact_only",
+          "qualifiedName": "ProjectKnowledgeTest::test_project_knowledge_in_artifact_only",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 46,
+          "endLine": 53,
+          "startColumn": 4,
+          "endColumn": 52,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 30.530965614593782
+      },
+      {
+        "node": {
+          "id": "method:a39a9ef7ea6c62f867844515577472a7",
+          "kind": "method",
+          "name": "setUp",
+          "qualifiedName": "ProjectKnowledgeTest::setUp",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 17,
+          "endLine": 34,
+          "startColumn": 4,
+          "endColumn": 84,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 29.75146225762999
+      },
+      {
+        "node": {
+          "id": "method:c1672a9b9170deea8e33835dfd6be007",
+          "kind": "method",
+          "name": "tearDown",
+          "qualifiedName": "ProjectKnowledgeTest::tearDown",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 36,
+          "endLine": 38,
+          "startColumn": 4,
+          "endColumn": 51,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 29.75146225762999
+      },
+      {
+        "node": {
+          "id": "method:b194131a8f22a3af23fbe19622481b18",
+          "kind": "method",
+          "name": "_task",
+          "qualifiedName": "ProjectKnowledgeTest::_task",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 40,
+          "endLine": 44,
+          "startColumn": 4,
+          "endColumn": 19,
+          "signature": "(self, **over)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 29.653260464568714
+      },
+      {
+        "node": {
+          "id": "method:1421cc5f2cdd29d5381b575b1acb605d",
+          "kind": "method",
+          "name": "test_role_specific_knowledge",
+          "qualifiedName": "ProjectKnowledgeTest::test_role_specific_knowledge",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 61,
+          "endLine": 67,
+          "startColumn": 4,
+          "endColumn": 61,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 29.193553491752773
+      },
+      {
+        "node": {
+          "id": "method:f1672e31e572d9809631a4d128012408",
+          "kind": "method",
+          "name": "test_codegraph_query_is_default",
+          "qualifiedName": "ProjectKnowledgeTest::test_codegraph_query_is_default",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 69,
+          "endLine": 72,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 29.023062482875027
+      },
+      {
+        "node": {
+          "id": "method:e510c8cf81ccfb9fae751ce2e784375d",
+          "kind": "method",
+          "name": "test_done_writes_phase_four_context",
+          "qualifiedName": "PhaseProjectContextTest::test_done_writes_phase_four_context",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 256,
+          "endLine": 276,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 28.945906710036148
+      },
+      {
+        "node": {
+          "id": "method:b25dd4481414121d1b5e91e171452463",
+          "kind": "method",
+          "name": "test_start_entry_invokes_phase_zero_context",
+          "qualifiedName": "PhaseProjectContextTest::test_start_entry_invokes_phase_zero_context",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 155,
+          "endLine": 167,
+          "startColumn": 4,
+          "endColumn": 54,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 28.907145537820664
+      },
+      {
+        "node": {
+          "id": "method:b9ceb6de281ad142b5162e1b6cdbedfa",
+          "kind": "method",
+          "name": "test_cmd_phase_writes_phase_one_context",
+          "qualifiedName": "PhaseProjectContextTest::test_cmd_phase_writes_phase_one_context",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 219,
+          "endLine": 238,
+          "startColumn": 4,
+          "endColumn": 49,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 28.907145537820664
+      },
+      {
+        "node": {
+          "id": "method:55cf1c1aea3e337b4b7fcf0a7b14a7eb",
+          "kind": "method",
+          "name": "test_all_phases_write_context_with_expected_owner",
+          "qualifiedName": "PhaseProjectContextTest::test_all_phases_write_context_with_expected_owner",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 75,
+          "endLine": 93,
+          "startColumn": 4,
+          "endColumn": 54,
+          "signature": "(self)",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 28.868760693961892
+      },
+      {
+        "node": {
+          "id": "class:e05c7cc5d60d4825484a3c7d350f2536",
+          "kind": "class",
+          "name": "ProjectKnowledgeTest",
+          "qualifiedName": "ProjectKnowledgeTest",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 16,
+          "endLine": 78,
+          "startColumn": 0,
+          "endColumn": 68,
+          "docstring": "noqa: E402",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 28.688029150732063
+      },
+      {
+        "node": {
+          "id": "file:tests/test_phase_project_context.py",
+          "kind": "file",
+          "name": "test_phase_project_context.py",
+          "qualifiedName": "tests/test_phase_project_context.py",
+          "filePath": "tests/test_phase_project_context.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 305,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "All phases must persist a real CodeGraph project-context record.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796119702966
+        },
+        "score": 27.950107229042885
+      },
+      {
+        "node": {
+          "id": "file:tests/test_project_knowledge_context.py",
+          "kind": "file",
+          "name": "test_project_knowledge_context.py",
+          "qualifiedName": "tests/test_project_knowledge_context.py",
+          "filePath": "tests/test_project_knowledge_context.py",
+          "language": "python",
+          "startLine": 1,
+          "endLine": 83,
+          "startColumn": 0,
+          "endColumn": 0,
+          "docstring": "Project knowledge (L1/L2) must reach expert context under role permissions.",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414513
+        },
+        "score": 27.911274203319337
+      },
+      {
+        "node": {
+          "id": "function:98ecaef87b1596db124337f156ef9978",
+          "kind": "function",
+          "name": "set_project_context",
+          "qualifiedName": "set_project_context",
+          "filePath": "scripts/wf/requirements.py",
+          "language": "python",
+          "startLine": 510,
+          "endLine": 514,
+          "startColumn": 0,
+          "endColumn": 18,
+          "signature": "(data: dict, payload: dict) -> dict",
+          "visibility": null,
+          "isExported": false,
+          "isAsync": false,
+          "isStatic": false,
+          "isAbstract": false,
+          "updatedAt": 1796040414498
+        },
+        "score": 27.52534516333179
+      }
+    ],
+    "hit_count": 20,
+    "skipped_sensitive": [],
+    "output_sha256": "67276a5d8e2532e512837958952874a5aad94d6e918d9dcd78b3162b92335035",
+    "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "query_attempts": 1
+  },
+  "generated_at": "2026-12-01T12:11:38Z"
+}

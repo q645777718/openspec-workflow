@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "kind": "architecture-profile",
+  "target": "/Users/amireux/Documents/project/openspec-workflow",
+  "generated_at": "2026-12-01T12:26:12Z",
+  "fingerprint": "590f2d60b6ee7f75ff0b8c7349a54c9c16ae76de797b6123e47cb2f6883260cb",
+  "project_style": "ddd",
+  "confidence": 1.0,
+  "modules": [
+    {
+      "dir": ".",
+      "source_files": 100,
+      "counts": {
+        "domain": 19,
+        "infra": 3,
+        "controller": 2,
+        "service": 1,
+        "repository": 1,
+        "adapter": 9
+      },
+      "signals": {
+        "domain": 19,
+        "infra": 3,
+        "controller": 2,
+        "service": 1,
+        "repository": 1,
+        "adapter": 9
+      },
+      "style": "ddd",
+      "confidence": 1.0,
+      "basis": [
+        "domain+repository+service markers"
+      ],
+      "samples": {
+        "controller": [
+          "scripts/wf/architecture_profiler.py",
+          "scripts/wf/code_assets.py"
+        ],
+        "service": [
+          "scripts/wf/architecture_profiler.py"
+        ],
+        "repository": [
+          "scripts/wf/architecture_profiler.py"
+        ],
+        "domain": [
+          "scripts/workflow_ctl.py",
+          "scripts/flow_gate.py",
+          "scripts/decision_ctl.py"
+        ],
+        "adapter": [
+          "scripts/wf/decision/spi.py",
+          "scripts/wf/decision/adapters/zcode.py",
+          "scripts/wf/decision/adapters/codex.py"
+        ],
+        "infra": [
+          "scripts/wf/provider.py",
+          "scripts/wf/architecture_profiler.py",
+          "scripts/wf/code_assets.py"
+        ]
+      },
+      "imports": [
+        "__future__",
+        "wf",
+        "json",
+        "os",
+        "sys",
+        "pathlib",
+        "argparse",
+        "subprocess",
+        "hashlib",
+        "shutil",
+        "tempfile",
+        "re",
+        "time",
+        ".errors",
+        "datetime",
+        ".",
+        ".model",
+        "_ext_common",
+        "verify",
+        "wf.decision"
+      ],
+      "conventions_observed": {
+        "locking": 3,
+        "unified_result": 2,
+        "idempotency": 8,
+        "exception_handler": 2,
+        "logging": 1,
+        "validation": 2,
+        "transaction": 1
+      },
+      "conventions_samples": {
+        "unified_result": [
+          "scripts/_ext_common.py",
+          "scripts/wf/decision/model.py"
+        ],
+        "exception_handler": [
+          "scripts/wf/architecture_profiler.py",
+          "scripts/wf/code_assets.py"
+        ],
+        "logging": [
+          "scripts/wf/architecture_profiler.py"
+        ],
+        "validation": [
+          "scripts/wf/architecture_profiler.py",
+          "scripts/wf/code_assets.py"
+        ],
+        "transaction": [
+          "scripts/wf/architecture_profiler.py"
+        ],
+        "idempotency": [
+          "scripts/flow_gate.py",
+          "scripts/intent_loop_demo.py",
+          "scripts/wf/audit.py"
+        ],
+        "locking": [
+          "examples/order_export/order_export.py",
+          "scripts/wf/architecture_profiler.py",
+          "scripts/wf/code_assets.py"
+        ]
+      }
+    },
+    {
+      "dir": "examples/java-order-service",
+      "source_files": 13,
+      "counts": {
+        "infra": 5,
+        "service": 1,
+        "domain": 2,
+        "repository": 4
+      },
+      "signals": {
+        "infra": 5,
+        "service": 1,
+        "domain": 2,
+        "repository": 4
+      },
+      "style": "ddd",
+      "confidence": 1.0,
+      "basis": [
+        "domain+repository+service markers"
+      ],
+      "samples": {
+        "service": [
+          "examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java"
+        ],
+        "repository": [
+          "examples/java-order-service/src/main/java/com/example/orders/repo/OrderRepository.java",
+          "examples/java-order-service/src/main/java/com/example/orders/repo/ProcessedEventRepository.java",
+          "examples/java-order-service/src/main/java/com/example/orders/repo/DeliveryLogRepository.java"
+        ],
+        "domain": [
+          "examples/java-order-service/src/main/java/com/example/orders/domain/OrderEvent.java",
+          "examples/java-order-service/src/main/java/com/example/orders/domain/OrderRecord.java"
+        ],
+        "infra": [
+          "examples/java-order-service/src/main/java/com/example/orders/config/AppConfig.java",
+          "examples/java-order-service/src/main/java/com/example/orders/repo/OrderRepository.java",
+          "examples/java-order-service/src/main/java/com/example/orders/repo/ProcessedEventRepository.java"
+        ]
+      },
+      "imports": [
+        "com.example.orders.domain.OrderEvent",
+        "org.springframework.jdbc.core.JdbcTemplate",
+        "org.springframework.stereotype.Repository",
+        "com.example.orders.domain.OrderRecord",
+        "org.springframework.boot.autoconfigure.condition.ConditionalOnProperty",
+        "org.springframework.boot.SpringApplication",
+        "org.springframework.boot.autoconfigure.SpringBootApplication",
+        "org.springframework.kafka.annotation.EnableKafka",
+        "com.example.orders.service.ApplyInterceptor",
+        "org.springframework.context.annotation.Bean",
+        "org.springframework.context.annotation.Configuration",
+        "org.springframework.kafka.listener.DefaultErrorHandler",
+        "org.springframework.util.backoff.FixedBackOff",
+        "com.example.orders.repo.AuditRepository",
+        "com.example.orders.repo.OrderRepository",
+        "com.example.orders.repo.ProcessedEventRepository",
+        "org.springframework.stereotype.Service",
+        "org.springframework.transaction.annotation.Transactional",
+        "com.example.orders.repo.DeliveryLogRepository",
+        "com.example.orders.service.OrderStatusService"
+      ],
+      "conventions_observed": {
+        "transaction": 1,
+        "idempotency": 1
+      },
+      "conventions_samples": {
+        "transaction": [
+          "examples/java-order-service/src/main/java/com/example/orders/service/OrderStatusService.java"
+        ],
+        "idempotency": [
+          "examples/java-order-service/src/main/java/com/example/orders/domain/OrderEvent.java"
+        ]
+      }
+    },
+    {
+      "dir": "runtime/cline",
+      "source_files": 0,
+      "counts": {},
+      "signals": {},
+      "style": "unknown",
+      "confidence": 0.0,
+      "basis": [],
+      "samples": {},
+      "imports": [],
+      "conventions_observed": {},
+      "conventions_samples": {}
+    }
+  ],
+  "dependency_violations": [],
+  "engineering_conventions": {
+    "explicit_sources": [
+      "CONTEXT.md",
+      "AGENTS.md",
+      "docs/adr",
+      "standards"
+    ],
+    "observed": {
+      "locking": 3,
+      "unified_result": 2,
+      "idempotency": 9,
+      "exception_handler": 2,
+      "logging": 1,
+      "validation": 2,
+      "transaction": 2
+    },
+    "classification": "observed",
+    "note": "observed conventions are inferred from code markers; they are not a mandate"
+  },
+  "unknowns": [
+    "runtime/cline"
+  ],
+  "basis": "content markers only; directory names are never sufficient",
+  "status": "OK"
+}
