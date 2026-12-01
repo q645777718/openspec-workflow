@@ -201,7 +201,8 @@ class DecisionStore:
             shape = request.validate()
             if shape:
                 problems.append(f"{request.decision_id}: invalid shape: " + ", ".join(shape))
-            if request.decision_level == "L3" and not request.auto:
+            if (request.decision_level == "L3" and not request.auto
+                    and request.status not in ("CANCELLED", "INVALIDATED", "EXPIRED")):
                 if not request.input_hash or not request.gate_hash:
                     problems.append(f"{request.decision_id}: L3 decision is not hash-bound")
         ok, audit_problems = AUDIT.AuditLog(self.event_path).verify()

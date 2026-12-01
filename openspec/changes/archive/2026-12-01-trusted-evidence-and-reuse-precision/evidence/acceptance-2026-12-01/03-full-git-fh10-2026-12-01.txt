@@ -1,0 +1,6 @@
+# 全量回归（FH10 修复后，git 工作区，2026-12-01）
+
+$ python3 -m unittest discover -s tests
+Ran 577 tests in 48.479s
+OK (skipped=5)
+exit=0

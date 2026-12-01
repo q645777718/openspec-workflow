@@ -1,0 +1,99 @@
+{
+  "lifecycle_fingerprint": "863263ac3a5a2207353b494934db322a8ab0ba9f38462f9ac4feffb2183bb69d",
+  "lifecycle_status": "OK",
+  "phases": {
+    "0": {
+      "ok": true,
+      "owner": "product-manager",
+      "layers": [
+        "acceptance",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "1": {
+      "ok": true,
+      "owner": "engineering-software-architect",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "3": {
+      "ok": true,
+      "owner": "engineering-backend-architect",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "contract",
+        "design",
+        "evidence",
+        "reuse_analysis",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "5": {
+      "ok": true,
+      "owner": "engineering-technical-writer",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "code_assets",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "reuse_analysis",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    }
+  }
+}

@@ -371,7 +371,7 @@ class NewChangeTests(unittest.TestCase):
                   "- 一致: `true`", "- 升级理由: `—`", ""]
         return "\n".join(lines)
 
-    def test_scaffold_after_assessment_can_start(self):
+    def test_scaffold_after_assessment_records_degraded_phase_zero_context(self):
         tmp = tempfile.mkdtemp(prefix="newchange-ok-")
         try:
             proc = run_script("new_change.py", ["--target", tmp, "--name", "demo",
@@ -383,6 +383,12 @@ class NewChangeTests(unittest.TestCase):
                 fh.write(self._assessed_profile("demo", cfg))
             proc = run(["start", "--change-dir", change, "--phase", "0"])
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            path = os.path.join(change, ".flow", "project-context-phase-0.json")
+            self.assertTrue(os.path.isfile(path))
+            with open(path, encoding="utf-8") as fh:
+                payload = json.load(fh)
+            self.assertEqual(payload["status"], "DEGRADED")
+            self.assertEqual(payload["owner"], "product-manager")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

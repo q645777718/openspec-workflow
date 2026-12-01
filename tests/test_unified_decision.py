@@ -171,6 +171,15 @@ class StoreTests(unittest.TestCase):
             with self.assertRaises(StoreCorrupt):
                 store.load(record.decision_id)
 
+    def test_cancelled_unbound_l3_does_not_corrupt_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, store, _, _ = make_broker(change)
+            result = broker.submit(spec(input_hash="", gate_hash=""))
+            broker.cancel(result["decision_id"], "recreate with hashes")
+            ok, problems = store.verify()
+            self.assertTrue(ok, problems)
+
     def test_event_chain_detects_deletion(self):
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)

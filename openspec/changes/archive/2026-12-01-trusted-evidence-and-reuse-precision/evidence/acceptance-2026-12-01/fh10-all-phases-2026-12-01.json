@@ -1,0 +1,68 @@
+{
+  "change": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision",
+  "generated_at": "2026-12-01T10:08:31Z",
+  "evidence": "fh10-all-phases-2026-12-01.txt",
+  "tests": {
+    "command": "python3 -m unittest discover -s tests",
+    "count": 577,
+    "failures": 0,
+    "skipped": 5
+  },
+  "phases": {
+    "0": {
+      "owner": "product-manager",
+      "status": "OK",
+      "layers": 9,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "1": {
+      "owner": "engineering-software-architect",
+      "status": "OK",
+      "layers": 10,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "2": {
+      "owner": "project-manager-senior",
+      "status": "OK",
+      "layers": 9,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "3": {
+      "owner": "engineering-backend-architect",
+      "status": "OK",
+      "layers": 10,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "4": {
+      "owner": "engineering-code-reviewer",
+      "status": "OK",
+      "layers": 8,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    },
+    "5": {
+      "owner": "engineering-technical-writer",
+      "status": "OK",
+      "layers": 12,
+      "codegraph_status": "OK",
+      "hits": 20,
+      "version": "1.6.4",
+      "version_matches_pin": true
+    }
+  },
+  "all_ok": true
+}

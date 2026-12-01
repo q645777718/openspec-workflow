@@ -294,27 +294,158 @@ def _codegraph_lifecycle(change_dir, res):
         res.note(f"CodeGraph 生命周期: {status} —— {payload.get('reason','')}")
 
 
-def _phase_project_context(change_dir, target, phase, res):
-    """Phase 2/4: actually assemble role-specific project knowledge for review."""
-    if not _codebase_aware(change_dir) or str(phase) not in ("2", "4"):
+_PHASE_CONTEXT = {
+    "0": {"owner": "product-manager", "task_id": "P0-context",
+          "query": "project background, existing capabilities and constraints"},
+    "1": {"owner": "engineering-software-architect", "task_id": "P1-context",
+          "query": "project architecture, patterns and module boundaries"},
+    "2": {"owner": "project-manager-senior", "task_id": "P2-review",
+          "query": "project architecture review"},
+    "3": {"owner": "engineering-backend-architect", "task_id": "P3-context",
+          "query": "project architecture and reusable implementation candidates"},
+    "4": {"owner": "engineering-code-reviewer", "task_id": "P4-review",
+          "query": "project architecture review"},
+    "5": {"owner": "engineering-technical-writer", "task_id": "P5-context",
+          "query": "project architecture and archived change context"},
+}
+
+
+def _phase_context_owner(change_dir, phase):
+    """Phase 3 follows the task-graph owner when one is declared."""
+    spec = _PHASE_CONTEXT[str(phase)]
+    owner = spec["owner"]
+    if str(phase) != "3":
+        return owner
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if not os.path.isfile(graph_path):
+        return owner
+    try:
+        graph = C.load_json(graph_path)
+        if not isinstance(graph, dict):
+            return owner
+        tasks = graph.get("tasks")
+        if not isinstance(tasks, list):
+            return owner
+        for task in tasks:
+            candidate = task.get("owner") if isinstance(task, dict) else None
+            if candidate:
+                return candidate
+    except Exception:  # noqa: BLE001 - malformed graph must not crash the gate
+        return owner
+    return owner
+
+
+def _write_phase_context(path, phase, owner, status, *, provenance=None, layers=None,
+                         codegraph=None, size=0, error=None):
+    payload = {
+        "phase": str(phase),
+        "owner": owner,
+        "status": status,
+        "layers": sorted(layers or []),
+        "provenance": provenance,
+        "bytes": size,
+        "codegraph": codegraph,
+        "generated_at": now(),
+    }
+    if error:
+        payload["error"] = error
+    write_json(path, payload)
+    return payload
+
+
+def _phase_zero_context_ready(change_dir, res):
+    """Phase 1+ may not proceed while Phase 0 has no real CodeGraph context."""
+    if not _codebase_aware(change_dir):
+        return True
+    path = os.path.join(flow_dir(change_dir), "project-context-phase-0.json")
+    if not os.path.isfile(path):
+        res.ne("项目知识上下文: 缺 Phase 0 记录 ⇒ 先运行 start --phase 0")
+        return False
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, ValueError):
+        res.ne("项目知识上下文: Phase 0 记录不可读")
+        return False
+    if not isinstance(payload, dict):
+        res.ne("项目知识上下文: Phase 0 记录格式非法")
+        return False
+    if payload.get("status") != "OK":
+        res.ne("项目知识上下文: Phase 0 未真实消费（"
+               + str(payload.get("status") or "unknown") + "）⇒ 不得进入后续阶段")
+        return False
+    return True
+
+
+def _phase_project_context(change_dir, target, phase, res, *, strict=None):
+    """Assemble and persist role-specific project knowledge for every phase.
+
+    Phase 0 runs at scaffold/alignment time, before CodeGraph consent may exist;
+    it records a DEGRADED context but does not block the scaffold. Phase 1+
+    requires the Phase 0 record to be OK, and a codebase-aware change may only
+    pass when CodeGraph was actually queried and returned hits. Missing/failed
+    context is never silently treated as a successful injection.
+    """
+    phase = str(phase)
+    if strict is None:
+        strict = phase != "0"
+    if not _codebase_aware(change_dir):
         return
+    spec = _PHASE_CONTEXT.get(phase)
+    if spec is None:
+        res.ne(f"项目知识上下文: 未知 Phase {phase}（无装配规则）")
+        return
+    owner = _phase_context_owner(change_dir, phase)
+    task = {"task_id": spec["task_id"], "owner": owner, "inputs": [], "depends_on": []}
+    path = os.path.join(flow_dir(change_dir), f"project-context-phase-{phase}.json")
+
+    def blocked(message):
+        if strict:
+            res.add(False, message)
+        else:
+            res.note(message)
+
     try:
         from wf import context_governance as GOV
     except Exception as exc:  # noqa: BLE001
-        res.note(f"项目知识上下文: Phase {phase} DEGRADED（{type(exc).__name__}）")
+        _write_phase_context(path, phase, owner, "FAILED",
+                             error=f"{type(exc).__name__}: {exc}")
+        blocked(f"项目知识上下文: Phase {phase} 装配不可用（{type(exc).__name__}）")
         return
-    owner = "engineering-code-reviewer" if str(phase) == "4" else "project-manager-senior"
-    task = {"task_id": f"P{phase}-review", "owner": owner, "inputs": [], "depends_on": []}
     try:
         out = GOV.assemble(Path(change_dir), Path(WORKFLOW_ROOT), phase=phase, task=task,
-                           target=Path(target), codegraph_query="project architecture review")
-        payload = {"phase": str(phase), "owner": owner, "layers": sorted(out["layers"]),
-                   "provenance": out["provenance"], "bytes": out["bytes"],
-                   "codegraph": out.get("codegraph"), "generated_at": now()}
-        write_json(os.path.join(flow_dir(change_dir), f"project-context-phase-{phase}.json"), payload)
-        res.note(f"项目知识上下文: Phase {phase} 已注入（layers={len(out['layers'])}）")
+                           target=Path(target), codegraph_query=spec["query"])
     except Exception as exc:  # noqa: BLE001
-        res.note(f"项目知识上下文: Phase {phase} DEGRADED（{type(exc).__name__}）")
+        _write_phase_context(path, phase, owner, "FAILED",
+                             error=f"{type(exc).__name__}: {exc}")
+        blocked(f"项目知识上下文: Phase {phase} 装配失败（{type(exc).__name__}）")
+        return
+    codegraph = out.get("codegraph") or {}
+    if not isinstance(codegraph, dict):
+        codegraph = {}
+    hit_count = codegraph.get("hit_count")
+    if hit_count is None:
+        hit_count = len(codegraph.get("hits") or [])
+    try:
+        hits_present = int(hit_count or 0) > 0
+    except (TypeError, ValueError):
+        hits_present = False
+    ok = codegraph.get("status") == "OK" and hits_present
+    status = "OK" if ok else "DEGRADED"
+    payload = _write_phase_context(
+        path, phase, owner, status,
+        provenance=out.get("provenance"), layers=out.get("layers"),
+        codegraph=codegraph, size=out.get("bytes", 0))
+    if ok:
+        res.note(f"项目知识上下文: Phase {phase} 已注入（layers={len(payload['layers'])}，"
+                 f"CodeGraph hits={hit_count}）")
+    else:
+        reason = codegraph.get("reason") or codegraph.get("status") or "无命中"
+        message = f"项目知识上下文: Phase {phase} CodeGraph 未真实消费（{reason}）"
+        if strict:
+            res.ne(message)
+        else:
+            res.note(message)
 
 
 def _requirement_hardening(change_dir) -> bool:
@@ -593,6 +724,10 @@ def cmd_start(args):
         res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     _codegraph_lifecycle(change_dir, res)
     _project_cognition_note(change_dir, res)
+    if not err:
+        phase_ready = str(args.phase) == "0" or _phase_zero_context_ready(change_dir, res)
+        if phase_ready:
+            _phase_project_context(change_dir, default_repo(change_dir), args.phase, res)
     if res.status == C.PASS:
         write_json(os.path.join(flow_dir(change_dir), "route.json"), route)
         res.note(f"route -> {os.path.join(change_dir, FLOW_DIR, 'route.json')}")
@@ -633,7 +768,11 @@ def cmd_phase(args):
         res.note(f"人工决策门禁: {decision.get('mode')}（无阻塞）")
     _codebase_aware_gate(change_dir, args.repo or default_repo(change_dir), args.phase, res)
     _requirement_gate(change_dir, args.phase, res)
-    _phase_project_context(change_dir, args.repo or default_repo(change_dir), args.phase, res)
+    phase_ready = True
+    if str(args.phase) != "0":
+        phase_ready = _phase_zero_context_ready(change_dir, res)
+    if not err and phase_ready:
+        _phase_project_context(change_dir, args.repo or default_repo(change_dir), args.phase, res)
     return emit(res, args.json)
 
 
@@ -885,6 +1024,8 @@ def cmd_done(args):
         res.add(False, err)
     else:
         res.note(f"规则包已加载：{rules['loaded']}")
+        if _phase_zero_context_ready(change_dir, res):
+            _phase_project_context(change_dir, args.repo or default_repo(change_dir), "4", res)
     graph_path = os.path.join(change_dir, "task-graph.json")
     if os.path.isfile(graph_path):
         merge_rc = cmd_merge(argparse.Namespace(change_dir=change_dir, repo=args.repo, json=False))
@@ -976,12 +1117,14 @@ def cmd_archived(args):
         res.add(False, err)
     else:
         res.note(f"规则包已加载：{rules['loaded']}")
+    target = getattr(args, "repo", "") or default_repo(change_dir)
     try:
-        target = getattr(args, "repo", "") or default_repo(change_dir)
         info = _refresh_project_knowledge(target)
         res.note(f"项目知识已刷新（Phase 5）：assets={info['assets']}")
     except Exception as exc:  # noqa: BLE001
         res.note(f"项目知识刷新: DEGRADED（{type(exc).__name__}）")
+    if not err and _phase_zero_context_ready(change_dir, res):
+        _phase_project_context(change_dir, target, "5", res)
     return emit(res, args.json)
 
 
@@ -1037,6 +1180,7 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("archived")
     p.add_argument("--change-dir", required=True)
+    p.add_argument("--repo", default="")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("status")
     p.add_argument("--change-dir", required=True)

@@ -1,0 +1,965 @@
+# FH10 recheck @ HEAD f7208c6d5380fed790c29daca9804af2f1d92056
+
+## tests: git workspace
+$ python3 -m unittest discover -s tests -p "test_*.py"
+.....................sss................................./Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py:458: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpn52dlnif/target/.openspec/architecture-profile.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(arch, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpn52dlnif/change/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................ss..................................................../Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-v4jsl2xk/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-owg00q4h/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-uvoaixxs/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-jqmd7ztf/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-n1htpbdz/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-hmh9522b/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-qwt3b451/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/amireux/Documents/project/openspec-workflow/tests/test_flow_integration.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-dispatch-nc7qgdhn/change/workpad.md' mode='w' encoding='utf-8'>
+  open(os.path.join(change, "workpad.md"), "w", encoding="utf-8").write("T01 T02\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./Users/amireux/Documents/project/openspec-workflow/tests/test_flow_integration.py:381: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/amireux/Documents/project/openspec-workflow/openspec/ext/risk-profiles.json' mode='r' encoding='utf-8'>
+  cfg = json.load(open(os.path.join(ROOT, "openspec", "ext", "risk-profiles.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................................................................BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+........../Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp5bwys52h/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp5bwys52h/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpj0zqgoc1/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpj0zqgoc1/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp4bz340p5/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp4bz340p5/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpxe2y4_18/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmps3ze8c96/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp_1x5me7l/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpcumx9zg8/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpo5g57ze5/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpf7d5_c9n/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfd7_05t1/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfd7_05t1/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfd7_05t1/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpigt79iwl/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpigt79iwl/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpigt79iwl/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmputjwitnb/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmputjwitnb/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp0j9kkili/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp0j9kkili/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............../Users/amireux/Documents/project/openspec-workflow/scripts/targetctl.py:416: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp31ct7qpg/.openspec/code-assets.json' mode='r' encoding='utf-8'>
+  count = len(_json.load(open(assets, encoding="utf-8")).get("assets", []))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................................................................../Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfphu4z8m/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5809: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp50920wzw/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  data = json.loads(open(path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................................................................................................................./Users/amireux/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/amireux/Documents/project/openspec-workflow/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  text = open(SCORECARD, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/amireux/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/amireux/Documents/project/openspec-workflow/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Users/amireux/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-manifest-1bh6m6mw/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-metrics-29wqvvei/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:115: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-benh28pa/demo/workpad.md' mode='r' encoding='utf-8'>
+  text = open(pad, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:117: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-benh28pa/demo/workpad.md' mode='w' encoding='utf-8'>
+  open(pad, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-3rs88vn_/risk-profile.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read().replace("- 升级理由: `保守升级`", "- 升级理由: `—`")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-3rs88vn_/risk-profile.md' mode='w' encoding='utf-8'>
+  open(path, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........../Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-0wy9qo5l/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-0wy9qo5l/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-0wy9qo5l/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-alu7w2av/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-alu7w2av/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-alu7w2av/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-uz1vo2fv/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-uz1vo2fv/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-uz1vo2fv/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../Users/amireux/Documents/project/openspec-workflow/tests/test_workflow_ext.py:293: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/amireux/Documents/project/openspec-workflow/docs/testing/evidence/task-graph-demo/task-graph.json' mode='r' encoding='utf-8'>
+  res = TG.validate_graph(ROOT, json.load(open(os.path.join(base, "task-graph.json"))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...............................................
+----------------------------------------------------------------------
+Ran 562 tests in 46.058s
+
+OK (skipped=5)
+CANDIDATE /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp3c234vj1/candidate.json (business gate NOT_EVALUATED)
+{
+  "status": "FAIL",
+  "lines": [
+    "  ✗ 人工决策门禁: NEEDS_DECISION；待：dec-b2d5c935e8cddcf1 budget_increase；下一步：缺类型先用 `python3 scripts/decision_ctl.py request --change-dir /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp86z2pvwn/target/openspec/changes/demo --type <type> --phase <phase> --question <question>` 创建；pending 用 `python3 scripts/decision_ctl.py present --change-dir /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp86z2pvwn/target/openspec/changes/demo --format zcode` 取得 AskUserQuestion 参数，经宿主原生弹窗取得真实响应后 respond；不得继续当前阶段"
+  ],
+  "artifacts": {}
+}
+{
+  "status": "PASS",
+  "lines": [
+    "  · 人工决策门禁: enforced（无阻塞）",
+    "  · 可派发：owner=engineering-backend-architect mode=serial",
+    "  · 写集：['src/']"
+  ],
+  "artifacts": {}
+}
+{
+  "status": "BLOCKED",
+  "reason": "pending human decisions",
+  "plan": {
+    "change_id": "demo",
+    "current_host": "zcode",
+    "current_capability": "H3",
+    "pending": [
+      {
+        "decision_id": "dec-2f22b393a3f50cdd",
+        "decision_type": "budget_increase",
+        "level": "L3",
+        "status": "PRESENTED",
+        "presented_host": "terminal",
+        "presented_adapter": "terminal",
+        "task_id": "T01",
+        "action": "REPRESENT",
+        "reason": "host switched terminal -> zcode",
+        "target_capability": "H3"
+      }
+    ],
+    "blocked": [],
+    "can_resume": true,
+    "note": "pending decisions are never auto-approved; resume only re-presents or waits for a real response"
+  },
+  "restore": {
+    "status": "RESTORED",
+    "host": "zcode",
+    "capability": "H3",
+    "restored": [
+      "dec-2f22b393a3f50cdd"
+    ]
+  }
+}
+completed 1 task(s) -> review
+run_dir=/private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpv71oix72/run
+{
+  "run_dir": "/private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpv71oix72/run",
+  "status": "VERIFIED",
+  "verified": true,
+  "problems": [],
+  "run_id": "run-demo-e8539a0852a2",
+  "run_status": "completed",
+  "audit": {
+    "verified": true,
+    "problems": [],
+    "records": 6
+  },
+  "evidence": {
+    "verified": true,
+    "problems": [],
+    "entries": 2
+  },
+  "cost": {
+    "verified": true,
+    "problems": [],
+    "totals": {
+      "committed_tokens": 15,
+      "committed_cost": 0.0,
+      "reserved_tokens": 0,
+      "reserved_cost": 0,
+      "budget_tokens": 0,
+      "budget_cost": 0.0,
+      "remaining_tokens": -15,
+      "remaining_cost": 0.0,
+      "unpriced_entries": 1,
+      "entries": 1,
+      "zero_calls": false
+    }
+  },
+  "source_revision": "f7208c6d5380fed790c29daca9804af2f1d92056",
+  "finished_at": "2026-12-01T09:28:22Z"
+}
+EXIT=0
+
+## tests: bare ZIP (no .git)
+$ python3 -m unittest discover -s tests -p "test_*.py"
+............ss.......sss................................./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/flow_gate.py:458: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp300gafmt/target/.openspec/architecture-profile.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(arch, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp300gafmt/change/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................ss..................................................../private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-dyd1e7xz/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-xs27g3y8/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-xgfk8w9w/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-ogbba2mg/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-wwysn87n/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-njvk_7e4/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:1447: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-bt382g9u/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_flow_integration.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-dispatch-90onrlh5/change/workpad.md' mode='w' encoding='utf-8'>
+  open(os.path.join(change, "workpad.md"), "w", encoding="utf-8").write("T01 T02\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_flow_integration.py:381: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/fh10-recheck-zip/openspec-workflow-master/openspec/ext/risk-profiles.json' mode='r' encoding='utf-8'>
+  cfg = json.load(open(os.path.join(ROOT, "openspec", "ext", "risk-profiles.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................................................................BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+........../private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpyys0wagg/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpyys0wagg/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp0g495x06/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp0g495x06/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4207: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmptl5rpvx3/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4336: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmptl5rpvx3/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpg6dgbqbm/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp4wofc7gx/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpv5spb8j1/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmppkgzxo23/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpc3bsd40m/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:4951: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp_cm3cynf/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpugyyoc3k/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpugyyoc3k/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpugyyoc3k/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpnhsk8wue/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpnhsk8wue/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpnhsk8wue/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpq5f3bzzw/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpq5f3bzzw/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5177: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp1xjcael1/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5189: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp1xjcael1/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............../private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/targetctl.py:416: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpf99hhduc/.openspec/code-assets.json' mode='r' encoding='utf-8'>
+  count = len(_json.load(open(assets, encoding="utf-8")).get("assets", []))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................................................................../private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpb8ydkoba/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../private/tmp/fh10-recheck-zip/openspec-workflow-master/scripts/verify.py:5809: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp_ds5sycb/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  data = json.loads(open(path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................................................................................................................./private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/runner/holdout_eval.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  text = open(SCORECARD, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-manifest-oxap2xou/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-metrics-8wj3r5n0/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:115: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-6_hzh_1h/demo/workpad.md' mode='r' encoding='utf-8'>
+  text = open(pad, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:117: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-6_hzh_1h/demo/workpad.md' mode='w' encoding='utf-8'>
+  open(pad, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-yqr1yv1a/risk-profile.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read().replace("- 升级理由: `保守升级`", "- 升级理由: `—`")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:139: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-yqr1yv1a/risk-profile.md' mode='w' encoding='utf-8'>
+  open(path, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-xzwqu1rd/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-xzwqu1rd/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-xzwqu1rd/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-ami6u5iu/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-ami6u5iu/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-ami6u5iu/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:159: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-_49sdstx/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-_49sdstx/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-_49sdstx/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/fh10-recheck-zip/openspec-workflow-master/tests/test_workflow_ext.py:293: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/fh10-recheck-zip/openspec-workflow-master/docs/testing/evidence/task-graph-demo/task-graph.json' mode='r' encoding='utf-8'>
+  res = TG.validate_graph(ROOT, json.load(open(os.path.join(base, "task-graph.json"))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........sss....................................
+----------------------------------------------------------------------
+Ran 562 tests in 46.076s
+
+OK (skipped=10)
+CANDIDATE /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpl1yqbm83/candidate.json (business gate NOT_EVALUATED)
+{
+  "status": "FAIL",
+  "lines": [
+    "  ✗ 人工决策门禁: NEEDS_DECISION；待：dec-6eda2cea3b396458 budget_increase；下一步：缺类型先用 `python3 scripts/decision_ctl.py request --change-dir /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp1ff4cqly/target/openspec/changes/demo --type <type> --phase <phase> --question <question>` 创建；pending 用 `python3 scripts/decision_ctl.py present --change-dir /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp1ff4cqly/target/openspec/changes/demo --format zcode` 取得 AskUserQuestion 参数，经宿主原生弹窗取得真实响应后 respond；不得继续当前阶段"
+  ],
+  "artifacts": {}
+}
+{
+  "status": "PASS",
+  "lines": [
+    "  · 人工决策门禁: enforced（无阻塞）",
+    "  · 可派发：owner=engineering-backend-architect mode=serial",
+    "  · 写集：['src/']"
+  ],
+  "artifacts": {}
+}
+{
+  "status": "BLOCKED",
+  "reason": "pending human decisions",
+  "plan": {
+    "change_id": "demo",
+    "current_host": "zcode",
+    "current_capability": "H3",
+    "pending": [
+      {
+        "decision_id": "dec-1ae01336ef9271c4",
+        "decision_type": "budget_increase",
+        "level": "L3",
+        "status": "PRESENTED",
+        "presented_host": "terminal",
+        "presented_adapter": "terminal",
+        "task_id": "T01",
+        "action": "REPRESENT",
+        "reason": "host switched terminal -> zcode",
+        "target_capability": "H3"
+      }
+    ],
+    "blocked": [],
+    "can_resume": true,
+    "note": "pending decisions are never auto-approved; resume only re-presents or waits for a real response"
+  },
+  "restore": {
+    "status": "RESTORED",
+    "host": "zcode",
+    "capability": "H3",
+    "restored": [
+      "dec-1ae01336ef9271c4"
+    ]
+  }
+}
+completed 1 task(s) -> review
+run_dir=/private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpje87yod6/run
+{
+  "run_dir": "/private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpje87yod6/run",
+  "status": "VERIFIED",
+  "verified": true,
+  "problems": [],
+  "run_id": "run-demo-d60bff884421",
+  "run_status": "completed",
+  "audit": {
+    "verified": true,
+    "problems": [],
+    "records": 6
+  },
+  "evidence": {
+    "verified": true,
+    "problems": [],
+    "entries": 2
+  },
+  "cost": {
+    "verified": true,
+    "problems": [],
+    "totals": {
+      "committed_tokens": 15,
+      "committed_cost": 0.0,
+      "reserved_tokens": 0,
+      "reserved_cost": 0,
+      "budget_tokens": 0,
+      "budget_cost": 0.0,
+      "remaining_tokens": -15,
+      "remaining_cost": 0.0,
+      "unpriced_entries": 1,
+      "entries": 1,
+      "zero_calls": false
+    }
+  },
+  "source_revision": "",
+  "finished_at": "2026-12-01T09:29:09Z"
+}
+EXIT=0
+
+## verify.py all
+$ OPENSPEC_REQUIREMENT_HMAC_KEY_FILE=$HOME/.config/openspec-workflow/ra.key python3 scripts/verify.py all
+/Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:3152: DeprecationWarning: 'maxsplit' is passed as positional argument
+  out.add(re.split(r"\s+—\s+|\s+-\s+", s, 1)[0].strip())
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 1545e909cda7
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md → 1545e909cda7
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 1545e909cda7
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md: sha256 8cafb5028dc60bea…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 8cafb5028dc60bea…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 approval-gate-bootstrap 跨能力交互形状: OK (无跨能力联动已声明)
+       活动拆解 expert-context-governance 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4)
+       活动拆解 unified-human-decision-orchestration 跨能力交互形状: OK (交互行 IX1, IX2, IX3, IX4)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change approval-gate-bootstrap: 未适用闭环形状核对 — OK
+       活动 change expert-context-governance: 未适用闭环形状核对 — OK
+       活动 change unified-human-decision-orchestration 闭环 hop: OK (H1, H2, H3, H4, H5, H6)
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       活动 change approval-gate-bootstrap: 无已完成实现票，跳过收口行核
+       活动 change expert-context-governance: 无已完成实现票，跳过收口行核
+       活动 change unified-human-decision-orchestration: 无已完成实现票，跳过收口行核
+       无已完成实现票的活动 change（仅技能/规则层核对）
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change approval-gate-bootstrap human-brief 形状: OK
+       活动 change expert-context-governance human-brief 形状: OK
+       活动 change unified-human-decision-orchestration human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change approval-gate-bootstrap 构成深度表形状: 核 7 行
+       活动 change expert-context-governance 构成深度表形状: 核 7 行
+       活动 change unified-human-decision-orchestration 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change approval-gate-bootstrap: 合法业务落地主路径 N/A
+       expert-context-governance: 候选合法 N/A 声明
+       活动 change expert-context-governance 业务落地映射: 核 4 行
+       活动 change unified-human-decision-orchestration 业务落地映射: 核 3 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 39 份规约（共享 + 各 change delta，不含归档）
+  ⏭️  gate-binding: SKIP
+       无 gate_binding: required 的活动 change（历史 change 不追溯）
+  ✅ workpad: PASS
+       核对 13 行门禁记录（3 份台账）
+       不可复算（配置清单未声明文件集合，按语义如实报告，不判失败）：G4（openspec/changes/expert-context-governance/workpad.md）
+       G2（openspec/changes/approval-gate-bootstrap/workpad.md）：结论=return ⇒ 未建立基准，不复算哈希
+       G3（openspec/changes/approval-gate-bootstrap/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G4（openspec/changes/approval-gate-bootstrap/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G0（openspec/changes/unified-human-decision-orchestration/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G2（openspec/changes/unified-human-decision-orchestration/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G3（openspec/changes/unified-human-decision-orchestration/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G4（openspec/changes/unified-human-decision-orchestration/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+       G5（openspec/changes/unified-human-decision-orchestration/workpad.md）：结论=blocked ⇒ 未建立基准，不复算哈希
+  ✅ reports: PASS
+       核对 6 份报告（6 份命中）
+  ⏭️  scope: SKIP
+       无声明外部范围权威的活动变更 ⇒ 本条不适用
+  ✅ architecture: PASS
+       核对 3 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 3 个活动 change
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：缺「## 1. 架构约束」节
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：泄漏防护：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：泄漏防护：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：交接完整性：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：交接完整性：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：恢复正确性：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：恢复正确性：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：越权防护：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：越权防护：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：预算治理：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：预算治理：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Controller → Worker：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Controller → Worker：缺输出摘要（须为实际命令输出或证据文件指针）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Task Graph → Governor：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Task Graph → Governor：缺输出摘要（须为实际命令输出或证据文件指针）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Session Store → Controller：缺可执行命令（反引号命令或已声明工具）
+       ADVISORY: openspec/changes/expert-context-governance/architecture-fitness.md：Seam Session Store → Controller：缺输出摘要（须为实际命令输出或证据文件指针）
+       ADVISORY: openspec/changes/unified-human-decision-orchestration/architecture-fitness.md：Seam S2 决策层 ↔ 运行时：输出摘要须含实际输出标记或证据路径（PASS=/FAIL=/evidence/ 等）
+       ADVISORY: openspec/changes/unified-human-decision-orchestration/architecture-fitness.md：Seam S3 决策层 ↔ 恢复：输出摘要须含实际输出标记或证据路径（PASS=/FAIL=/evidence/ 等）
+  ✅ test-evidence: PASS
+       openspec/changes/approval-gate-bootstrap/evidence/test-results.md: 明细无数据行（仅汇总）
+       openspec/changes/expert-context-governance/evidence/test-results.md: 明细无数据行（仅汇总）
+  ✅ quality-metrics: PASS
+       ADVISORY: approval-gate-bootstrap: 缺 evidence/quality-metrics.md
+       ADVISORY: expert-context-governance: 缺 evidence/quality-metrics.md
+       ADVISORY: unified-human-decision-orchestration: 缺 evidence/quality-metrics.md
+  ✅ ambiguity-scan: PASS
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §2″ 缺 P0 REQ-1 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §2″ 缺 P0 REQ-2 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §2″ 缺 P0 REQ-3 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §2″ 缺 P0 REQ-4 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §7 缺「漏问」计数行 | FIX: 漏问与加戏各一行
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md §7 缺「加戏」计数行 | FIX: 漏问与加戏各一行
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2′ 行 2 处置未落到 Q/A/接受 | FIX: 处置含 Q-id 或 A-id 或「接受」
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2′ 行 3 处置未落到 Q/A/接受 | FIX: 处置含 Q-id 或 A-id 或「接受」
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2′ 行 4 处置未落到 Q/A/接受 | FIX: 处置含 Q-id 或 A-id 或「接受」
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2″ 缺 P0 REQ-1 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2″ 缺 P0 REQ-3 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2″ 缺 P0 REQ-6 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2″ 缺 P0 REQ-7 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: expert-context-governance/clarify.md §2″ 缺 P0 REQ-10 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2′ 行 1 处置未落到 Q/A/接受 | FIX: 处置含 Q-id 或 A-id 或「接受」
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2″ 缺 P0 REQ-R1 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2″ 缺 P0 REQ-R2 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2″ 缺 P0 REQ-R3 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2″ 缺 P0 REQ-R4 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md §2″ 缺 P0 REQ-R8 的例子 | FIX: 补示例映射行
+       approval-gate-bootstrap/clarify.md: ambiguity-scan checked
+       expert-context-governance/clarify.md: ambiguity-scan checked
+       unified-human-decision-orchestration/clarify.md: ambiguity-scan checked
+  ✅ implement-trace: PASS
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T01 改中须同时出现「正常」与「失败」 | FIX: 实现后正常 1 次 + 失败 1 次
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T02 改中须含红证据指针 | FIX: 写失败用例名 + 红输出指针
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T02 改中须同时出现「正常」与「失败」 | FIX: 实现后正常 1 次 + 失败 1 次
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T03 改中须含红证据指针 | FIX: 写失败用例名 + 红输出指针
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T03 改中须同时出现「正常」与「失败」 | FIX: 实现后正常 1 次 + 失败 1 次
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T04 复用须含 path:line 或 N/A+理由 | FIX: 写 path:line 或 复用实现 N/A: 理由
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T04 改中须含红证据指针 | FIX: 写失败用例名 + 红输出指针
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T04 改中须同时出现「正常」与「失败」 | FIX: 实现后正常 1 次 + 失败 1 次
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T05 缺「改前读路径」块或为空 | FIX: 按 execution-contract 模板补三块
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T05 缺「改中走真实入口」块或为空 | FIX: 按 execution-contract 模板补三块
+       ADVISORY: ERROR: unified-human-decision-orchestration/execution-contract.md#T05 缺「改后验可用验可读」块或为空 | FIX: 按 execution-contract 模板补三块
+       approval-gate-bootstrap/execution-contract.md: 无实现票 Txx，跳过三动作核
+       expert-context-governance/execution-contract.md: 无实现票 Txx，跳过三动作核
+       unified-human-decision-orchestration/execution-contract.md#T01: implement-trace checked
+       unified-human-decision-orchestration/execution-contract.md#T02: implement-trace checked
+       unified-human-decision-orchestration/execution-contract.md#T03: implement-trace checked
+       unified-human-decision-orchestration/execution-contract.md#T04: implement-trace checked
+  ✅ selection-order: PASS
+       approval-gate-bootstrap/selection-matrix.md: selection-order N/A ok
+       expert-context-governance/selection-matrix.md: selection-order checked
+       unified-human-decision-orchestration/selection-matrix.md: selection-order checked
+  ✅ fault-derivation: PASS
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D1 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D2 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D3 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D4 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D5 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D6 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       ADVISORY: ERROR: unified-human-decision-orchestration/test-strategy.md §4‴ D7 列不足（须 9） | FIX: 场景|触发证据|用例|断言|层次|环境|AS|状态
+       approval-gate-bootstrap/test-strategy.md: fault-derivation checked（触发 2/7）
+       expert-context-governance/test-strategy.md: fault-derivation checked（触发 3/7）
+       unified-human-decision-orchestration/test-strategy.md: fault-derivation checked（触发 7/7；分布式场景已核对）
+  ✅ decision: PASS
+       decision matrix: 20 types, 6 phases
+       approval-gate-bootstrap: decision gate unconfigured（未启用，显式记录）
+       expert-context-governance: decision gate unconfigured（未启用，显式记录）
+       unified-human-decision-orchestration: decision gate unconfigured（未启用，显式记录）
+  ⏭️  requirement-ledger: SKIP
+       无 requirement_hardening 活动 change
+  ✅ project-discovery: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/project-profile.json: profile status=OK
+  ✅ index-freshness: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.codegraph/lifecycle.json: checked
+  ⏭️  reuse-first: SKIP
+       无 evidence/reuse-analysis.json（未执行复用分析）
+  ✅ architecture-consistency: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/architecture-profile.json: style=ddd
+  ✅ guard: PASS
+       核对 3 个活动 change
+  ✅ metrics: PASS
+       openspec/changes/approval-gate-bootstrap/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 3 次 / findings 0
+       openspec/changes/expert-context-governance/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 0 次 / findings 0
+       openspec/changes/unified-human-decision-orchestration/workpad.md：进度 3 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 5 次 / findings 0
+  ✅ commands: PASS
+       子命令 48 个 / 命令表列出 48 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       approval-gate-bootstrap: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       expert-context-governance: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       unified-human-decision-orchestration: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 3 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       approval-gate-bootstrap/clarify.md: checked
+       expert-context-governance/clarify.md: checked
+       unified-human-decision-orchestration/clarify.md: checked
+  ✅ assumptions: PASS
+       approval-gate-bootstrap/assumptions.md: 3 行
+       expert-context-governance/assumptions.md: 4 行
+       unified-human-decision-orchestration/assumptions.md: 4 行
+  ✅ selection: PASS
+       N/A: 本变更为审批门禁接线，沿用现有 gate 脚本、宿主提问工具与 profile 文件；没有新的技术选型或外部中间件评估。
+       expert-context-governance/selection-matrix.md: checked
+       unified-human-decision-orchestration/selection-matrix.md: checked
+  ✅ coverage: PASS
+       openspec/changes/approval-gate-bootstrap/evidence/coverage-matrix.md: 5 行；高风险派生=['REQ-1', 'REQ-2', 'REQ-3', 'REQ-4', 'REQ-5']
+       openspec/changes/expert-context-governance/evidence/coverage-matrix.md: 10 行；高风险派生=['REQ-1', 'REQ-2', 'REQ-3', 'REQ-4', 'REQ-5', 'REQ-6', 'REQ-7', 'REQ-8', 'REQ-9', 'REQ-10']
+       openspec/changes/unified-human-decision-orchestration/evidence/coverage-matrix.md: 16 行；高风险派生=['REQ-R1', 'REQ-R2', 'REQ-R3', 'REQ-R4', 'REQ-R5', 'REQ-R6', 'REQ-R7', 'REQ-R8']
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       approval-gate-bootstrap: status=in-progress 必需文件齐全
+       expert-context-governance: status=aligned 必需文件齐全
+       unified-human-decision-orchestration: status=in-progress 必需文件齐全
+  ✅ intake: PASS
+       approval-gate-bootstrap/clarify.md: profile=ok reqs=5
+       expert-context-governance/clarify.md: profile=ok reqs=10
+       unified-human-decision-orchestration/clarify.md: profile=ok reqs=8
+       ADVISORY: ERROR: approval-gate-bootstrap/clarify.md 意图卡风险行缺证据（高/严重风险） | FIX: 逐类写 是/否/未知 + 路径/命令/配置证据（不能只链 risk-profile）
+       ADVISORY: ERROR: expert-context-governance/clarify.md 意图卡风险行缺证据（高/严重风险） | FIX: 逐类写 是/否/未知 + 路径/命令/配置证据（不能只链 risk-profile）
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 变更面 'user-facing' 非法 | FIX: ∈ ['API', 'UI', 'async', 'auth', 'data', 'integration', 'perf']
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 变更面 'infra' 非法 | FIX: ∈ ['API', 'UI', 'async', 'auth', 'data', 'integration', 'perf']
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '宿主能力' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '决策覆盖' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '强制暂停' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '恢复' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '安全' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 必答维度残片 '证据诚实' 无法映射到十维 | WHY: profile必答='宿主能力、决策覆盖、强制暂停、恢复、安全、证据诚实' | FIX: 使用完整维度名或 1–10 编号，逗号分隔
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 意图卡未决决策未标 Q/OQ/A/N/A | FIX: 挂 Q-id/OQ-id/A-id，或写「无（已核对：<证据>）」
+       ADVISORY: ERROR: unified-human-decision-orchestration/clarify.md 意图卡风险行缺证据（高/严重风险） | FIX: 逐类写 是/否/未知 + 路径/命令/配置证据（不能只链 risk-profile）
+  ✅ trace: PASS
+       openspec/changes/approval-gate-bootstrap/requirement-trace.md (G2): 5 行
+       openspec/changes/expert-context-governance/requirement-trace.md (G2): 10 行
+       ADVISORY: ERROR: openspec/changes/approval-gate-bootstrap/requirement-trace.md 意图 INT-1 的 REQ '2' 非法 | FIX: REQ-<编号> 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/approval-gate-bootstrap/requirement-trace.md 意图 INT-1 的 REQ '3' 非法 | FIX: REQ-<编号> 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/approval-gate-bootstrap/requirement-trace.md REQ REQ-2 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/approval-gate-bootstrap/requirement-trace.md REQ REQ-3 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md 意图映射行列不足（须 5） | FIX: INT-ID|业务结果|REQ-ID|状态|证据
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md 意图卡 INT-1 未映射到任何 REQ | FIX: 在映射表补行
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R1 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R2 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R3 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R4 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R5 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R6 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R7 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md REQ REQ-R8 未回溯意图 | FIX: 在映射表补 INT-ID 或 N/A: 理由
+       ADVISORY: ERROR: openspec/changes/unified-human-decision-orchestration/requirement-trace.md 无 REQ 追溯行 | FIX: 按模板补追溯表
+
+PASS=42 FAIL=0 SKIP=4
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: pass
+EXIT=0
+
+## flow_gate phases (archived change)
+$ python3 scripts/flow_gate.py phase --change-dir openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision --phase 0
+PASS: phase-0
+  · 规则包已加载：['core', 'phase-0']；31324 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+EXIT=0
+
+$ python3 scripts/flow_gate.py phase --change-dir openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision --phase 1
+PASS: phase-1
+  · 规则包已加载：['core', 'phase-1']；35228 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+EXIT=0
+
+$ python3 scripts/flow_gate.py phase --change-dir openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision --phase 3
+PASS: phase-3
+  · 规则包已加载：['core', 'phase-3']；34943 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+EXIT=0
+
+$ python3 scripts/flow_gate.py phase --change-dir openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision --phase 5
+PASS: phase-5
+  · 规则包已加载：['core', 'phase-5']；20603 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+EXIT=0
+
+## project-context-phase files
+openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-2.json
+openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-4.json
+
+## direct context assemble (0/1/3/5)
+{
+  "lifecycle_fingerprint": "863263ac3a5a2207353b494934db322a8ab0ba9f38462f9ac4feffb2183bb69d",
+  "lifecycle_status": "OK",
+  "phases": {
+    "0": {
+      "ok": true,
+      "owner": "product-manager",
+      "layers": [
+        "acceptance",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "1": {
+      "ok": true,
+      "owner": "engineering-software-architect",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "3": {
+      "ok": true,
+      "owner": "engineering-backend-architect",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "contract",
+        "design",
+        "evidence",
+        "reuse_analysis",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    },
+    "5": {
+      "ok": true,
+      "owner": "engineering-technical-writer",
+      "layers": [
+        "acceptance",
+        "architecture_profile",
+        "code_assets",
+        "contract",
+        "design",
+        "evidence",
+        "project_profile",
+        "reuse_analysis",
+        "role",
+        "rules",
+        "specs",
+        "task_contract"
+      ],
+      "codegraph": {
+        "status": "OK",
+        "version": "1.6.4",
+        "version_matches_pin": true,
+        "hits": 20,
+        "output_sha256": "7a0b15a4724a04208ea0410ee9c35f731a52e38393e753fd9ffcb58ba5507525"
+      }
+    }
+  }
+}
+
+
+## historical logs (unchanged, pre-fix)
+
+fh10-final-phase-1.txt: FAIL: phase-1, EXIT=1; reasons: profile/architecture/index fingerprint stale; requirement baseline not bound.
+fh10-final-phase-3.txt: FAIL: phase-3, EXIT=1; same reasons.
+fh10-final-phase-5.txt: FAIL: phase-5, EXIT=1; same reasons.
+fh10-flow-gate-phase-1.txt: FAIL/EXIT=1; missing evidence/reuse-analysis.json; no confirmed requirement baseline.
+fh10-flow-gate-phase-3.txt: FAIL/EXIT=1; same.
+fh10-flow-gate-phase-5.txt: FAIL/EXIT=1; same.
+fh10-summary.md §3: Phase 0/1/3/5 NOT_EVALUATED / not implemented for CodeGraph assembly.

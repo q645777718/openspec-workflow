@@ -1,0 +1,66 @@
+# FH10 全阶段 CodeGraph 消费复跑（2026-12-01）
+
+change: openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision
+generated_at: 2026-12-01T10:08:21Z
+command_env: OPENSPEC_REQUIREMENT_HMAC_KEY_FILE=$HOME/.config/openspec-workflow/ra.key
+
+## Phase 0
+PASS: start
+  · 风险档位 = high（计算 high）
+  · 硬信号命中：authz, security, data-migration, public-api-compat
+  · 规则包已加载：['core', 'phase-0']；31324 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · CodeGraph 生命周期: OK（fingerprint ca258b6f568c）
+  · 项目画像: STALE —— profile fingerprint is stale（自动刷新）
+  · 项目画像: 已自动生成/刷新（project/architecture/code-assets）
+  · 项目知识上下文: Phase 0 已注入（layers=9，CodeGraph hits=20）
+  · route -> /Users/amireux/Documents/project/openspec-workflow/openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/route.json
+exit=0
+
+## Phase 1
+PASS: phase-1
+  · 规则包已加载：['core', 'phase-1']；35228 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 1 已注入（layers=10，CodeGraph hits=20）
+exit=0
+
+## Phase 2
+PASS: phase-2
+  · 规则包已加载：['core', 'phase-2']；24341 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 2 已注入（layers=9，CodeGraph hits=20）
+exit=0
+
+## Phase 3
+PASS: phase-3
+  · 规则包已加载：['core', 'phase-3']；34943 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 3 已注入（layers=10，CodeGraph hits=20）
+exit=0
+
+## Phase 4
+PASS: phase-4
+  · 规则包已加载：['core', 'phase-4']；25131 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 4 已注入（layers=8，CodeGraph hits=20）
+exit=0
+
+## Phase 5
+PASS: phase-5
+  · 规则包已加载：['core', 'phase-5']；20603 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 5 已注入（layers=12，CodeGraph hits=20）
+exit=0
+
+## Context files
+{"phase": "0", "owner": "product-manager", "status": "OK", "layers": 9, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-0.json"}
+{"phase": "1", "owner": "engineering-software-architect", "status": "OK", "layers": 10, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-1.json"}
+{"phase": "2", "owner": "project-manager-senior", "status": "OK", "layers": 9, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-2.json"}
+{"phase": "3", "owner": "engineering-backend-architect", "status": "OK", "layers": 10, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-3.json"}
+{"phase": "4", "owner": "engineering-code-reviewer", "status": "OK", "layers": 8, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-4.json"}
+{"phase": "5", "owner": "engineering-technical-writer", "status": "OK", "layers": 12, "codegraph_status": "OK", "hits": 20, "version": "1.6.4", "version_matches_pin": true, "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-5.json"}

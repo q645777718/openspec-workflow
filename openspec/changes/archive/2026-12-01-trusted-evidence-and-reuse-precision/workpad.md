@@ -23,6 +23,14 @@ change=trusted-evidence-and-reuse-precision
 | G0 | 归档路径下的领域模板/ADR/对齐记录 | e52b1b837423 | pass | — | 2 | 2026-12-01T17:25+0800 | true |
 | G2 | 归档路径下的规约集/设计/样本/契约/深度/选型/架构/测试策略/追溯/适应度 | 8159759b0b6d | pass | — | 4 | 2026-12-01T17:30+0800 | true |
 | G3 | 归档路径下的 specs + contract + evidence/** | be68f705a292 | pass | — | 4 | 2026-12-01T17:35+0800 | true |
+| G3 | 归档路径下的 specs + contract + evidence/**（FH10 证据修正后） | a6583dda74bf | pass | — | 5 | 2026-12-01T17:50+0800 | true |
+| G5 | 归档目录内容 + sync-report + FH10 重归档批准（不含 workpad） | b6e4dd8a0052 | pass | — | 3 | 2026-12-01T17:55+0800 | true |
+| G3 | 归档路径下的 specs + contract + evidence/**（FH10 全阶段修复后） | fc436b0adf6a | pass | — | 6 | 2026-12-01T18:08+0800 | true |
+| G4 | 实现产物集 + 规约集；N/A: 语义审查（不可复算；以独立审查报告 `review-report-fh10.md` 为证据） | 5bd8e2739243 | pass | — | 8 | 2026-12-01T18:08+0800 | true |
+| G5 | 归档目录内容 + sync-report + FH10 全阶段修复后重归档批准（不含 workpad） | ee4464cbe633 | pass | — | 4 | 2026-12-01T18:08+0800 | true |
+| G3 | 归档路径下的 specs + contract + evidence/**（FH10 全阶段修复后，最终证据） | 6c7f99cf66da | pass | — | 7 | 2026-12-01T18:15+0800 | true |
+| G4 | 实现产物集 + 规约集；N/A: 语义审查（不可复算；以独立审查报告 `review-report-fh10.md` 为证据） | 7f7f96fe70f5 | pass | — | 9 | 2026-12-01T18:15+0800 | true |
+| G5 | 归档目录内容 + sync-report + FH10 全阶段修复后最终归档批准（不含 workpad） | f12a46ad9b73 | pass | — | 5 | 2026-12-01T18:15+0800 | true |
 
 ## 进度
 
