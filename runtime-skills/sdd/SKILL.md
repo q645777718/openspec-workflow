@@ -109,9 +109,7 @@ Spec-Driven Development 的 **唯一前台**：先对话、再路由、再启动
 python3 "<WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py" bootstrap --target . --action request --runner '<runner>'
 ```
 
-- `PENDING` + `host-popup`：**必须**调用宿主结构化提问工具，让人类确认审批通道与 reviewer；
-  批准后执行 `bootstrap --action confirm --reviewer '<human>' --decision approve --smoke-ok --runner '<runner>'`。
-  未完成弹窗 smoke 不得写 `READY`。
+- `PENDING` + `host-popup`：**必须立即弹窗**——用宿主**原生**结构化提问（ZCode：`AskUserQuestion` 工具；H3），把"审批通道 + reviewer"作为问题与选项让人类真实选择，取得真实响应后再回写；**禁止**只打印文本/Markdown 冒充弹窗。批准后执行 `bootstrap --action confirm --reviewer '<human>' --decision approve --smoke-ok --runner '<runner>'`。未完成**真实弹窗 smoke** 不得写 `READY`。
 - `PENDING` + `fallback`：不得声称已弹窗；人类确认后执行 `bootstrap --action confirm --reviewer '<human>' --decision approve --runner '<runner>'`（不要 --smoke-ok），再按 gate-request + CLI 处理。
 - `BLOCKED`（CI/无人类）：停止，不派发。
 - profile 不是 workpad 状态源；`identity_verified` 只有 hmac/command/oidc/github 验证通过才为 true。
@@ -253,9 +251,27 @@ python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" archived --change-dir <change-dir
 
 - 退出 0 = PASS，才允许启动该阶段 skill；
 - 退出 1 = FAIL：停止，按 `return` 语义退回/修复；不得继续派发；
-- 退出 2 = BLOCKED / NOT EVALUATED：停止并如实汇报（缺证据/缺任务图/测试未执行）；
+- 退出 2 = 需人工处置，**必须分流**（不得一律"停下汇报"）：
+  - 若输出/`next_action` 含 `NEEDS_DECISION` / `NEEDS_INIT`（决策或门禁待审批），**必须**按下方「决策门禁弹窗协议」**弹窗**取得真实人类审批，再重跑门禁；**不得**停在原地，**不得**推进阶段；
+  - 若为纯 `BLOCKED / NOT EVALUATED`（缺证据 / 缺任务图 / 测试未执行 / 宿主无人类通道 H0）⇒ 停止并如实汇报（三段式 brief）；
 - 未知 phase、缺 `.flow/route.json`、规则包完整性失败 ⇒ 直接停止；不得静默套用别的阶段规则；
 - `flow_gate.py` 不存在（旧安装）⇒ `blocked`：先升级安装，不得回退到"只读文档"。
+
+### 决策门禁弹窗协议（必须 · 不是"停下汇报"）
+
+凡遇**决策 / 门禁 / 审批类节点**（`flow_gate` 返回 `NEEDS_DECISION` / `NEEDS_INIT`，或专家发现核心决策被 `DecisionPolicy` 判为 L2/L3），**必须用宿主原生弹窗让用户真实审批**，不得以"停止汇报"或 CLI 文本/Markdown 冒充弹窗，也不得未获批推进。宿主能力优先 H3（ZCode 原生 `AskUserQuestion`）→ H2 → H1（终端，须显式降级声明）→ H0（必须 blocked）。
+
+1. 门禁未配置时先启用（否则门禁不触发、不会弹窗）：
+   `python3 "<WORKFLOW_ROOT>/scripts/decision_ctl.py" init --change-dir <change-dir> --host <host> --all-phase`
+2. 取弹窗信封：`decision_ctl present --change-dir <change-dir> --format zcode --json`
+   → 输出 `tool`（`AskUserQuestion`）、`tool_args`、`challenges`、`respond_commands`。
+3. **调用宿主原生弹窗**：把 `tool_args` **原样**传给宿主 `AskUserQuestion` 工具，取得真实人类选择。
+4. 回写真实答复（回显 challenge）：
+   `python3 "<WORKFLOW_ROOT>/scripts/decision_ctl.py" respond --change-dir <change-dir> --decision <id> --action accept|reject|choose --option <opt> --responder <human-id> --source native-tool --adapter <host> --challenge <challenge>`
+5. **重跑**入口门禁；仅当该决策转 `APPROVED`（或合法 reject 已处置）后才继续，否则维持 pending。
+6. H0（无可靠人工通道）/ CI 无人类 ⇒ `blocked` 三段式 brief；**不得**伪造批准、不得把 pending 当 ready。
+
+> 硬约束：**决策/门禁节点一律弹窗审批**；H1 降级须显式声明；**禁止**用"停止汇报"替代弹窗。
 
 **风险档位如何影响流程**：
 
@@ -315,5 +331,6 @@ python3 "<WORKFLOW_ROOT>/scripts/targetctl.py" uninstall --target <target-repo> 
 5. 未获用户要求时不 `git commit` / `push`。
 6. 每阶段派发前走阶段进入协议；`return` 须返工模式；`blocked` 须三段式 brief。
 7. 机制术语查 `docs/glossary.md`，领域术语查 `CONTEXT.md`。
-8. 每阶段入口必须跑 `flow_gate.py start/phase/dispatch/task-done/merge/done`；FAIL/BLOCKED/NOT EVALUATED 不得放行。
-9. 开 Shell / 跑约定脚本前遵守「工具取证卫生」（够用即停、Aborted 规避）；操作权威落点 = `openspec-workflow` 的 `WORKFLOW.md`「工具取证卫生（Shell / 脚本触发前）」。
+8. 每阶段入口必须跑 `flow_gate.py start/phase/dispatch/task-done/merge/done`；FAIL 不得放行；`NEEDS_DECISION`/`NEEDS_INIT` **必须按「决策门禁弹窗协议」弹窗审批**（取得真实 APPROVED）后重跑，不得停在原地或推进；纯 `BLOCKED/NOT EVALUATED` 不得放行。
+9. 决策 / 门禁 / 审批类节点**一律弹窗**让用户真实审批（H3 原生优先）；禁止以"停止汇报"、CLI 文本或文件冒充弹窗；未获批不得推进。
+10. 开 Shell / 跑约定脚本前遵守「工具取证卫生」（够用即停、Aborted 规避）；操作权威落点 = `openspec-workflow` 的 `WORKFLOW.md`「工具取证卫生（Shell / 脚本触发前）」。

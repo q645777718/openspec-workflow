@@ -22,6 +22,8 @@
 
 ## 约束
 
-- 本 overlay 不修改旧归档文件，不改变旧 G5；旧文件仍按原哈希存在。
-- 任何 A09 报告引用旧文件时必须同时引用本 overlay 与文件哈希。
+- 本 overlay 只做**历史引用标注**（HISTORICAL）：不修改旧归档文件、不改旧 G5。
+- **不对 `workpad.md` 作「字节未改 / 冻结」断言**：workpad 是单一权威状态源，按设计被 G3/G5 的复算集恒定剔除（`gate_files` 剔除 `workpad.md`），不纳入字节级复算。
+- 旧归档产物的**可执行完整性证据 = `verify.py archive` 对旧 change 的 G0/G2/G3/G5 基准复算**（实测 `archive: PASS`，G0/G2/G3/G5 baseline 均与归档产物一致），而不是对旧文件的「逐字节不变」声明。
+- 引用旧文件时必须同时引用本 overlay，并以 HISTORICAL 标注解释其非当前性。
 - 若 FH09 需要从 NE 升级为 PASS，必须另有一条 `identity_verified=true` 的升级决策；overlay 不替代该决策。

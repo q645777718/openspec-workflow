@@ -221,7 +221,9 @@ class DecisionBroker:
             comment=comment,
             reason=reason,
             nonce=nonce or secrets.token_hex(8),
-            challenge=challenge,
+            # 与 store.verify 的 challenge 绑定口径对齐：presentation 期望了 challenge 时，
+            # 非宿主源（terminal/CLI）缺 challenge 则回填 expected，避免「一次被允许的写使审计库不可验」。
+            challenge=challenge or expected or "",
             identity_verified=bool(identity_verified),
             attestation=attestation,
         )

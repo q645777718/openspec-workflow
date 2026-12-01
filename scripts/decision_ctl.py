@@ -29,7 +29,7 @@ from wf.decision import (  # noqa: E402
 )
 from wf.decision import handoff as HANDOFF  # noqa: E402
 from wf.decision.model import (  # noqa: E402
-    DecisionRequest, TrustLevel, UNRESOLVED_STATUSES, new_id, sha256_canon,
+    DecisionRequest, TrustLevel, UNRESOLVED_STATUSES, new_id, now_iso, sha256_canon,
 )
 from wf.decision.resume import ResumePlanner  # noqa: E402
 from wf.decision.store import _atomic_write  # noqa: E402
@@ -490,16 +490,23 @@ def cmd_resign(args) -> int:
             "challenges_backfilled": backfilled,
             "signed": bool(signature),
         })
-    if not args.dry_run:
+    if not rows:
+        problems.append(
+            "no decision records found in store; nothing to resign "
+            "(refusing to create a phantom store.json)")
+    if args.dry_run:
+        ok = not problems
+    elif problems:
+        # fail-closed：有问题时不写 store.json，避免"已签名"假象
+        ok = False
+    else:
         meta = json.loads(store.meta_path.read_text(encoding="utf-8"))
         meta["signed"] = True
         meta["key_id"] = store.key_id()
-        meta["resigned_at"] = new_id("resign")
+        meta["resigned_at"] = now_iso()
         _atomic_write(store.meta_path, meta)
         ok, verify_problems = store.verify()
         problems.extend(verify_problems)
-    else:
-        ok = not problems
     payload = {
         "status": "PASS" if ok and not problems else "FAIL",
         "dry_run": bool(args.dry_run),

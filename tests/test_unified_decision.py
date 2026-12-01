@@ -316,6 +316,24 @@ class BrokerTests(unittest.TestCase):
                                source="terminal",
                                attestation={"adapter": "terminal", "trust": "terminal"})
 
+    def test_l2_terminal_missing_challenge_backfills_and_store_verifies(self):
+        # 回归：L2 + terminal + 缺 challenge 的应答不得让审计库变得不可验（A1/SP1）
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, store, _, _ = make_broker(change)
+            result = broker.submit(
+                spec(decision_type="requirement_ambiguity", phase="1"), context={})
+            self.assertEqual(result["status"], "PRESENTED")
+            expected = challenge_of(result)
+            out = broker.respond(result["decision_id"], action="accept", responder="alice",
+                                 source="terminal",
+                                 attestation={"adapter": "terminal", "trust": "terminal"})
+            self.assertEqual(out["status"], "APPROVED")
+            record = store.load(result["decision_id"])
+            self.assertEqual(record.responses[0]["challenge"], expected)
+            ok, problems = store.verify()
+            self.assertTrue(ok, problems)
+
     def test_wrong_challenge_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)

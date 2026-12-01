@@ -29,5 +29,6 @@
       "superseded_by": "signed .flow/requirements.json + workpad current authority"
     }
   ],
-  "decision": "old NE snapshots are historical; signed requirement baseline is current authority"
+  "decision": "old NE snapshots are historical; signed requirement baseline is current authority",
+  "verification_mechanism": "integrity is evidenced by `verify.py archive --change 2026-12-01-trusted-evidence-and-reuse-precision` (G0/G2/G3/G5 baseline recompute, observed PASS); historical_files[].sha256 are INFORMATIONAL only; workpad.md is excluded from G3/G5 recompute by design (single authoritative state) and is NOT claimed byte-frozen"
 }
