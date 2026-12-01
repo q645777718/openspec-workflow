@@ -1,0 +1,11 @@
+# commands: grep/list A01-A12 sources
+185:## 8. 冻结验收对照（A01–A12）
+191:| A01 审计与复用 | PASS | 复用 `flow_gate`/`task_graph`/`risk_profile`/`verify`；无第二状态源；本文件与 README 记录影响面 |
+---
+./openspec/changes/trusted-evidence-and-reuse-precision/evidence/a01-a12-source-status.md
+./openspec/changes/trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/a01-a12-check.txt
+---
+openspec/changes/trusted-evidence-and-reuse-precision/proposal.md
+openspec/changes/trusted-evidence-and-reuse-precision/evidence/a01-a12-source-status.md
+openspec/changes/trusted-evidence-and-reuse-precision/evidence/supplementary-matrix.md
+EXIT=0

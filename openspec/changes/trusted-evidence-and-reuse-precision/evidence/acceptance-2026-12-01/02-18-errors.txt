@@ -1,0 +1,8 @@
+# command: CI=1 python3 -m unittest tests.test_identity_verifier tests.test_intent_gate tests.test_sandbox_probe tests.test_workflow_runtime.TestRunTests.test_sandbox_confines_writes_and_denies_network
+..................BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+..............
+----------------------------------------------------------------------
+Ran 32 tests in 0.147s
+
+OK
+EXIT=0

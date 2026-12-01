@@ -1,0 +1,304 @@
+# command: python3 scripts/decision_ctl.py probe --json
+{
+  "detected": {
+    "host": "zcode",
+    "level": "H3",
+    "confidence": "high",
+    "adapter": "zcode",
+    "native_tool": "AskUserQuestion",
+    "invocation": "host-model",
+    "version": null,
+    "interactive": false,
+    "evidence": [
+      "ZCode env/process markers",
+      "host exposes a structured question tool to the host model"
+    ],
+    "probed_at": "2026-12-01T07:44:08Z"
+  },
+  "adapters": [
+    {
+      "host_id": "zcode",
+      "display_name": "ZCode structured question",
+      "native_tool": "AskUserQuestion",
+      "invocation": "host-model",
+      "capability": {
+        "host": "zcode",
+        "level": "H3",
+        "confidence": "medium",
+        "adapter": "zcode",
+        "native_tool": "AskUserQuestion",
+        "invocation": "host-model",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "host exposes a structured question tool to the host model"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "cursor",
+      "display_name": "Cursor structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "cursor",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "cursor",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter cursor probed explicitly; detected zcode"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "claude-code",
+      "display_name": "Claude Code structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "claude-code",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "claude-code",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": "2.1.306 (Claude Code)",
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter claude-code probed explicitly; detected zcode"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "codex",
+      "display_name": "Codex structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "codex",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "codex",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": "codex-cli 0.139.0",
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter codex probed explicitly; detected zcode"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "cline",
+      "display_name": "Cline follow-up question",
+      "native_tool": "ask_followup_question",
+      "invocation": "host-model",
+      "capability": {
+        "host": "cline",
+        "level": "H2",
+        "confidence": "medium",
+        "adapter": "cline",
+        "native_tool": "ask_followup_question",
+        "invocation": "host-model",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter cline probed explicitly; detected zcode",
+          "Cline exposes ask_followup_question to the host model"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "terminal",
+      "display_name": "Interactive terminal",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "terminal",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "terminal",
+        "native_tool": null,
+        "invocation": "none",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter terminal probed explicitly; detected zcode",
+          "no interactive human channel detected",
+          "stdin isatty=False"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "generic",
+      "display_name": "Generic fallback",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "generic",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "generic",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter generic probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "ci",
+      "display_name": "CI (no human channel)",
+      "native_tool": null,
+      "invocation": "none",
+      "capability": {
+        "host": "ci",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "ci",
+        "native_tool": null,
+        "invocation": "none",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter ci probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "roo-code",
+      "display_name": "Roo Code structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "roo-code",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "roo-code",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter roo-code probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "windsurf",
+      "display_name": "Windsurf structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "windsurf",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "windsurf",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter windsurf probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "github-copilot",
+      "display_name": "GitHub Copilot structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "github-copilot",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "github-copilot",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter github-copilot probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "gemini-cli",
+      "display_name": "Gemini CLI structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "gemini-cli",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "gemini-cli",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter gemini-cli probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    },
+    {
+      "host_id": "opencode",
+      "display_name": "OpenCode structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "opencode",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "opencode",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "ZCode env/process markers",
+          "adapter opencode probed explicitly; detected zcode",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-01T07:44:08Z"
+      }
+    }
+  ]
+}
+EXIT=0

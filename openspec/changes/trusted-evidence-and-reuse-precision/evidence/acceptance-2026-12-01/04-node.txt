@@ -1,0 +1,35 @@
+# command: cd runtime/cline && node --test worker.test.mjs protocol.test.mjs
+✔ accepts a canonical request (0.467375ms)
+✔ rejects traversal, absolute, hidden, and separator paths (0.124834ms)
+✔ rejects oversized file content (0.471667ms)
+✔ rejects duplicate write paths (0.051792ms)
+✔ rejects zero budgets (0.065584ms)
+✔ rejects non-integer usage counters (0.068333ms)
+✔ response envelope defaults to NOT_EVALUATED (0.257416ms)
+✔ byteLength counts UTF-8 bytes (0.037ms)
+✔ SESSION_RESUME context requires sessionId and messages (0.107792ms)
+✔ non-resume strategies reject session messages (0.110875ms)
+✔ candidate edit uses the virtual workspace and a bounded allowlist (1.896334ms)
+✔ attempted unauthorized write rejects the whole result even if the model catches the error (0.277125ms)
+✔ traversal read is rejected (0.145542ms)
+✔ tool budget exhaustion rejects the candidate (0.577958ms)
+✔ reported token overrun rejects the candidate (0.16625ms)
+✔ missing usage telemetry is NOT_EVALUATED (0.10625ms)
+✔ a fresh invocation cannot inherit staged edits (0.085166ms)
+✔ an agent without subscribe is NOT_EVALUATED rather than silently trusted (0.059292ms)
+✔ bad protocol version throws instead of running (0.076708ms)
+✔ a write path missing from the snapshot is rejected before the model runs (0.110792ms)
+✔ SESSION_RESUME restores the prior session and captures a new snapshot (0.125125ms)
+✔ non-resume strategies reject session messages (0.075375ms)
+✔ SESSION_RESUME without messages is rejected (0.056458ms)
+✔ request_decision produces DECISION_REQUIRED and suppresses edits (0.191542ms)
+✔ captureSession=false does not return a session snapshot (0.075916ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.107125
+EXIT=0

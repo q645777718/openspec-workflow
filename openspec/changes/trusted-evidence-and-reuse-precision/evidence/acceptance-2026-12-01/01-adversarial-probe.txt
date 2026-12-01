@@ -1,0 +1,6 @@
+# command: cd /tmp && python3 /tmp/acceptance-probe.py
+[REJECTED] forged_query_evidence: trusted search-evidence store is missing
+[REJECTED] self_declared_legacy: {"audit_evidence": true, "codebase_aware": true, "decision_gate": true, "requirement_hardening": true}
+[REJECTED] same_name_declaration: ok=False declarations=['method_declaration']
+{"attacks": 3, "rejected": 3, "accepted": 0}
+EXIT=0

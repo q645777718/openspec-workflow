@@ -1,0 +1,13 @@
+# command: python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets
+/Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp394ibp9d/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../Users/amireux/Documents/project/openspec-workflow/scripts/verify.py:5792: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp51ircm6u/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  data = json.loads(open(path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................................
+----------------------------------------------------------------------
+Ran 70 tests in 3.225s
+
+OK
+EXIT=0

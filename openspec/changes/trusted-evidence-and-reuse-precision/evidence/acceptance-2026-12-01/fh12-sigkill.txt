@@ -1,0 +1,7 @@
+# command: python3 -m unittest tests.test_fault_injection.ResumeTests.test_os_sigkill_after_candidate_then_resume_without_model
+.
+----------------------------------------------------------------------
+Ran 1 test in 1.292s
+
+OK
+EXIT=0

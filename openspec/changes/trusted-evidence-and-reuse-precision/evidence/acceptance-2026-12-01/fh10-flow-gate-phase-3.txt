@@ -1,0 +1,5 @@
+FAIL: phase-3
+  · 规则包已加载：['core', 'phase-3']；34943 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  ✗ codebase-aware: 缺复用分析 evidence/reuse-analysis.json
+  ✗ requirement-hardening: no confirmed requirement baseline；missing project-context evidence (run req_ctl context)

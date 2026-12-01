@@ -1,0 +1,11 @@
+# command: python3 -m unittest tests.test_intent_sandbox.SandboxExecTest -v
+test_probe_blocks_absolute_and_relative_label_reads (tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads) ... skipped "真实 sandbox enforcement 未达成（NOT_EVALUATED）：探针执行失败 exit=1: Fatal Python error: Failed to import encodings module\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x00000001f6731e80 (most recent call first):\n  <no Python frame>\n"
+test_profile_denies_user_data_and_key_material (tests.test_intent_sandbox.SandboxExecTest.test_profile_denies_user_data_and_key_material) ... ok
+test_setup_stages_adapter_without_key (tests.test_intent_sandbox.SandboxExecTest.test_setup_stages_adapter_without_key) ... ok
+test_unsandboxed_absolute_read_still_works (tests.test_intent_sandbox.SandboxExecTest.test_unsandboxed_absolute_read_still_works) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.039s
+
+OK (skipped=1)
+EXIT=0
