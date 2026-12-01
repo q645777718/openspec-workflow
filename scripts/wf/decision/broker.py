@@ -41,7 +41,6 @@ def default_options(recommended: str = "", reason: str = "",
             DecisionOption("alternative", "选择其他方案", "由用户给出替代方案"),
             DecisionOption("reject", "拒绝", "拒绝当前方案并停止/回流"),
             DecisionOption("research", "要求重新调研", "专家重新执行调研后再次请求"),
-            DecisionOption("comment", "补充意见", "给出约束/偏好，仍需继续决策"),
         ]
     if recommended:
         found = next((o for o in out if o.option_id == recommended), None)

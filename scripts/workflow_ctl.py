@@ -759,63 +759,86 @@ def cmd_gate(args) -> int:
 
 
 def recover_incomplete(args, target: Path, change: Path, run_dir: Path) -> list[dict]:
-    """Finalize tasks that crashed after a candidate was produced, without re-calling the model.
+    """Finalize crashed candidates without a model call.
 
-    A checkpoint is only written after apply/test/commit, so a crash in that window
-    leaves a CANDIDATE on disk and the task in running/blocked. Recovery verifies the
-    input hashes are unchanged, then re-runs apply/test/commit from the existing
-    candidate. It never re-produces a candidate, so it cannot double-bill a model.
+    A per-task lease serializes concurrent resume processes: the graph is
+    reloaded after acquiring it, so a second process cannot finalize a task
+    that the first one already moved to review.
     """
     graph = load_graph(change)
     candidates = run_dir / "candidates"
     if not candidates.exists():
         return []
+    leases = DAG.LeaseStore(run_dir / "leases",
+                            runner_id=f"resume-{os.getpid()}-{uuid.uuid4().hex[:8]}",
+                            ttl=300)
     recovered = []
     for task in graph.get("tasks", []):
         tid = task.get("task_id")
         if task.get("status") not in ("running", "blocked"):
             continue
-        files = sorted(candidates.glob(f"{tid}-*.json"))
-        if not files:
-            continue
-        out = files[-1]
+        lease = None
         try:
-            candidate = json.loads(out.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            lease = leases.acquire(tid, DAG.graph_mode(graph))
+        except wf.Rejected as exc:
+            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                "resume-skip", {"task": tid, "reason": f"lease: {exc}"})
             continue
-        writes = expand_write_set(target, task)
-        reads = sorted(set(writes) | {p for p in (task.get("read_set") or []) if isinstance(p, str)})
         try:
-            stamp = W.current_stamp(target, change,
-                                    {p: W.read_file(target, p, True) for p in set(reads) | set(writes)},
-                                    task)
-        except Exception as exc:  # noqa: BLE001
-            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
-                "resume-skip", {"task": tid, "reason": f"cannot recompute inputs: {type(exc).__name__}"})
-            continue
-        if AUDIT.sha256_text(AUDIT.canonical(stamp)) != AUDIT.sha256_text(
-                AUDIT.canonical(candidate.get("inputHashes", {}))):
-            AUDIT.AuditLog(run_dir / "audit.jsonl").append(
-                "resume-skip", {"task": tid, "reason": "input drift; candidate discarded"})
-            if task.get("status") != "blocked":
-                transition(graph, tid, "blocked", "resume: input drift")
+            graph = load_graph(change)
+            task = next((t for t in graph.get("tasks", [])
+                         if t.get("task_id") == tid), None)
+            if not task or task.get("status") not in ("running", "blocked"):
+                continue
+            files = sorted(candidates.glob(f"{tid}-*.json"))
+            if not files:
+                continue
+            out = files[-1]
+            try:
+                candidate = json.loads(out.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            writes = expand_write_set(target, task)
+            reads = sorted(set(writes) | {p for p in (task.get("read_set") or [])
+                                          if isinstance(p, str)})
+            try:
+                stamp = W.current_stamp(target, change,
+                                        {p: W.read_file(target, p, True)
+                                         for p in set(reads) | set(writes)}, task)
+            except Exception as exc:  # noqa: BLE001
+                AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                    "resume-skip", {"task": tid,
+                                    "reason": f"cannot recompute inputs: {type(exc).__name__}"})
+                continue
+            if AUDIT.sha256_text(AUDIT.canonical(stamp)) != AUDIT.sha256_text(
+                    AUDIT.canonical(candidate.get("inputHashes", {}))):
+                AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                    "resume-skip", {"task": tid,
+                                    "reason": "input drift; candidate discarded"})
+                if task.get("status") != "blocked":
+                    transition(graph, tid, "blocked", "resume: input drift")
+                    save_graph(change, graph)
+                continue
+            if task.get("status") == "blocked":
+                transition(graph, tid, "running", "resume from existing candidate")
                 save_graph(change, graph)
-            continue
-        if task.get("status") == "blocked":
-            transition(graph, tid, "running", "resume from existing candidate")
-            save_graph(change, graph)
-        attempt = int(out.stem.rsplit("-", 1)[-1]) if out.stem.rsplit("-", 1)[-1].isdigit() else 1
-        try:
-            result = _finalize(args, target, change, graph, task, run_dir, out, candidate,
-                               attempt, writes, reads)
-        except Exception as exc:  # noqa: BLE001
+            attempt = (int(out.stem.rsplit("-", 1)[-1])
+                       if out.stem.rsplit("-", 1)[-1].isdigit() else 1)
+            try:
+                result = _finalize(args, target, change, graph, task, run_dir, out,
+                                   candidate, attempt, writes, reads)
+            except Exception as exc:  # noqa: BLE001
+                AUDIT.AuditLog(run_dir / "audit.jsonl").append(
+                    "resume-failed", {"task": tid,
+                                      "error": f"{type(exc).__name__}: {exc}"[:300]})
+                raise
             AUDIT.AuditLog(run_dir / "audit.jsonl").append(
-                "resume-failed", {"task": tid, "error": f"{type(exc).__name__}: {exc}"[:300]})
-            raise
-        AUDIT.AuditLog(run_dir / "audit.jsonl").append("resumed", {"task": tid, "candidate": str(out)})
-        recovered.append(result)
+                "resumed", {"task": tid, "candidate": str(out)})
+            recovered.append(result)
+        finally:
+            if lease:
+                leases.release(tid, lease.get("token"))
     return recovered
-
 
 def cmd_resume(args) -> int:
     run_dir = Path(args.run_dir) if args.run_dir else Path(args.change_dir) / ".flow" / "run"

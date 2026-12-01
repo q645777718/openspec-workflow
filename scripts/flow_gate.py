@@ -700,8 +700,12 @@ def _decision_check(change_dir, phase, task_id=None, decision_types=None, *, ent
                                     "取得 question/options/challenge，用宿主原生弹窗取得真实响应后 "
                                     "`decision_ctl respond`；不得继续当前阶段"),
                 }
-        except Exception:  # noqa: BLE001 - resolver failure must not weaken the gate
-            pass
+        except Exception as exc:  # noqa: BLE001 - resolver failure must fail closed
+            return False, {
+                "mode": "error", "status": "NEEDS_DECISION",
+                "notes": [f"capability resolver failed: {type(exc).__name__}: {exc}"],
+                "next_action": "修复 capability 解析后重试；不得继续当前阶段",
+            }
         if not verdict.ok:
             payload = dict(payload)
             payload["status"] = "NEEDS_DECISION"

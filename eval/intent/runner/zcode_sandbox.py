@@ -45,6 +45,23 @@ def sha256_file(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+def _safe_runtime_path(path: str, deny: list[str]) -> bool:
+    """Allow a specific interpreter prefix, never a broad protected root."""
+    if not path or not os.path.isabs(path):
+        return False
+    p = os.path.abspath(path).rstrip("/") or "/"
+    if p in ("/", "/Users", "/Library", "/System", "/private", "/private/etc"):
+        return False
+    home = os.path.abspath(os.path.expanduser("~")).rstrip("/")
+    if p == home or home.startswith(p + "/"):
+        return False
+    for d in deny:
+        d = d.rstrip("/")
+        if p == d or d.startswith(p + "/"):
+            return False
+    return True
+
+
 def profile_text(root: str) -> str:
     root = os.path.abspath(root)
     deny = [
@@ -67,7 +84,7 @@ def profile_text(root: str) -> str:
     runtime = sorted({os.path.dirname(os.path.realpath(sys.executable)),
                       sys.base_prefix, sys.prefix})
     runtime_rules = "\n".join(
-        f'  (subpath "{p}")' for p in runtime if p and os.path.isabs(p))
+        f'  (subpath "{p}")' for p in runtime if _safe_runtime_path(p, deny))
     return f"""(version 1)
 (deny default)
 (allow process*)

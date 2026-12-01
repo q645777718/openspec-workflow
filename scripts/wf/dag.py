@@ -19,6 +19,24 @@ from .errors import Rejected
 MODES = ("serial", "read_only_parallel", "isolated_parallel")
 
 
+def _pid_alive(pid) -> bool:
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return True  # unknown owner: stay conservative
+    if pid <= 0:
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
 def graph_mode(graph: dict) -> str:
     mode = (graph.get("collaboration") or {}).get("mode", "serial")
     if mode not in MODES:
@@ -113,6 +131,12 @@ class LeaseStore:
                 lease = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
+            if lease.get("pid") and not _pid_alive(lease.get("pid")):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+                continue
             if lease.get("expires_at", 0) > now:
                 out[lease["task_id"]] = lease
             else:
@@ -134,6 +158,7 @@ class LeaseStore:
             raise Rejected(f"{task_id} is leased by another runner")
         lease = {
             "task_id": task_id, "runner": self.runner, "token": uuid.uuid4().hex,
+            "pid": os.getpid(),
             "acquired_at": time.time(), "expires_at": time.time() + self.ttl,
         }
         path = self._path(task_id)
