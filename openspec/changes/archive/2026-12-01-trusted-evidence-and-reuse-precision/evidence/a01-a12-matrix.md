@@ -16,7 +16,7 @@
 | A09 审计/评审 | PASS（限定） | decision store 已重签并由外部 decision key `verified:true`；challenge 回填；`verify.py archive` PASS；无记忆子代理 L3 `dec-e1b383e7202a4a79` 与 NE→PASS 接受 `dec-79a3cd27d06be97f` 均 `identity_verified=true`；共享输入/旧文件哈希匹配 | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a09-final-independent-review.md`、`a09-decision-resign.json`、`a09-supersession.json` | **PASS（限定归档审计闭合；同宿主/OS 用户独立性上限已接受）** |
 | A10 兼容/安装 | PASS | `targetctl` 测试存在；安装路径/锁文件 | `tests.test_targetctl`（如存在）、`scripts/targetctl.py` | PASS（授权表） |
 | A11 真实业务 E2E | PARTIAL | Python/Java 历史 E2E；IoT 无环境 | 归档 `java-summary.json`；IoT 缺失 | **PARTIAL / NE** |
-| A12 独立验收/发布 | PASS（同工作树独立上下文） | 在 commit `ceccd63` 上独立复跑：581 tests OK（默认/CI=1）、`verify.py all` 44/0/2、`verify.py archive` PASS、`flow_gate archived` PASS、6 相 context OK、decision store 带 key verified | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a12-independent-ceccd63.md` | **PASS（同工作树独立上下文；非干净 clone）** |
+| A12 独立验收/发布 | PASS（干净 worktree + runtime bundle） | 在干净 worktree `d7d234e` 上 `runtime_restore restore --bootstrap` 后复跑：584 tests OK（默认/CI=1）、`verify.py all` 44/0/2、`verify.py archive` PASS、`flow_gate archived` PASS、6 相 context OK、decision store 带 key verified | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a12-clean-d7d234e.md` | **PASS（干净 worktree，经 runtime bundle 重放）** |
 
 ## 结论
 

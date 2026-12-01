@@ -33,6 +33,8 @@ change=trusted-evidence-and-reuse-precision
 | G5 | 归档目录内容 + sync-report + FH10 全阶段修复后最终归档批准（不含 workpad） | f12a46ad9b73 | pass | — | 5 | 2026-12-01T18:15+0800 | true |
 | G3 | 归档路径下的 specs + contract + evidence/**（A03/A09/A12 矩阵收口后） | 73ff5d3726b3 | pass | — | 8 | 2026-12-01T19:40+0800 | true |
 | G5 | 归档目录内容 + sync-report + A03/A09/A12 收口后最终归档批准（不含 workpad） | 8fd6d2844f6b | pass | — | 6 | 2026-12-01T19:40+0800 | true |
+| G3 | 归档路径下的 specs + contract + evidence/**（A12 干净 worktree 复现后） | f6130e682301 | pass | — | 9 | 2026-12-01T20:35+0800 | true |
+| G5 | 归档目录内容 + sync-report + A12 干净 worktree 复现后批准（不含 workpad） | 09b0dc6a6fab | pass | — | 7 | 2026-12-01T20:35+0800 | true |
 
 ## 进度
 
