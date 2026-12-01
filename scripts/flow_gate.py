@@ -646,12 +646,16 @@ def _graph_and_workpad(change_dir):
 
 def _decision_reason(verdict):
     parts = []
+    if verdict.get("status") == "NEEDS_DECISION":
+        parts.append("NEEDS_DECISION")
     if verdict.get("missing"):
         parts.append("缺：" + ", ".join(verdict["missing"]))
     for row in verdict.get("pending") or []:
         parts.append(f"待：{row.get('decision_id')} {row.get('decision_type')}")
     for row in verdict.get("invalid") or []:
         parts.append(f"无效：{row.get('decision_id')} {row.get('reason')}")
+    if verdict.get("next_action"):
+        parts.append("下一步：" + verdict["next_action"])
     if not parts:
         parts.append("; ".join(verdict.get("notes") or ["blocked"]))
     return "；".join(parts)
@@ -684,11 +688,29 @@ def _decision_check(change_dir, phase, task_id=None, decision_types=None, *, ent
             from wf import capabilities as _CAP
             if (_CAP.is_current_profile(change_dir)
                     and payload.get("mode") == "unconfigured"):
-                return False, {"mode": "unconfigured",
-                               "notes": ["decision gate unconfigured but the capability "
-                                         "policy requires enforcement (current profile)"]}
+                init_cmd = (f"python3 scripts/decision_ctl.py init --change-dir {change_dir} "
+                            "--host <host> --all-phase")
+                present_cmd = (f"python3 scripts/decision_ctl.py present --change-dir "
+                               f"{change_dir} --json")
+                return False, {
+                    "mode": "unconfigured", "status": "NEEDS_DECISION",
+                    "notes": ["decision gate unconfigured but the capability "
+                              "policy requires enforcement (current profile)"],
+                    "next_action": (f"先执行 `{init_cmd}` 配置门禁；再执行 `{present_cmd}` "
+                                    "取得 question/options/challenge，用宿主原生弹窗取得真实响应后 "
+                                    "`decision_ctl respond`；不得继续当前阶段"),
+                }
         except Exception:  # noqa: BLE001 - resolver failure must not weaken the gate
             pass
+        if not verdict.ok:
+            payload = dict(payload)
+            payload["status"] = "NEEDS_DECISION"
+            payload["next_action"] = (
+                f"缺类型先用 `python3 scripts/decision_ctl.py request --change-dir {change_dir} "
+                "--type <type> --phase <phase> --question <question>` 创建；"
+                f"pending 用 `python3 scripts/decision_ctl.py present --change-dir {change_dir} "
+                "--json` 取得 question/options/challenge，经宿主原生弹窗取得真实响应后 respond；"
+                "不得继续当前阶段")
         return verdict.ok, payload
     except Exception as exc:  # noqa: BLE001 - a broken store must not pass
         return False, {"mode": "error", "notes": [f"decision gate error: {exc}"]}

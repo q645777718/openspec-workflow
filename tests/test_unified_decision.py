@@ -8,6 +8,9 @@ acceptance is recorded separately and marked NOT_EVALUATED where unavailable.
 
 from __future__ import annotations
 
+import argparse
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -18,6 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import decision_ctl as DC  # noqa: E402
+import flow_gate as FG  # noqa: E402
 
 from wf import errors as ERR  # noqa: E402
 from wf.decision import (  # noqa: E402
@@ -398,6 +403,60 @@ class GateTests(unittest.TestCase):
             verdict = gate.evaluate(phase="3", task_id="T01")
             self.assertFalse(verdict.ok)
             self.assertIn("budget_increase", verdict.missing)
+
+    def test_flow_gate_unconfigured_is_needs_decision_not_silent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            ok, payload = FG._decision_check(str(change), "0")
+            self.assertFalse(ok)
+            self.assertEqual(payload.get("status"), "NEEDS_DECISION")
+            self.assertIn("decision_ctl.py init", payload.get("next_action", ""))
+            self.assertIn("decision_ctl.py present", payload.get("next_action", ""))
+
+    def test_present_without_config_requires_init(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = DC.cmd_present(argparse.Namespace(
+                    change_dir=str(change), decision=None, json=True))
+            out = json.loads(buf.getvalue())
+            self.assertEqual(rc, 2)
+            self.assertEqual(out["status"], "NEEDS_INIT")
+            self.assertIn("decision_ctl.py init", out["init_command"])
+
+    def test_present_lists_pending_with_challenge_and_respond_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, _, _, _ = make_broker(change)
+            result = broker.submit(spec(), context={"cost_over_budget": True})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = DC.cmd_present(argparse.Namespace(
+                    change_dir=str(change), decision=result["decision_id"], json=True))
+            out = json.loads(buf.getvalue())
+            self.assertEqual(rc, 2)
+            self.assertEqual(out["status"], "NEEDS_DECISION")
+            row = out["pending"][0]
+            self.assertEqual(row["decision_id"], result["decision_id"])
+            self.assertTrue(row["question"])
+            self.assertTrue(row["options"])
+            self.assertEqual(row["challenge"], challenge_of(result))
+            self.assertIn("--challenge", row["respond_command"])
+            self.assertIn("--host-session", row["respond_command"])
+
+    def test_flow_gate_pending_is_needs_decision_with_present_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, _, _, _ = make_broker(change)
+            result = broker.submit(spec(), context={"cost_over_budget": True})
+            ok, payload = FG._decision_check(str(change), "3", "T01",
+                                             ["budget_increase"])
+            self.assertFalse(ok)
+            self.assertEqual(payload.get("status"), "NEEDS_DECISION")
+            pending = payload.get("pending") or []
+            self.assertEqual(pending[0]["decision_id"], result["decision_id"])
+            self.assertIn("decision_ctl.py present", payload.get("next_action", ""))
 
     def test_all_mode_requires_every_matrix_type_for_phase(self):
         with tempfile.TemporaryDirectory() as tmp:

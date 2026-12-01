@@ -28,7 +28,7 @@ from wf.decision import (  # noqa: E402
     store_root, write_config,
 )
 from wf.decision import handoff as HANDOFF  # noqa: E402
-from wf.decision.model import TrustLevel, new_id  # noqa: E402
+from wf.decision.model import TrustLevel, UNRESOLVED_STATUSES, new_id  # noqa: E402
 from wf.decision.resume import ResumePlanner  # noqa: E402
 
 SOURCE_TO_TRUST = {
@@ -239,6 +239,70 @@ def cmd_status(args) -> int:
     return 0
 
 
+def cmd_present(args) -> int:
+    """Return the exact host-popup payload for unresolved decisions.
+
+    A script cannot call a host tool (AskUserQuestion); it can only make the
+    next action unambiguous. Exit 2 means: a real user response is required
+    before any downstream step.
+    """
+    change = Path(args.change_dir).absolute()
+    config = load_config(change)
+    if not config or not config.get("enabled", True):
+        init_cmd = (f"python3 {SCRIPTS / 'decision_ctl.py'} init --change-dir {change} "
+                    "--host zcode --all-phase")
+        emit({"change_id": change.name, "status": "NEEDS_INIT", "mode": "unconfigured",
+              "init_command": init_cmd,
+              "next_action": "run init_command, then decision_ctl request/present; "
+                             "do not advance the phase"}, args.json)
+        return 2
+    store = open_store(change, config)
+    rows = []
+    for record in store.list():
+        if record.status not in UNRESOLVED_STATUSES:
+            continue
+        if args.decision and record.decision_id != args.decision:
+            continue
+        presentation = record.presentation or {}
+        challenge = presentation.get("challenge") or ""
+        options = [{"option_id": o.option_id, "label": o.label,
+                    "description": o.description, "is_recommended": o.is_recommended}
+                   for o in record.options]
+        rows.append({
+            "decision_id": record.decision_id,
+            "decision_type": record.decision_type,
+            "decision_level": record.decision_level,
+            "title": record.title,
+            "question": record.question,
+            "why_human": record.why_human,
+            "recommended_option": record.recommended_option,
+            "options": options,
+            "input_hash": record.input_hash,
+            "gate_hash": record.gate_hash,
+            "run_id": record.run_id,
+            "host": presentation.get("host") or record.host,
+            "adapter": presentation.get("adapter") or record.adapter,
+            "challenge": challenge,
+            "host_session": "<host-session>",
+            "respond_command": (
+                f"python3 {SCRIPTS / 'decision_ctl.py'} respond --change-dir {change} "
+                f"--decision {record.decision_id} --action accept --option '<option>' "
+                f"--responder '<human-id>' --source native-tool --adapter "
+                f"{presentation.get('adapter') or record.adapter or '<adapter>'} "
+                f"--challenge {challenge or '<challenge>'} "
+                f"--host-session <host-session> --run-id {record.run_id}"
+            ),
+        })
+    status = "NEEDS_DECISION" if rows else "READY"
+    emit({"change_id": change.name, "status": status, "mode": "enforced",
+          "pending": rows,
+          "next_action": ("present each row with the host's native popup "
+                          "(AskUserQuestion), then run its respond_command; "
+                          "do not advance the phase until APPROVED"
+                          if rows else "no unresolved decisions")}, args.json)
+    return 2 if rows else 0
+
+
 def cmd_list(args) -> int:
     change = Path(args.change_dir).absolute()
     store = open_store(change, load_config(change))
@@ -348,6 +412,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp = sub.add_parser(name)
         sp.set_defaults(func=func)
         return sp
+
+    sp = add("present", cmd_present)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--decision")
+    sp.add_argument("--json", action="store_true")
 
     sp = add("probe", cmd_probe); sp.add_argument("--host"); sp.add_argument("--json", action="store_true")
     sp = add("matrix", cmd_matrix); sp.add_argument("--json", action="store_true")
