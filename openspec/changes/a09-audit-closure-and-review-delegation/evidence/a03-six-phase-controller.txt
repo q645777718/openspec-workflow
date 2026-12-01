@@ -1,0 +1,53 @@
+# A03 六阶段控制器验收（派生判据）
+
+- 仓库：`/Users/amireux/Documents/project/openspec-workflow`
+- 冻结 commit：`9a3230c0893455cce6e2c39f7bb93c48ce9c3e06`
+- 分支：`a12-freeze-2026-12-01`
+- 被验 change：`openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision`
+- 判据：六阶段控制器 `workflow_ctl.py gate` 驱动 start/phase 0–5 + 既有 G0/G2 门禁记录 + G3–G5 独立门禁。
+
+## 实际命令与结果
+
+```text
+$ python3 scripts/workflow_ctl.py gate --target . --change-dir <archive> --action start --phase 0 --json
+PASS / exit 0
+  · 风险档位 = high
+  · 人工决策门禁: enforced（无阻塞）
+  · CodeGraph 生命周期: OK（fingerprint 942c15ad213e）
+  · 项目知识上下文: Phase 0 已注入（layers=9，CodeGraph hits=20）
+
+$ ... --action phase --phase 1 --json
+PASS / exit 0
+  · requirement-hardening: baseline v3 OK
+  · 项目知识上下文: Phase 1 已注入（layers=10，CodeGraph hits=20）
+
+phase 2 / 3 / 4 / 5
+PASS / exit 0，均 requirement-hardening baseline v3 OK，CodeGraph hits=20
+
+$ ... --action done --json
+PASS / exit 0
+  · G0  e52b1b837423
+  · G2  8159759b0b6d
+  · G3  6c7f99cf66da
+  · G4  N/A 语义审查（review-report-fh10.md）
+  · 项目知识上下文: Phase 4 已注入（layers=8，CodeGraph hits=20）
+
+$ ... --action archived --json
+PASS / exit 0
+  · G0  e52b1b837423
+  · G2  8159759b0b6d
+  · G3  6c7f99cf66da
+  · G4  N/A 语义审查（review-report-fh10.md）
+  · G5  f12a46ad9b73
+  · 归档批准: dec-e112847280b8146e 绑定 G5 f12a46ad9b73
+  · 项目知识上下文: Phase 5 已注入（layers=12，CodeGraph hits=20）
+```
+
+## 结论
+
+**A03 = PASS（派生判据 / 控制器层）**
+
+- 六阶段控制器真实驱动了 `start` + `phase 0/1/2/3/4/5` + `done` + `archived`，全部 exit 0。
+- G0/G2/G3/G5 基准一致；G4 以语义审查 N/A 接受；G5 有真实 L3 归档批准。
+- **限制**：G0/G2 使用该 change 的既有门禁记录，不是本轮新增的人类审批；本结论不能表述为“重新获得了 G0/G2 的新人工确认”。
+- **限制**：运行态依赖同工作树的 `.flow/.decisions/.openspec/.codegraph`，不是干净 clone。

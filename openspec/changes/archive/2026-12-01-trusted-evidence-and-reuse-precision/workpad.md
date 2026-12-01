@@ -31,6 +31,8 @@ change=trusted-evidence-and-reuse-precision
 | G3 | 归档路径下的 specs + contract + evidence/**（FH10 全阶段修复后，最终证据） | 6c7f99cf66da | pass | — | 7 | 2026-12-01T18:15+0800 | true |
 | G4 | 实现产物集 + 规约集；N/A: 语义审查（不可复算；以独立审查报告 `review-report-fh10.md` 为证据） | 7f7f96fe70f5 | pass | — | 9 | 2026-12-01T18:15+0800 | true |
 | G5 | 归档目录内容 + sync-report + FH10 全阶段修复后最终归档批准（不含 workpad） | f12a46ad9b73 | pass | — | 5 | 2026-12-01T18:15+0800 | true |
+| G3 | 归档路径下的 specs + contract + evidence/**（A03/A09/A12 矩阵收口后） | 73ff5d3726b3 | pass | — | 8 | 2026-12-01T19:40+0800 | true |
+| G5 | 归档目录内容 + sync-report + A03/A09/A12 收口后最终归档批准（不含 workpad） | 8fd6d2844f6b | pass | — | 6 | 2026-12-01T19:40+0800 | true |
 
 ## 进度
 

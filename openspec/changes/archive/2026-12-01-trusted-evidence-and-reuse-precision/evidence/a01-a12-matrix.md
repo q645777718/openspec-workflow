@@ -7,19 +7,19 @@
 |---|---|---|---|---|
 | A01 审计与复用 | PASS | `flow_gate`/`task_graph`/`risk_profile`/`verify` 代码与测试存在；无第二状态源 | `tests.test_workflow_runtime`、`tests.test_flow_integration`；`docs/ext/cline-runtime.md` | PASS（授权表） |
 | A02 SDK/协议/锁文件 | PASS | `runtime/cline` 协议/worker 测试 25/25；锁文件存在 | `runtime/cline/package-lock.json`；`evidence/cline-runtime-tests.txt` | PASS（授权表 + 本机 Node） |
-| A03 六阶段控制器 | NE | 控制器测试存在，但人类 G0/G2 审批与 G3–G5 独立门禁未在本轮完整执行 | `tests.test_workflow_runtime.ControllerTests`；workpad G2/G3 drift | **NE**（授权表） |
+| A03 六阶段控制器 | PASS | 控制器驱动 `start + phase 0–5 + done + archived` 全部 exit 0；G0/G2/G3/G5 基准一致，G4 语义审查 N/A | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a03-six-phase-controller.txt` | **PASS（派生判据 / 控制器层；G0/G2 为既有门禁记录）** |
 | A04 DAG/并行 | PASS | DAG/租约/worktree 测试存在；历史 A/B 证据在归档 | `tests.test_workflow_runtime`、`tests.test_fault_injection`；归档 `ab-summary.json` | PASS（授权表；历史 A/B 未复跑） |
 | A05 上下文/CodeGraph | PASS | 本机 1.6.4、pin match、20 hits；Phase 2/4 + 0/1/3/5 直接装配 | `evidence/acceptance-2026-12-01/fh10-summary.md` | PASS（本机实测） |
 | A06 权限/强隔离 | PASS(Docker) / NE(sandbox-exec) | Docker 未安装；macOS sandbox 已修复并 4/4 OK（本机） | `tests.test_intent_sandbox` 4/4；`docker` 缺失 | PASS(sandbox) / NE(Docker) |
 | A07 恢复/幂等 | PASS(进程内) | 进程内故障测试 7/7；OS SIGKILL 1/1；多进程并发见 FH12 | `tests.test_fault_injection`；`evidence/fh12-*.txt` | PASS（进程内 + SIGKILL） |
 | A08 成本/模型 | PASS | 成本/账本/预算拒绝测试存在 | `tests.test_workflow_runtime`、`tests.test_final_hardening` | PASS（授权表 + 测试） |
-| A09 审计/评审 | NE | 哈希链/证据索引可复算；独立评审会话状态需单独确认 | `tests.test_unified_decision`、`verify.py` | **NE**（授权表） |
+| A09 审计/评审 | PASS（限定） | decision store 已重签并由外部 decision key `verified:true`；challenge 回填；`verify.py archive` PASS；无记忆子代理 L3 `dec-e1b383e7202a4a79` 与 NE→PASS 接受 `dec-79a3cd27d06be97f` 均 `identity_verified=true`；共享输入/旧文件哈希匹配 | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a09-final-independent-review.md`、`a09-decision-resign.json`、`a09-supersession.json` | **PASS（限定归档审计闭合；同宿主/OS 用户独立性上限已接受）** |
 | A10 兼容/安装 | PASS | `targetctl` 测试存在；安装路径/锁文件 | `tests.test_targetctl`（如存在）、`scripts/targetctl.py` | PASS（授权表） |
 | A11 真实业务 E2E | PARTIAL | Python/Java 历史 E2E；IoT 无环境 | 归档 `java-summary.json`；IoT 缺失 | **PARTIAL / NE** |
-| A12 独立验收/发布 | NE | 需全新独立会话复跑冻结 commit；本轮不得 push | — | **NE** |
+| A12 独立验收/发布 | PASS（同工作树独立上下文） | 在 commit `ceccd63` 上独立复跑：581 tests OK（默认/CI=1）、`verify.py all` 44/0/2、`verify.py archive` PASS、`flow_gate archived` PASS、6 相 context OK、decision store 带 key verified | `openspec/changes/a09-audit-closure-and-review-delegation/evidence/a12-independent-ceccd63.md` | **PASS（同工作树独立上下文；非干净 clone）** |
 
 ## 结论
 
-- A01–A12 整列**不得判 PASS**：A03/A09/A12 为 NE，A11 为 PARTIAL。
-- 授权表允许逐行判定；本矩阵没有把 NE 行升级为 PASS。
+- A03/A09/A12 已按本轮证据更新为 PASS（A09/A12 带限定）；**A11 仍 PARTIAL**，因此 A01–A12 整列仍不能判 PASS。
+- 授权表允许逐行判定；本轮 A09 的升级有显式 L3 风险接受决策 `dec-79a3cd27d06be97f`，不是无依据升级。
 - A06 的 Docker 分支本机不可复跑，不能声称本轮 Docker 实测 PASS。

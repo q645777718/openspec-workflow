@@ -39,7 +39,7 @@
 | FH12 单进程 kill -9 | `python3 -m unittest ...test_os_sigkill...`（`fh12-sigkill.txt`） | `Ran 1 / OK` | 0 | **PASS** |
 | FH12 多进程并发恢复 | `tests.test_fault_injection...test_two_concurrent_resumes_do_not_double_apply`（`fh12-multiprocess.txt`） | 1/1 PASS；双进程只允许一次 finalize | 0 | **PASS** |
 | FH12 断电/FS 损坏/跨机 | 未执行 | 无受控故障环境/第二台机器 | — | **NOT_EVALUATED**（用户选择） |
-| A01–A12 | 用户书面授权派生表（`a01-a12-authorization.md`）+ 逐行矩阵（`a01-a12-matrix.md`） | 逐行 PASS/NE；A03/A09/A12 NE，A11 PARTIAL | 0（检查命令） | **PARTIAL / NE**（非整列 PASS） |
+| A01–A12 | 用户书面授权派生表（`a01-a12-authorization.md`）+ 逐行矩阵（`a01-a12-matrix.md`） | 逐行 PASS/NE；A03/A09/A12 已 PASS（A09/A12 带限定），A11 PARTIAL | 0（检查命令） | **PARTIAL**（非整列 PASS；仅 A11） |
 | macOS sandbox-exec 真实隔离 | `tests.test_intent_sandbox.SandboxExecTest -v` | 4/4 OK；真实 enforcement `VERIFIED` | 0 | **PASS** |
 
 ## 门禁与校验器状态
@@ -72,7 +72,7 @@
 - FH10 已从 NE 转 PASS：6 个阶段全部产出 `project-context-phase-N.json`，CodeGraph 1.6.4 / pin=true / 20 hits（见 `fh10-all-phases-2026-12-01.txt`）；不再列入本 NE 清单；
 - FH11 Cursor/Claude Code/Codex/Cline 多宿主（用户选择仅保留 ZCode；ZCode 已有真实弹窗响应，但不推广）；
 - FH12 断电、文件系统损坏、跨机重启（用户选择只补本机多进程；多进程已 PASS）；
-- A01–A12 的 A03/A09/A12 NE、A11 PARTIAL（用户授权派生表；不是整列 PASS）；
+- A01–A12 的 A11 PARTIAL（用户授权派生表；A03/A09/A12 已按本轮证据 PASS，整列仍不是 PASS）；
 - Docker 集成与真实模型（环境缺失）；
 - 裸 ZIP 下 5 个 git 依赖测试（显式 skip，非源码缺陷）。
 
