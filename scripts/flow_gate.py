@@ -931,7 +931,7 @@ def cmd_archived(args):
     else:
         res.note(f"规则包已加载：{rules['loaded']}")
     try:
-        target = args.repo or default_repo(change_dir)
+        target = getattr(args, "repo", "") or default_repo(change_dir)
         info = _refresh_project_knowledge(target)
         res.note(f"项目知识已刷新（Phase 5）：assets={info['assets']}")
     except Exception as exc:  # noqa: BLE001

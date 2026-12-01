@@ -1428,9 +1428,19 @@ def load_gate_paths(root):
     return {k: v for k, v in out.items() if v}
 
 
+def _change_rel(root, name):
+    """Resolve an active change or its dated archive directory."""
+    active = os.path.join("openspec", "changes", name)
+    archived = os.path.join("openspec", "changes", "archive", name)
+    if (not os.path.isdir(os.path.join(root, active))
+            and os.path.isdir(os.path.join(root, archived))):
+        return archived
+    return active
+
+
 def _contract_landing_files(root, name):
     """解析契约『落地文件集』，使 G3/G4 从不可复算变为可复算。"""
-    contract = os.path.join(root, "openspec", "changes", name, "execution-contract.md")
+    contract = os.path.join(root, _change_rel(root, name), "execution-contract.md")
     if not os.path.isfile(contract):
         return None
     files, in_landing = [], False
@@ -1490,9 +1500,11 @@ def gate_files(gate_paths, gate_id, name, root):
             return _drop_workpad(landing_files) or None if gate_id == "G3" else (landing_files or None)
         return None
 
+    base = _change_rel(root, name)
     hits = []
     for pat in pats:
-        hits.extend(glob.glob(os.path.join(root, pat.replace("{name}", name)), recursive=True))
+        resolved = pat.replace("openspec/changes/{name}", base).replace("{name}", name)
+        hits.extend(glob.glob(os.path.join(root, resolved), recursive=True))
     rels = sorted(os.path.relpath(h, root) for h in hits if os.path.isfile(h))
 
     if gate_id == "G3":
@@ -1500,6 +1512,10 @@ def gate_files(gate_paths, gate_id, name, root):
         union.update(landing_files)
         out = _drop_workpad(sorted(union))
         return out or None
+    if gate_id == "G5":
+        # The workpad is the single authoritative state, not archive content;
+        # including it would make the G5 hash depend on the row recording it.
+        return _drop_workpad(rels) or None
 
     return rels or None
 
