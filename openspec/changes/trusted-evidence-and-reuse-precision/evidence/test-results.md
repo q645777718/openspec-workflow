@@ -17,7 +17,7 @@
 | 退出码 | 0 |
 | 耗时 | 44.9 s |
 | 环境复跑 | `CI=1` 同命令：555 / 0 errors / 0 failures / 5 skip / exit 0（`evidence/full-regression-ci.txt`） |
-| 裸 ZIP（无 `.git`） | 555 / 0 errors / 0 failures / 10 skip / exit 0（`evidence/bare-zip-regression.txt`，待最终复跑确认） |
+| 裸 ZIP（无 `.git`） | 555 / 0 errors / 0 failures / 10 skip / exit 0（`evidence/bare-zip-regression.txt`） |
 
 ## 可复跑退出码
 
