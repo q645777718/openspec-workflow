@@ -5,7 +5,6 @@
   "layers": [
     "acceptance",
     "code_assets",
-    "codegraph",
     "contract",
     "design",
     "evidence",
@@ -72,21 +71,21 @@
       },
       {
         "name": "evidence",
-        "sha256": "546ef2c3fe42275a464db16de6977d73d554c8ea2d7d741abb5961c33d8b118b",
-        "bytes": 42988,
+        "sha256": "1cafbbf335a47de48380f76aa17a4a2c5dfe372931984d893ea685fe722b5ca1",
+        "bytes": 54515,
         "version": "",
         "required": false
       },
       {
         "name": "project_profile",
-        "sha256": "2b91ce3384225d0d54fe46ebb2860ac18ba199ce3baa912fc1f8ef692330c1ee",
+        "sha256": "d809331b4cb470d7769e6052a74dbe545ed6724c7ddc280ba9cf5bca8526a612",
         "bytes": 60020,
         "version": "",
         "required": false
       },
       {
         "name": "code_assets",
-        "sha256": "46474535c692dc470ddc0297a4b32b0ca5cd57acc3bc019111e38ddd4e3156af",
+        "sha256": "b877d4180e6f6920a7087ce135dde2ac36a8051671f6b985a1d7295a63e7be89",
         "bytes": 34618,
         "version": "",
         "required": false
@@ -95,13 +94,6 @@
         "name": "requirement_baseline",
         "sha256": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec",
         "bytes": 18620,
-        "version": "",
-        "required": false
-      },
-      {
-        "name": "codegraph",
-        "sha256": "9beb9a6bc788dc04d21be8bc9af63b461c29d16f7313da50bdaee9ef46a748c6",
-        "bytes": 12075,
         "version": "",
         "required": false
       }
@@ -115,27 +107,28 @@
       "acceptance": "ca95d3edcad3722411983b67a543f7b7a0bbf019bf75c31dfc9c5e98f98e8f30",
       "contract": "8c0eeebb07ec1b938fba724ce221a86ba025595a0e9252bd752dd97035a1a850",
       "specs": "3297f3a185d08c6b36fecd0ee225c134b27bdcca8e790ff690e301896685de59",
-      "evidence": "546ef2c3fe42275a464db16de6977d73d554c8ea2d7d741abb5961c33d8b118b",
-      "project_profile": "2b91ce3384225d0d54fe46ebb2860ac18ba199ce3baa912fc1f8ef692330c1ee",
-      "code_assets": "46474535c692dc470ddc0297a4b32b0ca5cd57acc3bc019111e38ddd4e3156af",
-      "requirement_baseline": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec",
-      "codegraph": "9beb9a6bc788dc04d21be8bc9af63b461c29d16f7313da50bdaee9ef46a748c6"
+      "evidence": "1cafbbf335a47de48380f76aa17a4a2c5dfe372931984d893ea685fe722b5ca1",
+      "project_profile": "d809331b4cb470d7769e6052a74dbe545ed6724c7ddc280ba9cf5bca8526a612",
+      "code_assets": "b877d4180e6f6920a7087ce135dde2ac36a8051671f6b985a1d7295a63e7be89",
+      "requirement_baseline": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec"
     },
     "parent_task": null,
     "child_task": "P0-context",
     "session_id": null,
-    "token_estimate": 78275,
+    "token_estimate": 78134,
     "token_budget": 80000,
     "checks": {
       "handoff_complete": true,
       "contamination": "clean",
       "permissions": "allowed",
       "required_preserved": true,
-      "truncated": false,
-      "dropped": []
+      "truncated": true,
+      "dropped": [
+        "codegraph"
+      ]
     }
   },
-  "bytes": 313101,
+  "bytes": 312537,
   "codegraph": {
     "status": "OK",
     "version": "1.6.4",
@@ -594,5 +587,5 @@
     "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "query_attempts": 1
   },
-  "generated_at": "2026-12-01T12:28:14Z"
+  "generated_at": "2026-12-01T12:39:33Z"
 }

@@ -72,28 +72,28 @@
       },
       {
         "name": "evidence",
-        "sha256": "38f4a337aded4e4b1d98a390a310a238749af9b31f28fe56b793282f357e697a",
-        "bytes": 83671,
+        "sha256": "da8d38346fdd7fd93b63afd17d102b4aa73e591a747b3b2dfa82d27ed442254f",
+        "bytes": 83712,
         "version": "",
         "required": false
       },
       {
         "name": "project_profile",
-        "sha256": "5b6e57b79c5d8a82aac5b2ceec2910fa7b409978b0faa6168e0da4698b624bce",
+        "sha256": "f879f8e464bec0d6bcf3f5748ac318191b061dc32febbeb27d80d299c18da804",
         "bytes": 60020,
         "version": "",
         "required": false
       },
       {
         "name": "architecture_profile",
-        "sha256": "4467bbb3be13a30900a2db6540da98f95135eafab5a1115202d504ded4be08ff",
-        "bytes": 7085,
+        "sha256": "0908f14c415150f082f2d94c4e821d2c8d1ae5aa1c38c7235f9496f71e195901",
+        "bytes": 7086,
         "version": "",
         "required": false
       },
       {
         "name": "code_assets",
-        "sha256": "d93b34d19c7072921c966bad0309b2153f3d5b0639aa4ec611ac5ea5af5c0bf8",
+        "sha256": "aa525964798dc1cb4641993bb8da1deb25c156a141ef56fd5b0c5e95e621dc40",
         "bytes": 34618,
         "version": "",
         "required": false
@@ -115,16 +115,16 @@
       "acceptance": "7b1b41ad6078989d3a90987d42e376e846206c73eee091b17b17325678ebf259",
       "contract": "ef7e84b7ecb0cfe5f77e550c71edbea5ffb8bae9fc237749da303f67989027da",
       "specs": "8083254ec6f859a670cd68e35d3d578fbf3055ded153cb29b2dc9b6bd6921a63",
-      "evidence": "38f4a337aded4e4b1d98a390a310a238749af9b31f28fe56b793282f357e697a",
-      "project_profile": "5b6e57b79c5d8a82aac5b2ceec2910fa7b409978b0faa6168e0da4698b624bce",
-      "architecture_profile": "4467bbb3be13a30900a2db6540da98f95135eafab5a1115202d504ded4be08ff",
-      "code_assets": "d93b34d19c7072921c966bad0309b2153f3d5b0639aa4ec611ac5ea5af5c0bf8",
+      "evidence": "da8d38346fdd7fd93b63afd17d102b4aa73e591a747b3b2dfa82d27ed442254f",
+      "project_profile": "f879f8e464bec0d6bcf3f5748ac318191b061dc32febbeb27d80d299c18da804",
+      "architecture_profile": "0908f14c415150f082f2d94c4e821d2c8d1ae5aa1c38c7235f9496f71e195901",
+      "code_assets": "aa525964798dc1cb4641993bb8da1deb25c156a141ef56fd5b0c5e95e621dc40",
       "reuse_analysis": "ea458b59b323802632b9c3915c7bcc8dadb6e60a773d8f5d552743cc73d6f257"
     },
     "parent_task": null,
     "child_task": "P5-context",
     "session_id": null,
-    "token_estimate": 79073,
+    "token_estimate": 79083,
     "token_budget": 80000,
     "checks": {
       "handoff_complete": true,
@@ -138,7 +138,7 @@
       ]
     }
   },
-  "bytes": 316292,
+  "bytes": 316334,
   "codegraph": {
     "status": "OK",
     "version": "1.6.4",
@@ -166,7 +166,7 @@
           "isAbstract": false,
           "updatedAt": 1796115530014
         },
-        "score": 87.3315274624403
+        "score": 87.18765952679817
       },
       {
         "node": {
@@ -188,7 +188,7 @@
           "isAbstract": false,
           "updatedAt": 1796077989815
         },
-        "score": 75.3315274624403
+        "score": 75.18765952679817
       },
       {
         "node": {
@@ -210,7 +210,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 41.331527462440306
+        "score": 41.18765952679818
       },
       {
         "node": {
@@ -232,7 +232,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 38.47687232462994
+        "score": 38.46286923327456
       },
       {
         "node": {
@@ -254,7 +254,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 38.082718147284396
+        "score": 37.95865315590265
       },
       {
         "node": {
@@ -276,7 +276,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 36.8054286932293
+        "score": 36.794968555542596
       },
       {
         "node": {
@@ -298,7 +298,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 30.530965614593782
+        "score": 30.50128792378261
       },
       {
         "node": {
@@ -320,7 +320,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 29.75146225762999
+        "score": 29.723712133225277
       },
       {
         "node": {
@@ -342,7 +342,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 29.75146225762999
+        "score": 29.723712133225277
       },
       {
         "node": {
@@ -364,7 +364,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 29.653260464568714
+        "score": 29.625674686576595
       },
       {
         "node": {
@@ -386,7 +386,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 29.193553491752773
+        "score": 29.166781503430066
       },
       {
         "node": {
@@ -408,7 +408,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 29.023062482875027
+        "score": 28.996610919785166
       },
       {
         "node": {
@@ -430,7 +430,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 28.945906710036148
+        "score": 28.961581309491955
       },
       {
         "node": {
@@ -452,7 +452,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 28.907145537820664
+        "score": 28.922683138965212
       },
       {
         "node": {
@@ -474,7 +474,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 28.907145537820664
+        "score": 28.922683138965212
       },
       {
         "node": {
@@ -496,7 +496,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 28.868760693961892
+        "score": 28.884163212685984
       },
       {
         "node": {
@@ -518,7 +518,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 28.688029150732063
+        "score": 28.658143964548874
       },
       {
         "node": {
@@ -540,7 +540,7 @@
           "isAbstract": false,
           "updatedAt": 1796119702966
         },
-        "score": 27.950107229042885
+        "score": 27.93592124483044
       },
       {
         "node": {
@@ -562,7 +562,7 @@
           "isAbstract": false,
           "updatedAt": 1796040414513
         },
-        "score": 27.911274203319337
+        "score": 27.897061669454533
       },
       {
         "node": {
@@ -584,14 +584,14 @@
           "isAbstract": false,
           "updatedAt": 1796040414498
         },
-        "score": 27.52534516333179
+        "score": 27.511596876469774
       }
     ],
     "hit_count": 20,
     "skipped_sensitive": [],
-    "output_sha256": "67276a5d8e2532e512837958952874a5aad94d6e918d9dcd78b3162b92335035",
+    "output_sha256": "01d62c7b4cdaaab87db4b9bfbe4a3b63310a8289ef833eec2e64209c5c983388",
     "index_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "query_attempts": 1
   },
-  "generated_at": "2026-12-01T12:11:38Z"
+  "generated_at": "2026-12-01T12:37:43Z"
 }

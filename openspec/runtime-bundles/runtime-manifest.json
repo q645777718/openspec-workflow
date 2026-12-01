@@ -1,91 +1,6 @@
 {
-  "created_at": "2026-12-01T12:28:24Z",
+  "created_at": "2026-12-01T12:39:33Z",
   "files": [
-    {
-      "bytes": 4765,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/codegraph-lifecycle.json",
-      "sha256": "d91389c24fd9dfce4653f6018e951e1a7b3e12a4efde52097de801af98fa6721"
-    },
-    {
-      "bytes": 1225,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/load-phase-0.json",
-      "sha256": "e80c4cb3956e871ff23546b550b96dcb4fc24d9664146e79a7134b0bcfd60c9a"
-    },
-    {
-      "bytes": 20816,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/project-context-phase-0.json",
-      "sha256": "4a4fc15eb051153b43f1a4560b2c02baf78ab8c4974284b4a4e805fab1be10e2"
-    },
-    {
-      "bytes": 18620,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/requirements.json",
-      "sha256": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec"
-    },
-    {
-      "bytes": 2175,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/route.json",
-      "sha256": "c86287fb1c3fc4a419cbf2f9f011b58fbfb12f3a04f299dab5d90563cebca360"
-    },
-    {
-      "bytes": 112477,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.flow/rules-phase-0.md",
-      "sha256": "18a18bb01d7d3f3612bf6c7d468ba5561afed8cdf531d668308ebdbacc256647"
-    },
-    {
-      "bytes": 0,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/broker.lock",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "bytes": 3140,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions/dec-5100fae683a2727d.json",
-      "sha256": "b7a10416973e10af9bda9601d0acd5fc76acad39944c03761db622cbf872032a"
-    },
-    {
-      "bytes": 3024,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions/dec-f91c959ff03a47e6.json",
-      "sha256": "89fdb9f33bdae35f70aa7f57dbdb3178c5cdab1726386b43258a872f24800e3c"
-    },
-    {
-      "bytes": 2990,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl",
-      "sha256": "c88358129719e5882cf03d70fcfda0bb41cad99f133456e14cb14543f42435af"
-    },
-    {
-      "bytes": 0,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl.lock",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "bytes": 3371,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/inbox/dec-5100fae683a2727d.request.json",
-      "sha256": "199a551f7886bde8713cfc1889c6451ce6de5a5e6de294e6e14b4107d0fa98f0"
-    },
-    {
-      "bytes": 3282,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/inbox/dec-f91c959ff03a47e6.request.json",
-      "sha256": "a3eb92dec6b62ec565e85a503194b3381e8ea34a374660bdb14655f2aef361a9"
-    },
-    {
-      "bytes": 16,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/requirements.json",
-      "sha256": "8995accab6476b9733a348a6f1c8e4871de12919ee04876817c0042884ecf8b4"
-    },
-    {
-      "bytes": 0,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/requirements.json.lock",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "bytes": 270,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/store.json",
-      "sha256": "78081ad41d66f991b17b578f27e7b091893fd01789f2ff218a793575af04846f"
-    },
-    {
-      "bytes": 0,
-      "path": "openspec/changes/a09-audit-closure-and-review-delegation/.decisions/store.json.lock",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     {
       "bytes": 2720,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/codegraph-lifecycle.json",
@@ -124,7 +39,7 @@
     {
       "bytes": 1195,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/load-phase-5.json",
-      "sha256": "a125fa8031d4013ff2925ab25d4959c048b3bc6fe01bad74d142ca8ecaa27dab"
+      "sha256": "1a82851c8c75b4fdbb8990fa58a867eab4eb8a26e943df8666a21e3f1e0e051d"
     },
     {
       "bytes": 19931,
@@ -152,9 +67,9 @@
       "sha256": "9cf732c1978570737fc9cc892167f5a29a7798f43f52d97ede52cf4865fc51c0"
     },
     {
-      "bytes": 19725,
+      "bytes": 19728,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.flow/project-context-phase-5.json",
-      "sha256": "c752d672ea4f661f85cbf2b1555699c5c3d4940ece7bf19c47e77203fd2c3116"
+      "sha256": "ccd38c112c98f9a01a804d38ecb8ece09adcae443110cc966911d5663c7456d7"
     },
     {
       "bytes": 44339,
@@ -232,6 +147,11 @@
       "sha256": "e9eaa77f6e2914fa25443610b682a66b08b7d23876bc73f086907fbd1632ebd3"
     },
     {
+      "bytes": 3794,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-52c4b29e6b31e982.json",
+      "sha256": "60eb7ac0d1c4b9506419e3af87184ced4b285fa608ca91e8ddc4c09df5f5ff97"
+    },
+    {
       "bytes": 3783,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions/dec-599aea180ecfdabf.json",
       "sha256": "250db16a8d819c63f5b5a02b0746b6b7edfbe0c60eca0d0806b4f70096c6264d"
@@ -287,9 +207,9 @@
       "sha256": "f477d2fac40be55b876ca9e2e49f0111ffa01895cd98ddf90704ae468d2160c3"
     },
     {
-      "bytes": 32465,
+      "bytes": 33985,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/decisions.jsonl",
-      "sha256": "84890f1f9cca24c66d12c9cfc946729d6c8bbe608345d86b28c412583a91b806"
+      "sha256": "1e9ea1a4cca73b5a34af3438a10b97e4135bd0f56bb67ea186509d4252512324"
     },
     {
       "bytes": 0,
@@ -325,6 +245,11 @@
       "bytes": 3813,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-28e4f507c0059991.request.json",
       "sha256": "822de49e095f428966cfd424abe337cbd4024cfbff12678013976cb2e296bc1b"
+    },
+    {
+      "bytes": 3526,
+      "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/inbox/dec-52c4b29e6b31e982.request.json",
+      "sha256": "0885498ea61fdd5e472fb7ed979f4993d996505896a6a1af2a2af0a9e98241d0"
     },
     {
       "bytes": 3507,
@@ -382,9 +307,9 @@
       "sha256": "219f97399628e67d045b26bcd3e84f874dca00bca8df9c0a3ed899348040d317"
     },
     {
-      "bytes": 307,
+      "bytes": 379,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/nonces/identity-nonces.json",
-      "sha256": "fa8b38abff2fec34222874fd18129e0177eff966c58ba29c1f0f598b8bea6d66"
+      "sha256": "606341469a3bd90cafa87aadc4ef24084653ad7d24df262140115cf97045093d"
     },
     {
       "bytes": 81,
@@ -399,7 +324,7 @@
     {
       "bytes": 326,
       "path": "openspec/changes/archive/2026-12-01-trusted-evidence-and-reuse-precision/.decisions/store.json",
-      "sha256": "25477f36767173ca46c6c640b292d617346983febb86d92c82346005076a8f70"
+      "sha256": "9cbabd06b6e882095b819b67e5ae85fa0b563c27ba1c40f8778667c18450ce5a"
     },
     {
       "bytes": 0,
@@ -524,6 +449,91 @@
     {
       "bytes": 0,
       "path": "openspec/changes/archive/2026-11-30-workflow-final-hardening-and-acceptance/.decisions/store.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 4766,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/codegraph-lifecycle.json",
+      "sha256": "2b6264cb1ab180c7d2a1582d3cff8accc7fbf8b441c9a96333fb60e593278c2b"
+    },
+    {
+      "bytes": 1244,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/load-phase-0.json",
+      "sha256": "344cb1240ec9461e5da63324b43aead6187c18e83401e69ee0011be0b2d2f8e7"
+    },
+    {
+      "bytes": 20533,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/project-context-phase-0.json",
+      "sha256": "021974552a11c178b79b076a4a0f61bb742e1b518768d16cfec0cf1ad0a3dfac"
+    },
+    {
+      "bytes": 18620,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/requirements.json",
+      "sha256": "611ed85c2b00fdbcc137bbbb2cb716ab9648c7f8899d06fff107e46d6ce560ec"
+    },
+    {
+      "bytes": 2175,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/route.json",
+      "sha256": "189af0515f17c23ab367b5ca9451cafc32d70f309a9a67538fc0ebc44344c785"
+    },
+    {
+      "bytes": 112477,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.flow/rules-phase-0.md",
+      "sha256": "18a18bb01d7d3f3612bf6c7d468ba5561afed8cdf531d668308ebdbacc256647"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/broker.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3140,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/decisions/dec-5100fae683a2727d.json",
+      "sha256": "b7a10416973e10af9bda9601d0acd5fc76acad39944c03761db622cbf872032a"
+    },
+    {
+      "bytes": 3024,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/decisions/dec-f91c959ff03a47e6.json",
+      "sha256": "89fdb9f33bdae35f70aa7f57dbdb3178c5cdab1726386b43258a872f24800e3c"
+    },
+    {
+      "bytes": 2990,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl",
+      "sha256": "c88358129719e5882cf03d70fcfda0bb41cad99f133456e14cb14543f42435af"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/decisions.jsonl.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3371,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/inbox/dec-5100fae683a2727d.request.json",
+      "sha256": "199a551f7886bde8713cfc1889c6451ce6de5a5e6de294e6e14b4107d0fa98f0"
+    },
+    {
+      "bytes": 3282,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/inbox/dec-f91c959ff03a47e6.request.json",
+      "sha256": "a3eb92dec6b62ec565e85a503194b3381e8ea34a374660bdb14655f2aef361a9"
+    },
+    {
+      "bytes": 16,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/requirements.json",
+      "sha256": "8995accab6476b9733a348a6f1c8e4871de12919ee04876817c0042884ecf8b4"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/requirements.json.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 270,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/store.json",
+      "sha256": "78081ad41d66f991b17b578f27e7b091893fd01789f2ff218a793575af04846f"
+    },
+    {
+      "bytes": 0,
+      "path": "openspec/changes/archive/2026-12-01-a09-audit-closure-and-review-delegation/.decisions/store.json.lock",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
