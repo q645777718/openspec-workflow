@@ -13,10 +13,10 @@
 | 环境差异：无 `.git` | 分类为环境 | 6 failures | 使用 git clone |
 | 环境差异：Python 3.9 | 不支持的解释器 | 2 failures | 使用 Python 3.13 |
 | 环境差异：Windows / 无 fcntl | 已修复可移植性（导入不再失败）；未在 Windows 实测 | `scripts/wf/audit.py` 回退 + `test_file_lock_fallback_without_fcntl` | 需 Windows 环境复跑 |
-| FH07 宿主交互真实人工 | **NOT_EVALUATED** | `evidence/host-probe.json` 仅能力探测；`evidence/fh11-host-wiring-status.md` §2 | 真实 ZCode 弹窗 + 用户响应；其它宿主未安装 |
+| FH07 宿主交互真实人工 | **PASS（单次 L3 验收范围决策）** | `evidence/acceptance-2026-12-01/fh07-fh11-real-popup.txt`：`dec-1759baa6fe614e6a` APPROVED，native-tool/H3，challenge/hash 绑定；`fh07-negative-binding.txt` 重放/跨 Run/错误 challenge 拒绝 | identity_verified=false（native-tool 只证明宿主通道）；其它产品级决策未测 |
 | FH09 真实用户 A–I 访谈 | **NOT_EVALUATED** | `evidence/fh09-user-interview-status.md`；`req_ctl status` exit 2 | 真实用户多轮回答 + 真实 `requirement_scope` 批准 |
 | FH10 CodeGraph 真实消费 | **PASS**（Phase 2/4 实际注入） | `evidence/fh10-codegraph.txt`：codegraph OK / 20 hits / version 1.6.4 / pin match / context layers 9 | 仅覆盖 Phase 2/4 注入；其它阶段为 Context 组装层面的项目认知，不宣称全阶段 |
-| FH11 全宿主人工决策 | **PARTIAL / NOT_EVALUATED** | `evidence/host-probe.json`；`evidence/fh11-zcode-adapter.txt`（6 OK） | ZCode 仅能力探测；真实弹窗与 Cursor/Claude/Codex/Cline 未实测 |
+| FH11 全宿主人工决策 | **ZCode PASS（单宿主）/ 多宿主 NOT_EVALUATED** | `evidence/acceptance-2026-12-01/fh07-fh11-real-popup.txt`（ZCode 真实弹窗 APPROVED）；`fh11-zcode-adapter.txt`（6 OK） | Cursor/Claude/Codex/Cline 未实测；不推广 ZCode 单宿主 |
 | FH12 OS 级 SIGKILL 恢复 | **PASS**（OS kill 已执行并修复 stale worktree） | `evidence/fh12-os-kill.txt`：`Ran 1 / OK`；`evidence/fh12-os-kill-summary.md` | 不含断电/多进程同时恢复 |
 | A01–A12 原始条款 | **NOT_EVALUATED（全部）** | `evidence/a01-a12-source-status.md` | 需原始条款全文/冻结哈希/书面授权；派生表不得冒充 |
 | Docker 集成测试 | **NOT_EVALUATED** | `evidence/skipped-env-tests.txt`：2 skipped；`docker` 命令不存在 | 安装 Docker Desktop/daemon + `OPENSPEC_DOCKER_TESTS=1` |

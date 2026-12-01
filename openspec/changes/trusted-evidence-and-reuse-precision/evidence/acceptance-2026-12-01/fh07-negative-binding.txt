@@ -1,0 +1,20 @@
+# replay: same decision/challenge/run
+{
+  "status": "REJECTED",
+  "error": "decision already approved; create a new request for a change"
+}
+REPLAY_EXIT=1
+---
+# cross-run: different run_id
+{
+  "status": "REJECTED",
+  "error": "decision already approved; create a new request for a change"
+}
+CROSSRUN_EXIT=1
+---
+# wrong challenge
+{
+  "status": "REJECTED",
+  "error": "decision challenge mismatch (stale or injected response)"
+}
+WRONGCHALLENGE_EXIT=1

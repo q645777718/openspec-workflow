@@ -35,3 +35,11 @@ ZCode 适配器单测：`python -m unittest tests.test_zcode_adapter` → `Ran 6
 | Cline | Cline 安装 + SDK 依赖 | 同上（H2） |
 
 在真实响应证据产生前，FH11 整体保持 **NOT_EVALUATED**；ZCode 仅记“能力探测通过”。
+
+## 4. 2026-12-01 补充：ZCode 真实弹窗
+
+- 决策：`dec-1759baa6fe614e6a`（L3 `requirement_scope`，run=acceptance-2026-12-01）
+- 通道：ZCode `AskUserQuestion`（native-tool / H3 / adapter=zcode；challenge 已回显）
+- 结果：用户选择“接受：代码层 PASS，证据层 NE，不归档”，`decision_ctl` 记录 **APPROVED**；`identity_verified=false`（宿主通道不等于密码学身份）
+- 反向：重放/跨 Run/错误 challenge 均 `REJECTED`；详见 `acceptance-2026-12-01/fh07-fh11-real-popup.txt` 与 `fh07-negative-binding.txt`
+- 结论：**ZCode 单宿主真实弹窗 PASS**；Cursor/Claude Code/Codex/Cline 仍为 **NOT_EVALUATED**，不推广。

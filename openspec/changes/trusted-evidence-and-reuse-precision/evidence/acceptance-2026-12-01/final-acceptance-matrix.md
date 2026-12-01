@@ -28,10 +28,10 @@
 | 项 | 命令 / 证据 | 实际结果 | 退出码 | 判定 |
 |----|-------------|----------|--------|------|
 | FH07 决策机制 | `python3 -m unittest tests.test_unified_decision`（`fh07-decision-mechanism.txt`） | `Ran 41 / OK`；覆盖 L3 challenge、agent-mediated 拒绝、hash 绑定、reject 理由、过期/漂移、跨 task | 0 | 机制 **PASS** |
-| FH07 真实 L2/L3 用户 | 本轮未发起真实弹窗/响应；`decision_ctl init` store total=0 | 无真实用户响应，未伪造批准 | — | **NOT_EVALUATED** |
+| FH07 真实 L2/L3 用户 | `decision_ctl request/respond` + ZCode `AskUserQuestion`（`fh07-fh11-real-popup.txt`、`fh07-negative-binding.txt`） | `dec-1759baa6fe614e6a` L3 APPROVED；input_hash/gate_hash/challenge/host-session 绑定；重放/跨 Run/错误 challenge 均 REJECTED | 0 | **PASS**（单次真实 L3 验收范围决策；identity_verified=false） |
 | FH09 A–I 访谈 | `python3 scripts/req_ctl.py status ...`（`fh09-req-status.txt`） | `baseline: None`，`no confirmed requirement baseline` | **2** | **NOT_EVALUATED** |
 | FH10 CodeGraph | `flow_gate phase 0/1/3/5` + 直接装配（`fh10-flow-gate-phase-*.txt`、`fh10-direct-phases.json`） | Phase 0：PASS；1/3/5：FAIL（缺 `reuse-analysis.json`、无 requirement baseline）。CodeGraph 直接装配 0/1/3/5 均 `status=OK / 1.6.4 / pin=true / 20 hits / output_sha256=f27619f9…`；Phase 2/4 已有 `94e82a8b…`；生命周期 fingerprint `80683646…` | 0 / 1 | CodeGraph **PASS**；flow_gate 0/1/3/5 证据 **NOT_EVALUATED（未实现装配）** |
-| FH11 ZCode | `decision_ctl probe --json`（`fh11-host-probe.txt`） | H3，`AskUserQuestion` 已注册；未触发真实弹窗 | 0 | 能力探测 **PASS**；真实响应 **NOT_EVALUATED** |
+| FH11 ZCode | `decision_ctl probe` + 同一真实 L3 弹窗（`fh11-host-probe.txt`、`fh07-fh11-real-popup.txt`） | H3，`AskUserQuestion` 已注册；真实用户选择已记录为 APPROVED | 0 | **PASS（单宿主）** |
 | FH11 多宿主 | 用户明确排除本轮 Cursor/Claude Code/Codex/Cline，未执行 | 未安装/未实测 | — | **NOT_EVALUATED**（不把 ZCode 单宿主推广） |
 | FH12 单进程 kill -9 | `python3 -m unittest ...test_os_sigkill...`（`fh12-sigkill.txt`） | `Ran 1 / OK` | 0 | **PASS** |
 | FH12 断电/FS 损坏/多进程/跨机 | 未执行 | 无受控环境 | — | **NOT_EVALUATED**（做到哪项才 PASS 哪项） |
@@ -61,10 +61,9 @@
 
 ### 证据层仍为 NOT_EVALUATED
 
-- FH07 真实 L2/L3 用户响应（机制测试通过，真实响应缺失）；
 - FH09 A–I 真实用户访谈与签名 baseline（`req_ctl` exit 2）；
 - FH10 通过 `flow_gate` 的 Phase 0/1/3/5 CodeGraph 证据（CodeGraph 直接装配本身 OK；flow_gate 只装配 2/4，且 1/3/5 缺 reuse-analysis/baseline）；
-- FH11 真实弹窗响应与 Cursor/Claude Code/Codex/Cline 多宿主（用户排除本轮；ZCode 仅能力探测）；
+- FH11 Cursor/Claude Code/Codex/Cline 多宿主（用户排除本轮；ZCode 已有真实弹窗响应，但不推广）；
 - FH12 断电、文件系统损坏、多进程并发恢复、跨机重启（仅单进程 kill -9 已 PASS）；
 - A01–A12 原始条款/冻结哈希/书面授权（派生表不得冒充）；
 - macOS sandbox-exec 真实 enforced 隔离（本机 skip）；

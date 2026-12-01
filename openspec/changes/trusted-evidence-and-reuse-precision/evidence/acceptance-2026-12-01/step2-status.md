@@ -3,20 +3,22 @@
 ## FH07 真实 L2/L3 人工决策
 
 - **机制层**：`python3 -m unittest tests.test_unified_decision` → **Ran 41 / OK / exit 0**（`fh07-decision-mechanism.txt`）。覆盖：L3 必须 challenge、agent-mediated 不能批准 L3、hash 绑定、reject 必填理由、过期/哈希漂移拒绝、批准不跨 task。
-- **真实用户层**：本轮**没有**发起真实弹窗并取得用户响应，也没有把 agent-mediated/自述当批准。`decision_ctl init` 只配置了门禁（store total=0），未产生任何批准。
-- **裁决**：机制 **PASS**；真实 L2/L3 人工批准 **NOT_EVALUATED**（需真实用户响应）。
+- **真实用户层（已补）**：`decision_ctl request` 生成 `dec-1759baa6fe614e6a`（L3 `requirement_scope`，run=acceptance-2026-12-01，input_hash=734b6b57…，gate_hash=d5240269…），通过 ZCode `AskUserQuestion` 由用户选择“接受：代码层 PASS，证据层 NE，不归档”；`decision_ctl respond --source native-tool --adapter zcode --challenge 9ac2… --host-session zcode:local-1:3.9.1:51d542b3` 记录为 **APPROVED**（`fh07-fh11-real-popup.txt`）。`record_sha256=03f4a70e…`，`identity_verified=false`（native-tool 只证明宿主通道，不证明密码学身份）。
+- **反向校验**：同 decision 重放 → `REJECTED: decision already approved`；换 `--run-id other-run` → `REJECTED`；错误 challenge → `REJECTED: challenge mismatch`（`fh07-negative-binding.txt`）。过期/哈希漂移由 `tests.test_unified_decision` 覆盖。
+- **裁决**：机制 **PASS**；真实 L3 验收范围决策 **PASS**。HMAC 信任边界如实披露：reviewer 为自述，identity_verified=false。
 
 ## FH09 真实用户 A–I 访谈
 
 - 命令：`python3 scripts/req_ctl.py status --change ...` → `baseline: None`，`problems: ['no confirmed requirement baseline']`，**exit 2**（`fh09-req-status.txt`）。
-- 未进行真实用户多轮访谈，未伪造 `requirement_scope` 批准，未创建签名 baseline。
-- **裁决**：**NOT_EVALUATED**。补齐条件见 `fh09-user-interview-status.md`。
+- 未进行 A–I 多轮访谈，未伪造 `requirement_scope` 批准，未创建签名 baseline。
+- **裁决**：**NOT_EVALUATED**。补齐条件见 `fh09-user-interview-status.md`。本次 L3 决策是验收范围确认，不是 A–I 访谈，不能替代 req_ctl baseline。
 
 ## FH11 全宿主人工决策
 
 - 命令：`python3 scripts/decision_ctl.py probe --json` → ZCode H3（`AskUserQuestion`），适配器已注册（`fh11-host-probe.txt`）。
-- 未触发真实弹窗、未取得真实响应；多宿主按用户明确排除本轮不做；不把 ZCode 单宿主证据推广为多宿主通过。
-- **裁决**：ZCode 能力探测 PASS；真实响应与多宿主 **NOT_EVALUATED**。
+- **ZCode 真实响应（已补）**：同一个 `dec-1759…` L3 决策通过 ZCode 原生弹窗取得用户选择并记录为 APPROVED（`fh07-fh11-real-popup.txt`），capability=H3、adapter=zcode、challenge 已回显。
+- 多宿主（Cursor/Claude Code/Codex/Cline）按用户明确排除本轮不做，未执行；不把 ZCode 单宿主证据推广为多宿主通过。
+- **裁决**：ZCode 能力探测 + 真实弹窗响应 **PASS（单宿主）**；多宿主 **NOT_EVALUATED**。
 
 ## FH12 故障恢复
 

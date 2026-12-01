@@ -79,7 +79,7 @@
 | 18 项全量回归 errors | **CLOSED**：17 = 测试夹具（bootstrap 外宿主重探测导致 BLOCKED/FileNotFound），1 = bwrap 未实现却 `enforced=True`；0 产品门禁缺陷 | `evidence/eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 17 errors）/ `host-binding-tests-ci.txt`（修复后 31 OK） |
 | FH09 真实用户 A–I 访谈 | NOT_EVALUATED | `evidence/fh09-user-interview-status.md` |
 | FH10 CodeGraph 真实消费 | PASS（Phase 2/4 注入，20 hits，1.6.4 pin match） | `evidence/fh10-codegraph.txt` |
-| FH11 全宿主决策 | PARTIAL / NOT_EVALUATED（ZCode 能力探测；真实弹窗与其它宿主未测） | `evidence/fh11-host-wiring-status.md` |
+| FH11 全宿主决策 | ZCode PASS（真实弹窗 APPROVED，`dec-1759baa6fe614e6a`）/ 多宿主 NOT_EVALUATED | `evidence/acceptance-2026-12-01/fh07-fh11-real-popup.txt`；`evidence/fh11-host-wiring-status.md` |
 | FH12 OS 级 SIGKILL | PASS（新增真实 kill -9 测试；修复 stale worktree） | `evidence/fh12-os-kill.txt` / `evidence/fh12-os-kill-summary.md` |
 | A01–A12 | NOT_EVALUATED（原文缺失，派生表不得冒充） | `evidence/a01-a12-source-status.md` |
 | Docker / 真实模型 / sandbox | NE / NE / NOT_EVALUATED（真实探测未达 VERIFIED → skip） | `evidence/skipped-env-tests.txt` / `evidence/sandbox-tests.txt` |
