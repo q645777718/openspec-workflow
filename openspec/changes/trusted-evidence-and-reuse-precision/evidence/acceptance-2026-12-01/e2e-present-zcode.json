@@ -1,0 +1,68 @@
+{
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "status": "NEEDS_DECISION",
+  "mode": "enforced",
+  "tool": "AskUserQuestion",
+  "tool_args": {
+    "questions": [
+      {
+        "question": "是否确认 ZCode 适配器端到端验证通过：flow_gate 报 NEEDS_DECISION，present --format zcode 输出 AskUserQuestion 参数，真实弹窗响应写回 decision_ctl，flow_gate 由阻断转为 PASS？",
+        "header": "ZCode适配器端到端",
+        "multiSelect": false,
+        "options": [
+          {
+            "label": "确认通过",
+            "description": "确认通过"
+          },
+          {
+            "label": "要求继续修复",
+            "description": "要求继续修复"
+          }
+        ]
+      }
+    ]
+  },
+  "decision_ids": [
+    "dec-8d4f243d52cf1388"
+  ],
+  "challenges": [
+    "7dfc4f904f9a1021db69e0852b4f8496"
+  ],
+  "respond_commands": [
+    "python3 /Users/amireux/Documents/project/openspec-workflow/scripts/decision_ctl.py respond --change-dir /Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision --decision dec-8d4f243d52cf1388 --action accept --option '<option>' --responder '<human-id>' --source native-tool --adapter zcode --challenge 7dfc4f904f9a1021db69e0852b4f8496 --host-session <host-session> --run-id popup-e2e-2026-12-01"
+  ],
+  "pending": [
+    {
+      "decision_id": "dec-8d4f243d52cf1388",
+      "decision_type": "acceptance_criteria_change",
+      "decision_level": "L3",
+      "title": "ZCode适配器端到端",
+      "question": "是否确认 ZCode 适配器端到端验证通过：flow_gate 报 NEEDS_DECISION，present --format zcode 输出 AskUserQuestion 参数，真实弹窗响应写回 decision_ctl，flow_gate 由阻断转为 PASS？",
+      "why_human": "验收标准变更会改变全部下游门禁的判定基准。",
+      "recommended_option": "确认通过",
+      "options": [
+        {
+          "option_id": "确认通过",
+          "label": "确认通过",
+          "description": "",
+          "is_recommended": true
+        },
+        {
+          "option_id": "要求继续修复",
+          "label": "要求继续修复",
+          "description": "",
+          "is_recommended": false
+        }
+      ],
+      "input_hash": "42d2bb2e4f9fc3b22711da30f85b5c597135e4ea0266cb5a930a9fa55bdf7c0c",
+      "gate_hash": "cff4ac2a797313e855837086532d28a553fc45dca13036a36e721519c0774630",
+      "run_id": "popup-e2e-2026-12-01",
+      "host": "zcode",
+      "adapter": "zcode",
+      "challenge": "7dfc4f904f9a1021db69e0852b4f8496",
+      "host_session": "<host-session>",
+      "respond_command": "python3 /Users/amireux/Documents/project/openspec-workflow/scripts/decision_ctl.py respond --change-dir /Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision --decision dec-8d4f243d52cf1388 --action accept --option '<option>' --responder '<human-id>' --source native-tool --adapter zcode --challenge 7dfc4f904f9a1021db69e0852b4f8496 --host-session <host-session> --run-id popup-e2e-2026-12-01"
+    }
+  ],
+  "next_action": "call AskUserQuestion with tool_args; for each answer run the matching respond_command with --source native-tool --adapter zcode and the current host-session; do not advance until APPROVED"
+}

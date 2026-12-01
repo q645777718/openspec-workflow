@@ -4,7 +4,7 @@
 **ZIP**: `/tmp/openspec-workflow-master-1e3fb0e.zip`，SHA-256 `520c1b9b2415ec2c0237d8c02b713a3c27da5c59e72254ab670424df1b3bbdcf`（2757 files，无 `.git`）
 **证据目录**: `openspec/changes/trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/`
 
-> **2026-12-01 popup-fix 轮（HEAD `b702112`）**：新增 `NEEDS_DECISION`/`decision_ctl present` 与 4 项测试；全量 **543 tests / 0 failures / 6 skip**（裸 ZIP 11 skip），见 `popup-fix-round.md`。下方 Step 1 的数字是基线 `1e3fb0e` 的历史结果。
+> **2026-12-01 zcode 适配器 E2E 轮（HEAD `54c8596`）**：`present --format zcode` 输出 AskUserQuestion 参数；真实弹窗响应写回 `decision_ctl`，`flow_gate` 由 `NEEDS_DECISION` 转 PASS。全量 **545 tests / 0 failures / 6 skip**（裸 ZIP 11 skip），见 `e2e-zcode-adapter.md`。下方 Step 1 的数字是基线 `1e3fb0e` 的历史结果。
 
 ## 第 1 步 · 回归复跑
 

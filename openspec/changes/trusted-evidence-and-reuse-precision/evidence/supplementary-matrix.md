@@ -6,7 +6,7 @@
 
 | 项 | 结论 | 实测证据 | 缺口 / 所需条件 |
 |----|------|----------|-----------------|
-| 全量 Python 回归（参考环境） | PASS（0 errors / 0 failures / 6 skip / exit 0） | `evidence/full-regression.txt`：`Ran 543 / 0 errors / 6 skipped`；`CI=1` 复跑同结果 | 原 sandbox 失败已改为“真实探测未达则 skip”；不再硬判失败 |
+| 全量 Python 回归（参考环境） | PASS（0 errors / 0 failures / 6 skip / exit 0） | `evidence/full-regression.txt`：`Ran 545 / 0 errors / 6 skipped`；`CI=1` 复跑同结果 | 原 sandbox 失败已改为“真实探测未达则 skip”；不再硬判失败 |
 | 裸 ZIP（无 `.git`）回归 | PASS（0 errors / 0 failures / 11 skip / exit 0） | `evidence/bare-zip-regression.txt`：worktree/Java impact 5 项显式 skip | 需用 `git clone` 的完整工作区；README §5 已注明。不得把缺历史记成源码缺陷 |
 | 全量 Python 回归的 18 errors | **CLOSED**（17 = 测试夹具 / 1 = 沙箱能力声明+跳过条件；0 产品门禁缺陷） | `evidence/eighteen-errors-closure.md`；修复前 `CI=1` 精确复现 17 errors（`host-binding-repro-before.txt`），修复后 31 OK（`host-binding-tests-ci.txt`） | Linux+bwrap 的 skip 由 `sandbox-bwrap-skip.txt` 证明；未逐条比对用户机器原始 traceback |
 | 环境差异：无 git | 分类为环境 | 22 errors（`supplementary-error-triage.md` §2） | 安装 git |

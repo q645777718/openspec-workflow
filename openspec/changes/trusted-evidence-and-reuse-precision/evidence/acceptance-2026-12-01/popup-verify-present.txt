@@ -1,0 +1,39 @@
+{
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "status": "NEEDS_DECISION",
+  "mode": "enforced",
+  "pending": [
+    {
+      "decision_id": "dec-20c6df75a22e417d",
+      "decision_type": "acceptance_criteria_change",
+      "decision_level": "L3",
+      "title": "弹窗门禁修复验收",
+      "question": "是否确认本次修复满足验收：flow_gate 对未配置/待决决策返回 NEEDS_DECISION，decision_ctl present 输出可弹窗载荷，且不再静默跳过？",
+      "why_human": "验收标准变更会改变全部下游门禁的判定基准。",
+      "recommended_option": "确认通过",
+      "options": [
+        {
+          "option_id": "确认通过",
+          "label": "确认通过",
+          "description": "",
+          "is_recommended": true
+        },
+        {
+          "option_id": "要求继续修复",
+          "label": "要求继续修复",
+          "description": "",
+          "is_recommended": false
+        }
+      ],
+      "input_hash": "42d2bb2e4f9fc3b22711da30f85b5c597135e4ea0266cb5a930a9fa55bdf7c0c",
+      "gate_hash": "cff4ac2a797313e855837086532d28a553fc45dca13036a36e721519c0774630",
+      "run_id": "popup-verify-2026-12-01",
+      "host": "zcode",
+      "adapter": "zcode",
+      "challenge": "0fefe2b2d09813b295151e9e260e3d20",
+      "host_session": "<host-session>",
+      "respond_command": "python3 /Users/amireux/Documents/project/openspec-workflow/scripts/decision_ctl.py respond --change-dir /Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision --decision dec-20c6df75a22e417d --action accept --option '<option>' --responder '<human-id>' --source native-tool --adapter zcode --challenge 0fefe2b2d09813b295151e9e260e3d20 --host-session <host-session> --run-id popup-verify-2026-12-01"
+    }
+  ],
+  "next_action": "present each row with the host's native popup (AskUserQuestion), then run its respond_command; do not advance the phase until APPROVED"
+}

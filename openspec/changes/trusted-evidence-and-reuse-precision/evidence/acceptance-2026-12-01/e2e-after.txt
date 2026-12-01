@@ -1,0 +1,5 @@
+# after approval: flow_gate phase 0
+PASS: phase-0
+  · 规则包已加载：['core', 'phase-0']；31324 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+EXIT=0

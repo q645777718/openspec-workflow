@@ -26,10 +26,10 @@
 |------|------|--------|------|
 | `python3 -m unittest tests.test_unified_decision.GateTests -v` | Ran 9 / OK | 0 | `popup-fix-tests.txt` |
 | `python3 -m unittest tests.test_unified_decision` | Ran 45 / OK | 0 | 模块回归 |
-| 全量（git） | 543 tests / 0 errors / 0 failures / 6 skip | 0 | `popup-fix-full-git.txt` |
-| 全量（`CI=1`） | 543 tests / 0 errors / 0 failures / 6 skip | 0 | `popup-fix-full-ci.txt` |
-| 全量（裸 ZIP 无 `.git`） | 543 tests / 0 errors / 0 failures / 11 skip | 0 | `popup-fix-full-bare-zip.txt` |
+| 全量（git） | 545 tests / 0 errors / 0 failures / 6 skip | 0 | `popup-fix-full-git.txt` |
+| 全量（`CI=1`） | 545 tests / 0 errors / 0 failures / 6 skip | 0 | `popup-fix-full-ci.txt` |
+| 全量（裸 ZIP 无 `.git`） | 545 tests / 0 errors / 0 failures / 11 skip | 0 | `popup-fix-full-bare-zip.txt` |
 | `decision_ctl present`（当前 change） | `status=READY`，pending=[] | 0 | `popup-fix-present.txt` |
 | `flow_gate phase 0`（当前 change） | PASS | 0 | `popup-fix-flow-gate-phase0.txt` |
 
-全量从 539 增至 543（新增 4 项门禁/载荷测试），0 failures。
+全量从 539 增至 545（新增 4 项门禁/载荷测试），0 failures。

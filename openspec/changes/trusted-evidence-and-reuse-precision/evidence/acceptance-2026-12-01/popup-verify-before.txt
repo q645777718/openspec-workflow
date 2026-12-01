@@ -1,0 +1,5 @@
+# command: flow_gate phase 0 (pending popup decision)
+FAIL: phase-0
+  · 规则包已加载：['core', 'phase-0']；31324 tokens（approx:cjk+ascii/4）
+  ✗ 人工决策门禁: NEEDS_DECISION；待：dec-20c6df75a22e417d acceptance_criteria_change；下一步：缺类型先用 `python3 scripts/decision_ctl.py request --change-dir /Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision --type <type> --phase <phase> --question <question>` 创建；pending 用 `python3 scripts/decision_ctl.py present --change-dir /Users/amireux/Documents/project/openspec-workflow/openspec/changes/trusted-evidence-and-reuse-precision --json` 取得 question/options/challenge，经宿主原生弹窗取得真实响应后 respond；不得继续当前阶段
+EXIT=1
