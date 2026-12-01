@@ -1,0 +1,16 @@
+# command: python3 -m unittest tests.test_fh09_scenarios -v
+test_A_vague_requirement_blocks_baseline (tests.test_fh09_scenarios.FH09ScenarioTests.test_A_vague_requirement_blocks_baseline) ... ok
+test_B_technical_solution_is_not_user_goal (tests.test_fh09_scenarios.FH09ScenarioTests.test_B_technical_solution_is_not_user_goal) ... ok
+test_C_duplicate_question_reuses_existing (tests.test_fh09_scenarios.FH09ScenarioTests.test_C_duplicate_question_reuses_existing) ... ok
+test_D_existing_capability_needs_evidence (tests.test_fh09_scenarios.FH09ScenarioTests.test_D_existing_capability_needs_evidence) ... ok
+test_E_open_cross_capability_finding_blocks_baseline (tests.test_fh09_scenarios.FH09ScenarioTests.test_E_open_cross_capability_finding_blocks_baseline) ... ok
+test_F_unanswered_core_question_blocks_baseline (tests.test_fh09_scenarios.FH09ScenarioTests.test_F_unanswered_core_question_blocks_baseline) ... ok
+test_G_user_rejection_is_recorded_not_treated_as_acceptance (tests.test_fh09_scenarios.FH09ScenarioTests.test_G_user_rejection_is_recorded_not_treated_as_acceptance) ... ok
+test_H_major_change_invalidates_confirmed_baseline (tests.test_fh09_scenarios.FH09ScenarioTests.test_H_major_change_invalidates_confirmed_baseline) ... ok
+test_I_tampered_baseline_is_rejected (tests.test_fh09_scenarios.FH09ScenarioTests.test_I_tampered_baseline_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.106s
+
+OK
+EXIT=0

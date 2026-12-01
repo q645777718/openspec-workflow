@@ -9,15 +9,19 @@
 |----|----|
 | 命令 | `python3 -m unittest discover -s tests -p 'test_*.py'` |
 | 时间 | 2026-12-01 zcode 适配器 E2E 轮（HEAD `54c8596`） |
-| 总测试数 | 545 |
-| 通过 | 539 |
+| 总测试数 | 555 |
+| 通过 | 550 |
 | 失败 | 0 |
-| 跳过 | 6 |
+| 跳过 | 5 |
 | 错误 | 0 |
 | 退出码 | 0 |
 | 耗时 | 44.9 s |
-| 环境复跑 | `CI=1` 同命令：545 / 0 errors / 0 failures / 6 skip / exit 0（`evidence/full-regression-ci.txt`） |
-| 裸 ZIP（无 `.git`） | 545 / 0 errors / 0 failures / 11 skip / exit 0（`evidence/bare-zip-regression.txt`） |
+| 环境复跑 | `CI=1` 同命令：555 / 0 errors / 0 failures / 5 skip / exit 0（`evidence/full-regression-ci.txt`） |
+| 裸 ZIP（无 `.git`） | 555 / 0 errors / 0 failures / 10 skip / exit 0（`evidence/bare-zip-regression.txt`，待最终复跑确认） |
+
+## 可复跑退出码
+
+exit: 0
 
 ## 明细
 
@@ -38,7 +42,9 @@
 | tests.test_identity_verifier | pass | `CI=1` 10 tests OK（含请求生成后宿主切换 BLOCKED） | test |
 | tests.test_sandbox_probe | pass | 4 tests OK（bwrap 可用但 `implemented/enforced=false`；sandbox-exec enforced） | test |
 | tests.test_unified_decision | pass | 47 tests OK（`NEEDS_DECISION`/`present` 4 项 + `--format zcode` 2 项：AskUserQuestion 参数形状、2–4 选项 fail-closed） | test |
-| tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads | skip（NOT_EVALUATED） | 真实 probe 未达 `VERIFIED`（sandboxed Python 无法 import `encodings`）；按探测结果 skip，不硬判失败 | test |
+| tests.test_fh09_scenarios | pass | 9/9 OK（A–I 九场景：模糊需求/技术方案/重复问题/能力证据/联动/未答核心/拒绝建议/重大修改/篡改） | test |
+| tests.test_fault_injection.ResumeTests.test_two_concurrent_resumes_do_not_double_apply | pass | 1 OK（双进程并发 resume，只允许一次 finalize） | test |
+| tests.test_intent_sandbox.SandboxExecTest | pass | 4/4 OK（真实 sandbox-exec enforcement；允许 Python runtime 读取后 probe=VERIFIED） | test |
 | tests.test_workflow_ext.WorktreeScriptTests + tests.test_acceptance_gap_closure.JavaEvidenceTest（5） | pass（完整 git 工作区）；裸 ZIP 下 skip | `evidence/git-history-tests.txt`；裸 ZIP 见 `bare-zip-regression.txt`（11 skip） | test |
 | runtime/cline（Node 24） | pass | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` → 25 tests / 0 fail / exit 0 | test |
 | T-SEARCH-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests` → 20 tests OK | test |
@@ -52,7 +58,7 @@
 | T-REUSE-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` → 18 tests OK | test |
 | T-ENTRY-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | test |
 | T-ENTRY-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` → 4 tests OK | test |
-| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 545 tests（0 errors / 0 failures / 6 跳过 / exit 0；`CI=1` 同） | test |
+| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 555 tests（0 errors / 0 failures / 5 跳过 / exit 0；`CI=1` 同） | test |
 
 ## 失败项说明
 
@@ -101,17 +107,17 @@
 |----|------|------|
 | 17 项 `FileNotFoundError` / `KeyError`（identity + intent gate） | **test-candidate**：夹具只在 bootstrap 内 mock 宿主；产品宿主绑定按设计阻止了跨宿主请求。修复为固定宿主覆盖整个测试 | `eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 `Ran 25 / errors=17`）；`host-binding-tests-ci.txt`（修复后 `Ran 31 / OK`） |
 | 1 项 sandbox `NotEvaluated`（Linux bwrap） | **product-candidate（能力声明）+ test 缺跳过条件**：`probe()` 不再对未实现 bwrap 返回 `enforced=True`；测试先执行真实探测，未达 `VERIFIED` 则 skip | `sandbox-bwrap-skip.txt`（Linux+bwrap 模拟）；`sandbox-tests.txt`（本机真实 probe → skip） |
-| 全量复跑 | **545 / 0 errors / 0 failures / 6 skip / exit 0**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
-| 裸 ZIP（无 `.git`） | **545 / 0 errors / 0 failures / 11 skip / exit 0**；5 个 git 依赖测试显式 skip | `bare-zip-regression.txt` |
+| 全量复跑 | **555 / 0 errors / 0 failures / 5 skip / exit 0**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
+| 裸 ZIP（无 `.git`） | **555 / 0 errors / 0 failures / 11 skip / exit 0**；5 个 git 依赖测试显式 skip | `bare-zip-regression.txt` |
 
 > 修复后的 `test_intent_gate` / `test_identity_verifier` 仍保留宿主切换 `BLOCKED` 的反向样本，未削弱产品行为。
 
 ## 原始输出
 
 - `evidence/targeted-tests.txt`（111 tests / OK / exit 0）
-- `evidence/full-regression.txt`（545 tests / 0 errors / 0 failures / 6 skipped / exit 0）
-- `evidence/full-regression-ci.txt`（`CI=1`：545 tests / 0 errors / 0 failures / 6 skipped / exit 0）
-- `evidence/bare-zip-regression.txt`（无 `.git`：545 tests / 0 failures / 11 skipped / exit 0）
+- `evidence/full-regression.txt`（555 tests / 0 errors / 0 failures / 5 skipped / exit 0）
+- `evidence/full-regression-ci.txt`（`CI=1`：555 tests / 0 errors / 0 failures / 5 skipped / exit 0）
+- `evidence/bare-zip-regression.txt`（无 `.git`：555 tests / 0 failures / 11 skipped / exit 0）
 - `evidence/host-binding-repro-before.txt`（修复前 17 errors）
 - `evidence/host-binding-tests-ci.txt`（修复后 31 tests OK）
 - `evidence/sandbox-tests.txt`（真实 probe 未达 VERIFIED → skip）

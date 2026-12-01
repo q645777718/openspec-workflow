@@ -1,0 +1,9 @@
+# command: python3 -m unittest tests.test_fault_injection.ResumeTests.test_two_concurrent_resumes_do_not_double_apply -v
+test_two_concurrent_resumes_do_not_double_apply (tests.test_fault_injection.ResumeTests.test_two_concurrent_resumes_do_not_double_apply)
+Two independent resume processes race on one crashed run. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.299s
+
+OK
+EXIT=0

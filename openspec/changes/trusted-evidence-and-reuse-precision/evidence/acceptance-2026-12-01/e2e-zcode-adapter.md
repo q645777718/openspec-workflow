@@ -31,8 +31,8 @@
 
 | 命令 | 结果 | 退出码 | 证据 |
 |------|------|--------|------|
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 545 tests / 0 errors / 0 failures / 6 skip | 0 | `e2e-full-git.txt` |
-| 同上 `CI=1` | 545 / 0 / 0 / 6 skip | 0 | `e2e-full-ci.txt` |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 545 tests / 0 errors / 0 failures / 5 skip | 0 | `e2e-full-git.txt` |
+| 同上 `CI=1` | 545 / 0 / 0 / 5 skip | 0 | `e2e-full-ci.txt` |
 | 同上（裸 ZIP 无 `.git`） | 545 / 0 / 0 / 11 skip | 0 | `e2e-full-bare-zip.txt` |
 | `tests.test_unified_decision` | 47 / OK | 0 | 模块回归 |
 

@@ -1,0 +1,130 @@
+[
+  {
+    "text": "No confirmed requirement baseline exists. `.flow/requirements.json` has `baseline: null`, `state: \"exploring\"`, `reviews: []`, and all REQ-1..REQ-5 `status: \"open\"`; `evidence/fh09-user-interview-status.md` and `evidence/acceptance-2026-12-01/final-acceptance-matrix.md` both record `req_ctl status` exit 2 with `no confirmed requirement baseline`, and the matrix states `requirement-ledger` FAIL because there is no real human `requirement_scope` approval. Treating this as a confirmed baseline is factually unsupported until a real user approves `requirement_scope` and a signed semantic baseline is written.",
+    "severity": "critical",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "Direct contradiction on whether real user interaction occurred. `evidence/fh09-user-interview-status.md` states this round had no real user interaction and no host-popup or terminal Q&A answers, and that agent-generated Q/A was not treated as user confirmation. Yet `requirements.json` contains 9 question records with `source: \"user_answer\"` timestamped 2026-12-01T08:14:25Z–08:17:39Z. Both cannot be true: either the 9 answers are agent-mediated and must not be recorded as `user_answer` (which would directly violate REQ-2 and this change's entire anti-forgery thesis), or the FH09 status document is stale. Provenance must be reconciled against host-session / decision_ctl evidence before any interview claim is accepted.",
+    "severity": "critical",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The 9 answers and 5 requirements carry no binding evidence. Every question record has `evidence: \"\"`, every requirement has `evidence: \"\"`, and `reviews` is empty; the only provenance is the self-asserted `source: \"user_answer\"` field. For a change whose REQ-2 explicitly forbids self-description fields from masquerading as real user/host evidence, the baseline's own trust chain is exactly the untrusted self-report pattern it forbids. Requires binding to a host session id, `decision_ctl` record, or signed approval artifact, not a JSON `source` string.",
+    "severity": "high",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The 9 answers are not sufficient for the claimed FH09 A–I scenarios. FH09's own section 1 names only 7 capabilities (目标识别/项目认知/既有业务探索/缺口与隐含需求发现/跨业务联动/按用户回答继续追问/共同理解确认) while the label says A–I (9), and no letter-to-scenario mapping exists. The 9 questions are a generic SDD clarify script, not the A–I instrument: Q8 (out-of-scope) and Q9 (NE handling) are not A–I dimensions, while 项目认知, 既有业务探索, and 按回答继续追问 have no corresponding question. All 9 were answered within ~3 minutes as a single batch with no recorded follow-up round, and project cognition was supplied by CodeGraph tooling rather than user interview. A–I coverage cannot be asserted from these answers.",
+    "severity": "high",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "REQ-T1..T4 and REQ-1..REQ-5 are two divergent requirement sets with no crosswalk. `clarify.md` §1′ defines REQ-T1 (trusted query record), REQ-T2 (legacy registry), REQ-T3 (reuse precision), REQ-T4 (entry wiring); `.flow/requirements.json` defines REQ-1..REQ-5 (goal, constraint, a `kind: \"fact\"` item, constraint, constraint). The intent card cites \"REQ-T1..T3\" while §1′ actually defines T1..T4, and no question maps to any REQ id. Because requirements.json is declared the single store, the baseline has ambiguous requirement identity and no Q→REQ traceability; a unique authoritative requirement set must be chosen and cross-referenced.",
+    "severity": "high",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "A user-named capability is silently dropped from the baseline scope. Q2's answer states four capabilities must truly take effect: 人工决策门禁 / 需求硬化 / CodeGraph 项目认知 / Code reuse 校验. The baseline REQ-T1..T4 cover trusted decision evidence, legacy capability authorization, reuse precision, and entry wiring, but not CodeGraph 项目认知. Meanwhile the acceptance matrix records CodeGraph via `flow_gate` on Phase 0/1/3/5 as NOT_EVALUATED (only 2/4 assembled; 1/3/5 FAIL for missing reuse-analysis/baseline). CodeGraph is neither in the requirement set nor explicitly listed as out-of-scope/deferred — a source-material→scope closure gap that the closure rules forbid.",
+    "severity": "high",
+    "blocking": true,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "Q7's shared-understanding confirmation is a blanket \"确认，按此执行\", and nothing records per-decision whether the user made an explicit choice or merely accepted an agent recommendation. This is the passivity / false-consensus failure mode the interview rules warn about: a single blanket acknowledgment is not evidence that each REQ and each scope decision was actually decided. If all decisions were accepts, an explicit passivity confirmation is required at Phase 0 exit; it is not recorded.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The clarify-level acceptance signals are not traceable to the executed evidence. `clarify.md` §1′ promises 11 negative / 4 positive samples for REQ-T1, 8/4 for REQ-T2, and 10/6 for REQ-T3, but the acceptance matrix only reports a 3-attack external probe (`accepted: 0`) plus a 70-test unit run, with no mapping from the 11/8/10 sample classes to specific executed cases. The baseline's acceptance criteria therefore cannot be verified from the provided evidence set; a REQ→sample→test mapping is needed.",
+    "severity": "high",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The baseline scope and the acceptance matrix are not aligned. The baseline covers three defects plus entry wiring (REQ-T1..T4), whereas `final-acceptance-matrix.md` asserts PASS/NE across FH07–FH12 and A01–A12 — a whole-pipeline acceptance scope — with no REQ-ID traceability to this change's requirement set. Matrix results therefore cannot serve as this change's baseline acceptance evidence, and the baseline REQs are only partially exercised by that matrix. Either a per-REQ acceptance submatrix must be produced or the matrix's broader scope must be declared out-of-scope for this baseline.",
+    "severity": "high",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "In the authoritative store, all 5 requirements have `acceptance: \"\"` (empty), while `clarify.md` §2 grid claims dimension #10 占位符/模糊表述 is Clear (no placeholders). The single store thus carries no testable acceptance criteria; acceptance signals live only in clarify text with no link back. Either populate `acceptance` in requirements.json or explicitly declare clarify §1′ the acceptance source and add a linkage, otherwise the baseline is not machine-verifiable.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "Q4 asserts three WHEN→THEN cross-capability linkages exist (决策门禁↔需求基线; CodeGraph↔复用校验; 真实宿主↔证据), but no structured WHEN→THEN table with trigger conditions and expected outcomes appears in requirements.json or clarify.md. Naming pairs is not a testable interaction specification; the pipeline requires either a cross-capability interaction table or an explicit no-linkage declaration. The declared linkages must be encoded (condition → required behavior) before they can be accepted.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The clarify coverage grid marks dimension #3 交互与 UX as N/A (\"无交互变更\"), yet the change's core evidence is host-native popup behavior (`AskUserQuestion`, FH07/FH11 decision-gate flows). Host interaction is a first-class evidence dimension being claimed, so declaring interaction/UX N/A under-scopes a dimension the acceptance actually depends on. The grid should either mark host interaction as applicable and specify what is verified, or explicitly scope it out with rationale.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "Risk classification is inconsistent with the acceptance gaps. `clarify.md` risk row says 并发 is N/A (single process + file lock) and distributed N/A, but `final-acceptance-matrix.md` tracks FH12 multi-process concurrency recovery, cross-machine restart, and power-loss/FS-corruption as NOT_EVALUATED gaps (only single-process kill -9 is PASS). If concurrency is genuinely out of scope, those should not be acceptance gaps; if it matters enough to evaluate, the N/A risk classification understates it. Reconcile the risk profile with the matrix.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "REQ-5 (\"NE 缺口必须弹窗说明原因并由用户审核，不得静默维持 NE\") is not evidenced as satisfied by the NE handling. The acceptance matrix lists multiple NE items (FH09, FH11 multi-host, FH12 power-loss/cross-machine, A01–A12, macOS sandbox) expressed as Markdown notes; there is no evidence of a per-NE host-native popup plus a recorded user review. For a trusted-evidence change, a P0 requirement that governs NE surfacing must itself be tested (e.g., a G- sample proving a missing NE triggers a popup and a B- sample proving silent NE fails), or the requirement must be downgraded explicitly.",
+    "severity": "high",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "The baseline is not bound to a single code revision. requirements.json records no git revision; referenced revisions diverge across documents (FH09 base `e168234`, matrix baseline `1e3fb0e`, ZCode E2E HEAD `54c8596`), and test counts differ (539 in the Step 1 table vs 545 in the E2E note). Without a pinned revision, the requirement baseline and its acceptance evidence cannot be tied to one immutable artifact, so drift cannot be distinguished from progress.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  },
+  {
+    "text": "Baseline state is fragmented outside the declared single store. `requirements.json` has `assumptions: []` and `adversarial: []` and `reviews: []`, while `clarify.md` §5 points to an external `assumptions.md` (8-column table) and the risk/adversarial content lives elsewhere. This violates the \"single store per change\" invariant declared in `scripts/wf/requirements.py`: the semantic baseline hash would not cover the assumptions/adversarial content that materially shapes the requirement baseline.",
+    "severity": "medium",
+    "blocking": false,
+    "role": "testing-acceptance-adversary",
+    "independent": true,
+    "review_id": "RV1"
+  }
+]

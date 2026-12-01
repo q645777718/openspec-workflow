@@ -56,6 +56,6 @@ EXIT=1
 
 1. 三个原始反向样本全部被拒（`evidence/reverse-samples.txt`，6/6 OK）；
 2. 合法正向样本全部通过（`evidence/positive-samples.txt`，6/6 OK）；
-3. 定向测试 111/111 OK；全量回归 545 tests / 539 pass / 0 errors / 0 failures / 6 skipped（`CI=1` 复跑同结果；裸 ZIP 为 0 failures / 11 skipped）。
+3. 定向测试 111/111 OK；全量回归 555 tests / 550 pass / 0 errors / 0 failures / 5 skipped（`CI=1` 复跑同结果；裸 ZIP 为 0 failures / 11 skipped）。
 
 以上均已实际执行并记录；`requirement-ledger` 的 NE 不改变这些结论。

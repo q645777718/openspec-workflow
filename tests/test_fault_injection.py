@@ -256,6 +256,62 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual((self.target / "src/a.py").read_text(), "VALUE=1\n")
         self.assertTrue(AUDIT.AuditLog(self.run_dir / "audit.jsonl").verify()[0])
 
+    def test_two_concurrent_resumes_do_not_double_apply(self):
+        """Two independent resume processes race on one crashed run.
+
+        Exactly one may finalize the task; the other must observe no incomplete
+        task or fail without double-applying. Duplicate apply is a real defect.
+        """
+        with patch.object(W, "call_worker", side_effect=self.fake_worker), \
+                patch.object(CTL.TESTRUN, "run", side_effect=RuntimeError("injected crash")):
+            with self.assertRaises(RuntimeError):
+                CTL.run_phase3(self.args(), self.target, self.change, self.run_dir)
+        self.assertEqual(len(list((self.run_dir / "candidates").glob("T01-*.json"))), 1)
+
+        child = self.base / "child_resume.py"
+        child.write_text(textwrap.dedent(f"""
+            import argparse, json, sys
+            from pathlib import Path
+            sys.path.insert(0, {str(ROOT / 'scripts')!r})
+            import workflow_ctl as CTL
+            import workflow_run as W
+
+            args = argparse.Namespace(**json.loads(sys.argv[1]))
+            target, change, run_dir = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
+
+            def passing_test(command, cwd, **kwargs):
+                return {{"status": "PASS", "exit_code": 0, "command": command,
+                        "cwd": str(cwd), "output": "ok\\n",
+                        "isolation": {{"enforced": False, "mechanism": "test"}}}}
+
+            CTL.TESTRUN.run = passing_test
+            W.call_worker = lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("model must not be called"))
+            recovered = CTL.recover_incomplete(args, target, change, run_dir)
+            print(json.dumps({{"recovered": len(recovered)}}))
+        """), encoding="utf-8")
+
+        procs = [subprocess.Popen(
+            [sys.executable, str(child), json.dumps(vars(self.args())),
+             str(self.target), str(self.change), str(self.run_dir)],
+            cwd=str(self.target), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            for _ in range(2)]
+        results = []
+        for proc in procs:
+            out, err = proc.communicate(timeout=60)
+            try:
+                results.append(json.loads(out.strip().splitlines()[-1]))
+            except (ValueError, IndexError):
+                results.append({"recovered": 0, "error": (err or out)[-300:]})
+
+        recovered = sum(int(r.get("recovered") or 0) for r in results)
+        self.assertEqual(recovered, 1, results)
+        self.assertEqual(len(list((self.run_dir / "candidates").glob("T01-*.json"))), 1)
+        graph = json.loads((self.change / "task-graph.json").read_text())
+        self.assertEqual(graph["tasks"][0]["status"], "review")
+        self.assertEqual((self.target / "src/a.py").read_text(), "VALUE=1\n")
+        self.assertTrue(AUDIT.AuditLog(self.run_dir / "audit.jsonl").verify()[0])
+
     def test_resume_refuses_when_inputs_drifted(self):
         with patch.object(W, "call_worker", side_effect=self.fake_worker), \
                 patch.object(CTL.TESTRUN, "run", side_effect=RuntimeError("injected crash")):

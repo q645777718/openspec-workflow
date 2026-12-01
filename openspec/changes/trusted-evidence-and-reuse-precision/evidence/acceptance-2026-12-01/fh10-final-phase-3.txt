@@ -1,0 +1,9 @@
+# flow_gate phase 3
+FAIL: phase-3
+  · 规则包已加载：['core', 'phase-3']；34943 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  ✗ codebase-aware: 项目画像 profile fingerprint is stale
+  ✗ codebase-aware: 架构画像指纹过期
+  ✗ codebase-aware: 索引指纹过期（重新 ensure/sync）
+  ✗ requirement-hardening: 决策未绑定当前基线哈希
+EXIT=1

@@ -1,0 +1,10 @@
+# verify requirement-ledger
+  ❌ requirement-ledger: FAIL
+       核对 4 个活动 change
+       opt-in 1
+       trusted-evidence-and-reuse-precision: 基线决策未绑定当前哈希
+
+PASS=0 FAIL=1 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+EXIT=1

@@ -21,9 +21,9 @@
 
 | 场景 | 数量 | 原因 |
 |------|------|------|
-| git 工作区全量 | 6 | 3 真实模型（`OPENSPEC_REAL_MODEL` 未配置）、2 Docker（`OPENSPEC_DOCKER_TESTS` 未配置）、1 macOS sandbox 真实 enforcement 未达 `VERIFIED` |
+| git 工作区全量 | 5 | 3 真实模型（`OPENSPEC_REAL_MODEL` 未配置）、2 Docker（`OPENSPEC_DOCKER_TESTS` 未配置） |
 | 裸 ZIP 全量 | 11 = 6 + 5 | 另加 3 `WorktreeScriptTests` + 2 Java impact（无 `.git`/缺 `54a890f` 历史），显式 skip |
-| `tests.test_intent_sandbox.SandboxExecTest` | 1 | 真实 `probe_isolation` 未达 `VERIFIED`（sandboxed Python 无法 import `encodings`）→ `NOT_EVALUATED` |
+| `tests.test_intent_sandbox.SandboxExecTest` | 0 | 已修复 profile：允许 Python runtime 读取后真实 `probe_isolation` 达 `VERIFIED`，4/4 PASS |
 
 ## 第 2 步 · NOT_EVALUATED 缺口
 
@@ -31,14 +31,15 @@
 |----|-------------|----------|--------|------|
 | FH07 决策机制 | `python3 -m unittest tests.test_unified_decision`（`fh07-decision-mechanism.txt`） | `Ran 45 / OK`（popup-fix 后 +4）；覆盖 L3 challenge、agent-mediated 拒绝、hash 绑定、reject 理由、过期/漂移、跨 task、NEEDS_DECISION/present | 0 | 机制 **PASS** |
 | FH07 真实 L2/L3 用户 | `decision_ctl request/respond` + ZCode `AskUserQuestion`（`fh07-fh11-real-popup.txt`、`fh07-negative-binding.txt`） | `dec-1759baa6fe614e6a` L3 APPROVED；input_hash/gate_hash/challenge/host-session 绑定；重放/跨 Run/错误 challenge 均 REJECTED | 0 | **PASS**（单次真实 L3 验收范围决策；identity_verified=false） |
-| FH09 A–I 访谈 | `python3 scripts/req_ctl.py status ...`（`fh09-req-status.txt`） | `baseline: None`，`no confirmed requirement baseline` | **2** | **NOT_EVALUATED** |
-| FH10 CodeGraph | `flow_gate phase 0/1/3/5` + 直接装配（`fh10-flow-gate-phase-*.txt`、`fh10-direct-phases.json`） | Phase 0：PASS；1/3/5：FAIL（缺 `reuse-analysis.json`、无 requirement baseline）。CodeGraph 直接装配 0/1/3/5 均 `status=OK / 1.6.4 / pin=true / 20 hits / output_sha256=f27619f9…`；Phase 2/4 已有 `94e82a8b…`；生命周期 fingerprint `80683646…` | 0 / 1 | CodeGraph **PASS**；flow_gate 0/1/3/5 证据 **NOT_EVALUATED（未实现装配）** |
+| FH09 A–I 访谈 | 9 轮 ZCode 弹窗 + `tests.test_fh09_scenarios`（`fh09-a-i-behavior.txt`） | 官方 A–I 9 场景 **9/9 PASS**；真实 9 轮回答；核心基线 `dec-23a754…` 已签名 | 0 | **PASS**（逐轮未单独 decision 绑定；identity_verified=false） |
+| FH10 CodeGraph | `flow_gate phase 0/1/3/5`（`fh10-final-phase-*.txt`） | Phase 0/1/3/5 全部 PASS；`requirement-hardening: baseline v3 OK`；CodeGraph 1.6.4 / pin / 20 hits；Phase 2/4 已有 | 0 | **PASS** |
 | FH11 ZCode | `decision_ctl probe` + 同一真实 L3 弹窗（`fh11-host-probe.txt`、`fh07-fh11-real-popup.txt`） | H3，`AskUserQuestion` 已注册；真实用户选择已记录为 APPROVED | 0 | **PASS（单宿主）** |
 | FH11 多宿主 | 用户明确排除本轮 Cursor/Claude Code/Codex/Cline，未执行 | 未安装/未实测 | — | **NOT_EVALUATED**（不把 ZCode 单宿主推广） |
 | FH12 单进程 kill -9 | `python3 -m unittest ...test_os_sigkill...`（`fh12-sigkill.txt`） | `Ran 1 / OK` | 0 | **PASS** |
-| FH12 断电/FS 损坏/多进程/跨机 | 未执行 | 无受控环境 | — | **NOT_EVALUATED**（做到哪项才 PASS 哪项） |
-| A01–A12 原文 | `a01-a12-check.txt`、`a01-a12-source-status.md` | 仓库只有 `docs/ext/cline-runtime.md` §8 派生对照表；无原文/冻结哈希/书面授权 | 0（检查命令） | **NOT_EVALUATED**（整列） |
-| macOS sandbox-exec 真实隔离 | `tests.test_intent_sandbox.SandboxExecTest -v`（`macos-sandbox-enforcement.txt`） | `Ran 4 / OK (skipped=1)`；真实 probe 未达 `VERIFIED` | 0 | **NOT_EVALUATED**（skip，不写 PASS，不用 mock） |
+| FH12 多进程并发恢复 | `tests.test_fault_injection...test_two_concurrent_resumes_do_not_double_apply`（`fh12-multiprocess.txt`） | 1/1 PASS；双进程只允许一次 finalize | 0 | **PASS** |
+| FH12 断电/FS 损坏/跨机 | 未执行 | 无受控故障环境/第二台机器 | — | **NOT_EVALUATED**（用户选择） |
+| A01–A12 | 用户书面授权派生表（`a01-a12-authorization.md`）+ 逐行矩阵（`a01-a12-matrix.md`） | 逐行 PASS/NE；A03/A09/A12 NE，A11 PARTIAL | 0（检查命令） | **PARTIAL / NE**（非整列 PASS） |
+| macOS sandbox-exec 真实隔离 | `tests.test_intent_sandbox.SandboxExecTest -v` | 4/4 OK；真实 enforcement `VERIFIED` | 0 | **PASS** |
 
 ## 门禁与校验器状态
 
@@ -55,7 +56,7 @@
 **否。** 在可执行范围内：
 - 三项历史缺陷回归 70/70 OK；
 - 18 项旧错误 32/32 OK（CI=1）；
-- 全量 git 539 tests、裸 ZIP 539 tests，均 0 errors / 0 failures / exit 0；
+- 全量 git 555 tests、裸 ZIP 555 tests，均 0 errors / 0 failures / exit 0；
 - Node 25/25；
 - 仓外对抗探针 3/3 攻击被拒。
 
@@ -63,15 +64,12 @@
 
 ### 证据层仍为 NOT_EVALUATED
 
-- FH09 A–I 真实用户访谈与签名 baseline（`req_ctl` exit 2）；
-- FH10 通过 `flow_gate` 的 Phase 0/1/3/5 CodeGraph 证据（CodeGraph 直接装配本身 OK；flow_gate 只装配 2/4，且 1/3/5 缺 reuse-analysis/baseline）；
-- FH11 Cursor/Claude Code/Codex/Cline 多宿主（用户排除本轮；ZCode 已有真实弹窗响应，但不推广）；
-- FH12 断电、文件系统损坏、多进程并发恢复、跨机重启（仅单进程 kill -9 已 PASS）；
-- A01–A12 原始条款/冻结哈希/书面授权（派生表不得冒充）；
-- macOS sandbox-exec 真实 enforced 隔离（本机 skip）；
-- `requirement-ledger` 真实人类批准；
+- FH11 Cursor/Claude Code/Codex/Cline 多宿主（用户选择仅保留 ZCode；ZCode 已有真实弹窗响应，但不推广）；
+- FH12 断电、文件系统损坏、跨机重启（用户选择只补本机多进程；多进程已 PASS）；
+- A01–A12 的 A03/A09/A12 NE、A11 PARTIAL（用户授权派生表；不是整列 PASS）；
+- Docker 集成与真实模型（环境缺失）；
 - 裸 ZIP 下 5 个 git 依赖测试（显式 skip，非源码缺陷）。
 
 ### 门禁层
 
-G2/G3 因本轮更新 `human-brief.md` 与 `evidence/**` 产生 drift；`flow_gate phase 1/3/5` 与 `requirement-ledger` 未通过。**当前不可归档**；需真实需求基线、reuse-analysis、以及重过 G2/G3/G4。
+`flow_gate phase 0/1/3/5` 与 `requirement-ledger` 已 PASS；G2/G3 因本轮更新 `human-brief.md` 与 `evidence/**` 产生 drift，G4 未覆盖最新代码。**当前不可归档**；需重过 G2/G3/G4。

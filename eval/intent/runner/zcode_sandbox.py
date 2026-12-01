@@ -61,6 +61,13 @@ def profile_text(root: str) -> str:
         "/System/Volumes/Data/private/var/root",
     ]
     deny_rules = "\n".join(f'  (subpath "{p}")' for p in deny)
+    # The sandboxed child must read its own Python runtime (stdlib/encodings).
+    # This is a read-only exception for the interpreter prefix, not user data;
+    # it is emitted after the deny rules because the last matching rule wins.
+    runtime = sorted({os.path.dirname(os.path.realpath(sys.executable)),
+                      sys.base_prefix, sys.prefix})
+    runtime_rules = "\n".join(
+        f'  (subpath "{p}")' for p in runtime if p and os.path.isabs(p))
     return f"""(version 1)
 (deny default)
 (allow process*)
@@ -90,7 +97,9 @@ def profile_text(root: str) -> str:
 (deny file-read*
 {deny_rules}
   (subpath "{root}"))
-(allow file-read* (subpath "{root}"))
+(allow file-read*
+  (subpath "{root}")
+{runtime_rules})
 """
 
 

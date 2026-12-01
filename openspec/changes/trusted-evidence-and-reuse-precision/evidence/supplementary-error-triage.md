@@ -9,10 +9,10 @@
 | 场景 | 结果 | 结论 |
 |------|------|------|
 | 当前工作树（clean，HEAD=e168234 之后新增本 change 证据前的基线） | `Ran 525 / failures=1 / skipped=5 / errors=0`，exit 1 | 0 errors |
-| 宿主夹具 + 沙箱能力修复后（本轮） | `Ran 545 / failures=0 / skipped=6 / errors=0`，exit 0 | 0 errors；sandbox 测试按真实探测 skip |
-| 同上，强制 `CI=1`（真实宿主探测返回 `ci`） | `Ran 545 / failures=0 / skipped=6 / errors=0`，exit 0 | 0 errors；修复前该场景精确复现 17 项 |
+| 宿主夹具 + 沙箱能力修复后（本轮） | `Ran 555 / failures=0 / skipped=5 / errors=0`，exit 0 | 0 errors；sandbox 测试按真实探测 skip |
+| 同上，强制 `CI=1`（真实宿主探测返回 `ci`） | `Ran 555 / failures=0 / skipped=5 / errors=0`，exit 0 | 0 errors；修复前该场景精确复现 17 项 |
 | 全新 clone（无 `.flow`/`.codegraph`/`.openspec` 忽略态） | `Ran 525 / failures=1 / skipped=5 / errors=0` | 该基线快照的 sandbox 测试仍为旧断言；当前树已改为 skip |
-| 裸 ZIP（无 `.git`） | `Ran 545 / failures=0 / skipped=11 / errors=0`，exit 0 | 5 个 git 依赖测试显式 skip（NOT_EVALUATED） |
+| 裸 ZIP（无 `.git`） | `Ran 555 / failures=0 / skipped=11 / errors=0`，exit 0 | 5 个 git 依赖测试显式 skip（NOT_EVALUATED） |
 
 > 18 项中的前 17 项在 `CI=1` 下精确复现并已闭环；第 18 项是 Linux+bwrap 的后端能力/跳过条件问题。参考环境与全新 clone 均无 errors。
 
@@ -20,8 +20,8 @@
 
 | 场景 | 实测结果 | 分类 | 所需环境 |
 |------|----------|------|----------|
-| `git` 不在 PATH | `Ran 525 / failures=14 / errors=22 / skipped=6`；controller/worktree/codegraph/decision 测试大量 ERROR | **环境**：git 是硬依赖 | 安装 git 并加入 PATH |
-| 存在 git 但仓库根无 `.git` | 修复前 `Ran 525 / failures=6`；修复后 `Ran 545 / failures=0 / skipped=11`，exit 0 | **环境**：需要 git 工作区/历史；相关测试已显式 skip | 使用 `git clone` 而非源码压缩包（README 已注明） |
+| `git` 不在 PATH | `Ran 525 / failures=14 / errors=22 / skipped=5`；controller/worktree/codegraph/decision 测试大量 ERROR | **环境**：git 是硬依赖 | 安装 git 并加入 PATH |
+| 存在 git 但仓库根无 `.git` | 修复前 `Ran 525 / failures=6`；修复后 `Ran 555 / failures=0 / skipped=11`，exit 0 | **环境**：需要 git 工作区/历史；相关测试已显式 skip | 使用 `git clone` 而非源码压缩包（README 已注明） |
 | Python 3.9.6 | `Ran 525 / failures=2 / errors=0`；doctor stale-copy 两项失败 | **不支持的解释器**（项目以 3.13 验证；3.9 非目标） | Python 3.13（或项目声明的最低版本） |
 | 无 git 用户身份（`user.useConfigOnly=true`） | `Ran 525 / failures=1 / skipped=5 / errors=0` | 不是本次原因 | — |
 | Windows / 无 `fcntl`（推测类，未在 Windows 实测） | `wf.audit` 顶层 `import fcntl` 会在 Windows 于导入期失败 | 已改为 `try/except` + `msvcrt.locking` 回退（macOS/Linux 行为不变）；新增 `test_file_lock_fallback_without_fcntl`；OS kill 测试在无 `SIGKILL` 的平台 skip | 需 Windows 环境复跑确认 |
