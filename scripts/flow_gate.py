@@ -691,7 +691,7 @@ def _decision_check(change_dir, phase, task_id=None, decision_types=None, *, ent
                 init_cmd = (f"python3 scripts/decision_ctl.py init --change-dir {change_dir} "
                             "--host <host> --all-phase")
                 present_cmd = (f"python3 scripts/decision_ctl.py present --change-dir "
-                               f"{change_dir} --json")
+                               f"{change_dir} --format zcode")
                 return False, {
                     "mode": "unconfigured", "status": "NEEDS_DECISION",
                     "notes": ["decision gate unconfigured but the capability "
@@ -709,7 +709,7 @@ def _decision_check(change_dir, phase, task_id=None, decision_types=None, *, ent
                 f"缺类型先用 `python3 scripts/decision_ctl.py request --change-dir {change_dir} "
                 "--type <type> --phase <phase> --question <question>` 创建；"
                 f"pending 用 `python3 scripts/decision_ctl.py present --change-dir {change_dir} "
-                "--json` 取得 question/options/challenge，经宿主原生弹窗取得真实响应后 respond；"
+                "--format zcode` 取得 AskUserQuestion 参数，经宿主原生弹窗取得真实响应后 respond；"
                 "不得继续当前阶段")
         return verdict.ok, payload
     except Exception as exc:  # noqa: BLE001 - a broken store must not pass

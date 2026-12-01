@@ -445,6 +445,45 @@ class GateTests(unittest.TestCase):
             self.assertIn("--challenge", row["respond_command"])
             self.assertIn("--host-session", row["respond_command"])
 
+    def test_present_zcode_emits_exact_askuserquestion_args(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, _, _, _ = make_broker(change, host="zcode")
+            result = broker.submit(spec(), context={"cost_over_budget": True})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = DC.cmd_present(argparse.Namespace(
+                    change_dir=str(change), decision=result["decision_id"],
+                    format="zcode", json=True))
+            out = json.loads(buf.getvalue())
+            self.assertEqual(rc, 2)
+            self.assertEqual(out["status"], "NEEDS_DECISION")
+            self.assertEqual(out["tool"], "AskUserQuestion")
+            self.assertEqual(out["decision_ids"], [result["decision_id"]])
+            self.assertEqual(out["challenges"], [challenge_of(result)])
+            q = out["tool_args"]["questions"][0]
+            self.assertEqual(q["question"], spec()["question"])
+            self.assertLessEqual(len(q["header"]), 12)
+            self.assertEqual(len(q["options"]), 2)
+            self.assertEqual(out["respond_commands"][0], out["pending"][0]["respond_command"])
+            self.assertIn("--source native-tool", out["respond_commands"][0])
+
+    def test_present_zcode_rejects_options_outside_host_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            broker, _, _, _, _ = make_broker(change, host="zcode")
+            options = [{"option_id": f"o{i}", "label": f"option {i}"} for i in range(5)]
+            broker.submit(spec(options=options, recommended_option="o1"),
+                          context={"cost_over_budget": True})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = DC.cmd_present(argparse.Namespace(
+                    change_dir=str(change), decision=None, format="zcode", json=True))
+            out = json.loads(buf.getvalue())
+            self.assertEqual(rc, 2)
+            self.assertEqual(out["status"], "UNSUPPORTED")
+            self.assertIn("2-4 options", out["reason"])
+
     def test_flow_gate_pending_is_needs_decision_with_present_command(self):
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)

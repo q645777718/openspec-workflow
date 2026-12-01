@@ -294,6 +294,43 @@ def cmd_present(args) -> int:
             ),
         })
     status = "NEEDS_DECISION" if rows else "READY"
+    if getattr(args, "format", "json") == "zcode":
+        # Exact AskUserQuestion arguments. The host model must call the tool;
+        # a Python process cannot. Fail closed rather than silently dropping
+        # options when the host tool cannot represent the decision.
+        if len(rows) > 4:
+            emit({"change_id": change.name, "status": "UNSUPPORTED",
+                  "reason": "AskUserQuestion supports at most 4 questions; "
+                            "split or merge the pending decisions",
+                  "pending": rows}, True)
+            return 2
+        for row in rows:
+            if not (2 <= len(row["options"]) <= 4):
+                emit({"change_id": change.name, "status": "UNSUPPORTED",
+                      "reason": "AskUserQuestion supports 2-4 options per question",
+                      "decision_id": row["decision_id"],
+                      "option_count": len(row["options"])}, True)
+                return 2
+        questions = [{
+            "question": row["question"],
+            "header": (row["title"] or row["decision_id"])[:12],
+            "multiSelect": False,
+            "options": [{"label": o["label"],
+                         "description": o["description"] or o["label"]}
+                        for o in row["options"]],
+        } for row in rows]
+        emit({"change_id": change.name, "status": status, "mode": "enforced",
+              "tool": "AskUserQuestion",
+              "tool_args": {"questions": questions},
+              "decision_ids": [r["decision_id"] for r in rows],
+              "challenges": [r["challenge"] for r in rows],
+              "respond_commands": [r["respond_command"] for r in rows],
+              "pending": rows,
+              "next_action": ("call AskUserQuestion with tool_args; for each answer "
+                              "run the matching respond_command with --source native-tool "
+                              "--adapter zcode and the current host-session; do not advance "
+                              "until APPROVED" if rows else "no unresolved decisions")}, True)
+        return 2 if rows else 0
     emit({"change_id": change.name, "status": status, "mode": "enforced",
           "pending": rows,
           "next_action": ("present each row with the host's native popup "
@@ -416,6 +453,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("present", cmd_present)
     sp.add_argument("--change-dir", required=True)
     sp.add_argument("--decision")
+    sp.add_argument("--format", choices=["json", "zcode"], default="json",
+                    help="zcode: emit exact AskUserQuestion tool_args")
     sp.add_argument("--json", action="store_true")
 
     sp = add("probe", cmd_probe); sp.add_argument("--host"); sp.add_argument("--json", action="store_true")
