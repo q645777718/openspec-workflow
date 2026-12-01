@@ -126,11 +126,46 @@ def input_hash(target: Path, change: Path, task: dict, files: dict) -> str:
 class Worktree:
     def __init__(self, target: Path, change: str, task_id: str, base: str = "HEAD"):
         self.target = target
+        self.change = change
+        self.task_id = task_id
         self.branch = f"openspec/{change}/{task_id}"
         self.path = target.parent / f".openspec-wt-{change}-{task_id}-{os.getpid()}".replace("/", "-")
         self.base = base
 
+    def _prune_stale(self) -> None:
+        """Remove worktrees left by a hard-killed controller for this task.
+
+        A SIGKILL bypasses ``cleanup()``; the branch stays checked out in the old
+        worktree and a new ``worktree add -B`` would fail. Only the exact task
+        branch/name is touched, so other tasks are unaffected.
+        """
+        proc = subprocess.run(["git", "-C", str(self.target), "worktree", "list", "--porcelain"],
+                              capture_output=True, text=True)
+        entries, current = [], {}
+        for line in (proc.stdout or "").splitlines():
+            if line.startswith("worktree "):
+                current = {"path": line[len("worktree "):]}
+            elif line.startswith("branch "):
+                current["branch"] = line[len("branch "):]
+            elif not line.strip() and current:
+                entries.append(current)
+                current = {}
+        if current:
+            entries.append(current)
+        branch_ref = f"refs/heads/{self.branch}"
+        prefix = f".openspec-wt-{self.change}-{self.task_id}-".replace("/", "-")
+        for entry in entries:
+            path = entry.get("path") or ""
+            if entry.get("branch") != branch_ref and not Path(path).name.startswith(prefix):
+                continue
+            subprocess.run(["git", "-C", str(self.target), "worktree", "remove", "--force", path],
+                           capture_output=True, text=True)
+            shutil.rmtree(path, ignore_errors=True)
+        subprocess.run(["git", "-C", str(self.target), "worktree", "prune"],
+                       capture_output=True, text=True)
+
     def __enter__(self):
+        self._prune_stale()
         if self.path.exists():
             subprocess.run(["git", "-C", str(self.target), "worktree", "remove", "--force", str(self.path)],
                            capture_output=True, text=True)

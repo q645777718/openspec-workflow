@@ -1,0 +1,236 @@
+E...E.E.BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+.E.EEE.EEEEEEEEEE
+======================================================================
+ERROR: test_agent_cannot_use_runner_identity (tests.test_intent_gate.GateTest.test_agent_cannot_use_runner_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 62, in test_agent_cannot_use_runner_identity
+    res = GT.decide(os.path.join(out, "gate-request.json"), "run",
+                    "approve", "test-runner", "self approve", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpj5096v9c/gate/gate-request.json'
+
+======================================================================
+ERROR: test_decide_requires_ready_profile (tests.test_intent_gate.GateTest.test_decide_requires_ready_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 149, in test_decide_requires_ready_profile
+    res = GT.decide(os.path.join(out, "gate-request.json"), "run",
+                    "approve", "human-2", "ok", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmppbnk_2ci/gate/gate-request.json'
+
+======================================================================
+ERROR: test_final_approve_blocked_when_not_evaluated (tests.test_intent_gate.GateTest.test_final_approve_blocked_when_not_evaluated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 72, in test_final_approve_blocked_when_not_evaluated
+    res = GT.decide(os.path.join(out, "gate-request.json"), "final",
+                    "approve", "human-2", "looks good", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpipkfau1y/gate/gate-request.json'
+
+======================================================================
+ERROR: test_labels_approve_requires_review_file (tests.test_intent_gate.GateTest.test_labels_approve_requires_review_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 262, in test_labels_approve_requires_review_file
+    res = GT.decide(os.path.join(out, "gate-request.json"), "labels",
+                    "approve", "human-2", "labels ok", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp7zol4y39/gate/gate-request.json'
+
+======================================================================
+ERROR: test_profile_tamper_blocks (tests.test_intent_gate.GateTest.test_profile_tamper_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 164, in test_profile_tamper_blocks
+    res = GT.decide(os.path.join(out, "gate-request.json"), "run",
+                    "approve", "attacker", "ok", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp3mfizyig/gate/gate-request.json'
+
+======================================================================
+ERROR: test_reject_requires_reason (tests.test_intent_gate.GateTest.test_reject_requires_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 95, in test_reject_requires_reason
+    res = GT.decide(os.path.join(out, "gate-request.json"), "run",
+                    "reject", "human-2", "", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp_l2nicul/gate/gate-request.json'
+
+======================================================================
+ERROR: test_request_lists_gates_and_runner (tests.test_intent_gate.GateTest.test_request_lists_gates_and_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 51, in test_request_lists_gates_and_runner
+    self.assertEqual(req["kind"], "human-approval-request")
+                     ~~~^^^^^^^^
+KeyError: 'kind'
+
+======================================================================
+ERROR: test_run_approve_and_reject_are_recorded (tests.test_intent_gate.GateTest.test_run_approve_and_reject_are_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_intent_gate.py", line 82, in test_run_approve_and_reject_are_recorded
+    res1 = GT.decide(req, "run", "approve", "human-2", "9/9 evidence ok", out)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpgcvo6750/gate/gate-request.json'
+
+======================================================================
+ERROR: test_command_verifier_valid_and_invalid (tests.test_identity_verifier.CommandVerifierTest.test_command_verifier_valid_and_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 204, in test_command_verifier_valid_and_invalid
+    json.dump({"request_sha256": request_sha(req), "gate": "run",
+                                 ~~~~~~~~~~~^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmphy6sph6l/gate/gate-request.json'
+
+======================================================================
+ERROR: test_corrupt_nonce_store_fails_closed (tests.test_identity_verifier.HmacTest.test_corrupt_nonce_store_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 164, in test_corrupt_nonce_store_fails_closed
+    token = make_token(tmp, req, nonce="n-corrupt")
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpgj3xoyhm/gate/gate-request.json'
+
+======================================================================
+ERROR: test_expired_and_request_mismatch_are_blocked (tests.test_identity_verifier.HmacTest.test_expired_and_request_mismatch_are_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 119, in test_expired_and_request_mismatch_are_blocked
+    expired = make_token(tmp, req, expires=-10, nonce="n-exp")
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpw8umz028/gate/gate-request.json'
+
+======================================================================
+ERROR: test_missing_secret_fails_closed (tests.test_identity_verifier.HmacTest.test_missing_secret_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 177, in test_missing_secret_fails_closed
+    token = make_token(tmp, req)
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp6q721i4c/gate/gate-request.json'
+
+======================================================================
+ERROR: test_replay_is_blocked (tests.test_identity_verifier.HmacTest.test_replay_is_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 137, in test_replay_is_blocked
+    token = make_token(tmp, req, nonce="n-replay")
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpb476j5s2/gate/gate-request.json'
+
+======================================================================
+ERROR: test_require_identity_blocks_without_token (tests.test_identity_verifier.HmacTest.test_require_identity_blocks_without_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 157, in test_require_identity_blocks_without_token
+    res = GT.decide(req, "run", "approve", "human-2", "ok", out,
+                    identity_verifier="none", require_identity=True)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_gate.py", line 450, in decide
+    request = DS.read_json_strict(request_path)
+  File "/private/tmp/openspec-repro-e168234/eval/intent/runner/intent_dataset.py", line 89, in read_json_strict
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmprdvkay88/gate/gate-request.json'
+
+======================================================================
+ERROR: test_reviewer_must_match_token (tests.test_identity_verifier.HmacTest.test_reviewer_must_match_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 149, in test_reviewer_must_match_token
+    token = make_token(tmp, req, reviewer="human-2")
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpjpyuzcjk/gate/gate-request.json'
+
+======================================================================
+ERROR: test_valid_token_records_verified_identity (tests.test_identity_verifier.HmacTest.test_valid_token_records_verified_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 99, in test_valid_token_records_verified_identity
+    token = make_token(tmp, req)
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpst923ezr/gate/gate-request.json'
+
+======================================================================
+ERROR: test_wrong_signature_is_blocked (tests.test_identity_verifier.HmacTest.test_wrong_signature_is_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 110, in test_wrong_signature_is_blocked
+    token = make_token(tmp, req, secret="other-secret")
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 46, in make_token
+    "request_sha256": request_sha(req_path),
+                      ~~~~~~~~~~~^^^^^^^^^^
+  File "/private/tmp/openspec-repro-e168234/tests/test_identity_verifier.py", line 32, in request_sha
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp1ko8tr8q/gate/gate-request.json'
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.811s
+
+FAILED (errors=17)

@@ -13,7 +13,7 @@
 | 3 | 只读目标导致 `_load_evidence_key` 抛 `OSError`，`record_search` 直接失败而非 fail closed；误导性 pragma | `record_search` 捕获 `OSError` 并写入 `store_error`，验证阶段拒绝；移除误导注释 | `TrustedSearchEvidenceTests.test_read_only_key_creation_fails_closed` |
 | 4 | `is_current_profile` 语义收紧缺测试（advisory） | 增加登记范围语义测试 | `LegacyRegistryTests.test_decision_gate_semantics_follow_registered_scope` |
 | 5 | 控制器入口无反向样本（advisory） | 在真实 `run_phase3` 控制器入口加入伪造 NEW 样本，断言在提交前被拒且目标树未改 | `tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` |
-| 6 | 证据计数陈旧（QC advisory） | 更新为实际 525/519/1/5 与 110 定向；分模块 63/7/34/6 | `evidence/test-results.md` |
+| 6 | 证据计数陈旧（QC advisory） | 更新为实际 533/527/1/5 与 111 定向；分模块 63/7/35/6 | `evidence/test-results.md` |
 | 7 | 不可读的 legacy 登记密钥抛 `PermissionError`（二次审查阻断） | `_legacy_authorization` / `verify_registry` / `register_legacy` 捕获 `(OSError, ValueError)`；密钥不可用 ⇒ 强制能力全启用、CLI 输出 JSON | `LegacyRegistryTests.test_unreadable_registry_key_enforces_and_cli_stays_json` / `...test_unreadable_env_key_file_enforces` / `...test_register_with_unreadable_key_returns_value_error` |
 
 ## 复核命令与结果
@@ -23,7 +23,7 @@
 | `python3 -m unittest tests.test_trusted_evidence_and_legacy` | Ran 63 / OK / exit 0 |
 | `python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate` | Ran 110 / OK / exit 0 |
 | `python3 -m unittest tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | Ran 1 / OK / exit 0 |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 525 / 通过 519 / 失败 1（既存环境项）/ 跳过 5 / exit 1 |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 533 / 通过 527 / 失败 1（既存环境项）/ 跳过 5 / exit 1 |
 
 ## 未修复（advisory，已登记）
 

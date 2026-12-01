@@ -14,6 +14,7 @@
 | T04 入口接线 | 三个真实入口共用校验 | engineering-backend-architect | T03 | done | 1 | `workflow_ctl` / `flow_gate` / `verify.py` | AS-T4-1..2 |
 | T05 证据与关闭矩阵 | 测试结果、覆盖矩阵、缺陷关闭报告 | engineering-technical-writer | T04 | done | 1 | `evidence/` + `defect-closure-report.md` | 证据可复跑 |
 | T06 独立质检/审查 | QC + 三轴审查报告 | project-manager-senior / engineering-code-reviewer | T05 | done | 1 | 新上下文 subagent | 报告形状合规 |
+| T07 补充验收与 OS kill 恢复 | 错误分类/FH09–FH12/A01–A12/环境测试证据；stale worktree 修复 | testing-integration | T06 | done | 1 | `scripts/workflow_ctl.py` Worktree._prune_stale；新增 SIGKILL 测试 | 补充矩阵三态；526/520/1/5 |
 
 ## W0 走通骨架
 

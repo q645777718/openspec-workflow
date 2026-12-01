@@ -29,3 +29,11 @@
 ```text
 T01 → T02 → T03 → T04 → T05 → T06
 ```
+
+## 补充验收（2026-12-01）
+
+- FH10 CodeGraph 真实消费、FH12 OS 级 SIGKILL 恢复：PASS（有原始输出）。
+- 18 项 errors：**CLOSED** —— 17 项是测试夹具（只在 bootstrap 内 mock 宿主，后续请求被宿主绑定阻止），1 项是 Linux bwrap 未实现却声明 `enforced`；0 项产品门禁缺陷。修复后全量 539 / 0 errors（普通与 `CI=1` 一致），并保留宿主切换 BLOCKED 的反向样本。详见 `evidence/eighteen-errors-closure.md`。
+- FH09 真实用户访谈、FH11 全宿主真实弹窗、A01–A12 原始条款：NOT_EVALUATED（缺真实用户/宿主/原文）。
+- Docker、真实模型：NOT_EVALUATED（未安装/未配置）；sandbox：macOS 读探测为既存环境 failure，Linux+bwrap 现在显式 skip；Cline Runtime 25/25 PASS。
+- **门禁状态**：本轮更新了 G2 的 `human-brief.md` 与 G3 的 `evidence/**`，旧 `pass` 按 drift 失效；`verify.py all` = 41 PASS / 2 FAIL（workpad drift、requirement-ledger NE）/ 2 SKIP。归档前需重过 G2、G3，并对 sandbox.py/测试改动重过 G4。

@@ -21,6 +21,26 @@ import test_intent_eval_v2 as base  # noqa: E402
 
 SECRET = "test-hmac-secret"
 
+_HOST_PATCH = None
+
+
+def setUpModule():
+    # make_request/decide re-detect the host after bootstrap; pin it so the
+    # suite behaves the same under CI or an arbitrary developer shell.
+    global _HOST_PATCH
+    fake = {"host": "zcode", "confidence": "high", "evidence": ["test"],
+            "parent_chain": [], "popup": "supported",
+            "adapter": "zcode-question-tool", "approval_mode": "host-popup",
+            "instruction": "test", "fallback": "test",
+            "identity": {"suggested_reviewer": "human-2", "identity_verified": False}}
+    _HOST_PATCH = mock.patch.object(GT, "detect_host", return_value=fake)
+    _HOST_PATCH.start()
+
+
+def tearDownModule():
+    if _HOST_PATCH is not None:
+        _HOST_PATCH.stop()
+
 
 def iso(delta_seconds=300):
     t = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(
@@ -219,6 +239,23 @@ class CommandVerifierTest(unittest.TestCase):
                              identity_token=token, identity_verifier="oidc",
                              identity_cmd=self._cmd(tmp, verified=False))
             self.assertEqual(res2["status"], "BLOCKED")
+
+
+class HostBindingTest(unittest.TestCase):
+    def test_ready_request_blocks_decide_after_host_change(self):
+        # Negative sample: a host switch after bootstrap invalidates the profile.
+        with tempfile.TemporaryDirectory() as tmp:
+            out, req = ready(tmp)
+            other = {"host": "cursor", "confidence": "high", "evidence": ["test"],
+                     "parent_chain": [], "popup": "unknown", "adapter": None,
+                     "approval_mode": "fallback", "instruction": "test",
+                     "fallback": "test",
+                     "identity": {"suggested_reviewer": "human-2",
+                                  "identity_verified": False}}
+            with mock.patch.object(GT, "detect_host", return_value=other):
+                res = GT.decide(req, "run", "approve", "human-2", "ok", out)
+            self.assertEqual(res["status"], "BLOCKED")
+            self.assertTrue(any("宿主" in p for p in res["problems"]))
 
 
 if __name__ == "__main__":

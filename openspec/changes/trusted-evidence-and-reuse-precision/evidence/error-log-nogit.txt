@@ -1,0 +1,967 @@
+............EE.sss................................./private/tmp/ow-fresh/scripts/flow_gate.py:458: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp6dtfb1s3/target/.openspec/architecture-profile.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(arch, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp6dtfb1s3/change/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.EFFFF.FFFF............EE.EEEEE...ss....EE................................../private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-yju_suys/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-69qfnz8w/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-wzen6q6h/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-v9slbaib/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-g5kenfm6/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-1qyw_mse/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:1437: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-baseline-178wiu_t/openspec/changes/light-demo/execution-contract.md' mode='r' encoding='utf-8'>
+  for raw in open(contract, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/ow-fresh/tests/test_flow_integration.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/flow-dispatch-66jx1sb1/change/workpad.md' mode='w' encoding='utf-8'>
+  open(os.path.join(change, "workpad.md"), "w", encoding="utf-8").write("T01 T02\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./private/tmp/ow-fresh/tests/test_flow_integration.py:381: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/ow-fresh/openspec/ext/risk-profiles.json' mode='r' encoding='utf-8'>
+  cfg = json.load(open(os.path.join(ROOT, "openspec", "ext", "risk-profiles.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........................................................................................BLOCKED: 非交互终端；请回退到 gate-request + decide 或宿主弹窗
+........F/private/tmp/ow-fresh/scripts/verify.py:4190: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmps3x3hzhh/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:4319: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmps3x3hzhh/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4190: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmptk1m5i5_/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:4319: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmptk1m5i5_/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4190: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpou04wdrp/openspec/changes/cc-sample/test-strategy.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:4319: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpou04wdrp/openspec/changes/cc-sample/risk-profile.md' mode='r' encoding='utf-8'>
+  for ln in open(rp_path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpwavwi9kz/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfpgb2hk1/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmphhcsw5jl/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpjfqy9px9/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpjf13x65v/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:4934: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmppi482pu9/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:5160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp43g_ssxg/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5172: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp43g_ssxg/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5269: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp43g_ssxg/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:5160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpyyn72qc6/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5172: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpyyn72qc6/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5269: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpyyn72qc6/openspec/changes/cc-sample/selection-matrix.md' mode='r' encoding='utf-8'>
+  sel_text = open(sel_path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:5160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmppf42thto/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5172: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmppf42thto/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/scripts/verify.py:5160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpjoc4pzvq/openspec/changes/cc-sample/clarify.md' mode='r' encoding='utf-8'>
+  clarify_text = open(clarify, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/scripts/verify.py:5172: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpjoc4pzvq/openspec/changes/cc-sample/requirement-trace.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........F.../private/tmp/ow-fresh/scripts/targetctl.py:416: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmpfrd196db/.openspec/code-assets.json' mode='r' encoding='utf-8'>
+  count = len(_json.load(open(assets, encoding="utf-8")).get("assets", []))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.E............................................................./private/tmp/ow-fresh/scripts/flow_gate.py:476: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp9bhw4anu/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  payload = json.loads(open(reuse, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../private/tmp/ow-fresh/scripts/verify.py:5792: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp6bmoni9u/repo/openspec/changes/modern/evidence/reuse-analysis.json' mode='r' encoding='utf-8'>
+  data = json.loads(open(path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................................................................................................................FF/private/tmp/ow-fresh/eval/intent/runner/holdout_eval.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/ow-fresh/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  text = open(SCORECARD, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/ow-fresh/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/ow-fresh/eval/intent/scorecard-holdout.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../private/tmp/ow-fresh/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-manifest-mcxm1gy2/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/eval/intent/runner/holdout_eval.py:147: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/holdout-metrics-nqosqh3x/scorecard.md' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...../private/tmp/ow-fresh/tests/test_workflow_ext.py:113: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-ghwrwwej/demo/workpad.md' mode='r' encoding='utf-8'>
+  text = open(pad, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:115: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-arch-ghwrwwej/demo/workpad.md' mode='w' encoding='utf-8'>
+  open(pad, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./private/tmp/ow-fresh/tests/test_workflow_ext.py:136: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-y768zsp2/risk-profile.md' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read().replace("- 升级理由: `保守升级`", "- 升级理由: `—`")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:137: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/risk-test-y768zsp2/risk-profile.md' mode='w' encoding='utf-8'>
+  open(path, "w", encoding="utf-8").write(text)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........../private/tmp/ow-fresh/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-wu_7o31k/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-wu_7o31k/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-wu_7o31k/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/ow-fresh/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-fyu9vj2n/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-fyu9vj2n/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-fyu9vj2n/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/ow-fresh/tests/test_workflow_ext.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-5ayrmic3/AGENTS.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "AGENTS.md"), "w").write("\n".join(ag))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:158: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-5ayrmic3/WORKFLOW.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "WORKFLOW.md"), "w").write("\n".join(wf))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/private/tmp/ow-fresh/tests/test_workflow_ext.py:160: ResourceWarning: unclosed file <_io.TextIOWrapper name='/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/rules-pack-test-5ayrmic3/docs/glossary.md' mode='w' encoding='utf-8'>
+  open(os.path.join(tmp, "docs", "glossary.md"), "w").write("\n".join(gl))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../private/tmp/ow-fresh/tests/test_workflow_ext.py:291: ResourceWarning: unclosed file <_io.TextIOWrapper name='/private/tmp/ow-fresh/docs/testing/evidence/task-graph-demo/task-graph.json' mode='r' encoding='utf-8'>
+  res = TG.validate_graph(ROOT, json.load(open(os.path.join(base, "task-graph.json"))),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........EEE.......EEEEEE..............FsF......
+======================================================================
+ERROR: test_impact_diff_detects_missing_file (test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_detects_missing_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_acceptance_gap_closure.py", line 143, in test_impact_diff_detects_missing_file
+    proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh"),
+                JAVA_CHANGE_BASE],
+               env={"CODEGRAPH_EVIDENCE_DIR": tmp})
+  File "/private/tmp/ow-fresh/tests/test_acceptance_gap_closure.py", line 32, in run
+    return subprocess.run(cmd, cwd=cwd, env=full_env,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+
+======================================================================
+ERROR: test_impact_diff_reconciles (test_acceptance_gap_closure.JavaEvidenceTest.test_impact_diff_reconciles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_acceptance_gap_closure.py", line 129, in test_impact_diff_reconciles
+    proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh"),
+                JAVA_CHANGE_BASE])
+  File "/private/tmp/ow-fresh/tests/test_acceptance_gap_closure.py", line 32, in run
+    return subprocess.run(cmd, cwd=cwd, env=full_env,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+
+======================================================================
+ERROR: test_branch_change_invalidates (test_codegraph_lifecycle.LifecycleTest.test_branch_change_invalidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 148, in test_branch_change_invalidates
+    subprocess.run(["git", "-C", str(self.target), "init", "-q"], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_artifact_only_then_same_expert_session_resume (test_context_governance.ControllerIntegrationTests.test_artifact_only_then_same_expert_session_resume)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_context_governance.py", line 250, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_context_governance.py", line 280, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_fresh_context_does_not_capture_or_send_session (test_context_governance.ControllerIntegrationTests.test_fresh_context_does_not_capture_or_send_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_context_governance.py", line 250, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_context_governance.py", line 280, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_approved_decision_resumes_worker_and_is_in_prompt (test_decision_wiring.DecisionWiringTests.test_approved_decision_resumes_worker_and_is_in_prompt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 47, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 86, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_flow_gate_dispatch_blocks_and_then_passes (test_decision_wiring.DecisionWiringTests.test_flow_gate_dispatch_blocks_and_then_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 47, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 86, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_pending_decision_stops_before_worker (test_decision_wiring.DecisionWiringTests.test_pending_decision_stops_before_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 47, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 86, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_resume_reports_blocked_for_pending_decisions (test_decision_wiring.DecisionWiringTests.test_resume_reports_blocked_for_pending_decisions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 47, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 86, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_worker_decision_request_persists_and_blocks (test_decision_wiring.DecisionWiringTests.test_worker_decision_request_persists_and_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 47, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_decision_wiring.py", line 86, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_crash_after_candidate_then_resume_without_model (test_fault_injection.ResumeTests.test_crash_after_candidate_then_resume_without_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_fault_injection.py", line 103, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_fault_injection.py", line 132, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_resume_refuses_when_inputs_drifted (test_fault_injection.ResumeTests.test_resume_refuses_when_inputs_drifted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_fault_injection.py", line 103, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_fault_injection.py", line 132, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_start_note_generates_profile (test_project_cognition_entry.EntryTest.test_start_note_generates_profile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_project_cognition_entry.py", line 20, in test_start_note_generates_profile
+    subprocess.run(["git", "-C", str(tmp), "init", "-q"], check=False)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_clean_refuses_without_confirm (test_workflow_ext.WorktreeScriptTests.test_clean_refuses_without_confirm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_ext.py", line 531, in test_clean_refuses_without_confirm
+    proc = subprocess.run(["bash", "scripts/worktree_iso.sh", "clean", "--path", "/tmp/nope"],
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+
+======================================================================
+ERROR: test_create_refuses_existing_path (test_workflow_ext.WorktreeScriptTests.test_create_refuses_existing_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_ext.py", line 539, in test_create_refuses_existing_path
+    proc = subprocess.run(["bash", "scripts/worktree_iso.sh", "create", "--task", "T01",
+                           "--path", tmp, "--dry-run"], cwd=ROOT,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+
+======================================================================
+ERROR: test_list_runs (test_workflow_ext.WorktreeScriptTests.test_list_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_ext.py", line 525, in test_list_runs
+    proc = subprocess.run(["bash", "scripts/worktree_iso.sh", "list"], cwd=ROOT,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'bash'
+
+======================================================================
+ERROR: test_failing_tests_block_task (test_workflow_runtime.ControllerTests.test_failing_tests_block_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_forged_reuse_analysis_rejects_before_commit (test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_isolated_parallel_overlaps_and_uses_separate_worktrees (test_workflow_runtime.ControllerTests.test_isolated_parallel_overlaps_and_uses_separate_worktrees)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_phase3_produces_candidate_applies_tests_and_stops_at_review (test_workflow_runtime.ControllerTests.test_phase3_produces_candidate_applies_tests_and_stops_at_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_stale_gate_blocks_before_worker (test_workflow_runtime.ControllerTests.test_stale_gate_blocks_before_worker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_verify_command_reports_integrity (test_workflow_runtime.ControllerTests.test_verify_command_reports_integrity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 301, in setUp
+    self.git("init")
+    ~~~~~~~~^^^^^^^^
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 330, in git
+    return subprocess.run(["git", "-C", str(self.target), *args], check=True,
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          capture_output=True, text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+FAIL: test_consent_then_init_and_reuse (test_codegraph_lifecycle.LifecycleTest.test_consent_then_init_and_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 105, in test_consent_then_init_and_reuse
+    self.assertEqual(first["status"], "OK")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'OK'
+- DEGRADED
++ OK
+
+
+======================================================================
+FAIL: test_fingerprint_change_triggers_sync (test_codegraph_lifecycle.LifecycleTest.test_fingerprint_change_triggers_sync)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 121, in test_fingerprint_change_triggers_sync
+    self.assertEqual(CG.ensure(self.target, ROOT)["status"], "OK")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'OK'
+- DEGRADED
++ OK
+
+
+======================================================================
+FAIL: test_grants_consent_inline (test_codegraph_lifecycle.LifecycleTest.test_grants_consent_inline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 115, in test_grants_consent_inline
+    self.assertEqual(out["status"], "OK")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'OK'
+- DEGRADED
++ OK
+
+
+======================================================================
+FAIL: test_init_failure_degrades (test_codegraph_lifecycle.LifecycleTest.test_init_failure_degrades)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 177, in test_init_failure_degrades
+    self.assertIn("init failed", out["reason"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'init failed' not found in 'version unknown != pinned 1.6.4'
+
+======================================================================
+FAIL: test_reindex_recommended_rebuilds (test_codegraph_lifecycle.LifecycleTest.test_reindex_recommended_rebuilds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 165, in test_reindex_recommended_rebuilds
+    self.assertEqual(out["status"], "OK")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'OK'
+- DEGRADED
++ OK
+
+
+======================================================================
+FAIL: test_stale_without_sync_is_reported (test_codegraph_lifecycle.LifecycleTest.test_stale_without_sync_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 134, in test_stale_without_sync_is_reported
+    self.assertEqual(out["status"], "STALE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'STALE'
+- DEGRADED
++ STALE
+
+
+======================================================================
+FAIL: test_two_targets_are_isolated (test_codegraph_lifecycle.LifecycleTest.test_two_targets_are_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 141, in test_two_targets_are_isolated
+    self.assertEqual(CG.ensure(self.target, ROOT)["status"], "OK")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'OK'
+- DEGRADED
++ OK
+
+
+======================================================================
+FAIL: test_uninitialized_without_consent_blocks (test_codegraph_lifecycle.LifecycleTest.test_uninitialized_without_consent_blocks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_codegraph_lifecycle.py", line 98, in test_uninitialized_without_consent_blocks
+    self.assertEqual(out["status"], "BLOCKED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'DEGRADED' != 'BLOCKED'
+- DEGRADED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_light_and_high_risk_changes_pass_checks (test_intent_loop_demo.IntentLoopDemoTest.test_light_and_high_risk_changes_pass_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_intent_loop_demo.py", line 21, in test_light_and_high_risk_changes_pass_checks
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/scripts/intent_loop_demo.py", line 391, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/private/tmp/ow-fresh/scripts/intent_loop_demo.py", line 368, in main
+    f"- workflow_revision: {subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'nogit'}",
+                            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/amireux/yes/lib/python3.13/subprocess.py", line 1991, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+
+======================================================================
+FAIL: test_probe_blocks_absolute_and_relative_label_reads (test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_intent_sandbox.py", line 61, in test_probe_blocks_absolute_and_relative_label_reads
+    self.assertEqual(probe["independence_status"], "VERIFIED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NOT VERIFIED' != 'VERIFIED'
+- NOT VERIFIED
+? ----
++ VERIFIED
+
+
+======================================================================
+FAIL: test_no_stale_copy_without_host_is_skip (test_workflow_ext.DoctorTests.test_no_stale_copy_without_host_is_skip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_ext.py", line 515, in test_no_stale_copy_without_host_is_skip
+    self.assertEqual(data["status"], "SKIP")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'SKIP'
+- FAIL
++ SKIP
+
+
+======================================================================
+FAIL: test_stale_copy_is_not_evaluated_not_fail (test_workflow_ext.DoctorTests.test_stale_copy_is_not_evaluated_not_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_ext.py", line 494, in test_stale_copy_is_not_evaluated_not_fail
+    self.assertNotEqual(proc.returncode, 1)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 == 1
+
+======================================================================
+FAIL: test_pass_fail_and_isolation_report (test_workflow_runtime.TestRunTests.test_pass_fail_and_isolation_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 261, in test_pass_fail_and_isolation_report
+    self.assertEqual(ok["status"], "PASS")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NE' != 'PASS'
+- NE
++ PASS
+
+
+======================================================================
+FAIL: test_testrun_reports_isolation_honestly (test_workflow_runtime.TestRunTests.test_testrun_reports_isolation_honestly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/ow-fresh/tests/test_workflow_runtime.py", line 285, in test_testrun_reports_isolation_honestly
+    self.assertEqual(result["status"], "PASS")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NE' != 'PASS'
+- NE
++ PASS
+
+
+----------------------------------------------------------------------
+Ran 525 tests in 10.888s
+
+FAILED (failures=14, errors=22, skipped=6)
+CANDIDATE /private/var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/tmp020uvk94/candidate.json (business gate NOT_EVALUATED)

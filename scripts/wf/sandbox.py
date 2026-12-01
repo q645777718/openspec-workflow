@@ -43,13 +43,25 @@ def probe(backend: str = "auto") -> dict:
     if backend == "auto":
         backend = "sandbox-exec" if (system == "Darwin" and has_sbx) else "bwrap" if has_bwrap else "none"
     available = (backend == "sandbox-exec" and has_sbx) or (backend == "bwrap" and has_bwrap)
+    # Only sandbox-exec is implemented. A present bwrap binary is a capability,
+    # not enforcement: claiming ``enforced`` here would make callers (and the
+    # isolation test) treat an unimplemented backend as a passing sandbox.
+    implemented = backend == "sandbox-exec" and has_sbx
+    enforced = bool(available and implemented)
+    if enforced:
+        note = ""
+    elif available:
+        note = f"{backend} backend detected but not implemented; strong isolation NOT EVALUATED"
+    else:
+        note = "no supported OS sandbox; strong isolation NOT EVALUATED"
     return {
         "platform": system,
         "requested": backend,
         "available": available,
-        "enforced": available,
+        "implemented": implemented,
+        "enforced": enforced,
         "mechanism": backend if available else "none",
-        "note": "" if available else "no supported OS sandbox; strong isolation NOT EVALUATED",
+        "note": note,
     }
 
 

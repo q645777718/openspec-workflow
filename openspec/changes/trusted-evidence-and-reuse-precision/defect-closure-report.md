@@ -45,11 +45,11 @@
 
 | 命令 | 结果 |
 |------|------|
-| `python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate` | Ran 110 / OK / exit 0 |
+| `python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate` | Ran 111 / OK / exit 0 |
 | `python3 -m unittest tests.test_trusted_evidence_and_legacy` | Ran 63 / OK / exit 0 |
 | 原始反向样本 6 项（`evidence/reverse-samples.txt`） | Ran 6 / OK / exit 0（全部被拒） |
 | 合法正向样本 6 项（`evidence/positive-samples.txt`） | Ran 6 / OK / exit 0（全部通过） |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 525 / 通过 519 / 失败 1（既存环境项）/ 跳过 5 / exit 1 |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 539 / 通过 533 / 失败 1（既存环境项）/ 跳过 5 / errors 0 / exit 1；`CI=1` 复跑同结果 |
 | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` | 25 tests / 25 pass / 0 fail / exit 0 |
 
 ## 5. 未评估项与环境限制
@@ -68,4 +68,18 @@
 
 ## 7. 提交 SHA
 
-- 当前工作树无新提交；不伪造 Commit SHA。基线 HEAD = `26ad2f9`。
+- 当前工作树无新提交；不伪造 Commit SHA。基线 HEAD = `e168234`（Gitee `origin/master`）。
+
+## 8. 补充验收（2026-12-01）
+
+| 项 | 结论 | 证据 |
+|----|------|------|
+| 18 项全量回归 errors | **CLOSED**：17 = 测试夹具（bootstrap 外宿主重探测导致 BLOCKED/FileNotFound），1 = bwrap 未实现却 `enforced=True`；0 产品门禁缺陷 | `evidence/eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 17 errors）/ `host-binding-tests-ci.txt`（修复后 31 OK） |
+| FH09 真实用户 A–I 访谈 | NOT_EVALUATED | `evidence/fh09-user-interview-status.md` |
+| FH10 CodeGraph 真实消费 | PASS（Phase 2/4 注入，20 hits，1.6.4 pin match） | `evidence/fh10-codegraph.txt` |
+| FH11 全宿主决策 | PARTIAL / NOT_EVALUATED（ZCode 能力探测；真实弹窗与其它宿主未测） | `evidence/fh11-host-wiring-status.md` |
+| FH12 OS 级 SIGKILL | PASS（新增真实 kill -9 测试；修复 stale worktree） | `evidence/fh12-os-kill.txt` / `evidence/fh12-os-kill-summary.md` |
+| A01–A12 | NOT_EVALUATED（原文缺失，派生表不得冒充） | `evidence/a01-a12-source-status.md` |
+| Docker / 真实模型 / sandbox | NE / NE / 既存环境 failure | `evidence/skipped-env-tests.txt` / `evidence/sandbox-tests.txt` |
+| Windows / 无 fcntl 可移植性 | 已修复导入失败（msvcrt 回退）；未在 Windows 实测 | `scripts/wf/audit.py`；`test_file_lock_fallback_without_fcntl` |
+| 门禁状态 | G2/G3 **drift**（本轮更新 `human-brief.md` 与 `evidence/**`）；G4 快照不含 `sandbox.py` 与新增测试；`verify.py all` = 41 PASS / 2 FAIL（workpad drift、requirement-ledger NE）/ 2 SKIP | `workpad.md`；`evidence/verifier-results.md`；`evidence/eighteen-errors-closure.md` §4 |

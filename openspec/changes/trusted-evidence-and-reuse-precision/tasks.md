@@ -11,6 +11,7 @@
 | T04 | 真实入口接线与回归 | REQ-T4 | `flow_gate.py`、`verify.py`、`workflow_ctl.py`；定向 + 全量 | done |
 | T05 | 证据与缺陷关闭矩阵 | REQ-T1..T4 | `evidence/`、`defect-closure-report.md` | done |
 | T06 | 独立质检与代码审查 | REQ-T1..T4 | `qc-report.md`、`review-report.md` | done |
+| T07 | 补充验收：错误分类、FH09–FH12、A01–A12、OS kill 恢复 | REQ-T4 | `evidence/supplementary-matrix.md`；`scripts/workflow_ctl.py` | done |
 
 ## 依赖
 

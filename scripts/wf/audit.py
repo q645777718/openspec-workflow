@@ -9,7 +9,6 @@ sensitive source data was copied into evidence.
 from __future__ import annotations
 
 import contextlib
-import fcntl
 import hashlib
 import json
 import os
@@ -17,6 +16,11 @@ import re
 import tempfile
 import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - Windows
+    fcntl = None
 
 REDACT_KEY = re.compile(r"(api[_-]?key|secret|token|passw|credential|authorization|cookie)", re.I)
 SECRET_VALUE = re.compile(r"\b(sk-|Bearer\s+)[A-Za-z0-9._\-]{12,}")
@@ -66,15 +70,36 @@ def _atomic_write(path: Path, text: str) -> None:
 
 @contextlib.contextmanager
 def file_lock(path: Path):
-    """Cross-process exclusive lock for shared run metadata."""
+    """Cross-process exclusive lock for shared run metadata.
+
+    POSIX uses ``fcntl.flock``; Windows falls back to ``msvcrt.locking`` on one
+    byte. A platform without either primitive gets a documented best-effort
+    lock (no advisory exclusion), never an import-time failure.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a+", encoding="utf-8") as fh:
-        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        locked = False
+        if fcntl is not None:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            locked = True
+        elif os.name == "nt":  # pragma: no cover - Windows
+            import msvcrt
+            if fh.seek(0, os.SEEK_END) == 0:
+                fh.write(" ")
+                fh.flush()
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+            locked = True
         try:
             yield
         finally:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            if locked and fcntl is not None:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            elif locked:  # pragma: no cover - Windows
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 class AuditLog:

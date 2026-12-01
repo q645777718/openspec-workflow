@@ -160,13 +160,25 @@ PASS=1 FAIL=0 SKIP=0
 - **spec R1 行内反引号泄漏实现字段名**（`trust`/`source`/`executed`）：非路径非代码块，机械核通过；建议改为抽象措辞以免规约绑定实现命名。
 - **acceptance-attack-list 未显式给出严重度列**：以"关闭/残留风险 + owner"作为处置分级，机械核 `acceptance-coverage` 通过；如后续要求显式 高/中/低，可增列。
 
+## 补充验收复核（supplementary evidence）
+
+> 独立复跑/读原始捕获，核对 `supplementary-matrix.md` 与 `supplementary-error-triage.md` 是否越权，以及计数是否对齐。
+
+- **NE 不越权（确认成立）**：FH09 / FH11 / A01–A12 / 18-error 逐项分类在表中均为 **NOT_EVALUATED**，与原始证据一致——FH09 `fh09-interview-status.txt` 显示 `state=exploring / baseline=null / req_exit=2`；FH11 `host-probe.json` 仅 ZCode 能力探测（`interactive=false`，Cursor/Claude/Codex/Cline 未实测）；A01–A12 `a01-a12-source-status.md` 声明原文缺失、拒绝以派生表充数；18-error `supplementary-error-triage.md` §3 逐项 NE（参考环境 0 errors 未复现）。未见把 NE 写成 PASS。
+- **FH10 PASS 与原始捕获一致**：`fh10-codegraph.txt` 的 CONTEXT phase=2/4 均为 `codegraph_status=OK hits=20 version=1.6.4 pin_match=True layers=9`。注：同文件 `flow_gate` 的 phase-2/4 行为 FAIL（缺 reuse-analysis / requirement baseline，与本 change 无关）；matrix 已将 FH10 限定为"CodeGraph 注入"，未越界。
+- **FH12 PASS 与原始捕获一致**：`fh12-os-kill.txt` = `Ran 1 / OK / exit 0`；`fh12-os-kill-summary.md` 已声明覆盖边界（断电/多进程/跨机仍 NE）。
+- **计数核对（最新快照）**：`full-regression.txt` = **533** / 1 known env failure / 5 skip，与 `test-results.md` 总计 533（527 通过 / 1 失败 / 5 skip）、`supplementary-matrix.md` 的 "Ran 533"、以及本裁判实跑 `discover` = 533 **一致**；`fault/controller 37 OK` = `test_fault_injection`(7) + `test_workflow_runtime`(30) → 实跑 `Ran 37 / OK` ✓；`OS-kill 1` ✓；`runtime/cline 25`（`cline-runtime-tests.txt` pass 25）✓；Docker/model 5 skipped（`skipped-env-tests.txt` Ran 8 / skipped=5）✓；sandbox 1 FAIL(env)（`sandbox-tests.txt`）✓；CodeGraph 1.6.4 / 20 hits ✓。
+- **[resolved] 定向计数 discrepancy**：`targeted-tests.txt` 已重生成并复跑对齐为 `Ran 111 / OK / exit 0`（= 63 trusted + 7 code_assets + 35 final_hardening + 6 codebase_aware_gate），与 `test-results.md` 的"原始输出"引用（111）及本裁判实跑（111）一致。matrix 仅引用 `full-regression.txt`(533)，`matrix` 本身不越权；该项闭环。
+- **次要 labeling（已消解）**：`supplementary-error-triage.md` 现同时列出 `Ran 525`（base `e168234`）与"补充修复后 `Ran 533`"两行，base-vs-post-fix 已显式区分，不再构成假矛盾。
+- **并发编辑提示（已收敛）**：本轮核对期间工作树被并发修改（HEAD=`e168234` 之上仍有未提交改动，实测从 526→533 收敛）；现 `full-regression.txt`=533、`targeted-tests.txt`=111、`test-results.md`=533/527/1/5、matrix=533、实跑=533/111 均已一致；证据冻结后可再复跑一次作最终确认。
+
 ## limitations
 
 - 本结论覆盖不到：本 change 目标三缺陷之外的通用正确性、性能退化、安全专项/渗透测试（Phase 4 轴与安全专项的职责，非本 G2 覆盖）。
 - 本结论不覆盖真实主机的同机同权限攻击（读取 `.flow/code-assets/evidence.key` / `.flow/legacy/registry.key` 自行签名）——`acceptance-attack-list.md` 已登记为残留风险并移交归档，属既定信任边界。
 - 未解决的未知：R1 change/task/workspace 绑定在真实路径的实际强度（需补样本或收窄规约后才能宣称）；`delegation` 分支在真实候选语法上的覆盖度。
-- `evidence/test-results.md` 的计数已在 follow-up 复核中修正并复跑对齐（522/516/1/5；定向 107；per-module 60/7/34/6），该项已 **resolved**。
-- CodeGraph 本机未授权（DEGRADED），`architecture-fitness.md` §3 以兜底 `rg` + 实际输出（`evidence/structure-impact.txt`）代替；兜底证据已落仓库，符合"不可用 ⇒ 兜底 + 实际输出 + 登记遗留风险"。
+- `evidence/targeted-tests.txt`=111 已与现树/`test-results.md` 对齐（定向计数 discrepancy 已闭环）；`full-regression.txt` / `test-results.md` / matrix 已一致于 533（533/527/1/5）；NE 判定与缺陷关闭不受影响。
+- CodeGraph 生命周期：**早前轮次**本机未授权（DEGRADED），`architecture-fitness.md` §3 当时以兜底 `rg` + 实际输出（`evidence/structure-impact.txt`）代替；**补充验收轮次该机已可用**：CodeGraph 1.6.4、`pin_match=True`、Phase 2/4 context 注入 20 hits（见 `evidence/fh10-codegraph.txt`；`architecture-fitness.md` §3 亦已更新为"本轮已可用"）。兜底 `rg` 输出仍保留以支持无 CodeGraph 环境复跑。该项**不**把 FH09/FH11/A01–A12/18-error 的 NOT_EVALUATED 升级为 PASS。
 
 ## 复核记录（回归验证）
 
@@ -174,6 +186,7 @@ PASS=1 FAIL=0 SKIP=0
 - 首轮（follow-up 前）：独立复跑 8 项指定机械核 + `test-quality` / `assumptions`（均 PASS）；独立重跑 `test_final_hardening`(34)、`test_codebase_aware_gate`(6)、`test_trusted_evidence_and_legacy`(56)、`test_code_assets`(7)、定向合集(103 OK)、全量(517/1fail env/5skip)；据此定位 evidence 计数偏差；对照 spec↔code 定位 R1 绑定深度缺口。未修改除本报告外的任何文件，未修改 workpad。
 - 复核（follow-up）：被审方已按真实输出重生成 `evidence/test-results.md`、`evidence/full-regression.txt`、`evidence/targeted-tests.txt`。本裁判独立复跑核对：per-class 20/18/18/4=60；per-module 60/7/34/6=107（targeted Ran 107 / OK / exit 0）；全量 Ran 522 / 516 通过 / 1 known env fail / 5 skip / exit 1。计数准确性 finding 判定为 **resolved**；其余 finding 维持不变。
 - 复核（follow-up 2）：`requirement-trace.md` AS 列由区间 glue 改为精确 ID（AS-T1-1/T2-1/T3-1/T4-1）；本裁判复跑 `python3 scripts/verify.py trace --change trusted-evidence-and-reuse-precision`（含 `--strict`）均 exit 0 PASS、无 orphan-AS。trace orphan-AS finding 判定为 **resolved**；其余 finding 维持不变。
+- 复核（follow-up 3，补充验收）：核对 `supplementary-matrix.md` / `supplementary-error-triage.md` 及原始捕获——FH09 / FH11 / A01–A12 / 18-error 均 **NOT_EVALUATED**（未越权）；FH10（CodeGraph 1.6.4 / 20 hits / pin_match / layers 9）与 FH12（`Ran 1 / OK`）与原始捕获一致；`fault/controller 37`(7+30)、OS-kill 1、runtime/cline 25、skipped 5、sandbox 1 FAIL(env) 均核对通过；`full-regression.txt`=533、`test-results.md`=533/527/1/5、classifier 6 OK、`targeted-tests.txt`=111、实跑=533/111 一致。CodeGraph 限制已由 DEGRADED 更正为"早前 DEGRADED / 补充轮已可用（1.6.4, pin_match, 20 hits）"，NE 项不升级。verdict 维持 `pass`。
 
 ## Routing
 

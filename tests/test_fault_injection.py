@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import textwrap
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -185,6 +189,71 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual(graph["tasks"][0]["status"], "review")
         self.assertEqual((self.target / "src/a.py").read_text(), "VALUE=1\n")
         self.assertTrue((self.run_dir / "audit.jsonl").exists())
+        self.assertTrue(AUDIT.AuditLog(self.run_dir / "audit.jsonl").verify()[0])
+
+    @unittest.skipUnless(hasattr(signal, "SIGKILL"), "OS-level SIGKILL is not available")
+    def test_os_sigkill_after_candidate_then_resume_without_model(self):
+        """Real SIGKILL between candidate apply and commit; resume must not re-call the model."""
+        child = self.base / "child_kill.py"
+        child.write_text(textwrap.dedent(f"""
+            import argparse, json, os, sys, time
+            from pathlib import Path
+            sys.path.insert(0, {str(ROOT / 'scripts')!r})
+            import workflow_run as W
+            import workflow_ctl as CTL
+
+            args = argparse.Namespace(**json.loads(sys.argv[1]))
+            marker = Path(sys.argv[2])
+            target, change, run_dir = Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5])
+
+            def fake_worker(request, timeout, **kwargs):
+                return {{"version": 1, "taskId": request["taskId"],
+                        "attemptId": request["attemptId"], "status": "CANDIDATE",
+                        "usage": {{"inputTokens": 10, "outputTokens": 5,
+                                  "usageEvents": 1, "toolCalls": 1}},
+                        "edits": {{"src/a.py": "VALUE=2\\n"}},
+                        "modelInfo": {{"provider": "fake", "model": "fake"}},
+                        "events": [{{"type": "usage-updated"}}],
+                        "stateHash": "0" * 64, "text": ""}}
+
+            def slow_test(command, cwd, **kwargs):
+                marker.write_text(str(os.getpid()))
+                time.sleep(120)
+
+            W.call_worker = fake_worker
+            CTL.TESTRUN.run = slow_test
+            CTL.run_phase3(args, target, change, run_dir)
+        """), encoding="utf-8")
+        marker = self.base / "candidate-applied"
+        proc = subprocess.Popen(
+            [sys.executable, str(child), json.dumps(vars(self.args())), str(marker),
+             str(self.target), str(self.change), str(self.run_dir)],
+            start_new_session=True)
+        try:
+            deadline = time.time() + 30
+            while time.time() < deadline and not marker.exists():
+                if proc.poll() is not None:
+                    self.fail(f"child exited before candidate apply: rc={proc.returncode}")
+                time.sleep(0.1)
+            self.assertTrue(marker.exists(), "child never reached candidate-applied point")
+            os.kill(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=10)
+            self.assertEqual(proc.returncode, -signal.SIGKILL)
+        finally:
+            if proc.poll() is None:
+                os.kill(proc.pid, signal.SIGKILL)
+                proc.wait(timeout=10)
+
+        candidates = list((self.run_dir / "candidates").glob("T01-*.json"))
+        self.assertEqual(len(candidates), 1)
+        with patch.object(W, "call_worker",
+                          side_effect=AssertionError("model must not be called")), \
+                patch.object(CTL.TESTRUN, "run", side_effect=self.passing_test):
+            recovered = CTL.recover_incomplete(self.args(), self.target, self.change, self.run_dir)
+        self.assertEqual(len(recovered), 1)
+        graph = json.loads((self.change / "task-graph.json").read_text())
+        self.assertEqual(graph["tasks"][0]["status"], "review")
+        self.assertEqual((self.target / "src/a.py").read_text(), "VALUE=1\n")
         self.assertTrue(AUDIT.AuditLog(self.run_dir / "audit.jsonl").verify()[0])
 
     def test_resume_refuses_when_inputs_drifted(self):

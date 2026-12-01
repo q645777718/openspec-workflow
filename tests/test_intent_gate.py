@@ -17,6 +17,8 @@ import intent_gate as GT  # noqa: E402
 import intent_score as SC  # noqa: E402
 import test_intent_eval_v2 as base  # noqa: E402
 
+REAL_DETECT_HOST = GT.detect_host
+
 
 def make_ready(tmp, approved=True, same_person=False):
     cases = [base.label("D01", hard_fail=False), base.label("D02", hard_fail=False)]
@@ -43,6 +45,16 @@ def make_ready(tmp, approved=True, same_person=False):
 
 
 class GateTest(unittest.TestCase):
+    def setUp(self):
+        # The profile pins a host at bootstrap; make_request/decide re-detect it.
+        # Pin detection for the whole test so a CI/other host cannot turn the
+        # fixture into a host switch (which would legitimately block the gate).
+        self._host_patch = mock.patch.object(
+            GT, "detect_host",
+            return_value=self._fake_host("zcode", "host-popup", "supported"))
+        self._host_patch.start()
+        self.addCleanup(self._host_patch.stop)
+
     def test_request_lists_gates_and_runner(self):
         with tempfile.TemporaryDirectory() as tmp:
             ds, runs, report = make_ready(tmp)
@@ -107,8 +119,8 @@ class GateTest(unittest.TestCase):
         ]
         for env, parents, host, mode, popup in cases:
             with tempfile.TemporaryDirectory() as home:
-                got = GT.detect_host(environ=env, parents=parents, home=home,
-                                     git_name="")
+                got = REAL_DETECT_HOST(environ=env, parents=parents, home=home,
+                                       git_name="")
             self.assertEqual(got["host"], host, env)
             self.assertEqual(got["approval_mode"], mode, env)
             self.assertEqual(got["popup"], popup, env)
@@ -129,6 +141,24 @@ class GateTest(unittest.TestCase):
             with open(os.path.join(out, "gate-request.md"), encoding="utf-8") as fh:
                 text = fh.read()
             self.assertIn("host: `zcode`", text)
+
+    def test_request_and_decide_block_on_host_change(self):
+        # Negative sample: host binding is product behaviour, not fixture noise.
+        with tempfile.TemporaryDirectory() as tmp:
+            ds, runs, report = make_ready(tmp)
+            out = os.path.join(tmp, "gate")
+            other = self._fake_host("cursor", "fallback", "unknown")
+            with mock.patch.object(GT, "detect_host", return_value=other):
+                blocked = GT.make_request(ds, "dev", runs, report, out)
+                self.assertEqual(blocked["status"], "BLOCKED")
+                self.assertFalse(os.path.isfile(os.path.join(out, "gate-request.json")))
+            req = GT.make_request(ds, "dev", runs, report, out)
+            self.assertEqual(req["kind"], "human-approval-request")
+            with mock.patch.object(GT, "detect_host", return_value=other):
+                res = GT.decide(os.path.join(out, "gate-request.json"), "run",
+                                "approve", "human-2", "ok", out)
+            self.assertEqual(res["status"], "BLOCKED")
+            self.assertTrue(any("宿主" in p for p in res["problems"]))
 
     def test_gate_requires_ready_profile(self):
         with tempfile.TemporaryDirectory() as tmp:

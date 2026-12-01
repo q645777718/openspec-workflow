@@ -1,0 +1,8 @@
+test_sandbox_confines_writes_and_denies_network (test_workflow_runtime.TestRunTests.test_sandbox_confines_writes_and_denies_network) ... skipped 'bwrap backend detected but not implemented; strong isolation NOT EVALUATED'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)
+skipped: 1 failures: 0 errors: 0
+reason: bwrap backend detected but not implemented; strong isolation NOT EVALUATED

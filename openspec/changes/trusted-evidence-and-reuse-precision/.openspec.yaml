@@ -1,5 +1,5 @@
 name: trusted-evidence-and-reuse-precision
-status: aligned
+status: in-progress
 capability_profile: current-2026-11
 requirement_hardening: true
 codebase_aware: true

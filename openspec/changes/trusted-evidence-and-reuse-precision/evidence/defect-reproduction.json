@@ -62,7 +62,7 @@
   "commands": {
     "reverse": "python3 -m unittest -v tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_full_forged_trust_tool_is_rejected ... (see evidence/reverse-samples.txt)",
     "positive": "python3 -m unittest -v tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests.test_real_two_strategies_pass ... (see evidence/positive-samples.txt)",
-    "targeted": "python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate -> 110 tests OK / exit 0",
-    "full": "python3 -m unittest discover -s tests -p 'test_*.py' -> Ran 525 / failures=1 (known env) / skipped=5 / exit 1"
+    "targeted": "python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate -> 111 tests OK / exit 0",
+    "full": "python3 -m unittest discover -s tests -p 'test_*.py' -> Ran 533 / failures=1 (known env) / skipped=5 / exit 1"
   }
 }

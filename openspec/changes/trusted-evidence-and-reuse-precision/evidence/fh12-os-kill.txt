@@ -1,0 +1,8 @@
+test_os_sigkill_after_candidate_then_resume_without_model (tests.test_fault_injection.ResumeTests.test_os_sigkill_after_candidate_then_resume_without_model)
+Real SIGKILL between candidate apply and commit; resume must not re-call the model. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.080s
+
+OK
+EXIT=0

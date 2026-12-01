@@ -1,28 +1,32 @@
-✔ accepts a canonical request (0.464041ms)
-✔ rejects traversal, absolute, hidden, and separator paths (0.127417ms)
-✔ rejects oversized file content (0.931375ms)
-✔ rejects duplicate write paths (0.102083ms)
-✔ rejects zero budgets (0.10875ms)
-✔ rejects non-integer usage counters (0.104291ms)
-✔ response envelope defaults to NOT_EVALUATED (0.442209ms)
-✔ byteLength counts UTF-8 bytes (0.060541ms)
-✔ SESSION_RESUME context requires sessionId and messages (0.147542ms)
-✔ non-resume strategies reject session messages (0.131667ms)
-✔ candidate edit uses the virtual workspace and a bounded allowlist (1.642166ms)
-✔ attempted unauthorized write rejects the whole result even if the model catches the error (0.242959ms)
-✔ traversal read is rejected (0.146166ms)
-✔ tool budget exhaustion rejects the candidate (0.934042ms)
-✔ reported token overrun rejects the candidate (0.120833ms)
-✔ missing usage telemetry is NOT_EVALUATED (0.095875ms)
-✔ a fresh invocation cannot inherit staged edits (0.081125ms)
-✔ an agent without subscribe is NOT_EVALUATED rather than silently trusted (0.066334ms)
-✔ bad protocol version throws instead of running (0.075833ms)
-✔ a write path missing from the snapshot is rejected before the model runs (0.125542ms)
-✔ SESSION_RESUME restores the prior session and captures a new snapshot (0.116542ms)
-✔ non-resume strategies reject session messages (0.082291ms)
-✔ SESSION_RESUME without messages is rejected (0.049625ms)
-✔ request_decision produces DECISION_REQUIRED and suppresses edits (0.207209ms)
-✔ captureSession=false does not return a session snapshot (0.082916ms)
+
+> openspec-cline-runtime@0.2.0 test
+> node --test worker.test.mjs protocol.test.mjs
+
+✔ accepts a canonical request (0.585083ms)
+✔ rejects traversal, absolute, hidden, and separator paths (0.172459ms)
+✔ rejects oversized file content (0.499791ms)
+✔ rejects duplicate write paths (0.055375ms)
+✔ rejects zero budgets (0.070708ms)
+✔ rejects non-integer usage counters (0.078208ms)
+✔ response envelope defaults to NOT_EVALUATED (0.26975ms)
+✔ byteLength counts UTF-8 bytes (0.038083ms)
+✔ SESSION_RESUME context requires sessionId and messages (0.269417ms)
+✔ non-resume strategies reject session messages (0.140042ms)
+✔ candidate edit uses the virtual workspace and a bounded allowlist (1.773791ms)
+✔ attempted unauthorized write rejects the whole result even if the model catches the error (0.257125ms)
+✔ traversal read is rejected (0.154792ms)
+✔ tool budget exhaustion rejects the candidate (0.656833ms)
+✔ reported token overrun rejects the candidate (0.259958ms)
+✔ missing usage telemetry is NOT_EVALUATED (0.127292ms)
+✔ a fresh invocation cannot inherit staged edits (0.10775ms)
+✔ an agent without subscribe is NOT_EVALUATED rather than silently trusted (0.083166ms)
+✔ bad protocol version throws instead of running (0.089125ms)
+✔ a write path missing from the snapshot is rejected before the model runs (0.13475ms)
+✔ SESSION_RESUME restores the prior session and captures a new snapshot (0.171709ms)
+✔ non-resume strategies reject session messages (0.089417ms)
+✔ SESSION_RESUME without messages is rejected (0.06975ms)
+✔ request_decision produces DECISION_REQUIRED and suppresses edits (0.258ms)
+✔ captureSession=false does not return a session snapshot (0.103792ms)
 ℹ tests 25
 ℹ suites 0
 ℹ pass 25
@@ -30,5 +34,5 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 44.826167
+ℹ duration_ms 44.604458
 EXIT=0

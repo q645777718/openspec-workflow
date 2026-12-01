@@ -1,6 +1,6 @@
 # 测试执行证据（trusted-evidence-and-reuse-precision）
 
-**源码版本**: 工作区（基于 `26ad2f9` + 本 change 改动；未提交，无新 Commit SHA）
+**源码版本**: 工作区（基于 `e168234` + 本 change 补充修复；未提交新 Commit）
 **Python**: 3.13.13 / **平台**: macOS arm64
 
 ## 汇总
@@ -8,13 +8,15 @@
 | 项 | 值 |
 |----|----|
 | 命令 | `python3 -m unittest discover -s tests -p 'test_*.py'` |
-| 时间 | 2026-11-30 21:35 +0800 |
-| 总测试数 | 525 |
-| 通过 | 519 |
+| 时间 | 2026-12-01 08:49 +0800 |
+| 总测试数 | 539 |
+| 通过 | 533 |
 | 失败 | 1 |
 | 跳过 | 5 |
+| 错误 | 0 |
 | 退出码 | 1 |
-| 耗时 | 40.2 s |
+| 耗时 | 44.6 s |
+| 环境复跑 | `CI=1` 同命令：539 / 0 errors / 1 既存环境失败 / 5 skip（`evidence/full-regression-ci.txt`） |
 
 ## 明细
 
@@ -22,13 +24,18 @@
 |---|---|---|---|
 | tests.test_trusted_evidence_and_legacy | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy` → 63 tests OK | test |
 | tests.test_code_assets | pass | 7 tests OK | test |
-| tests.test_final_hardening | pass | 34 tests OK（含更新后的 legacy 拒绝样本） | test |
+| tests.test_final_hardening | pass | 35 tests OK（含 legacy 拒绝样本与无 fcntl 锁回退） | test |
+| tests.test_classify_unittest_errors | pass | 6 tests OK（错误日志分类器） | test |
 | tests.test_codebase_aware_gate | pass | 6 tests OK（含登记后合法 legacy 正向样本） | test |
 | tests.test_workflow_runtime | pass | 控制器/审计/成本测试 OK | test |
 | tests.test_decision_wiring | pass | 决策接线测试 OK | test |
 | tests.test_context_governance | pass | 上下文治理测试 OK | test |
-| tests.test_fault_injection | pass | 故障恢复测试 OK | test |
+| tests.test_fault_injection | pass | 7 tests OK（含 OS 级 SIGKILL 恢复） | test |
+| tests.test_fault_injection.ResumeTests.test_os_sigkill_after_candidate_then_resume_without_model | pass | 真实 SIGKILL 后 resume 不重调模型；evidence/fh12-os-kill.txt | test |
 | tests.test_cline_runtime | pass | 假 worker 运行时测试 OK | test |
+| tests.test_intent_gate | pass | `CI=1` 17 tests OK（宿主固定到整个生命周期；含宿主切换反向样本） | test |
+| tests.test_identity_verifier | pass | `CI=1` 10 tests OK（含请求生成后宿主切换 BLOCKED） | test |
+| tests.test_sandbox_probe | pass | 4 tests OK（bwrap 可用但 `implemented/enforced=false`；sandbox-exec enforced） | test |
 | tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads | fail | `'NOT VERIFIED' != 'VERIFIED'`（本机 sandbox 读探测被拦） | test |
 | runtime/cline（Node 24） | pass | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` → 25 tests / 0 fail / exit 0 | test |
 | T-SEARCH-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests` → 20 tests OK | test |
@@ -42,7 +49,7 @@
 | T-REUSE-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` → 18 tests OK | test |
 | T-ENTRY-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | test |
 | T-ENTRY-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` → 4 tests OK | test |
-| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 525 tests（1 既存环境失败 / 5 跳过） | test |
+| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 539 tests（0 errors / 1 既存环境失败 / 5 跳过） | test |
 
 ## 失败项说明
 
@@ -65,7 +72,7 @@
 | legacy 授权正反样本 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.LegacyRegistryTests` | OK（18 项） |
 | 引用证据正反样本 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` | OK（18 项） |
 | 入口接线 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` | OK（4 项） |
-| 受影响回归 | `python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate` | Ran 110 / OK / exit 0 |
+| 受影响回归 | `python3 -m unittest tests.test_trusted_evidence_and_legacy tests.test_code_assets tests.test_final_hardening tests.test_codebase_aware_gate` | Ran 111 / OK / exit 0 |
 
 ## Runtime（Node）测试
 
@@ -76,9 +83,31 @@
 | 证据 | `evidence/cline-runtime-tests.txt` |
 | 依赖 | 仅 Node 24（满足 engines >=22）；本轮未安装 `@cline/sdk`，协议/worker 测试不依赖真实 SDK |
 
+## 补充验收与错误分类器
+
+| 项 | 命令 | 结果 |
+|----|------|------|
+| 错误分类器 | `python3 scripts/classify_unittest_errors.py --log <log>` | 解析 ERROR/FAIL 并给出 code/env/gate 分类；见 `evidence/error-classifier-*.txt` |
+| 无 git 环境样本 | 同上，输入无 git 的 36 个块 | 分类为 env:git / env:shell / env:codegraph，非产品缺陷 |
+| 本机全量样本 | 同上，输入本文件对应全量日志 | 1 个 `env:sandbox`（既存环境） |
+
+## 18 项 errors 闭环（2026-12-01）
+
+| 项 | 结论 | 证据 |
+|----|------|------|
+| 17 项 `FileNotFoundError` / `KeyError`（identity + intent gate） | **test-candidate**：夹具只在 bootstrap 内 mock 宿主；产品宿主绑定按设计阻止了跨宿主请求。修复为固定宿主覆盖整个测试 | `eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 `Ran 25 / errors=17`）；`host-binding-tests-ci.txt`（修复后 `Ran 31 / OK`） |
+| 1 项 sandbox `NotEvaluated`（Linux bwrap） | **product-candidate（能力声明）+ test 缺跳过条件**：`probe()` 不再对未实现 bwrap 返回 `enforced=True`；测试按 `note` skip | `sandbox-bwrap-skip.txt`（Linux+bwrap 模拟：`skipped ... not implemented`） |
+| 全量复跑 | **539 / 0 errors / 1 既存环境失败 / 5 skip**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
+
+> 修复后的 `test_intent_gate` / `test_identity_verifier` 仍保留宿主切换 `BLOCKED` 的反向样本，未削弱产品行为。
+
 ## 原始输出
 
-- `evidence/targeted-tests.txt`（110 tests / OK / exit 0）
-- `evidence/full-regression.txt`（525 tests / 1 known env failure / 5 skipped / exit 1）
+- `evidence/targeted-tests.txt`（111 tests / OK / exit 0）
+- `evidence/full-regression.txt`（539 tests / 0 errors / 1 known env failure / 5 skipped / exit 1）
+- `evidence/full-regression-ci.txt`（`CI=1`：539 tests / 0 errors / 1 known env failure / 5 skipped）
+- `evidence/host-binding-repro-before.txt`（修复前 17 errors）
+- `evidence/host-binding-tests-ci.txt`（修复后 31 tests OK）
+- `evidence/sandbox-bwrap-skip.txt`（bwrap 未实现 → skip）
 - `evidence/reverse-samples.txt`（6 个原始反向样本 / OK / exit 0）
 - `evidence/positive-samples.txt`（6 个合法正向样本 / OK / exit 0）

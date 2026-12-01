@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -93,6 +94,13 @@ class CostGovernanceTests(unittest.TestCase):
 
 
 class AuditEvidenceTests(unittest.TestCase):
+    def test_file_lock_fallback_without_fcntl(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(AUDIT, "fcntl", None):
+                with AUDIT.file_lock(Path(tmp) / "lock"):
+                    pass
+            self.assertTrue((Path(tmp) / "lock").exists())
+
     def _verify(self, run_dir: Path) -> tuple[int, dict]:
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "workflow_ctl.py"), "verify",

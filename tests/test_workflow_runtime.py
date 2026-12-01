@@ -265,8 +265,9 @@ class TestRunTests(unittest.TestCase):
             self.assertEqual(bad["exit_code"], 1)
 
     def test_sandbox_confines_writes_and_denies_network(self):
-        if not SANDBOX.probe()["enforced"]:
-            self.skipTest("no OS sandbox")
+        info = SANDBOX.probe()
+        if not info["enforced"]:
+            self.skipTest(info.get("note") or "no implemented OS sandbox")
         from wf.sandbox import Sandbox, SandboxSpec
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
             cwd = Path(tmp)
