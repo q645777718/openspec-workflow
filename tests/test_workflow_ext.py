@@ -23,6 +23,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(ROOT, "eval", "intent", "runner"))
+sys.path.insert(0, os.path.dirname(__file__))
+from _git_fixture import GIT_REQUIRED, has_git_repo  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "eval", "collaboration", "runner"))
 
 import _ext_common as C  # noqa: E402
@@ -520,6 +522,7 @@ class DoctorTests(unittest.TestCase):
             shutil.rmtree(home, ignore_errors=True)
 
 
+@unittest.skipUnless(has_git_repo(), GIT_REQUIRED)
 class WorktreeScriptTests(unittest.TestCase):
     def test_list_runs(self):
         proc = subprocess.run(["bash", "scripts/worktree_iso.sh", "list"], cwd=ROOT,

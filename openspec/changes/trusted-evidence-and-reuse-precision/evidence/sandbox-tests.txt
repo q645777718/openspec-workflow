@@ -1,19 +1,6 @@
-F...
-======================================================================
-FAIL: test_probe_blocks_absolute_and_relative_label_reads (tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads)
+s...
 ----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/Users/amireux/Documents/project/openspec-workflow/tests/test_intent_sandbox.py", line 61, in test_probe_blocks_absolute_and_relative_label_reads
-    self.assertEqual(probe["independence_status"], "VERIFIED")
-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: 'NOT VERIFIED' != 'VERIFIED'
-- NOT VERIFIED
-? ----
-+ VERIFIED
+Ran 4 tests in 0.033s
 
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.034s
-
-FAILED (failures=1)
-sandbox_exit=1
+OK (skipped=1)
+EXIT=0

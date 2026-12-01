@@ -13,4 +13,4 @@
 | REQ-T3 | EC-9 | 正：构造/实例调用/注入/继承/组合/静态调用 | T-REUSE-POS | L1 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` | passing |
 | REQ-T4 | EC-11 | 负：codebase-aware/reuse-first/控制器入口拒绝伪造 NEW | T-ENTRY-NEG | L2 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | passing |
 | REQ-T4 | EC-11 | 正：入口接受真实记录与登记授权 | T-ENTRY-POS | L2 | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` | passing |
-| REQ-T4 | — | 负：全量回归不掩盖既存环境失败 | T-REG | L3 | `python3 -m unittest discover -s tests -p 'test_*.py'`（539/533/0 errors/1 env fail/5 skip；`CI=1` 同） | passing |
+| REQ-T4 | — | 负：全量回归不掩盖环境限制（sandbox 未达 VERIFIED / 裸 ZIP 缺 git 历史均显式 skip） | T-REG | L3 | `python3 -m unittest discover -s tests -p 'test_*.py'`（539/533/0 errors/0 fail/6 skip；`CI=1` 同；裸 ZIP 11 skip） | passing |

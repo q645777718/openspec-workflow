@@ -17,12 +17,16 @@ import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(__file__))
+from _git_fixture import has_commit  # noqa: E402
+
 RUNNER = os.path.join(ROOT, "eval", "intent", "runner", "intent_eval.py")
 EVIDENCE = os.path.join(ROOT, "openspec", "changes", "archive",
                         "2026-11-24-acceptance-gap-closure", "evidence")
 # 归档 change 的 Java 切片起点。归档后 master...HEAD 已无差异，影响面对账
 # 必须相对该变更当时的基线提交复跑，否则会退化成“空 diff”而假失败。
 JAVA_CHANGE_BASE = "54a890f"
+GIT_HISTORY_REQUIRED = f"需要包含 {JAVA_CHANGE_BASE} 的 git 历史（请用完整 git clone，勿用源码 ZIP）"
 
 
 def run(cmd, cwd=ROOT, env=None):
@@ -125,12 +129,14 @@ class ClaimCheckFailClosedTest(unittest.TestCase):
 
 
 class JavaEvidenceTest(unittest.TestCase):
+    @unittest.skipUnless(has_commit(JAVA_CHANGE_BASE), GIT_HISTORY_REQUIRED)
     def test_impact_diff_reconciles(self):
         proc = run(["bash", os.path.join(ROOT, "scripts", "java-impact-diff-check.sh"),
                     JAVA_CHANGE_BASE])
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("IMPACT-DIFF CHECK: PASS", proc.stdout)
 
+    @unittest.skipUnless(has_commit(JAVA_CHANGE_BASE), GIT_HISTORY_REQUIRED)
     def test_impact_diff_detects_missing_file(self):
         real = os.path.join(EVIDENCE, "codegraph")
         with tempfile.TemporaryDirectory() as tmp:

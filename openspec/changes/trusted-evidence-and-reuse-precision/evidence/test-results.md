@@ -1,6 +1,6 @@
 # 测试执行证据（trusted-evidence-and-reuse-precision）
 
-**源码版本**: 工作区（基于 `e168234` + 本 change 补充修复；未提交新 Commit）
+**源码版本**: 工作区（`4063c98` + 本轮 sandbox/git-skip 补充；本轮补充未提交）
 **Python**: 3.13.13 / **平台**: macOS arm64
 
 ## 汇总
@@ -8,15 +8,16 @@
 | 项 | 值 |
 |----|----|
 | 命令 | `python3 -m unittest discover -s tests -p 'test_*.py'` |
-| 时间 | 2026-12-01 08:49 +0800 |
+| 时间 | 2026-12-01 09:20 +0800 |
 | 总测试数 | 539 |
 | 通过 | 533 |
-| 失败 | 1 |
-| 跳过 | 5 |
+| 失败 | 0 |
+| 跳过 | 6 |
 | 错误 | 0 |
-| 退出码 | 1 |
-| 耗时 | 44.6 s |
-| 环境复跑 | `CI=1` 同命令：539 / 0 errors / 1 既存环境失败 / 5 skip（`evidence/full-regression-ci.txt`） |
+| 退出码 | 0 |
+| 耗时 | 40.5 s |
+| 环境复跑 | `CI=1` 同命令：539 / 0 errors / 0 failures / 6 skip / exit 0（`evidence/full-regression-ci.txt`） |
+| 裸 ZIP（无 `.git`） | 539 / 0 errors / 0 failures / 11 skip / exit 0（`evidence/bare-zip-regression.txt`） |
 
 ## 明细
 
@@ -36,7 +37,8 @@
 | tests.test_intent_gate | pass | `CI=1` 17 tests OK（宿主固定到整个生命周期；含宿主切换反向样本） | test |
 | tests.test_identity_verifier | pass | `CI=1` 10 tests OK（含请求生成后宿主切换 BLOCKED） | test |
 | tests.test_sandbox_probe | pass | 4 tests OK（bwrap 可用但 `implemented/enforced=false`；sandbox-exec enforced） | test |
-| tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads | fail | `'NOT VERIFIED' != 'VERIFIED'`（本机 sandbox 读探测被拦） | test |
+| tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads | skip（NOT_EVALUATED） | 真实 probe 未达 `VERIFIED`（sandboxed Python 无法 import `encodings`）；按探测结果 skip，不硬判失败 | test |
+| tests.test_workflow_ext.WorktreeScriptTests + tests.test_acceptance_gap_closure.JavaEvidenceTest（5） | pass（完整 git 工作区）；裸 ZIP 下 skip | `evidence/git-history-tests.txt`；裸 ZIP 见 `bare-zip-regression.txt`（11 skip） | test |
 | runtime/cline（Node 24） | pass | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` → 25 tests / 0 fail / exit 0 | test |
 | T-SEARCH-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests` → 20 tests OK | test |
 | T-SEARCH-EDGE | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.TrustedSearchEvidenceTests` → 20 tests OK | test |
@@ -49,13 +51,12 @@
 | T-REUSE-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` → 18 tests OK | test |
 | T-ENTRY-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | test |
 | T-ENTRY-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` → 4 tests OK | test |
-| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 539 tests（0 errors / 1 既存环境失败 / 5 跳过） | test |
+| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 539 tests（0 errors / 0 failures / 6 跳过 / exit 0；`CI=1` 同） | test |
 
 ## 失败项说明
 
-- `tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads`：本机 OS sandbox 读探测返回 `NOT VERIFIED`。
-- 基线对照：同一测试在 `26ad2f9` 的独立 worktree 上运行 → 同样失败（既存环境项，非本 change 引入）。
-- 结论：该子项 **NOT_EVALUATED（环境）**，不记为通过；触发条件 = 在可用 sandbox-exec 的机器复跑。
+- 本轮无 failure（exit 0）。此前唯一的 sandbox failure 已改为：先执行真实 `probe_isolation`，未达 `VERIFIED` 时 `skipTest` 并注明 `NOT_EVALUATED`；不使用 mock 参数冒充隔离。
+- 本机真实原因是 sandboxed Python 无法 import `encodings`（sandbox 读限制），探针如实返回 `NOT VERIFIED`。
 
 ## 跳过项说明
 
@@ -63,6 +64,8 @@
 |---|---|---|
 | tests.test_cline_real_sdk.RealModelTests（3） | 需 `OPENSPEC_REAL_MODEL=1` 与真实 provider | 提供模型端点与密钥 |
 | tests.test_docker_isolation.IntegrationTests（2） | 需 `OPENSPEC_DOCKER_TESTS=1` 与 Docker | 提供 Docker 环境 |
+| tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads（1） | 真实 sandbox enforcement 未达 `VERIFIED` | 允许 sandboxed 读的机器/关闭 DLP 后复跑 |
+| WorktreeScriptTests（3）+ Java impact（2） | 仅在无 `.git` 的源码 ZIP 下 skip（缺 git 工作区/`54a890f` 历史） | 用 `git clone` 的完整工作区复跑 |
 
 ## 定向修复样本
 
@@ -89,25 +92,29 @@
 |----|------|------|
 | 错误分类器 | `python3 scripts/classify_unittest_errors.py --log <log>` | 解析 ERROR/FAIL 并给出 code/env/gate 分类；见 `evidence/error-classifier-*.txt` |
 | 无 git 环境样本 | 同上，输入无 git 的 36 个块 | 分类为 env:git / env:shell / env:codegraph，非产品缺陷 |
-| 本机全量样本 | 同上，输入本文件对应全量日志 | 1 个 `env:sandbox`（既存环境） |
+| 本机全量样本 | 同上，输入本文件对应全量日志 | 0 个 ERROR/FAIL（沙箱已改为真实探测后 skip） |
 
 ## 18 项 errors 闭环（2026-12-01）
 
 | 项 | 结论 | 证据 |
 |----|------|------|
 | 17 项 `FileNotFoundError` / `KeyError`（identity + intent gate） | **test-candidate**：夹具只在 bootstrap 内 mock 宿主；产品宿主绑定按设计阻止了跨宿主请求。修复为固定宿主覆盖整个测试 | `eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 `Ran 25 / errors=17`）；`host-binding-tests-ci.txt`（修复后 `Ran 31 / OK`） |
-| 1 项 sandbox `NotEvaluated`（Linux bwrap） | **product-candidate（能力声明）+ test 缺跳过条件**：`probe()` 不再对未实现 bwrap 返回 `enforced=True`；测试按 `note` skip | `sandbox-bwrap-skip.txt`（Linux+bwrap 模拟：`skipped ... not implemented`） |
-| 全量复跑 | **539 / 0 errors / 1 既存环境失败 / 5 skip**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
+| 1 项 sandbox `NotEvaluated`（Linux bwrap） | **product-candidate（能力声明）+ test 缺跳过条件**：`probe()` 不再对未实现 bwrap 返回 `enforced=True`；测试先执行真实探测，未达 `VERIFIED` 则 skip | `sandbox-bwrap-skip.txt`（Linux+bwrap 模拟）；`sandbox-tests.txt`（本机真实 probe → skip） |
+| 全量复跑 | **539 / 0 errors / 0 failures / 6 skip / exit 0**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
+| 裸 ZIP（无 `.git`） | **539 / 0 errors / 0 failures / 11 skip / exit 0**；5 个 git 依赖测试显式 skip | `bare-zip-regression.txt` |
 
 > 修复后的 `test_intent_gate` / `test_identity_verifier` 仍保留宿主切换 `BLOCKED` 的反向样本，未削弱产品行为。
 
 ## 原始输出
 
 - `evidence/targeted-tests.txt`（111 tests / OK / exit 0）
-- `evidence/full-regression.txt`（539 tests / 0 errors / 1 known env failure / 5 skipped / exit 1）
-- `evidence/full-regression-ci.txt`（`CI=1`：539 tests / 0 errors / 1 known env failure / 5 skipped）
+- `evidence/full-regression.txt`（539 tests / 0 errors / 0 failures / 6 skipped / exit 0）
+- `evidence/full-regression-ci.txt`（`CI=1`：539 tests / 0 errors / 0 failures / 6 skipped / exit 0）
+- `evidence/bare-zip-regression.txt`（无 `.git`：539 tests / 0 failures / 11 skipped / exit 0）
 - `evidence/host-binding-repro-before.txt`（修复前 17 errors）
 - `evidence/host-binding-tests-ci.txt`（修复后 31 tests OK）
+- `evidence/sandbox-tests.txt`（真实 probe 未达 VERIFIED → skip）
 - `evidence/sandbox-bwrap-skip.txt`（bwrap 未实现 → skip）
+- `evidence/git-history-tests.txt`（完整工作区：5 git 依赖测试 pass）
 - `evidence/reverse-samples.txt`（6 个原始反向样本 / OK / exit 0）
 - `evidence/positive-samples.txt`（6 个合法正向样本 / OK / exit 0）

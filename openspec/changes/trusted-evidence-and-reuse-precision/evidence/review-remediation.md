@@ -4,6 +4,8 @@
 **来源**: `review-report.md`（Phase 4 首轮 `return-to-phase-3`，微调回流）
 **范围**: 只修复阻断项；不扩大范围。
 
+> 本文件是当时返工的**历史快照**（533/1/5）。最新全量结果为 539 / 0 failures / 6 skip（见 `test-results.md` 与 `full-regression.txt`）。
+
 ## 阻断项与修复
 
 | # | 阻断项 | 修复 | 新增/更新测试 |

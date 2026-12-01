@@ -49,14 +49,16 @@
 | `python3 -m unittest tests.test_trusted_evidence_and_legacy` | Ran 63 / OK / exit 0 |
 | 原始反向样本 6 项（`evidence/reverse-samples.txt`） | Ran 6 / OK / exit 0（全部被拒） |
 | 合法正向样本 6 项（`evidence/positive-samples.txt`） | Ran 6 / OK / exit 0（全部通过） |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 539 / 通过 533 / 失败 1（既存环境项）/ 跳过 5 / errors 0 / exit 1；`CI=1` 复跑同结果 |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 539 / 通过 533 / 失败 0 / 跳过 6 / errors 0 / exit 0；`CI=1` 复跑同结果 |
+| 裸 ZIP（无 `.git`）全量 | Ran 539 / 失败 0 / 跳过 11 / exit 0（5 个 git 依赖测试显式 skip） |
 | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` | 25 tests / 25 pass / 0 fail / exit 0 |
 
 ## 5. 未评估项与环境限制
 
 | 项 | 状态 | 原因 | 所需环境 |
 |---|---|---|---|
-| `tests.test_intent_sandbox...` | NOT_EVALUATED（环境） | 本机 sandbox 读探测返回 `NOT VERIFIED`；基线 worktree 同样失败 | 可用 sandbox-exec 的机器 |
+| `tests.test_intent_sandbox...` | NOT_EVALUATED（skip） | 真实 `probe_isolation` 未达 `VERIFIED`（sandboxed Python 无法 import `encodings`）；测试按探测结果 skip，不硬判失败 | 允许 sandboxed 读的主机（或关闭 DLP） |
+| 5 个 git 工作区/历史测试 | 完整工作区 PASS；裸 ZIP 下 NOT_EVALUATED（skip） | worktree 脚本与 Java impact 需要 `.git`/`54a890f`；README §5 已注明用 `git clone` | 完整 `git clone` 工作区 |
 | `tests.test_cline_real_sdk.RealModelTests`（3） | NOT_EVALUATED | 需真实模型端点与密钥 | `OPENSPEC_REAL_MODEL=1` + provider |
 | `tests.test_docker_isolation.IntegrationTests`（2） | NOT_EVALUATED | 需 Docker | `OPENSPEC_DOCKER_TESTS=1` + Docker |
 | requirement-ledger | NOT_EVALUATED | opt-in `requirement_hardening: true`，但无真实人类 `requirement_scope` 批准；harness 自造批准已删除，不得计为 PASS | 真实宿主弹窗 + 人类批准后重跑 |
@@ -68,7 +70,7 @@
 
 ## 7. 提交 SHA
 
-- 当前工作树无新提交；不伪造 Commit SHA。基线 HEAD = `e168234`（Gitee `origin/master`）。
+- 本轮补充修复的基线 = `e168234`；已推送提交 `4063c98`。sandbox/git-skip 补充尚未提交；不伪造 Commit SHA。
 
 ## 8. 补充验收（2026-12-01）
 
@@ -80,6 +82,6 @@
 | FH11 全宿主决策 | PARTIAL / NOT_EVALUATED（ZCode 能力探测；真实弹窗与其它宿主未测） | `evidence/fh11-host-wiring-status.md` |
 | FH12 OS 级 SIGKILL | PASS（新增真实 kill -9 测试；修复 stale worktree） | `evidence/fh12-os-kill.txt` / `evidence/fh12-os-kill-summary.md` |
 | A01–A12 | NOT_EVALUATED（原文缺失，派生表不得冒充） | `evidence/a01-a12-source-status.md` |
-| Docker / 真实模型 / sandbox | NE / NE / 既存环境 failure | `evidence/skipped-env-tests.txt` / `evidence/sandbox-tests.txt` |
+| Docker / 真实模型 / sandbox | NE / NE / NOT_EVALUATED（真实探测未达 VERIFIED → skip） | `evidence/skipped-env-tests.txt` / `evidence/sandbox-tests.txt` |
 | Windows / 无 fcntl 可移植性 | 已修复导入失败（msvcrt 回退）；未在 Windows 实测 | `scripts/wf/audit.py`；`test_file_lock_fallback_without_fcntl` |
 | 门禁状态 | G2/G3 **drift**（本轮更新 `human-brief.md` 与 `evidence/**`）；G4 快照不含 `sandbox.py` 与新增测试；`verify.py all` = 41 PASS / 2 FAIL（workpad drift、requirement-ledger NE）/ 2 SKIP | `workpad.md`；`evidence/verifier-results.md`；`evidence/eighteen-errors-closure.md` §4 |

@@ -253,6 +253,8 @@ python3 -m pytest -q tests/ --tb=short
 
 `verify.py all`：退出 0 为适用分组通过，1 为失败，2 为至少一组 NOT EVALUATED（例如无活动 Change）。具体子命令见 `--help`、WORKFLOW.md。上述命令是复跑方式，本 README 生成过程未重新执行测试。
 
+> 全量回归请用 `git clone` 得到的完整工作区。源码 ZIP / 无 `.git` 时，worktree 与 Java impact 测试会显式 skip 并标记 `NOT_EVALUATED`（例如缺少 `54a890f` 历史），这不是源码缺陷；macOS 上 sandbox-exec 的真实 enforcement 探测未达 `VERIFIED` 时，隔离测试同样 skip 而非硬判失败。
+
 ## 目录与权威文档
 
 ```text

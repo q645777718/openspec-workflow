@@ -36,8 +36,8 @@ OPENSPEC_REQUIREMENT_HMAC_KEY_FILE=.flow/req-hmac.key \
 
 ```
 ❌ workpad: FAIL
-   G2 复算哈希不一致 —— 台账 1cdd2cff891c ≠ 复算 c2c563803964 ⇒ drift
-   G3 复算哈希不一致 —— 台账 32aa7904f1e2 ≠ 复算 1ded5e43293b ⇒ drift
+   G2 复算哈希不一致 —— 台账值 ≠ 复算值 ⇒ drift
+   G3 复算哈希不一致 —— 台账值 ≠ 复算值 ⇒ drift
 ❌ requirement-ledger: FAIL
 PASS=41 FAIL=2 SKIP=2
 「OpenSpec 产物齐全」: pass
@@ -56,6 +56,6 @@ EXIT=1
 
 1. 三个原始反向样本全部被拒（`evidence/reverse-samples.txt`，6/6 OK）；
 2. 合法正向样本全部通过（`evidence/positive-samples.txt`，6/6 OK）；
-3. 定向测试 111/111 OK；全量回归 539 tests / 533 pass / 0 errors / 1 既存环境失败 / 5 skipped（`CI=1` 复跑同结果）。
+3. 定向测试 111/111 OK；全量回归 539 tests / 533 pass / 0 errors / 0 failures / 6 skipped（`CI=1` 复跑同结果；裸 ZIP 为 0 failures / 11 skipped）。
 
 以上均已实际执行并记录；`requirement-ledger` 的 NE 不改变这些结论。
