@@ -161,7 +161,7 @@ OPENSPEC_SEGMENT = frozenset({
 })
 BUSINESS_SEGMENT = frozenset({
     "workpad", "reports", "scope", "architecture", "guard", "metrics",
-    "completion",
+    "completion", "gate-binding",
     "closed-loop", "refactor-log", "human-brief", "constituent-depth",
     "business-landing",
     "clarify", "assumptions", "selection", "coverage",
@@ -1522,6 +1522,7 @@ def gate_files(gate_paths, gate_id, name, root):
 
 def check_workpad(root, cfg, report):
     """台账核对：字段齐备 / 哈希复算（drift）/ mode 与结论一致 / attempt 语义 / 时间戳单调不减。"""
+    check_gate_binding(root, cfg, report)
     problems, notes, checked, unrecomputable = [], [], 0, []
     gate_paths = load_gate_paths(root)
     pads = [os.path.join(d, "workpad.md") for d in change_dirs(root)]
@@ -5935,6 +5936,114 @@ def check_requirement_ledger(root, cfg, report):
         return
     report.add("requirement-ledger", FAIL if problems else PASS,
                lines + [f"opt-in {checked}"] + problems)
+
+
+def _change_requires_gate_binding(change_dir):
+    path = os.path.join(change_dir, "gate-bindings.json")
+    if os.path.isfile(path):
+        return True
+    yaml_path = os.path.join(change_dir, ".openspec.yaml")
+    if not os.path.isfile(yaml_path):
+        return False
+    try:
+        with open(yaml_path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return False
+    return bool(re.search(r"^gate_binding:\s*required\s*$", text, re.M))
+
+
+def _binding_problems(change_dir, gate, cells, binding):
+    """Return problems for one pass row's checker binding."""
+    problems = []
+    if not isinstance(binding, dict):
+        return [f"{gate}: 缺 gate-bindings.json 条目"]
+    if binding.get("verdict") != "pass":
+        problems.append(f"{gate}: binding verdict != pass")
+    if binding.get("baseline_hash") != cells[2]:
+        problems.append(f"{gate}: binding baseline_hash 与台账不一致")
+    verified_by = str(binding.get("verified_by") or "").strip()
+    if not verified_by or verified_by in ("main-agent", "executor", "agent"):
+        problems.append(f"{gate}: verified_by 缺失或为执行者自述")
+    evidence_rel = str(binding.get("evidence") or "").strip()
+    evidence = os.path.join(change_dir, evidence_rel) if evidence_rel else ""
+    if not evidence or not os.path.isfile(evidence):
+        problems.append(f"{gate}: 绑定证据文件不存在")
+        return problems
+    with open(evidence, "rb") as fh:
+        digest = hashlib.sha256(fh.read()).hexdigest()
+    if digest != binding.get("evidence_sha256"):
+        problems.append(f"{gate}: 证据 sha256 不匹配")
+    if gate in ("G2", "G4"):
+        try:
+            with open(evidence, encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            text = ""
+        if not re.search(r"verified\s*[:：]\s*`?true`?", text, re.I):
+            problems.append(f"{gate}: 裁判报告未写 verified: true")
+        if cells[2] not in text:
+            problems.append(f"{gate}: 裁判报告未绑定当前 baseline-hash")
+    if gate == "G5":
+        if not verified_by.startswith("decision:"):
+            problems.append("G5: verified_by 必须指向 decision:<id>")
+        else:
+            decision_id = verified_by.split(":", 1)[1]
+            try:
+                from wf.decision.store import DecisionStore
+                from wf.decision.model import APPROVED_STATUSES
+                store = DecisionStore(os.path.join(change_dir, ".decisions"))
+                record = store.load(decision_id)
+            except Exception as exc:  # noqa: BLE001
+                problems.append(f"G5: 决策库不可读（{type(exc).__name__}）")
+            else:
+                if (not record or record.status not in APPROVED_STATUSES
+                        or record.decision_type != "release_irreversible"
+                        or record.decision_level != "L3"):
+                    problems.append("G5: 决策不是 approved L3 release_irreversible")
+                elif cells[2] not in (record.gate_hash, record.input_hash):
+                    problems.append("G5: 决策未绑定 G5 baseline-hash")
+    return problems
+
+
+def check_gate_binding(root, cfg, report):
+    """For gate_binding:required changes, every pass row must cite a checker."""
+    required = [d for d in change_dirs(root) if _change_requires_gate_binding(d)]
+    if not required:
+        report.add("gate-binding", SKIP,
+                   ["无 gate_binding: required 的活动 change（历史 change 不追溯）"])
+        return
+    problems, lines = [], []
+    for change_dir in required:
+        name = os.path.basename(change_dir)
+        bind_path = os.path.join(change_dir, "gate-bindings.json")
+        try:
+            with open(bind_path, encoding="utf-8") as fh:
+                bindings = json.loads(fh.read())
+        except (OSError, json.JSONDecodeError) as exc:
+            problems.append(f"{name}: gate-bindings.json 不可读（{type(exc).__name__}）")
+            continue
+        workpad = os.path.join(change_dir, "workpad.md")
+        if not os.path.isfile(workpad):
+            problems.append(f"{name}: 缺 workpad.md")
+            continue
+        latest = {}
+        with open(workpad, encoding="utf-8") as fh:
+            lines = fh.readlines()
+        for line in lines:
+            if GATE_ROW_RE.match(line):
+                cells = _cells(line)
+                if len(cells) >= 4:
+                    latest[cells[0]] = cells
+        checked = 0
+        for gate, cells in latest.items():
+            if cells[3] != "pass":
+                continue
+            checked += 1
+            issues = _binding_problems(change_dir, gate, cells, bindings.get(gate))
+            problems.extend(f"{name}: {p}" for p in issues)
+        lines.append(f"{name}: 核对 {checked} 个 pass 门禁行")
+    report.add("gate-binding", FAIL if problems else PASS, lines + problems)
 
 
 ALL_CHECKS = (

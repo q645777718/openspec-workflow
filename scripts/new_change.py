@@ -189,7 +189,8 @@ def main(argv=None):
             "requirement_hardening: true\n"
             "codebase_aware: true\n"
             "decision_gate: true\n"
-            "audit_evidence: true\n"),
+            "audit_evidence: true\n"
+            "gate_binding: required\n"),
     }
     if args.tasks:
         files["task-graph.json"] = task_graph_text(name, args.tasks, args.tier)

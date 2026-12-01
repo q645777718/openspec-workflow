@@ -1,0 +1,23 @@
+{
+  "G2": {
+    "baseline_hash": "<recomputed G2 hash>",
+    "verified_by": "qc-report-YYYY-MM-DD.md",
+    "evidence": "qc-report-YYYY-MM-DD.md",
+    "evidence_sha256": "<sha256 of report>",
+    "verdict": "pass"
+  },
+  "G4": {
+    "baseline_hash": "<recomputed G4 hash or traceability hash>",
+    "verified_by": "review-report-YYYY-MM-DD.md",
+    "evidence": "review-report-YYYY-MM-DD.md",
+    "evidence_sha256": "<sha256 of report>",
+    "verdict": "pass"
+  },
+  "G5": {
+    "baseline_hash": "<recomputed G5 hash>",
+    "verified_by": "decision:<approved release_irreversible decision id>",
+    "evidence": "archive-report.md",
+    "evidence_sha256": "<sha256 of archive-report.md>",
+    "verdict": "pass"
+  }
+}

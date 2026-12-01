@@ -912,6 +912,51 @@ def _refresh_project_knowledge(target):
     return {"assets": len(assets.get("assets", []))}
 
 
+def _g5_hash(change_dir):
+    try:
+        target = default_repo(change_dir)
+        name = os.path.basename(os.path.normpath(change_dir))
+        rels = V.gate_files(V.load_gate_paths(WORKFLOW_ROOT), "G5", name, target)
+        return V.aggregate(rels, target) if rels else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _release_approval(change_dir, g5_hash, res):
+    """G5 needs a real L3 release_irreversible decision bound to the G5 hash."""
+    try:
+        from wf import capabilities as _CAP
+        if not _CAP.resolve(change_dir).get("decision_gate", {}).get("enabled", True):
+            res.note("归档批准: N/A（decision gate disabled）")
+            return
+        store_dir = os.path.join(change_dir, ".decisions")
+        config = os.path.join(change_dir, FLOW_DIR, "decision-gate.json")
+        if not os.path.isdir(store_dir) and not os.path.isfile(config):
+            res.note("归档批准: N/A（无 decision store/config）")
+            return
+        from wf.decision.store import DecisionStore
+        from wf.decision.model import APPROVED_STATUSES
+        from wf.decision.policy import DecisionPolicy
+        policy = DecisionPolicy()
+        for record in DecisionStore(store_dir).list():
+            if (record.decision_type != "release_irreversible"
+                    or record.status not in APPROVED_STATUSES
+                    or record.decision_level != "L3"):
+                continue
+            response = record.latest_response() or {}
+            trust = response.get("trust") or response.get("source") or "none"
+            if not policy.trust_ok("L3", trust,
+                                   identity_verified=bool(response.get("identity_verified"))):
+                continue
+            if g5_hash not in (record.gate_hash, record.input_hash):
+                continue
+            res.note(f"归档批准: {record.decision_id} 绑定 G5 {g5_hash}")
+            return
+        res.add(False, f"G5 缺 release_irreversible 真实批准（需绑定 {g5_hash}）")
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"G5 批准校验失败: {type(exc).__name__}: {exc}")
+
+
 def cmd_archived(args):
     res = build_res("archived")
     _requirement_gate(os.path.abspath(args.change_dir), "5", res)
@@ -925,6 +970,7 @@ def cmd_archived(args):
             res.add(False, f"归档态: {line.strip('  ✗')}")
     if risk_res.status == C.PASS:
         _apply_baseline(res, change_dir, archived=True)
+        _release_approval(change_dir, _g5_hash(change_dir), res)
     rules, err = load_rules(change_dir, "5")
     if err:
         res.add(False, err)
