@@ -250,7 +250,7 @@ def cmd_present(args) -> int:
     config = load_config(change)
     if not config or not config.get("enabled", True):
         init_cmd = (f"python3 {SCRIPTS / 'decision_ctl.py'} init --change-dir {change} "
-                    "--host zcode --all-phase")
+                    f"--host {probe().host} --all-phase")
         emit({"change_id": change.name, "status": "NEEDS_INIT", "mode": "unconfigured",
               "init_command": init_cmd,
               "next_action": "run init_command, then decision_ctl request/present; "
