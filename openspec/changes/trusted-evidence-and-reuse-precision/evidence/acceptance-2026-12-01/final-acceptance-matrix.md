@@ -4,6 +4,8 @@
 **ZIP**: `/tmp/openspec-workflow-master-1e3fb0e.zip`，SHA-256 `520c1b9b2415ec2c0237d8c02b713a3c27da5c59e72254ab670424df1b3bbdcf`（2757 files，无 `.git`）
 **证据目录**: `openspec/changes/trusted-evidence-and-reuse-precision/evidence/acceptance-2026-12-01/`
 
+> **2026-12-01 popup-fix 轮（HEAD `b702112`）**：新增 `NEEDS_DECISION`/`decision_ctl present` 与 4 项测试；全量 **543 tests / 0 failures / 6 skip**（裸 ZIP 11 skip），见 `popup-fix-round.md`。下方 Step 1 的数字是基线 `1e3fb0e` 的历史结果。
+
 ## 第 1 步 · 回归复跑
 
 | # | 命令 | 实际输出 | 退出码 | 证据 | 判定 |
@@ -27,7 +29,7 @@
 
 | 项 | 命令 / 证据 | 实际结果 | 退出码 | 判定 |
 |----|-------------|----------|--------|------|
-| FH07 决策机制 | `python3 -m unittest tests.test_unified_decision`（`fh07-decision-mechanism.txt`） | `Ran 41 / OK`；覆盖 L3 challenge、agent-mediated 拒绝、hash 绑定、reject 理由、过期/漂移、跨 task | 0 | 机制 **PASS** |
+| FH07 决策机制 | `python3 -m unittest tests.test_unified_decision`（`fh07-decision-mechanism.txt`） | `Ran 45 / OK`（popup-fix 后 +4）；覆盖 L3 challenge、agent-mediated 拒绝、hash 绑定、reject 理由、过期/漂移、跨 task、NEEDS_DECISION/present | 0 | 机制 **PASS** |
 | FH07 真实 L2/L3 用户 | `decision_ctl request/respond` + ZCode `AskUserQuestion`（`fh07-fh11-real-popup.txt`、`fh07-negative-binding.txt`） | `dec-1759baa6fe614e6a` L3 APPROVED；input_hash/gate_hash/challenge/host-session 绑定；重放/跨 Run/错误 challenge 均 REJECTED | 0 | **PASS**（单次真实 L3 验收范围决策；identity_verified=false） |
 | FH09 A–I 访谈 | `python3 scripts/req_ctl.py status ...`（`fh09-req-status.txt`） | `baseline: None`，`no confirmed requirement baseline` | **2** | **NOT_EVALUATED** |
 | FH10 CodeGraph | `flow_gate phase 0/1/3/5` + 直接装配（`fh10-flow-gate-phase-*.txt`、`fh10-direct-phases.json`） | Phase 0：PASS；1/3/5：FAIL（缺 `reuse-analysis.json`、无 requirement baseline）。CodeGraph 直接装配 0/1/3/5 均 `status=OK / 1.6.4 / pin=true / 20 hits / output_sha256=f27619f9…`；Phase 2/4 已有 `94e82a8b…`；生命周期 fingerprint `80683646…` | 0 / 1 | CodeGraph **PASS**；flow_gate 0/1/3/5 证据 **NOT_EVALUATED（未实现装配）** |

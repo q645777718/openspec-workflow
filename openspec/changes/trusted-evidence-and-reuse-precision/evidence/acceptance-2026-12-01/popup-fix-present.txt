@@ -1,0 +1,9 @@
+# command: python3 scripts/decision_ctl.py present --change-dir ... --json
+{
+  "change_id": "trusted-evidence-and-reuse-precision",
+  "status": "READY",
+  "mode": "enforced",
+  "pending": [],
+  "next_action": "no unresolved decisions"
+}
+EXIT=0

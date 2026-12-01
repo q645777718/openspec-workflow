@@ -2,7 +2,7 @@
 
 ## FH07 真实 L2/L3 人工决策
 
-- **机制层**：`python3 -m unittest tests.test_unified_decision` → **Ran 41 / OK / exit 0**（`fh07-decision-mechanism.txt`）。覆盖：L3 必须 challenge、agent-mediated 不能批准 L3、hash 绑定、reject 必填理由、过期/哈希漂移拒绝、批准不跨 task。
+- **机制层**：`python3 -m unittest tests.test_unified_decision` → **Ran 45 / OK / exit 0**（`fh07-decision-mechanism.txt`；popup-fix 后新增 4 项 NEEDS_DECISION/present 测试）。覆盖：L3 必须 challenge、agent-mediated 不能批准 L3、hash 绑定、reject 必填理由、过期/哈希漂移拒绝、批准不跨 task。
 - **真实用户层（已补）**：`decision_ctl request` 生成 `dec-1759baa6fe614e6a`（L3 `requirement_scope`，run=acceptance-2026-12-01，input_hash=734b6b57…，gate_hash=d5240269…），通过 ZCode `AskUserQuestion` 由用户选择“接受：代码层 PASS，证据层 NE，不归档”；`decision_ctl respond --source native-tool --adapter zcode --challenge 9ac2… --host-session zcode:local-1:3.9.1:51d542b3` 记录为 **APPROVED**（`fh07-fh11-real-popup.txt`）。`record_sha256=03f4a70e…`，`identity_verified=false`（native-tool 只证明宿主通道，不证明密码学身份）。
 - **反向校验**：同 decision 重放 → `REJECTED: decision already approved`；换 `--run-id other-run` → `REJECTED`；错误 challenge → `REJECTED: challenge mismatch`（`fh07-negative-binding.txt`）。过期/哈希漂移由 `tests.test_unified_decision` 覆盖。
 - **裁决**：机制 **PASS**；真实 L3 验收范围决策 **PASS**。HMAC 信任边界如实披露：reviewer 为自述，identity_verified=false。

@@ -1,0 +1,16 @@
+# command: python3 -m unittest tests.test_unified_decision.GateTests -v
+test_all_mode_requires_every_matrix_type_for_phase (tests.test_unified_decision.GateTests.test_all_mode_requires_every_matrix_type_for_phase) ... ok
+test_decision_types_cannot_be_dropped (tests.test_unified_decision.GateTests.test_decision_types_cannot_be_dropped) ... ok
+test_declared_applicable_type_missing_blocks (tests.test_unified_decision.GateTests.test_declared_applicable_type_missing_blocks) ... ok
+test_flow_gate_pending_is_needs_decision_with_present_command (tests.test_unified_decision.GateTests.test_flow_gate_pending_is_needs_decision_with_present_command) ... ok
+test_flow_gate_unconfigured_is_needs_decision_not_silent (tests.test_unified_decision.GateTests.test_flow_gate_unconfigured_is_needs_decision_not_silent) ... ok
+test_present_lists_pending_with_challenge_and_respond_command (tests.test_unified_decision.GateTests.test_present_lists_pending_with_challenge_and_respond_command) ... ok
+test_present_without_config_requires_init (tests.test_unified_decision.GateTests.test_present_without_config_requires_init) ... ok
+test_require_clear_raises_three_part_brief (tests.test_unified_decision.GateTests.test_require_clear_raises_three_part_brief) ... ok
+test_unconfigured_mode_does_not_require_types (tests.test_unified_decision.GateTests.test_unconfigured_mode_does_not_require_types) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.336s
+
+OK
+EXIT=0

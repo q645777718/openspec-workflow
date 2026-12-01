@@ -8,16 +8,16 @@
 | 项 | 值 |
 |----|----|
 | 命令 | `python3 -m unittest discover -s tests -p 'test_*.py'` |
-| 时间 | 2026-12-01 09:20 +0800 |
-| 总测试数 | 539 |
-| 通过 | 533 |
+| 时间 | 2026-12-01 popup-fix 轮（HEAD `b702112`） |
+| 总测试数 | 543 |
+| 通过 | 537 |
 | 失败 | 0 |
 | 跳过 | 6 |
 | 错误 | 0 |
 | 退出码 | 0 |
-| 耗时 | 40.5 s |
-| 环境复跑 | `CI=1` 同命令：539 / 0 errors / 0 failures / 6 skip / exit 0（`evidence/full-regression-ci.txt`） |
-| 裸 ZIP（无 `.git`） | 539 / 0 errors / 0 failures / 11 skip / exit 0（`evidence/bare-zip-regression.txt`） |
+| 耗时 | 45.2 s |
+| 环境复跑 | `CI=1` 同命令：543 / 0 errors / 0 failures / 6 skip / exit 0（`evidence/full-regression-ci.txt`） |
+| 裸 ZIP（无 `.git`） | 543 / 0 errors / 0 failures / 11 skip / exit 0（`evidence/bare-zip-regression.txt`） |
 
 ## 明细
 
@@ -37,6 +37,7 @@
 | tests.test_intent_gate | pass | `CI=1` 17 tests OK（宿主固定到整个生命周期；含宿主切换反向样本） | test |
 | tests.test_identity_verifier | pass | `CI=1` 10 tests OK（含请求生成后宿主切换 BLOCKED） | test |
 | tests.test_sandbox_probe | pass | 4 tests OK（bwrap 可用但 `implemented/enforced=false`；sandbox-exec enforced） | test |
+| tests.test_unified_decision | pass | 45 tests OK（新增 `NEEDS_DECISION`/`present` 4 项：unconfigured 不静默、present 需 init、pending 载荷、flow_gate 指向 present） | test |
 | tests.test_intent_sandbox.SandboxExecTest.test_probe_blocks_absolute_and_relative_label_reads | skip（NOT_EVALUATED） | 真实 probe 未达 `VERIFIED`（sandboxed Python 无法 import `encodings`）；按探测结果 skip，不硬判失败 | test |
 | tests.test_workflow_ext.WorktreeScriptTests + tests.test_acceptance_gap_closure.JavaEvidenceTest（5） | pass（完整 git 工作区）；裸 ZIP 下 skip | `evidence/git-history-tests.txt`；裸 ZIP 见 `bare-zip-regression.txt`（11 skip） | test |
 | runtime/cline（Node 24） | pass | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` → 25 tests / 0 fail / exit 0 | test |
@@ -51,7 +52,7 @@
 | T-REUSE-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.ReferenceEvidenceTests` → 18 tests OK | test |
 | T-ENTRY-NEG | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests tests.test_workflow_runtime.ControllerTests.test_forged_reuse_analysis_rejects_before_commit` | test |
 | T-ENTRY-POS | pass | `python3 -m unittest tests.test_trusted_evidence_and_legacy.EntryPointTests` → 4 tests OK | test |
-| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 539 tests（0 errors / 0 failures / 6 跳过 / exit 0；`CI=1` 同） | test |
+| T-REG | pass | `python3 -m unittest discover -s tests -p 'test_*.py'` → 543 tests（0 errors / 0 failures / 6 跳过 / exit 0；`CI=1` 同） | test |
 
 ## 失败项说明
 
@@ -100,17 +101,17 @@
 |----|------|------|
 | 17 项 `FileNotFoundError` / `KeyError`（identity + intent gate） | **test-candidate**：夹具只在 bootstrap 内 mock 宿主；产品宿主绑定按设计阻止了跨宿主请求。修复为固定宿主覆盖整个测试 | `eighteen-errors-closure.md`；`host-binding-repro-before.txt`（修复前 `Ran 25 / errors=17`）；`host-binding-tests-ci.txt`（修复后 `Ran 31 / OK`） |
 | 1 项 sandbox `NotEvaluated`（Linux bwrap） | **product-candidate（能力声明）+ test 缺跳过条件**：`probe()` 不再对未实现 bwrap 返回 `enforced=True`；测试先执行真实探测，未达 `VERIFIED` 则 skip | `sandbox-bwrap-skip.txt`（Linux+bwrap 模拟）；`sandbox-tests.txt`（本机真实 probe → skip） |
-| 全量复跑 | **539 / 0 errors / 0 failures / 6 skip / exit 0**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
-| 裸 ZIP（无 `.git`） | **539 / 0 errors / 0 failures / 11 skip / exit 0**；5 个 git 依赖测试显式 skip | `bare-zip-regression.txt` |
+| 全量复跑 | **543 / 0 errors / 0 failures / 6 skip / exit 0**，普通与 `CI=1` 一致 | `full-regression.txt` / `full-regression-ci.txt` |
+| 裸 ZIP（无 `.git`） | **543 / 0 errors / 0 failures / 11 skip / exit 0**；5 个 git 依赖测试显式 skip | `bare-zip-regression.txt` |
 
 > 修复后的 `test_intent_gate` / `test_identity_verifier` 仍保留宿主切换 `BLOCKED` 的反向样本，未削弱产品行为。
 
 ## 原始输出
 
 - `evidence/targeted-tests.txt`（111 tests / OK / exit 0）
-- `evidence/full-regression.txt`（539 tests / 0 errors / 0 failures / 6 skipped / exit 0）
-- `evidence/full-regression-ci.txt`（`CI=1`：539 tests / 0 errors / 0 failures / 6 skipped / exit 0）
-- `evidence/bare-zip-regression.txt`（无 `.git`：539 tests / 0 failures / 11 skipped / exit 0）
+- `evidence/full-regression.txt`（543 tests / 0 errors / 0 failures / 6 skipped / exit 0）
+- `evidence/full-regression-ci.txt`（`CI=1`：543 tests / 0 errors / 0 failures / 6 skipped / exit 0）
+- `evidence/bare-zip-regression.txt`（无 `.git`：543 tests / 0 failures / 11 skipped / exit 0）
 - `evidence/host-binding-repro-before.txt`（修复前 17 errors）
 - `evidence/host-binding-tests-ci.txt`（修复后 31 tests OK）
 - `evidence/sandbox-tests.txt`（真实 probe 未达 VERIFIED → skip）

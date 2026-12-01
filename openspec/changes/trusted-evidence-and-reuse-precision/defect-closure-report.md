@@ -49,8 +49,8 @@
 | `python3 -m unittest tests.test_trusted_evidence_and_legacy` | Ran 63 / OK / exit 0 |
 | 原始反向样本 6 项（`evidence/reverse-samples.txt`） | Ran 6 / OK / exit 0（全部被拒） |
 | 合法正向样本 6 项（`evidence/positive-samples.txt`） | Ran 6 / OK / exit 0（全部通过） |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 539 / 通过 533 / 失败 0 / 跳过 6 / errors 0 / exit 0；`CI=1` 复跑同结果 |
-| 裸 ZIP（无 `.git`）全量 | Ran 539 / 失败 0 / 跳过 11 / exit 0（5 个 git 依赖测试显式 skip） |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | Ran 543 / 通过 537 / 失败 0 / 跳过 6 / errors 0 / exit 0；`CI=1` 复跑同结果 |
+| 裸 ZIP（无 `.git`）全量 | Ran 543 / 失败 0 / 跳过 11 / exit 0（5 个 git 依赖测试显式 skip） |
 | `cd runtime/cline && node --test worker.test.mjs protocol.test.mjs` | 25 tests / 25 pass / 0 fail / exit 0 |
 
 ## 5. 未评估项与环境限制

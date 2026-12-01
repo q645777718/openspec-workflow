@@ -60,9 +60,9 @@ python3 -m unittest tests.test_intent_gate tests.test_identity_verifier tests.te
 
 | 命令 | 结果 |
 |------|------|
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | **Ran 539 / failures=0 / skipped=6 / errors=0**，exit 0 |
-| `CI=1 python3 -m unittest discover -s tests -p 'test_*.py'` | **Ran 539 / failures=0 / skipped=6 / errors=0**，exit 0 |
-| 裸 ZIP（无 `.git`）全量 | **Ran 539 / failures=0 / skipped=11 / errors=0**，exit 0 |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | **Ran 543 / failures=0 / skipped=6 / errors=0**，exit 0 |
+| `CI=1 python3 -m unittest discover -s tests -p 'test_*.py'` | **Ran 543 / failures=0 / skipped=6 / errors=0**，exit 0 |
+| 裸 ZIP（无 `.git`）全量 | **Ran 543 / failures=0 / skipped=11 / errors=0**，exit 0 |
 
 sandbox 测试不再硬判失败：真实 `probe_isolation` 未达 `VERIFIED`（本机 sandboxed Python 无法 import `encodings`）时 skip 并标注 `NOT_EVALUATED`。裸 ZIP 下 5 个 worktree/Java impact 测试显式 skip；这不是源码缺陷。原始输出：`evidence/full-regression.txt`、`evidence/full-regression-ci.txt`、`evidence/bare-zip-regression.txt`、`evidence/sandbox-tests.txt`、`evidence/host-binding-tests-ci.txt`。
 
@@ -105,14 +105,14 @@ CI=1 python3 -m unittest tests.test_identity_verifier tests.test_intent_gate    
 python3 -m unittest tests.test_workflow_runtime.TestRunTests.test_sandbox_confines_writes_and_denies_network
 
 # 全量 / Runtime
-python3 -m unittest discover -s tests -p 'test_*.py'   # 539 / 0 errors / 0 failures / 6 skipped
+python3 -m unittest discover -s tests -p 'test_*.py'   # 543 / 0 errors / 0 failures / 6 skipped
 (cd runtime/cline && node --test worker.test.mjs protocol.test.mjs)  # 25 pass
 
 # FH12 真实 SIGKILL
 python3 -m unittest tests.test_fault_injection.ResumeTests.test_os_sigkill_after_candidate_then_resume_without_model
 ```
 
-裸 ZIP（无 `.git`）：同一全量命令 → 539 / 0 failures / 11 skipped；5 个 git 依赖测试 skip，不应计为源码缺陷。
+裸 ZIP（无 `.git`）：同一全量命令 → 543 / 0 failures / 11 skipped；5 个 git 依赖测试 skip，不应计为源码缺陷。
 
 ## 6. 边界与未覆盖
 
