@@ -1,0 +1,683 @@
+# Replay log — cursor-sdd-e2e-dogfood
+# host=Cursor H1 fallback (not native popup)
+# started=2026-12-02T01:31:51Z
+
+===== $ python3 scripts/decision_ctl.py probe --host cursor --json =====
+{
+  "detected": {
+    "host": "cursor",
+    "level": "H1",
+    "confidence": "high",
+    "adapter": "cursor",
+    "native_tool": null,
+    "invocation": "terminal",
+    "version": null,
+    "interactive": false,
+    "evidence": [
+      "Cursor env/process markers"
+    ],
+    "probed_at": "2026-12-02T01:31:51Z"
+  },
+  "adapters": [
+    {
+      "host_id": "zcode",
+      "display_name": "ZCode structured question",
+      "native_tool": "AskUserQuestion",
+      "invocation": "host-model",
+      "capability": {
+        "host": "zcode",
+        "level": "H3",
+        "confidence": "medium",
+        "adapter": "zcode",
+        "native_tool": "AskUserQuestion",
+        "invocation": "host-model",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter zcode probed explicitly; detected cursor",
+          "host exposes a structured question tool to the host model"
+        ],
+        "probed_at": "2026-12-02T01:31:51Z"
+      }
+    },
+    {
+      "host_id": "cursor",
+      "display_name": "Cursor structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "cursor",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "cursor",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers"
+        ],
+        "probed_at": "2026-12-02T01:31:51Z"
+      }
+    },
+    {
+      "host_id": "claude-code",
+      "display_name": "Claude Code structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "claude-code",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "claude-code",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": "2.1.306 (Claude Code)",
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter claude-code probed explicitly; detected cursor"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "codex",
+      "display_name": "Codex structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "codex",
+        "level": "H1",
+        "confidence": "medium",
+        "adapter": "codex",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": "codex-cli 0.139.0",
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter codex probed explicitly; detected cursor"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "cline",
+      "display_name": "Cline follow-up question",
+      "native_tool": "ask_followup_question",
+      "invocation": "host-model",
+      "capability": {
+        "host": "cline",
+        "level": "H2",
+        "confidence": "medium",
+        "adapter": "cline",
+        "native_tool": "ask_followup_question",
+        "invocation": "host-model",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter cline probed explicitly; detected cursor",
+          "Cline exposes ask_followup_question to the host model"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "terminal",
+      "display_name": "Interactive terminal",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "terminal",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "terminal",
+        "native_tool": null,
+        "invocation": "none",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter terminal probed explicitly; detected cursor",
+          "no interactive human channel detected",
+          "stdin isatty=False"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "generic",
+      "display_name": "Generic fallback",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "generic",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "generic",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter generic probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "ci",
+      "display_name": "CI (no human channel)",
+      "native_tool": null,
+      "invocation": "none",
+      "capability": {
+        "host": "ci",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "ci",
+        "native_tool": null,
+        "invocation": "none",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter ci probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "roo-code",
+      "display_name": "Roo Code structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "roo-code",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "roo-code",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter roo-code probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "windsurf",
+      "display_name": "Windsurf structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "windsurf",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "windsurf",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter windsurf probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "github-copilot",
+      "display_name": "GitHub Copilot structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "github-copilot",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "github-copilot",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter github-copilot probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "gemini-cli",
+      "display_name": "Gemini CLI structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "gemini-cli",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "gemini-cli",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter gemini-cli probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    },
+    {
+      "host_id": "opencode",
+      "display_name": "OpenCode structured chat",
+      "native_tool": null,
+      "invocation": "terminal",
+      "capability": {
+        "host": "opencode",
+        "level": "H0",
+        "confidence": "medium",
+        "adapter": "opencode",
+        "native_tool": null,
+        "invocation": "terminal",
+        "version": null,
+        "interactive": false,
+        "evidence": [
+          "Cursor env/process markers",
+          "adapter opencode probed explicitly; detected cursor",
+          "no interactive human channel detected"
+        ],
+        "probed_at": "2026-12-02T01:31:52Z"
+      }
+    }
+  ]
+}
+EXIT:0
+
+===== $ python3 scripts/decision_ctl.py status --change-dir openspec/changes/cursor-sdd-e2e-dogfood --phase 3 --json =====
+{
+  "change_id": "cursor-sdd-e2e-dogfood",
+  "gate": {
+    "ok": true,
+    "mode": "enforced",
+    "approved": [
+      "dec-9b8fbf40f252cdda",
+      "dec-99285267e67a93e9",
+      "dec-f6ae14c177bb9349"
+    ],
+    "missing": [],
+    "pending": [],
+    "invalid": [],
+    "notes": [],
+    "degraded": []
+  },
+  "summary": {
+    "change_id": "cursor-sdd-e2e-dogfood",
+    "mode": "enforced",
+    "config": {
+      "version": 1,
+      "kind": "decision-gate",
+      "enabled": true,
+      "phase_requirements_mode": "all",
+      "applicable_types": {},
+      "host": "cursor",
+      "capability": "H1",
+      "created_at": "2026-12-02T00:42:32Z"
+    },
+    "store": {
+      "root": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/cursor-sdd-e2e-dogfood/.decisions",
+      "total": 13,
+      "by_status": {
+        "APPROVED": 10,
+        "CANCELLED": 3
+      },
+      "key_id": "none"
+    }
+  },
+  "pending": []
+}
+EXIT:0
+
+===== $ python3 scripts/flow_gate.py phase --change-dir openspec/changes/cursor-sdd-e2e-dogfood --phase 3 =====
+PASS: phase-3
+  · 规则包已加载：['core', 'phase-3']；35169 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v1 OK
+  · 项目知识上下文: Phase 3 已注入（layers=14，CodeGraph hits=20）
+EXIT:0
+
+===== $ python3 scripts/verify.py workpad --change cursor-sdd-e2e-dogfood =====
+  ✅ gate-binding: PASS
+       Mac:/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       target=/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       change=cursor-sdd-e2e-dogfood
+
+       
+
+       ## 门禁记录
+
+       
+
+       | gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |
+
+       |---------|-----------|---------------|------|------|---------|--------|----------|
+
+       | G0 | CONTEXT+ADR+clarify+assumptions+open-questions | db8493a20dde | pass | — | 1 | 2026-12-02T00:40:00Z | true |
+
+       | G2 | specs+design+contract+samples+equivalence+attack+human-brief+constituent-depth+selection+architecture-fitness+test-strategy+requirement-trace | 21a98e7cbc4c | pass | — | 1 | 2026-12-02T01:25:00Z | true |
+
+       
+
+       ## 进度
+
+       
+
+       | change | phase | agent | ticket | attempt |
+
+       |--------|-------|-------|--------|---------|
+
+       | cursor-sdd-e2e-dogfood | 0 | product-manager | grill-Q1..Q5 | 1 |
+
+       | cursor-sdd-e2e-dogfood | 0 | product-manager | requirements-decomposition | 1 |
+
+       | cursor-sdd-e2e-dogfood | 1 | engineering-software-architect | S1-overview | 1 |
+
+       | cursor-sdd-e2e-dogfood | 2 | project-manager-senior | qc-report | 1 |
+
+       
+
+       ### 申报（删除 / 改名）
+
+       
+
+       ### Confusions
+
+       cursor-sdd-e2e-dogfood: 核对 2 个 pass 门禁行
+  ✅ workpad: PASS
+       核对 2 行门禁记录（1 份台账）
+
+PASS=2 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py clarify --change cursor-sdd-e2e-dogfood =====
+  ✅ clarify: PASS
+       cursor-sdd-e2e-dogfood/clarify.md: checked
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py specs --change cursor-sdd-e2e-dogfood =====
+  ✅ specs: PASS
+       检查 38 份规约（共享 + 各 change delta，不含归档）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+EXIT:0
+
+===== $ python3 scripts/verify.py reports --change cursor-sdd-e2e-dogfood =====
+  ✅ reports: PASS
+       核对 1 份报告（1 份命中）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py human-brief --change cursor-sdd-e2e-dogfood =====
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change cursor-sdd-e2e-dogfood human-brief 形状: OK
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py constituent-depth --change cursor-sdd-e2e-dogfood =====
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change cursor-sdd-e2e-dogfood: 合法整表 N/A
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py business-landing --change cursor-sdd-e2e-dogfood =====
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change cursor-sdd-e2e-dogfood: 合法业务落地主路径 N/A
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py delivery-chain --change cursor-sdd-e2e-dogfood =====
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 cursor-sdd-e2e-dogfood 跨能力交互形状: OK (无跨能力联动已声明)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+EXIT:0
+
+===== $ python3 scripts/verify.py closed-loop --change cursor-sdd-e2e-dogfood =====
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change cursor-sdd-e2e-dogfood: 闭环 N/A — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py coverage --change cursor-sdd-e2e-dogfood =====
+  ✅ coverage: PASS
+       openspec/changes/cursor-sdd-e2e-dogfood/evidence/coverage-matrix.md: 8 行；高风险派生=['REQ-1', 'REQ-2', 'REQ-3', 'REQ-4', 'REQ-5']
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py test-evidence --change cursor-sdd-e2e-dogfood =====
+  ✅ test-evidence: PASS
+       ADVISORY: cursor-sdd-e2e-dogfood/test-strategy.md：安全 标 N/A 但缺理由
+       ADVISORY: cursor-sdd-e2e-dogfood/test-strategy.md：故障注入 状态 '计划' 越域（已执行 / N/A / planned）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-E2E-1 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-SCOPE 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-STOP 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-EVID 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-H1-2 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-H1-1 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+       ADVISORY: cursor-sdd-e2e-dogfood: coverage passing T-AS-HOST-1 类型为 static-check（仅 test 可标 passing；禁止 static-check 冒充测试）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py quality-metrics --change cursor-sdd-e2e-dogfood =====
+  ✅ quality-metrics: PASS
+       openspec/changes/cursor-sdd-e2e-dogfood/evidence/quality-metrics.md: 整表 N/A — Type A 控制面狗粮，无产品源码实现 diff；不跑 lint/复杂度/重复率/API 文档/依赖安全门禁。
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py refactor-log --change cursor-sdd-e2e-dogfood =====
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       活动 change cursor-sdd-e2e-dogfood: 无已完成实现票，跳过收口行核
+       无已完成实现票的活动 change（仅技能/规则层核对）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py fault-derivation --change cursor-sdd-e2e-dogfood =====
+  ✅ fault-derivation: PASS
+       cursor-sdd-e2e-dogfood/test-strategy.md: fault-derivation 整表 N/A
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py implement-trace --change cursor-sdd-e2e-dogfood =====
+  ✅ implement-trace: PASS
+       cursor-sdd-e2e-dogfood/execution-contract.md: implement-trace 整表 N/A（无源码实现票三动作路径；切片为复跑既有脚本并落证据。）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py architecture-fitness --change cursor-sdd-e2e-dogfood =====
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+       ADVISORY: openspec/changes/cursor-sdd-e2e-dogfood/architecture-fitness.md：QAS-2 证据可复跑：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+       ADVISORY: openspec/changes/cursor-sdd-e2e-dogfood/architecture-fitness.md：QAS-3 宿主诚实：证据须指向文件路径或可复跑输出（evidence/、PASS=/FAIL=、.md 等）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py selection --change cursor-sdd-e2e-dogfood =====
+  ✅ selection: PASS
+       N/A: 非新技术选型；沿用现状（既有阶段入口、校验器、决策控制器）已满足硬约束，未引入外部中间件或新依赖。选型顺序：约束（不改主线、无新可执行代码）→ 本地复用分析（REUSE）→ 无外查 → 无实验。
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py intake --change cursor-sdd-e2e-dogfood =====
+  ✅ intake: PASS
+       cursor-sdd-e2e-dogfood/clarify.md: profile=ok reqs=5
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py trace --change cursor-sdd-e2e-dogfood =====
+  ✅ trace: PASS
+       openspec/changes/cursor-sdd-e2e-dogfood/requirement-trace.md (G2): 5 行
+       ADVISORY: ERROR: openspec/changes/cursor-sdd-e2e-dogfood/requirement-trace.md 孤儿 AS AS-H1-1（映射有、trace 无） | FIX: trace AS 列引用或从映射删除
+       ADVISORY: ERROR: openspec/changes/cursor-sdd-e2e-dogfood/requirement-trace.md 孤儿 AS AS-H1-3（映射有、trace 无） | FIX: trace AS 列引用或从映射删除
+       ADVISORY: ERROR: openspec/changes/cursor-sdd-e2e-dogfood/requirement-trace.md 孤儿 AS AS-H1-2（映射有、trace 无） | FIX: trace AS 列引用或从映射删除
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/verify.py completion --change cursor-sdd-e2e-dogfood =====
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+
+PASS=1 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass
+EXIT:0
+
+===== $ python3 scripts/req_ctl.py status --change-dir openspec/changes/cursor-sdd-e2e-dogfood --json =====
+{
+  "change": "cursor-sdd-e2e-dogfood",
+  "state": "confirmed",
+  "baseline": {
+    "change_id": "cursor-sdd-e2e-dogfood",
+    "confirmed_at": "2026-12-02T00:46:11Z",
+    "confirmed_by": "amireux",
+    "decision_id": "dec-adffe860396ace92",
+    "finding_ids": [
+      "F1"
+    ],
+    "findings_digest": "9e5a64c9c5613de0",
+    "hash": "fabc0d1ccc9ed2ea",
+    "hash_algo": "semantic-v2",
+    "hash_full": "fabc0d1ccc9ed2ea94ecf684c242e80b76fe308ec8e806c7122650c09f443b9d",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "signature": {
+      "alg": "hmac-sha256",
+      "key_id": "f7666129d45ba686",
+      "v": 2,
+      "value": "2a7bda1d5355abd55c5a791e3814ff4a1252325b6ca639c25c6fa92976795433"
+    },
+    "signed_by_key_id": "f7666129d45ba686",
+    "status": "confirmed",
+    "version": 1
+  },
+  "problems": [],
+  "signature": "valid",
+  "findings": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "9e5a64c9c5613de0"
+  },
+  "blocking_questions": 0,
+  "blocking_findings": 0
+}
+EXIT:0
+
+===== $ ls openspec/changes/cursor-sdd-e2e-dogfood/evidence/reuse-analysis.json && python3 -c 'import json;d=json.load(open("openspec/changes/cursor-sdd-e2e-dogfood/evidence/reuse-analysis.json"));print("decision",d.get("decision"),"searches",len([s for s in d.get("searches",[]) if s.get("executed")]))' =====
+openspec/changes/cursor-sdd-e2e-dogfood/evidence/reuse-analysis.json
+decision REUSE searches 4
+EXIT:0
+
+# finished=2026-12-02T01:31:54Z

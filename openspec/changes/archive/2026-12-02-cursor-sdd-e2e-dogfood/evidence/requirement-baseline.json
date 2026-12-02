@@ -1,0 +1,117 @@
+{
+  "baseline": {
+    "version": 1,
+    "change_id": "cursor-sdd-e2e-dogfood",
+    "hash": "fabc0d1ccc9ed2ea",
+    "hash_full": "fabc0d1ccc9ed2ea94ecf684c242e80b76fe308ec8e806c7122650c09f443b9d",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4"
+    ],
+    "finding_ids": [
+      "F1"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "findings_digest": "9e5a64c9c5613de0",
+    "decision_id": "dec-adffe860396ace92",
+    "confirmed_by": "amireux",
+    "confirmed_at": "2026-12-02T00:46:11Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "f7666129d45ba686",
+      "value": "2a7bda1d5355abd55c5a791e3814ff4a1252325b6ca639c25c6fa92976795433"
+    },
+    "signed_by_key_id": "f7666129d45ba686"
+  },
+  "requirements": [
+    {
+      "acceptance": "REQ-1 workpad G0-G5 + archive",
+      "at": "2026-12-02T00:43:06Z",
+      "evidence": "",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "在 Cursor 上完成 SDD 狗粮 e2e（G0→G5 归档）并留下可复跑证据",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-12-02T00:43:06Z",
+      "evidence": "",
+      "id": "REQ-2",
+      "kind": "constraint",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "默认不改主线；G3=复跑既有脚本；无新可执行代码；Cursor H1 不冒充弹窗",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-12-02T00:43:06Z",
+      "evidence": "",
+      "id": "REQ-3",
+      "kind": "constraint",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "Phase 3 前至少一次真实 H1 decision_ctl respond",
+      "status": "open"
+    },
+    {
+      "acceptance": "",
+      "at": "2026-12-02T00:43:06Z",
+      "evidence": "",
+      "id": "REQ-4",
+      "kind": "solution",
+      "priority": "P0",
+      "source": "user_decision",
+      "statement": "复用既有 flow_gate/verify/decision_ctl/intent_gate；本 change 只产证据与台账",
+      "status": "open"
+    }
+  ],
+  "assumptions": [],
+  "questions": [],
+  "adversarial": [
+    {
+      "at": "2026-12-02T00:45:06Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F1",
+      "independent": true,
+      "resolution": "accepted residual risk per Q2=A; stop and open fix change if blocked",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "medium",
+      "status": "closed",
+      "text": "light dogfood may fail G2/G3 shape without code diff"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-02T00:43:06Z",
+      "evidence": "evidence/req-independent-review.json",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-review",
+      "role": "testing-acceptance-adversary",
+      "scope": "requirement baseline"
+    }
+  ],
+  "findings_summary": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "9e5a64c9c5613de0"
+  }
+}

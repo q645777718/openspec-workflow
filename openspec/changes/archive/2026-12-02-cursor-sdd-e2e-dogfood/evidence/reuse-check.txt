@@ -1,0 +1,4 @@
+exists True
+keys ['candidates', 'decision', 'fingerprint', 'generated_at', 'kind', 'reason', 'requirement', 'requires_semantic_review', 'rule', 'searches', 'target', 'terms', 'version']
+searches_count 4
+recommendation None

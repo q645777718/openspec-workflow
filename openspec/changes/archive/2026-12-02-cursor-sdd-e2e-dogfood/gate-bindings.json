@@ -1,0 +1,37 @@
+{
+  "G0": {
+    "baseline_hash": "7fc4a79981a2",
+    "verified_by": "product-manager",
+    "evidence": "clarify.md",
+    "evidence_sha256": "5d72523951291b1ede4c39fb1b560b36a00e2c2b8ccb847706647a43b6854139",
+    "verdict": "pass"
+  },
+  "G2": {
+    "baseline_hash": "0cf11440c852",
+    "verified_by": "project-manager-senior",
+    "evidence": "qc-report.md",
+    "evidence_sha256": "3c739fefa505274ed6d5c5e06d460679ae0ef8edbbf952df94e3a652f18f3e13",
+    "verdict": "pass"
+  },
+  "G3": {
+    "baseline_hash": "f461c3e63b50",
+    "verified_by": "testing-integration",
+    "evidence": "evidence/g3-integration-check.md",
+    "evidence_sha256": "50f251574eb999b6f7f0bf63afd7fdb5541e3dc109f6a2e228fd3d5d7a19a08f",
+    "verdict": "pass"
+  },
+  "G4": {
+    "baseline_hash": "f749a25ba3e9",
+    "verified_by": "engineering-code-reviewer",
+    "evidence": "review-report.md",
+    "evidence_sha256": "fd1f14ec955b813f6c1adc4fb5ad6fb31b545ed62c550e89d7b50134a13bdffa",
+    "verdict": "pass"
+  },
+  "G5": {
+    "baseline_hash": "PENDING",
+    "verified_by": "decision:dec-21dcda4805d14776",
+    "evidence": "archive-report.md",
+    "evidence_sha256": "4a51b1373a33d3c25765235a93deec9848489751842f1ef8782355acba26afa8",
+    "verdict": "pass"
+  }
+}

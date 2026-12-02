@@ -1,0 +1,49 @@
+{
+  "change": "cursor-sdd-e2e-dogfood",
+  "state": "confirmed",
+  "baseline": {
+    "change_id": "cursor-sdd-e2e-dogfood",
+    "confirmed_at": "2026-12-02T00:46:11Z",
+    "confirmed_by": "amireux",
+    "decision_id": "dec-adffe860396ace92",
+    "finding_ids": [
+      "F1"
+    ],
+    "findings_digest": "9e5a64c9c5613de0",
+    "hash": "fabc0d1ccc9ed2ea",
+    "hash_algo": "semantic-v2",
+    "hash_full": "fabc0d1ccc9ed2ea94ecf684c242e80b76fe308ec8e806c7122650c09f443b9d",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "signature": {
+      "alg": "hmac-sha256",
+      "key_id": "f7666129d45ba686",
+      "v": 2,
+      "value": "2a7bda1d5355abd55c5a791e3814ff4a1252325b6ca639c25c6fa92976795433"
+    },
+    "signed_by_key_id": "f7666129d45ba686",
+    "status": "confirmed",
+    "version": 1
+  },
+  "problems": [],
+  "signature": "valid",
+  "findings": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "9e5a64c9c5613de0"
+  },
+  "blocking_questions": 0,
+  "blocking_findings": 0
+}

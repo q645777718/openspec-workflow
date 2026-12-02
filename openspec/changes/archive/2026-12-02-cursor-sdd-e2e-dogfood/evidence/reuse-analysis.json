@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "kind": "reuse-analysis",
+  "target": "/Users/amireux/Documents/project/openspec-workflow",
+  "requirement": "Cursor SDD e2e dogfood reuse flow_gate verify decision_ctl intent_gate bootstrap",
+  "fingerprint": "8222b99677c5aadd",
+  "terms": [
+    "cursor",
+    "sdd",
+    "e2e",
+    "dogfood",
+    "reuse",
+    "flow_gate",
+    "verify",
+    "decision_ctl",
+    "intent_gate",
+    "bootstrap"
+  ],
+  "generated_at": "2026-12-02T00:42:58Z",
+  "searches": [
+    {
+      "evidence_version": 1,
+      "query_id": "q-0c1198bc880e44c0",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "8222b99677c5aadd",
+      "fingerprint_root": "/Users/amireux/Documents/project/openspec-workflow",
+      "query_type": "asset-metadata",
+      "strategy": "asset-metadata",
+      "query": "[\"cursor\", \"sdd\", \"e2e\", \"dogfood\", \"reuse\", \"flow_gate\", \"verify\", \"decision_ctl\", \"intent_gate\", \"bootstrap\"]",
+      "tool": "asset-registry",
+      "executed_at": "2026-12-02T00:42:58Z",
+      "result_summary": {
+        "hits": [
+          "idempotency:scripts/flow_gate.py:629"
+        ]
+      },
+      "result_sha256": "75cbc8bbb4c5032e6760eed222a9b03093203b393891b0a57b6b933e7bdf8911",
+      "hits": [
+        "idempotency:scripts/flow_gate.py:629"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "Cursor SDD e2e dogfood reuse flow_gate verify decision_ctl intent_gate bootstrap",
+      "change": null,
+      "task": null,
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true,
+      "signature": {
+        "alg": "hmac-sha256",
+        "key_id": "0742999a8d34eb49",
+        "value": "ea13322e880c497a630c9b6387882011275bfaeb6c470a90e204ebcce5392451"
+      }
+    },
+    {
+      "evidence_version": 1,
+      "query_id": "q-375de1184ace43c0",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "8222b99677c5aadd",
+      "fingerprint_root": "/Users/amireux/Documents/project/openspec-workflow",
+      "query_type": "content-scan",
+      "strategy": "content-scan",
+      "query": "[\"cursor\", \"sdd\", \"e2e\", \"dogfood\", \"reuse\"]",
+      "tool": "content-scan",
+      "executed_at": "2026-12-02T00:42:58Z",
+      "result_summary": {
+        "hits": [
+          "eval/intent/runner/intent_gate.py",
+          "examples/order_export/order_export.py",
+          "scripts/cline_e2e_real.py",
+          "scripts/cline_java_e2e_real.py",
+          "scripts/context_governance_e2e.py",
+          "scripts/decision_ctl.py",
+          "scripts/doctor.py",
+          "scripts/dogfood-order-export-mutation.py",
+          "scripts/e2e/ra_full_chain.py",
+          "scripts/e2e_flow_demo.py",
+          "scripts/flow_gate.py",
+          "scripts/targetctl.py",
+          "scripts/verify.py",
+          "scripts/wf/context_governance.py",
+          "scripts/wf/decision/adapters/__init__.py",
+          "scripts/wf/decision/adapters/cursor.py",
+          "scripts/wf/decision/model.py",
+          "scripts/wf/decision/probe.py",
+          "scripts/wf/policy.py",
+          "scripts/wf/recovery.py"
+        ]
+      },
+      "result_sha256": "68873690b2377286f501e3dd2d7d66ad3ff1910106a410c6c6cadc1742b50d9d",
+      "hits": [
+        "eval/intent/runner/intent_gate.py",
+        "examples/order_export/order_export.py",
+        "scripts/cline_e2e_real.py",
+        "scripts/cline_java_e2e_real.py",
+        "scripts/context_governance_e2e.py",
+        "scripts/decision_ctl.py",
+        "scripts/doctor.py",
+        "scripts/dogfood-order-export-mutation.py",
+        "scripts/e2e/ra_full_chain.py",
+        "scripts/e2e_flow_demo.py",
+        "scripts/flow_gate.py",
+        "scripts/targetctl.py",
+        "scripts/verify.py",
+        "scripts/wf/context_governance.py",
+        "scripts/wf/decision/adapters/__init__.py",
+        "scripts/wf/decision/adapters/cursor.py",
+        "scripts/wf/decision/model.py",
+        "scripts/wf/decision/probe.py",
+        "scripts/wf/policy.py",
+        "scripts/wf/recovery.py"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "Cursor SDD e2e dogfood reuse flow_gate verify decision_ctl intent_gate bootstrap",
+      "change": null,
+      "task": null,
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true,
+      "signature": {
+        "alg": "hmac-sha256",
+        "key_id": "0742999a8d34eb49",
+        "value": "542ebb751e42fb621df23b12d8c51928ce228abf61e7ad5ae12dd97442326b5c"
+      }
+    },
+    {
+      "evidence_version": 1,
+      "query_id": "q-eeb11a4bbfc04372",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "8222b99677c5aadd",
+      "fingerprint_root": "/Users/amireux/Documents/project/openspec-workflow",
+      "query_type": "path-scan",
+      "strategy": "path-scan",
+      "query": "[\"cursor\", \"sdd\", \"e2e\", \"dogfood\", \"reuse\", \"flow_gate\", \"verify\", \"decision_ctl\", \"intent_gate\", \"bootstrap\"]",
+      "tool": "path-scan",
+      "executed_at": "2026-12-02T00:42:58Z",
+      "result_summary": {
+        "hits": [
+          "scripts/flow_gate.py"
+        ]
+      },
+      "result_sha256": "a29460b211feaea5284f46b8e29b718babdd56f46dd0bab06cb097ec51be3c82",
+      "hits": [
+        "scripts/flow_gate.py"
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "Cursor SDD e2e dogfood reuse flow_gate verify decision_ctl intent_gate bootstrap",
+      "change": null,
+      "task": null,
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true,
+      "signature": {
+        "alg": "hmac-sha256",
+        "key_id": "0742999a8d34eb49",
+        "value": "f088b1d679e83fd584c5cd3aeb31da2fafb17099191a2d9325c8b237fc0f9252"
+      }
+    },
+    {
+      "evidence_version": 1,
+      "query_id": "q-40f1bf8dbd0d48ce",
+      "target": "/Users/amireux/Documents/project/openspec-workflow",
+      "workspace": "/Users/amireux/Documents/project/openspec-workflow",
+      "fingerprint": "8222b99677c5aadd",
+      "fingerprint_root": "/Users/amireux/Documents/project/openspec-workflow",
+      "query_type": "codegraph-query",
+      "strategy": "codegraph-query",
+      "query": "[\"cursor\", \"sdd\", \"e2e\"]",
+      "tool": "codegraph@1.6.4",
+      "executed_at": "2026-12-02T00:42:58Z",
+      "result_summary": {
+        "hits": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "exit": 0
+      },
+      "result_sha256": "d558ab332132a42c9e42786562ef967d34b69298707dddbe8036a6c7640f0798",
+      "hits": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "owner": "engineering-software-architect",
+      "requirement": "Cursor SDD e2e dogfood reuse flow_gate verify decision_ctl intent_gate bootstrap",
+      "change": null,
+      "task": null,
+      "source": "code_assets.record_search",
+      "trust": "tool",
+      "executed": true,
+      "signature": {
+        "alg": "hmac-sha256",
+        "key_id": "0742999a8d34eb49",
+        "value": "d0a08cd86efd0dda8785ac186fb6a1444aa5e0e8cde62111a6d4cc8d5f0d2681"
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "asset_id": "idempotency:scripts/flow_gate.py:629",
+      "kind": "idempotency",
+      "module": "scripts",
+      "file": "scripts/flow_gate.py",
+      "line": 629,
+      "symbol": "now",
+      "is_test": false,
+      "deprecated": false,
+      "sha256": "8222b99677c5aadd",
+      "callers": [
+        "docs/testing/evidence/agent-comparison/g1/multi/tests/test_mathutil.py",
+        "eval/intent/runner/identity_verifier.py",
+        "eval/intent/runner/intent_eval.py",
+        "eval/intent/runner/intent_gate.py",
+        "eval/intent/runner/intent_review.py",
+        "eval/intent/runner/intent_score.py",
+        "eval/intent/runner/intent_status.py",
+        "eval/intent/runner/run_blind.py",
+        "examples/java-order-service/src/main/java/com/example/orders/messaging/OrderEventConsumer.java",
+        "examples/order_export/order_export.py"
+      ]
+    }
+  ],
+  "decision": "REUSE",
+  "reason": "matching candidate found; verify semantics before use",
+  "requires_semantic_review": true,
+  "rule": "REUSE -> EXTEND -> REFACTOR -> NEW; NEW needs >=2 executed searches"
+}

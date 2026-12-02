@@ -1,0 +1,99 @@
+  ✅ gate-binding: PASS
+       Mac:/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       target=/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       change=cursor-sdd-e2e-dogfood
+
+       
+
+       ## 门禁记录
+
+       
+
+       | gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |
+
+       |---------|-----------|---------------|------|------|---------|--------|----------|
+
+       | G0 | CONTEXT+ADR+clarify+assumptions+open-questions | db8493a20dde | pass | — | 1 | 2026-12-02T00:40:00Z | true |
+
+       | G2 | specs+design+contract+samples+equivalence+attack+human-brief+constituent-depth+selection+architecture-fitness+test-strategy+requirement-trace | 21a98e7cbc4c | pass | — | 1 | 2026-12-02T01:25:00Z | true |
+
+       | G3 | evidence/** + execution-contract + spec（复跑证据集） | 1729f03603f3 | pass | — | 1 | 2026-12-02T01:33:00Z | true |
+
+       | G2 | specs+design+contract+samples+equivalence+attack+human-brief+constituent-depth+selection+architecture-fitness+test-strategy+requirement-trace | 61506eb4ed4c | pass | — | 2 | 2026-12-02T01:36:00Z | true |
+
+       | G3 | evidence/** + execution-contract + spec（复跑证据集） | 1729f03603f3 | pass | — | 2 | 2026-12-02T01:37:00Z | true |
+
+       | G3 | evidence/** + execution-contract + spec（复跑证据集） | 61f52a1cf634 | pass | — | 3 | 2026-12-02T01:42:00Z | true |
+
+       | G3 | evidence/** + execution-contract + spec（复跑证据集） | 42dfe21f2ae4 | pass | — | 4 | 2026-12-02T01:43:00Z | true |
+
+       | G3 | evidence/** + execution-contract + spec（复跑证据集） | fd18fece2ace | pass | — | 5 | 2026-12-02T01:44:00Z | true |
+
+       
+
+       ## 进度
+
+       
+
+       | change | phase | agent | ticket | attempt |
+
+       |--------|-------|-------|--------|---------|
+
+       | cursor-sdd-e2e-dogfood | 0 | product-manager | grill-Q1..Q5 | 1 |
+
+       | cursor-sdd-e2e-dogfood | 0 | product-manager | requirements-decomposition | 1 |
+
+       | cursor-sdd-e2e-dogfood | 1 | engineering-software-architect | S1-overview | 1 |
+
+       | cursor-sdd-e2e-dogfood | 2 | project-manager-senior | qc-report | 1 |
+
+       | cursor-sdd-e2e-dogfood | 2 | project-manager-senior | qc-report-rebind | 2 |
+
+       | cursor-sdd-e2e-dogfood | 3 | engineering-backend-architect | T-h1 + T-replay | 1 |
+
+       | cursor-sdd-e2e-dogfood | 3 | testing-integration | g3-integration-check | 1 |
+
+       | cursor-sdd-e2e-dogfood | 3 | engineering-backend-architect | T-replay-evidence-refresh | 3 |
+
+       
+
+       ### Refactor 收口
+
+       
+
+       | ticket | 结论 |
+
+       |--------|------|
+
+       | T-replay | N/A（无源码实现票；切片为复跑既有脚本） |
+
+       
+
+       ### 申报（删除 / 改名）
+
+       
+
+       ### Confusions
+
+       
+
+       - advisory：REQ 与 spec R 编号偏移；trace orphan AS-H1-* 已在契约补挂 AS-H1-3
+
+       - advisory：test-evidence 安全 N/A / 故障注入状态域 / static-check passing
+
+       - drift 处置：证据刷新后 G3 重过 attempt=3（哈希随 evidence/** 前进）
+
+       cursor-sdd-e2e-dogfood: 核对 3 个 pass 门禁行
+  ✅ workpad: PASS
+       核对 8 行门禁记录（1 份台账）
+       G2（openspec/changes/cursor-sdd-e2e-dogfood/workpad.md）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希
+       G3（openspec/changes/cursor-sdd-e2e-dogfood/workpad.md）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希
+       G3（openspec/changes/cursor-sdd-e2e-dogfood/workpad.md）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希
+       G3（openspec/changes/cursor-sdd-e2e-dogfood/workpad.md）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希
+       G3（openspec/changes/cursor-sdd-e2e-dogfood/workpad.md）：历史行（已被同门禁的后续行取代）⇒ 不复算哈希
+
+PASS=2 FAIL=0 SKIP=0
+「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）
+「业务门禁通过」: pass

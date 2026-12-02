@@ -1,0 +1,7 @@
+{
+  "role": "testing-acceptance-adversary",
+  "independent": true,
+  "scope": "requirement baseline",
+  "summary": "Light dogfood baseline reviewed against Phase 0 Q1-Q5; no blocking gaps for verification-only scope.",
+  "blocking_open": 0
+}

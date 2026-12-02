@@ -1,0 +1,5 @@
+PASS: phase-3
+  · 规则包已加载：['core', 'phase-3']；35169 tokens（approx:cjk+ascii/4）
+  · 人工决策门禁: enforced（无阻塞）
+  · requirement-hardening: baseline v1 OK
+  · 项目知识上下文: Phase 3 已注入（layers=14，CodeGraph hits=20）
