@@ -1,0 +1,9 @@
+name: acceptance-coverage-closure
+status: aligned
+capability_profile: current-2026-11
+requirement_hardening: false
+codebase_aware: true
+decision_gate: true
+audit_evidence: true
+gate_binding: required
+acceptance_closure: true

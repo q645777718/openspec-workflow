@@ -11,25 +11,27 @@ icon: rocket
 color: blue
 ---
 
-**2026-12-10 增量（clarify-dispatch-parity）**：公共派发条件四态、DecisionStore 三类澄清/审批/授权、slim 规则包由 /sdd 显式请求、`verify.py decision-consistency`；派生 revision=`46f39cedab3c`。
+**2026-12-10 增量（acceptance-coverage-closure）**：完成前标准×证据闭包；`flow_gate accept-coverage` 强制 / `done` opt-in；`verify.py acceptance-closure`；派生 revision=`43c5bf8d0b97`。
 
-**2026-12-10 修复（clarify-dispatch-parity 验收阻断）**：`decision-consistency` Path 兼容 + advisory 前缀；`ticket-accept` / task-done 边界门；P4 slim `Code Review` 锚点；Phase 3 `--action implement|diagnose` inject；派生 revision=`46f39cedab3c`。
+**2026-12-10 增量（clarify-dispatch-parity）**：公共派发条件四态、DecisionStore 三类澄清/审批/授权、slim 规则包由 /sdd 显式请求、`verify.py decision-consistency`；派生 revision=`43c5bf8d0b97`。
 
-**2026-12-01 增量（a09-audit-closure-and-review-delegation）**：decision store 重签/挑战绑定、`verify.py archive`、无记忆子代理 L3 授权；派生 revision=`46f39cedab3c`。
+**2026-12-10 修复（clarify-dispatch-parity 验收阻断）**：`decision-consistency` Path 兼容 + advisory 前缀；`ticket-accept` / task-done 边界门；P4 slim `Code Review` 锚点；Phase 3 `--action implement|diagnose` inject；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`46f39cedab3c`。
+**2026-12-01 增量（a09-audit-closure-and-review-delegation）**：decision store 重签/挑战绑定、`verify.py archive`、无记忆子代理 L3 授权；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`46f39cedab3c`。
+**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`46f39cedab3c`。
+**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`46f39cedab3c`。
+**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`46f39cedab3c`。
+**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`46f39cedab3c`。
+**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`43c5bf8d0b97`。
 
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`46f39cedab3c`。
+**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`43c5bf8d0b97`。
+
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`43c5bf8d0b97`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 跨能力业务交互；技能 31=24+5+2；`delivery-chain` 形状核对。
 
@@ -39,7 +41,7 @@ color: blue
 
 **2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据；CodeGraph 钉版本 bootstrap；技能 31=24+5+2。
 
-**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`46f39cedab3c`。
+**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`43c5bf8d0b97`。
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；会话边界；retro/pr/wizard；implement-spec 非默认。
 
@@ -51,7 +53,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `46f39cedab3c`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `43c5bf8d0b97`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

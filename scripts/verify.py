@@ -34,6 +34,7 @@ openspec-workflow 可复跑校验器
     python3 scripts/verify.py metrics        # 台账派生聚合
     python3 scripts/verify.py test-quality   # 测试质量接线
     python3 scripts/verify.py acceptance-coverage  # 验收覆盖完备度接线
+    python3 scripts/verify.py acceptance-closure   # 验收闭包接线（引擎/正式入口；advisory）
     python3 scripts/verify.py completion     # 完整性对账
     python3 scripts/verify.py record-skills  # 记录技能库基线（有意同步上游后重录）
     python3 scripts/verify.py selftest       # 量具自证：好样本必须过、坏样本必须被抓
@@ -120,6 +121,7 @@ ADVISORY_CHECKS = frozenset({
     "fault-derivation",
     "decision",
     "decision-consistency",
+    "acceptance-closure",
 })
 
 
@@ -174,6 +176,7 @@ BUSINESS_SEGMENT = frozenset({
     "selection-order",
     "fault-derivation",
     "decision-consistency",
+    "acceptance-closure",
 })
 
 # 活动 change 作用域过滤（CLI `--change` / selftest 隔离夹具）；None = 全扫。
@@ -2413,8 +2416,60 @@ def check_decisions(root, cfg, report):
     report.add("decision", _advisory_status("decision", problems), lines)
 
 
+def check_acceptance_closure(root, cfg, report):
+    """验收闭包接线：引擎 / 正式入口 / 完成路径（默认 advisory；--strict 升 FAIL）。
+
+    不替代逐 change 的 criterion×evidence 运行时门禁（那由 flow_gate done /
+    accept-coverage / acceptance_ctl 执行）；本检查只保证公共能力可达。
+    """
+    problems, lines = [], []
+    engine = os.path.join(root, "scripts", "wf", "acceptance_closure.py")
+    ctl = os.path.join(root, "scripts", "acceptance_ctl.py")
+    flow = os.path.join(root, "scripts", "flow_gate.py")
+    if not os.path.isfile(engine):
+        problems.append("缺 scripts/wf/acceptance_closure.py")
+    else:
+        lines.append("engine: scripts/wf/acceptance_closure.py")
+    if not os.path.isfile(ctl):
+        problems.append("缺 scripts/acceptance_ctl.py")
+    else:
+        lines.append("cli: scripts/acceptance_ctl.py")
+    if not os.path.isfile(flow):
+        problems.append("缺 scripts/flow_gate.py")
+    else:
+        text = open(flow, encoding="utf-8").read()
+        for needle, label in (
+            ("cmd_accept_coverage", "accept-coverage command"),
+            ("_acceptance_closure_gate", "done-path gate"),
+            ("accept-coverage", "accept-coverage parser"),
+        ):
+            if needle not in text:
+                problems.append(f"flow_gate 缺 {label}（{needle}）")
+            else:
+                lines.append(f"flow_gate: {label}")
+    # Optional: active changes with explicit ledger must not claim done-pass
+    # without a persisted closure snapshot when evidence file exists.
+    for change in change_dirs(root):
+        name = os.path.basename(change)
+        crit = os.path.join(change, ".flow", "acceptance-criteria.json")
+        store = os.path.join(change, ".flow", "acceptance-closure.json")
+        evid = os.path.join(change, ".flow", "acceptance-evidence.json")
+        if os.path.isfile(crit) or os.path.isfile(evid):
+            if not os.path.isfile(store):
+                problems.append(
+                    f"{name}: 有 criteria/evidence 但缺 acceptance-closure.json 快照"
+                    "（先跑 acceptance_ctl check / flow_gate accept-coverage）")
+            else:
+                lines.append(f"{name}: closure snapshot present")
+    status = _advisory_status("acceptance-closure", problems)
+    if problems:
+        prefixed = _advisory_prefix(problems) if status == PASS else problems
+        lines = prefixed + lines
+    report.add("acceptance-closure", status, lines or ["wiring ok"])
+
+
 def check_decision_consistency(root, cfg, report):
-    """决策引用 + 边界一致性（默认 advisory；场景 C 用 --strict）。
+    """决策引用 + 边界一致性（默认 advisory；--strict 升 FAIL）。
 
     禁止仅凭 decision_id 相同宣称语义一致：须同时核 boundary
     （last_accept/first_reject 或 set members）。
@@ -2514,6 +2569,7 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "fault-derivation",
                "decision",
                "decision-consistency",
+               "acceptance-closure",
                "requirement-ledger",
                "project-discovery", "index-freshness", "reuse-first",
                "architecture-consistency",
@@ -6172,6 +6228,7 @@ ALL_CHECKS = (
     ("fault-derivation", check_fault_derivation),
     ("decision", check_decisions),
     ("decision-consistency", check_decision_consistency),
+    ("acceptance-closure", check_acceptance_closure),
     ("requirement-ledger", check_requirement_ledger),
     ("project-discovery", check_project_discovery),
     ("index-freshness", check_index_freshness),

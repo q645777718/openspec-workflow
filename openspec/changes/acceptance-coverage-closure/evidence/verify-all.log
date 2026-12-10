@@ -1,0 +1,247 @@
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 43c5bf8d0b97
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md → 43c5bf8d0b97
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 43c5bf8d0b97
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md: sha256 33939c73afc31940…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 33939c73afc31940…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       活动拆解 acceptance-coverage-closure 跨能力交互形状: OK (无跨能力联动已声明)
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change acceptance-coverage-closure: 未适用闭环形状核对 — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       活动 change acceptance-coverage-closure: 无已完成实现票，跳过收口行核
+       无已完成实现票的活动 change（仅技能/规则层核对）
+  ✅ human-brief: PASS
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       活动 change acceptance-coverage-closure human-brief 形状: OK
+  ✅ constituent-depth: PASS
+       模板 constituent-depth.md: OK
+       活动 change acceptance-coverage-closure 构成深度表形状: 核 7 行
+  ✅ business-landing: PASS
+       拆解模板含业务落地映射: OK
+       活动 change acceptance-coverage-closure 业务落地映射: 核 6 行
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ✅ specs: PASS
+       检查 39 份规约（共享 + 各 change delta，不含归档）
+  ✅ gate-binding: PASS
+       local:/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       target=/Users/amireux/Documents/project/openspec-workflow@nogit
+
+       change=acceptance-coverage-closure
+
+       
+
+       ## 门禁记录
+
+       
+
+       | gate-id | 被审产物集 | baseline-hash | 结论 | mode | attempt | 时间戳 | verified |
+
+       |---------|-----------|---------------|------|------|---------|--------|----------|
+
+       | G0 | clarify.md, assumptions.md | 01b92b38d277 | pass | — | 1 | 2026-12-10T12:53:00Z | true |
+
+       | G2 | proposal, design, specs, samples, contract | 74ba0db524d4 | pass | — | 1 | 2026-12-10T12:53:00Z | true |
+
+       | G3 | engine+entry+tests+evidence | d97785f32092 | pass | — | 1 | 2026-12-10T12:53:00Z | true |
+
+       
+
+       ## 进度
+
+       
+
+       | change | phase | agent | ticket | attempt |
+
+       |--------|-------|-------|--------|---------|
+
+       | acceptance-coverage-closure | 3 | engineering-backend-architect | T01-T05 | 1 |
+
+       
+
+       ### Refactor 收口
+
+       
+
+       | ticket | 状态 |
+
+       |--------|------|
+
+       | T01 | done(引擎拆分为 load/evaluate/dispatch_gaps) |
+
+       | T02 | done(opt-in 与 accept-coverage 分离 enforce) |
+
+       | T03 | N/A(接线无业务重构面) |
+
+       | T04 | done(验收脚本与单测共用夹具构造) |
+
+       | T05 | N/A(文档交付) |
+
+       
+
+       ### 申报（删除 / 改名）
+
+       
+
+       ### Confusions
+
+       
+
+       - 第一项遗留：干净 clone 后 clarify-dispatch-parity 的 requirement-ledger 无法从恢复包重建原批准态（不修、不阻塞本项）。
+
+       acceptance-coverage-closure: 核对 3 个 pass 门禁行
+  ❌ workpad: FAIL
+       核对 3 行门禁记录（1 份台账）
+       openspec/changes/acceptance-coverage-closure/workpad.md：G3 复算哈希不一致 —— 台账 d97785f32092 ≠ 复算 ae26e7952eef ⇒ drift（被审产物集在门禁通过后被改动）
+  ✅ reports: PASS
+       核对 1 份报告（1 份命中）
+  ⏭️  scope: SKIP
+       无声明外部范围权威的活动变更 ⇒ 本条不适用
+  ✅ architecture: PASS
+       核对 1 份活动 design.md
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+       ADVISORY: openspec/changes/acceptance-coverage-closure/architecture-fitness.md：design 有高优 QAS/Seam 触发但缺 architecture-fitness.md
+  ⏭️  test-evidence: SKIP
+       未找到活动 change 的 test-results / coverage-matrix
+  ✅ quality-metrics: PASS
+       ADVISORY: acceptance-coverage-closure: 缺 evidence/quality-metrics.md
+  ✅ ambiguity-scan: PASS
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md §2″ 缺 P0 REQ-3 的例子 | FIX: 补示例映射行
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md §2″ 缺 P0 REQ-5 的例子 | FIX: 补示例映射行
+       acceptance-coverage-closure/clarify.md: ambiguity-scan checked
+  ✅ implement-trace: PASS
+       acceptance-coverage-closure/execution-contract.md: 无实现票 Txx，跳过三动作核
+  ⏭️  selection-order: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ✅ fault-derivation: PASS
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S1 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S2 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S3 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S4 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S5 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S6 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4′ 缺 S7 行 | FIX: 固定七信号 S1–S7 逐行
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4″ 行列不足 | FIX: 变异|用例|结果|结论
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4″ 行列不足 | FIX: 变异|用例|结果|结论
+       ADVISORY: ERROR: acceptance-coverage-closure/test-strategy.md §4″ 行列不足 | FIX: 变异|用例|结果|结论
+       acceptance-coverage-closure/test-strategy.md: fault-derivation checked（触发 0/7）
+  ✅ decision: PASS
+       decision matrix: 24 types, 6 phases
+       acceptance-coverage-closure: decision gate unconfigured（未启用，显式记录）
+  ✅ decision-consistency: PASS
+       acceptance-coverage-closure: decision gate unconfigured ⇒ SKIP 本 change
+  ✅ acceptance-closure: PASS
+       engine: scripts/wf/acceptance_closure.py
+       cli: scripts/acceptance_ctl.py
+       flow_gate: accept-coverage command
+       flow_gate: done-path gate
+       flow_gate: accept-coverage parser
+       acceptance-coverage-closure: closure snapshot present
+  ⏭️  requirement-ledger: SKIP
+       无 requirement_hardening 活动 change
+  ✅ project-discovery: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/project-profile.json: profile status=OK
+  ✅ index-freshness: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.codegraph/lifecycle.json: checked
+  ⏭️  reuse-first: SKIP
+       无 evidence/reuse-analysis.json（未执行复用分析）
+  ✅ architecture-consistency: PASS
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/architecture-profile.json: style=ddd
+  ✅ guard: PASS
+       核对 1 个活动 change
+       openspec/changes/acceptance-coverage-closure：W0 声明 N/A（需在验收时核对理由）
+  ✅ metrics: PASS
+       openspec/changes/acceptance-coverage-closure/workpad.md：进度 1 条 / 耗时合计 0 min / attempt>1 0 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 51 个 / 命令表列出 51 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       acceptance-coverage-closure: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ✅ completion: PASS
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+  ✅ clarify: PASS
+       acceptance-coverage-closure/clarify.md: checked
+  ✅ assumptions: PASS
+       acceptance-coverage-closure/assumptions.md: 3 行
+  ⏭️  selection: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ⏭️  coverage: SKIP
+       未找到活动 change 的 coverage-matrix.md / evidence/coverage-matrix.md
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       acceptance-coverage-closure: status=aligned 必需文件齐全
+  ✅ intake: PASS
+       acceptance-coverage-closure/clarify.md: profile=ok reqs=5
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md REQ-1 来源 '用户确认' 非法 | FIX: 来源 ∈ {用户, 推断, 假设}
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md REQ-2 来源 '用户确认' 非法 | FIX: 来源 ∈ {用户, 推断, 假设}
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md REQ-3 来源 '用户确认' 非法 | FIX: 来源 ∈ {用户, 推断, 假设}
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md REQ-4 来源 '用户确认' 非法 | FIX: 来源 ∈ {用户, 推断, 假设}
+       ADVISORY: ERROR: acceptance-coverage-closure/clarify.md REQ-5 来源 '用户确认' 非法 | FIX: 来源 ∈ {用户, 推断, 假设}
+  ✅ trace: PASS
+       openspec/changes/acceptance-coverage-closure/requirement-trace.md (G2): 5 行
+
+PASS=40 FAIL=1 SKIP=7
+「OpenSpec 产物齐全」: pass
+「业务门禁通过」: fail（失败：['workpad']）

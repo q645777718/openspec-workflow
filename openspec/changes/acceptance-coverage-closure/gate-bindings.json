@@ -1,0 +1,23 @@
+{
+  "G0": {
+    "verdict": "pass",
+    "baseline_hash": "01b92b38d277",
+    "verified_by": "project-manager-senior",
+    "evidence": "evidence/g0-shape-pass.md",
+    "evidence_sha256": "0c923ea31ccb52b329995bc5598db4bce7ab4ed40b2f180e6cf524a52a1352a0"
+  },
+  "G2": {
+    "verdict": "pass",
+    "baseline_hash": "74ba0db524d4",
+    "verified_by": "project-manager-senior",
+    "evidence": "qc-report.md",
+    "evidence_sha256": "09f823034733901a0d852ea4c2db5e6bf6fd150c7a79627c7eea68f0dac00e59"
+  },
+  "G3": {
+    "verdict": "pass",
+    "baseline_hash": "1595d6a7778c",
+    "verified_by": "testing-integration",
+    "evidence": "evidence/g3-engine-pass.md",
+    "evidence_sha256": "fbebc6dbfac53df28749e274fd63b422fa8001f4a26f892956f624e51c50add7"
+  }
+}

@@ -279,6 +279,26 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 | `python3 scripts/verify.py fault-derivation` | 故障推导：`test-strategy` §4′ 七信号逐行（触发证据或未触发+理由）/ 可观察断言 / 合法层次 / AS-id；§4″ 反向验证结论须为「抓住」；反 flaky 禁语（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py decision` | 决策门禁接线：矩阵类型数 / P0 宿主适配器与能力等级 / 活动 change 决策证据与待决策；只核形状与接线，真实宿主 UI 与人工响应须另附证据（默认 advisory；`--strict` 升 FAIL） |
 | `python3 scripts/verify.py decision-consistency` | 决策引用+边界：票/样本 `decision_refs` 须指向有效决定，且 `boundary`（last_accept/first_reject 或 set members）一致；禁止仅凭 ID 相同宣称一致（默认 advisory；场景 C 用 `--strict` 升 FAIL） |
+| `python3 scripts/verify.py acceptance-closure` | 验收闭包接线：引擎 / `acceptance_ctl` / `flow_gate accept-coverage`+`done` 门禁（默认 advisory；`--strict` 升 FAIL）；运行时逐项核证走正式完成入口 |
+
+### 验收覆盖闭包（宣布完成前 · 操作）
+
+决策落点 = [`AGENTS.md`](AGENTS.md)「完成判定」中的验收覆盖闭包条；术语 = 词汇表「验收覆盖闭包」。
+
+```bash
+# 正式验收入口（有已确认标准即强制；与 /sdd 共用公共路径）
+python3 scripts/flow_gate.py accept-coverage --change-dir openspec/changes/<name>
+
+# 等价 CLI（同引擎）
+python3 scripts/acceptance_ctl.py check --change-dir openspec/changes/<name>
+
+# 完成入口：yaml acceptance_closure:true 或存在 .flow/acceptance-criteria.json 时阻断全过宣称
+python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile slim
+```
+
+- 分母 = Validation Matrix ∪ 显式机读台账；不得漏列已确认标准；建议用例不升硬门禁。
+- 短报：overall / blockers / next；完整矩阵见 `.flow/acceptance-closure.json`。
+- 缺口返工票幂等；宿主弹窗/账单未测 ⇒ `na` 或登记未验证，不自动升阻断。
 
 | `python3 scripts/verify.py project-discovery` | 项目画像：存在/可解析/有 build 或语言证据/指纹新鲜；缺失 SKIP，伪造或过期 FAIL（不冒充已探索） |
 | `python3 scripts/verify.py requirement-ledger` | 需求台账：opt-in change 的基线已确认真实、哈希未漂移、无阻塞问题/对抗项；缺失或篡改 FAIL |

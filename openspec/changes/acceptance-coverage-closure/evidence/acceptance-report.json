@@ -1,0 +1,102 @@
+{
+  "change": "acceptance-coverage-closure",
+  "baseline_head": "d4a6e65f008ed536458f4b0be3849e78ad162c4d",
+  "scenarios": {
+    "S1": {
+      "result": "PASS",
+      "entry": "acceptance_ctl check",
+      "overall": "not_evaluated",
+      "blockers": [
+        "C"
+      ],
+      "statuses": {
+        "A": "pass",
+        "B": "pass",
+        "C": "not_evaluated"
+      },
+      "note": "missing C keeps A/B pass; denominator=3"
+    },
+    "S2": {
+      "result": "PASS",
+      "entry": "flow_gate accept-coverage",
+      "before": "not_evaluated",
+      "after_cli": "pass",
+      "note": "library≠CLI; CLI with assertion → pass"
+    },
+    "S3": {
+      "result": "PASS",
+      "crash": "fail",
+      "rc_only": "not_evaluated",
+      "boundary": "pass",
+      "note": "rc!=0 alone insufficient; conflict_code required"
+    },
+    "S4": {
+      "result": "PASS",
+      "partial": "not_evaluated",
+      "fragmented": "not_evaluated",
+      "complete_chain": "pass"
+    },
+    "S5": {
+      "result": "PASS",
+      "first_created": [
+        "ACC-REVERIFY-C"
+      ],
+      "second_created": [],
+      "after_b_input_change": {
+        "A": "pass",
+        "B": "not_evaluated",
+        "C": "pass"
+      }
+    },
+    "S6": {
+      "result": "PASS",
+      "statuses": {
+        "INV-SYNC": "not_evaluated",
+        "NA-HOST": "na"
+      },
+      "blockers": [
+        "INV-SYNC"
+      ],
+      "note": "non-order-retry inventory sample; NA does not block"
+    },
+    "S7": {
+      "result": "PASS",
+      "formal_entry": "flow_gate.py accept-coverage",
+      "relation": "acceptance_ctl check shares engine; flow_gate done calls same gate when opted in",
+      "dispatch1_materials": [
+        {
+          "criterion_id": "C",
+          "source": "accept-harness#C",
+          "reason": "missing evidence",
+          "include_passing_context": false
+        }
+      ],
+      "dispatch2_materials": [
+        {
+          "criterion_id": "C",
+          "source": "accept-harness#C",
+          "reason": "missing evidence",
+          "include_passing_context": false
+        }
+      ],
+      "before": "not_evaluated",
+      "after": "pass",
+      "host_billing": "NOT_EVALUATED (no host bill in fixture)",
+      "token_claim": "none (no invented reduction)"
+    }
+  },
+  "unit_tests": "python3 -m unittest tests.test_acceptance_coverage_closure",
+  "known_leftover_item1": "clarify-dispatch-parity: clean clone cannot rebuild old requirement-ledger approve state from restore pack",
+  "change_closure": {
+    "overall": "pass",
+    "summary": {
+      "pass": 8,
+      "fail": 0,
+      "not_evaluated": 0,
+      "na": 0,
+      "total": 8,
+      "required_total": 8
+    },
+    "entry_used": "acceptance_ctl/run_closure on change dir"
+  }
+}

@@ -1134,6 +1134,83 @@ def cmd_merge(args):
     return emit(res, args.json)
 
 
+def _acceptance_closure_enforced(change_dir):
+    """Hard-block on done when opted in (explicit ledger or yaml flag).
+
+    Matrix-only legacy changes still get a short report via accept-coverage, but
+    ``done`` does not fail them until they opt in — avoids breaking historical
+    changes that never recorded criterion×evidence ledgers.
+    """
+    if os.path.isfile(os.path.join(change_dir, FLOW_DIR, "acceptance-criteria.json")):
+        return True
+    yaml_path = os.path.join(change_dir, ".openspec.yaml")
+    if not os.path.isfile(yaml_path):
+        return False
+    try:
+        text = open(yaml_path, encoding="utf-8").read()
+    except OSError:
+        return False
+    return bool(re.search(
+        r"(?m)^\s*acceptance_closure\s*:\s*true\s*(?:#.*)?$", text))
+
+
+def _acceptance_closure_gate(change_dir, res, *, enforce=None):
+    """Run acceptance-closure; optionally block done on gaps.
+
+    Same engine as ``accept-coverage`` / ``acceptance_ctl check``.
+    Empty criteria ⇒ note only. When ``enforce`` is None, derive from opt-in.
+    """
+    try:
+        from wf import acceptance_closure as AC
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"acceptance-closure import failed: {type(exc).__name__}: {exc}")
+        return
+    criteria = AC.load_criteria(change_dir)
+    if not criteria:
+        res.note("acceptance-closure: N/A（无已确认验收标准可核对）")
+        return
+    report = AC.run_closure(change_dir, persist=True)
+    evaluation = report["evaluation"]
+    if enforce is None:
+        enforce = _acceptance_closure_enforced(change_dir)
+    res.details["acceptance_closure"] = {
+        "overall": evaluation["overall"],
+        "summary": evaluation["summary"],
+        "blockers": evaluation["blockers"],
+        "rework_open": report["gaps"]["open_count"],
+        "short": report["short"],
+        "enforced": enforce,
+    }
+    for line in report["short"].splitlines():
+        if line.startswith("blockers:") or line.startswith("  -") \
+                or line.startswith("acceptance-closure:") \
+                or line.startswith("summary ") \
+                or line.startswith("rework_") \
+                or line.startswith("next:"):
+            res.note(line)
+    if not enforce:
+        res.note("acceptance-closure: advisory（未 opt-in；不阻断 done）")
+        return
+    if AC.overall_blocks_done(evaluation):
+        blockers = ", ".join(evaluation["blockers"]) or "(see matrix)"
+        if evaluation["overall"] == AC.STATUS_FAIL:
+            res.add(False, f"acceptance-closure FAIL blockers={blockers}")
+        else:
+            res.ne(f"acceptance-closure NOT EVALUATED blockers={blockers}")
+
+
+def cmd_accept_coverage(args):
+    """Formal acceptance-coverage check (always enforced when criteria exist)."""
+    res = build_res("accept-coverage")
+    change_dir = os.path.abspath(args.change_dir)
+    if not os.path.isdir(change_dir):
+        res.add(False, f"change 目录不存在：{change_dir}")
+        return emit(res, args.json)
+    # accept-coverage is the dedicated formal check: always enforce.
+    _acceptance_closure_gate(change_dir, res, enforce=True)
+    return emit(res, args.json)
+
+
 def cmd_done(args):
     res = build_res("done")
     _requirement_gate(os.path.abspath(args.change_dir), "4", res)
@@ -1168,6 +1245,8 @@ def cmd_done(args):
     decision_ok, decision = _decision_check(change_dir, "5")
     if not decision_ok:
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
+    # Public completion gate: criterion × evidence closure (S1–S7 engine).
+    _acceptance_closure_gate(change_dir, res)
     return emit(res, args.json)
 
 
@@ -1326,6 +1405,9 @@ def main(argv=None):
     p.add_argument("--change-dir", required=True)
     p.add_argument("--repo", default="")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("accept-coverage")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("done")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--repo", default="")
@@ -1342,7 +1424,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     dispatch = {"start": cmd_start, "phase": cmd_phase, "dispatch": cmd_dispatch,
                 "task-done": cmd_task_done, "ticket-accept": cmd_ticket_accept,
-                "merge": cmd_merge, "done": cmd_done,
+                "merge": cmd_merge, "accept-coverage": cmd_accept_coverage,
+                "done": cmd_done,
                 "archived": cmd_archived, "status": cmd_status}
     return dispatch[args.cmd](args)
 
