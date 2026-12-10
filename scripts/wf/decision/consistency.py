@@ -16,8 +16,23 @@ from .dispatch import latest_effective_decisions
 from .model import APPROVED_STATUSES
 
 
-def load_artifact_decisions(path: Path) -> list[dict]:
-    """Extract decision_refs blocks from markdown/json artifacts."""
+# Artifacts scanned by verify.py decision-consistency and ticket accept gates.
+ARTIFACT_RELS = (
+    "execution-contract.md",
+    "acceptance-samples.md",
+    "tasks.md",
+    "evidence/decision-consistency.json",
+    "evidence/tickets.json",
+)
+
+
+def load_artifact_decisions(path: Path | str) -> list[dict]:
+    """Extract decision_refs blocks from markdown/json artifacts.
+
+    Accepts ``Path`` or ``str`` so callers (verify.py, accept scripts) need not
+    agree on a single type before the file exists check.
+    """
+    path = Path(path)
     if not path.is_file():
         return []
     text = path.read_text(encoding="utf-8")
@@ -28,6 +43,29 @@ def load_artifact_decisions(path: Path) -> list[dict]:
             return []
         return _from_json(raw)
     return _from_markdown(text)
+
+
+def collect_change_artifacts(change_dir: Path | str,
+                             extra_paths: list[Path | str] | None = None) -> list[dict]:
+    """Load decision_refs from the standard artifact set (+ optional extras)."""
+    change = Path(change_dir)
+    artifacts: list[dict] = []
+    for rel in ARTIFACT_RELS:
+        artifacts.extend(load_artifact_decisions(change / rel))
+    for path in extra_paths or []:
+        artifacts.extend(load_artifact_decisions(path))
+    return artifacts
+
+
+def check_change_consistency(change_dir: Path | str, store_records: list,
+                             *, require_boundary: bool = True,
+                             extra_paths: list[Path | str] | None = None) -> dict:
+    """Run boundary consistency against a change's ticket/acceptance artifacts."""
+    artifacts = collect_change_artifacts(change_dir, extra_paths=extra_paths)
+    result = check_consistency(store_records, artifacts,
+                               require_boundary=require_boundary)
+    result["artifact_count"] = len(artifacts)
+    return result
 
 
 def _from_json(raw: Any) -> list[dict]:

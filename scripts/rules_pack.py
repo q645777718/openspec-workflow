@@ -82,13 +82,25 @@ def _pack_layers(cfg: dict, phase: str, profile: str):
     return core, pack, None
 
 
-def compose_pack(root: str, cfg: dict, phase: str, profile: str = "full"):
+_PHASE_DEFAULT_ACTION = {
+    "0": "interview", "1": "design", "2": "qc",
+    "3": "implement", "4": "review", "5": "archive",
+}
+
+
+def default_action(phase: str) -> str:
+    return _PHASE_DEFAULT_ACTION.get(str(phase), f"phase-{phase}")
+
+
+def compose_pack(root: str, cfg: dict, phase: str, profile: str = "full",
+                 action: str | None = None):
     parts = []
     provenance = []
     core, pack, err = _pack_layers(cfg, phase, profile)
     if err:
         return None, err
     profile = (profile or "full").strip().lower()
+    action = (action or default_action(phase)).strip().lower()
     for anchor in core["anchors"]:
         got, err = resolve_anchor(root, anchor)
         if err:
@@ -115,12 +127,39 @@ def compose_pack(root: str, cfg: dict, phase: str, profile: str = "full"):
             return None, f"Phase {phase} 包文件不存在：{rel}"
         provenance.append(f"{rel} → phase {phase}/{profile}")
         parts.append(f"<!-- source: {rel} (phase {phase}/{profile}) -->\n{C.read_text(path)}")
+    # Action overlay: optional anchors/files + inject slot declaration.
+    actions = pack.get("actions") or {}
+    action_cfg = actions.get(action) or {}
+    for anchor in action_cfg.get("anchors", []):
+        got, err = resolve_anchor(root, anchor)
+        if err:
+            return None, err
+        provenance.append(
+            f"{anchor['file']}#{anchor['heading']} → action {action}/{profile}")
+        parts.append(
+            f"<!-- source: {anchor['file']} :: {anchor['heading']} "
+            f"(action {action}/{profile}) -->\n{got['body']}")
+    for rel in action_cfg.get("files", []):
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            return None, f"Action {action} 包文件不存在：{rel}"
+        provenance.append(f"{rel} → action {action}/{profile}")
+        parts.append(f"<!-- source: {rel} (action {action}/{profile}) -->\n{C.read_text(path)}")
+    inject = action_cfg.get("inject") or []
+    if inject:
+        slot_lines = "\n".join(f"- `{k}`" for k in inject)
+        parts.append(
+            f"## Action inject slots（action={action}）\n\n"
+            "执行方必须从当前票/证据填入下列键；不得用空壳冒充已注入。\n\n"
+            f"{slot_lines}\n")
+        provenance.append(f"inject:{','.join(inject)} → action {action}")
     header = (
         f"# Resolved rule pack — phase {phase}（{pack.get('label', cfg['phases'][phase].get('label', ''))}）"
-        f" profile={profile}\n\n"
+        f" profile={profile} action={action}\n\n"
         "> 本文件由 scripts/rules_pack.py 从权威规则集组装；不要手改。\n"
         "> 权威源：AGENTS.md / WORKFLOW.md / docs/glossary.md；派生规则见 docs/ext/rule-packs.md。\n"
-        f"> profile={profile}（slim 与 full 共用同一套权限与门禁规则，仅裁剪上下文锚点）。\n\n"
+        f"> profile={profile} action={action}"
+        "（slim 与 full 共用同一套权限与门禁规则，仅裁剪上下文锚点）。\n\n"
         "## 来源清单\n\n" + "\n".join(f"- {p}" for p in provenance) + "\n\n---\n\n"
     )
     return header + "\n\n".join(parts), None
@@ -265,6 +304,22 @@ def verify(root: str):
                     f"Phase {phase} 包 {m['tokens']} tokens < 全量 {full['tokens']} tokens"
                     if m["tokens"] < full["tokens"]
                     else f"Phase {phase} 包未减少上下文（{m['tokens']} ≥ {full['tokens']}）")
+    # 5) slim profile anchors must also resolve (catches P4 Review vs Code Review drift)
+    slim = (cfg.get("profiles") or {}).get("slim") or {}
+    for phase, pack in sorted((slim.get("phases") or {}).items()):
+        for anchor in pack.get("anchors", []):
+            got, err = resolve_anchor(root, anchor)
+            res.add(err is None,
+                    f"slim Phase {phase} 锚点可解析：{anchor.get('heading')}"
+                    if err is None else f"slim Phase {phase}：{err}")
+        for action_name, action_cfg in sorted((pack.get("actions") or {}).items()):
+            for anchor in action_cfg.get("anchors", []):
+                got, err = resolve_anchor(root, anchor)
+                res.add(err is None,
+                        f"slim Phase {phase} action={action_name} 锚点可解析"
+                        if err is None else
+                        f"slim Phase {phase} action={action_name}：{err}")
+
     res.note("语义边界（禁读 / 中间推理隔离）不做机判：由 Phase 2/4 独立审查与 context-manifest 人工核对。")
     return res, details
 

@@ -117,12 +117,13 @@ def risk_route(change_dir):
     return parsed["declared"], payload
 
 
-def load_rules(change_dir, phase, profile="full"):
+def load_rules(change_dir, phase, profile="full", action=None):
     """加载 core + phase 规则包；返回 (payload, error)。
 
     profile 默认 ``full``，保持既有 flow_gate 调用兼容。
     /sdd 正常路径须显式传 ``slim``（见 runtime-skills/sdd/SKILL.md）。
     slim 与 full 共用同一套权限与门禁规则，只裁剪上下文锚点。
+    action 默认按 phase 映射；Phase 3 可显式传 ``implement`` / ``diagnose``。
     """
     profile = (profile or "full").strip().lower() or "full"
     if profile not in {"full", "slim"}:
@@ -130,11 +131,13 @@ def load_rules(change_dir, phase, profile="full"):
     cfg = RPK.load_config(WORKFLOW_ROOT)
     if phase not in cfg["phases"]:
         return None, f"未知 phase：{phase!r}（只允许 {sorted(cfg['phases'])}）；不得静默套用其他阶段规则"
+    action = (action or RPK.default_action(phase)).strip().lower()
     res, details = RPK.verify(WORKFLOW_ROOT)
     if res.status != C.PASS:
         return None, "规则包完整性校验失败：" + "；".join(
             line.strip("  ✗") for line in res.lines if line.strip().startswith("✗"))
-    text, err = RPK.compose_pack(WORKFLOW_ROOT, cfg, phase, profile=profile)
+    text, err = RPK.compose_pack(WORKFLOW_ROOT, cfg, phase, profile=profile,
+                                 action=action)
     if err:
         return None, f"规则包组装失败：{err}"
     m = RPK.measure_text(text)
@@ -142,14 +145,19 @@ def load_rules(change_dir, phase, profile="full"):
     rules_path = os.path.join(out, f"rules-phase-{phase}.md")
     with open(rules_path, "w", encoding="utf-8") as fh:
         fh.write(text)
+    inject = []
+    try:
+        slim_or_full = ((cfg.get("profiles") or {}).get("slim") or {}).get("phases", {}).get(phase) \
+            if profile == "slim" else cfg["phases"].get(phase)
+        inject = (((slim_or_full or {}).get("actions") or {}).get(action) or {}).get("inject") or []
+    except Exception:  # noqa: BLE001
+        inject = []
     payload = {
         "phase": phase,
         "profile": profile,
-        "action": {
-            "0": "interview", "1": "design", "2": "qc",
-            "3": "implement", "4": "review", "5": "archive",
-        }.get(str(phase), f"phase-{phase}"),
-        "loaded": ["core", f"phase-{phase}", f"profile-{profile}"],
+        "action": action,
+        "inject": list(inject),
+        "loaded": ["core", f"phase-{phase}", f"profile-{profile}", f"action-{action}"],
         "core_invariants": details.get("core_invariants", []),
         "phase_anchors": details.get("phases", {}).get(phase, {}).get("anchors", []),
         "tokens": m["tokens"],
@@ -728,7 +736,8 @@ def cmd_start(args):
     if risk_res.status == C.FAIL:
         res.add(False, "风险档位机械核对未通过 ⇒ 不进入 Phase 0")
     profile = getattr(args, "profile", None) or "full"
-    rules, err = load_rules(change_dir, args.phase, profile=profile)
+    action = getattr(args, "action", None) or None
+    rules, err = load_rules(change_dir, args.phase, profile=profile, action=action)
     if err:
         res.add(False, err)
     else:
@@ -763,7 +772,8 @@ def cmd_phase(args):
         res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start（阶段入口不可绕过）")
         return emit(res, args.json)
     profile = getattr(args, "profile", None) or "full"
-    rules, err = load_rules(change_dir, args.phase, profile=profile)
+    action = getattr(args, "action", None) or None
+    rules, err = load_rules(change_dir, args.phase, profile=profile, action=action)
     if err:
         res.add(False, err)
     else:
@@ -937,13 +947,46 @@ def cmd_dispatch(args):
     return emit(res, args.json)
 
 
+def _decision_consistency_gate(change_dir, res, *, extra_paths=None):
+    """Reuse decision-consistency for ticket acceptance (task-done / ticket-accept).
+
+    Unconfigured gate ⇒ skip (serial changes may not have opted in).
+    Declared decision_refs with boundary conflicts ⇒ FAIL with concrete problems.
+    """
+    try:
+        from wf.decision import open_store, load_config
+        from wf.decision.consistency import check_change_consistency
+    except Exception as exc:  # noqa: BLE001
+        res.add(False, f"decision-consistency 不可用：{exc}")
+        return
+    config = load_config(change_dir)
+    if config is None:
+        res.note("decision-consistency: 未配置决策门禁 ⇒ 跳过边界核")
+        return
+    store = open_store(change_dir, config)
+    name = os.path.basename(os.path.abspath(change_dir))
+    records = list(store.find(change_id=name))
+    result = check_change_consistency(
+        change_dir, records, require_boundary=True, extra_paths=extra_paths)
+    if not result.get("artifact_count") and not result.get("checked"):
+        res.note("decision-consistency: 无 decision_refs 产物 ⇒ 跳过")
+        return
+    if result["ok"]:
+        res.note(
+            f"decision-consistency: PASS checked={result['checked']} "
+            f"effective={result['effective_count']}")
+        return
+    for problem in result["problems"]:
+        res.add(False, f"decision-consistency: {problem}")
+
+
 def cmd_task_done(args):
     res = build_res(f"task-done-{args.task}")
     _requirement_gate(os.path.abspath(args.change_dir), "3", res)
     change_dir = os.path.abspath(args.change_dir)
     graph, workpad, err = _graph_and_workpad(change_dir)
     if err:
-        res.ne(f"{err} ⇒ 串行 ticket 模式；本命令不适用")
+        res.ne(f"{err} ⇒ 串行 ticket 模式；本命令不适用（请用 ticket-accept）")
         return emit(res, args.json)
     task = _find_task(graph, args.task)
     if not task:
@@ -961,10 +1004,45 @@ def cmd_task_done(args):
                                              task.get("decision_types") or [])
     if not decision_ok:
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
+    _decision_consistency_gate(change_dir, res)
     if res.status == C.PASS:
         write_json(os.path.join(flow_dir(change_dir), f"task-done-{args.task}.json"),
-                   {"task_id": args.task, "status": "PASS", "generated_at": now()})
-        res.note("输出文件/测试证据/双轴评审/workpad 记录均通过")
+                   {"task_id": args.task, "status": "PASS", "generated_at": now(),
+                    "decision_consistency": True})
+        res.note("输出文件/测试证据/双轴评审/workpad/decision-consistency 均通过")
+    return emit(res, args.json)
+
+
+def cmd_ticket_accept(args):
+    """Serial-ticket acceptance: mark pass only when decision-consistency holds.
+
+    Task-graph changes should use ``task-done``; this command covers the serial
+    path where ``task-done`` returns NOT EVALUATED.
+    """
+    ticket = args.ticket
+    res = build_res(f"ticket-accept-{ticket}")
+    change_dir = os.path.abspath(args.change_dir)
+    if not os.path.isdir(change_dir):
+        res.add(False, f"change 目录不存在：{change_dir}")
+        return emit(res, args.json)
+    graph_path = os.path.join(change_dir, "task-graph.json")
+    if os.path.isfile(graph_path):
+        res.ne("存在 task-graph.json ⇒ 请用 task-done（本命令仅用于串行票）")
+        return emit(res, args.json)
+    artifact = getattr(args, "artifact", None) or ""
+    extra = []
+    if artifact:
+        path = artifact if os.path.isabs(artifact) else os.path.join(change_dir, artifact)
+        if not os.path.isfile(path):
+            res.add(False, f"票产物不存在：{path}")
+            return emit(res, args.json)
+        extra.append(path)
+    _decision_consistency_gate(change_dir, res, extra_paths=extra or None)
+    if res.status == C.PASS:
+        write_json(os.path.join(flow_dir(change_dir), f"ticket-accept-{ticket}.json"),
+                   {"ticket_id": ticket, "status": "PASS", "artifact": artifact or None,
+                    "decision_consistency": True, "generated_at": now()})
+        res.note(f"串行票 {ticket} 验收通过（decision-consistency）")
     return emit(res, args.json)
 
 
@@ -1186,6 +1264,10 @@ def main(argv=None):
         parser.add_argument(
             "--profile", choices=["full", "slim"], default="full",
             help="规则包 profile；默认 full（兼容既有调用）。/sdd 正常路径须显式传 slim。")
+        parser.add_argument(
+            "--action", default=None,
+            help="当前动作（interview/design/qc/implement/diagnose/review/archive）；"
+                 "默认按 phase 映射。Phase 3 诊断用 diagnose。")
 
     p = sub.add_parser("start")
     p.add_argument("--change-dir", required=True)
@@ -1204,6 +1286,12 @@ def main(argv=None):
         p.add_argument("--task", required=True)
         p.add_argument("--repo", default="")
         p.add_argument("--json", action="store_true")
+    p = sub.add_parser("ticket-accept")
+    p.add_argument("--change-dir", required=True)
+    p.add_argument("--ticket", required=True, help="串行票 ID（如 T01 / parity-core）")
+    p.add_argument("--artifact", default="",
+                   help="可选：含 decision_refs 的票产物相对/绝对路径")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("merge")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--repo", default="")
@@ -1223,7 +1311,8 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     dispatch = {"start": cmd_start, "phase": cmd_phase, "dispatch": cmd_dispatch,
-                "task-done": cmd_task_done, "merge": cmd_merge, "done": cmd_done,
+                "task-done": cmd_task_done, "ticket-accept": cmd_ticket_accept,
+                "merge": cmd_merge, "done": cmd_done,
                 "archived": cmd_archived, "status": cmd_status}
     return dispatch[args.cmd](args)
 

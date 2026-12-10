@@ -245,7 +245,54 @@ def assemble(change: Path, root: Path, *, phase: int | str, task: dict,
         raise NotEvaluated(f"rule pack for phase {phase} not loaded; run flow_gate start/phase first")
     put("rules", rules.read_text(encoding="utf-8"), required=True)
     put("role", CTX._role_text(root, role), required=True)
-    put("task_contract", json.dumps(task, ensure_ascii=False, sort_keys=True, indent=2), required=True)
+
+    # Action-conditioned inject slots (from load-phase-*.json) fold into task_contract
+    # so role allow-lists need not declare a new source name.
+    load_meta_path = change / ".flow" / f"load-phase-{phase}.json"
+    action = "implement"
+    inject_keys: list[str] = []
+    if load_meta_path.is_file():
+        try:
+            meta = json.loads(load_meta_path.read_text(encoding="utf-8"))
+            action = str(meta.get("action") or action)
+            inject_keys = list(meta.get("inject") or [])
+        except (json.JSONDecodeError, OSError):
+            pass
+    diagnosis = task.get("diagnosis") if isinstance(task.get("diagnosis"), dict) else {}
+    inject_payload: dict = {}
+    for key in inject_keys:
+        if key == "ticket":
+            inject_payload[key] = {
+                "task_id": task.get("task_id"),
+                "title": task.get("title"),
+                "goal": task.get("goal"),
+            }
+        elif key == "entry":
+            inject_payload[key] = {
+                "inputs": task.get("inputs") or [],
+                "write_set": task.get("write_set") or [],
+                "test_command": task.get("test_command"),
+            }
+        elif key == "acceptance":
+            inject_payload[key] = task.get("acceptance") or []
+        elif key == "failed_assertion":
+            inject_payload[key] = diagnosis.get("failed_assertion") or task.get("failed_assertion")
+        elif key == "actual_output":
+            inject_payload[key] = diagnosis.get("actual_output") or task.get("actual_output")
+        elif key == "related_changes":
+            inject_payload[key] = (
+                diagnosis.get("related_changes")
+                or task.get("related_changes")
+                or task.get("write_set")
+                or [])
+        else:
+            inject_payload[key] = task.get(key) or diagnosis.get(key)
+    contract_view = dict(task)
+    if inject_keys:
+        contract_view["action_inject"] = {"action": action, "slots": inject_payload}
+    put("task_contract",
+        json.dumps(contract_view, ensure_ascii=False, sort_keys=True, indent=2),
+        required=True)
 
     inputs = {}
     for item in task.get("inputs", []):

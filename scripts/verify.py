@@ -2421,11 +2421,12 @@ def check_decision_consistency(root, cfg, report):
     """
     problems, lines = [], []
     try:
+        from pathlib import Path as _Path
         scripts = os.path.join(root, "scripts")
         if scripts not in sys.path:
             sys.path.insert(0, scripts)
         from wf.decision import open_store, load_config
-        from wf.decision.consistency import check_consistency, load_artifact_decisions
+        from wf.decision.consistency import check_change_consistency
     except Exception as exc:  # noqa: BLE001
         report.add("decision-consistency", SKIP,
                    [f"decision-consistency unavailable: {exc}"])
@@ -2442,27 +2443,21 @@ def check_decision_consistency(root, cfg, report):
             continue
         store = open_store(change, config)
         records = list(store.find(change_id=name))
-        artifacts = []
-        for rel in (
-            "execution-contract.md",
-            "acceptance-samples.md",
-            "tasks.md",
-            "evidence/decision-consistency.json",
-            "evidence/tickets.json",
-        ):
-            artifacts.extend(load_artifact_decisions(os.path.join(change, rel)))
-        if not artifacts:
+        result = check_change_consistency(_Path(change), records,
+                                          require_boundary=True)
+        if not result.get("artifact_count") and not result.get("checked"):
             lines.append(f"{name}: 无 decision_refs 产物 ⇒ SKIP 形状（未声明则不冒充已核）")
             continue
-        result = check_consistency(records, artifacts, require_boundary=True)
         lines.append(
             f"{name}: checked={result['checked']} effective={result['effective_count']}")
         for p in result["problems"]:
             problems.append(f"{name}: {p}")
+    status = _advisory_status("decision-consistency", problems)
     if problems:
-        lines = problems + lines
-    report.add("decision-consistency",
-               _advisory_status("decision-consistency", problems), lines)
+        # advisory PASS must keep ADVISORY: lines; --strict FAIL keeps raw conflict text
+        prefixed = _advisory_prefix(problems) if status == PASS else problems
+        lines = prefixed + lines
+    report.add("decision-consistency", status, lines)
 
 
 def check_archive(root, cfg, report, name):

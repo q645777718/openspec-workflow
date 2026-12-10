@@ -20,7 +20,8 @@ from wf.decision import (  # noqa: E402
 )
 from wf.decision import dispatch as D  # noqa: E402
 from wf.decision.consistency import (  # noqa: E402
-    check_consistency, compare_boundaries, load_artifact_decisions,
+    check_change_consistency, check_consistency, compare_boundaries,
+    load_artifact_decisions,
 )
 from wf.decision.adapters.terminal import TerminalAdapter  # noqa: E402
 import rules_pack as RPK  # noqa: E402
@@ -71,6 +72,27 @@ class SlimPackTests(unittest.TestCase):
         self.assertIsNone(err)
         self.assertEqual(RPK.measure_text(default)["tokens"], mf["tokens"])
 
+    def test_slim_p0_through_p5_compose(self):
+        cfg = RPK.load_config(str(ROOT))
+        for phase in ("0", "1", "2", "3", "4", "5"):
+            text, err = RPK.compose_pack(str(ROOT), cfg, phase, profile="slim")
+            self.assertIsNone(err, f"slim phase {phase}: {err}")
+            self.assertIn("profile=slim", text.splitlines()[0])
+
+    def test_phase3_implement_vs_diagnose_inject(self):
+        cfg = RPK.load_config(str(ROOT))
+        impl, err = RPK.compose_pack(str(ROOT), cfg, "3", profile="slim",
+                                     action="implement")
+        self.assertIsNone(err)
+        diag, err = RPK.compose_pack(str(ROOT), cfg, "3", profile="slim",
+                                     action="diagnose")
+        self.assertIsNone(err)
+        self.assertIn("`ticket`", impl)
+        self.assertIn("`acceptance`", impl)
+        self.assertIn("`failed_assertion`", diag)
+        self.assertIn("`actual_output`", diag)
+        self.assertNotEqual(impl, diag)
+
 
 class ConsistencyBoundaryTests(unittest.TestCase):
     def test_retry_boundary(self):
@@ -104,6 +126,18 @@ class ConsistencyBoundaryTests(unittest.TestCase):
             require_boundary=True)
         self.assertFalse(result["ok"])
         self.assertTrue(any("ID match only" in p for p in result["problems"]))
+
+    def test_load_artifact_decisions_accepts_str_and_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "decision-consistency.json"
+            path.write_text(json.dumps({
+                "decision_refs": ["dec-1"],
+                "boundary": {"last_accept": 4, "first_reject": 5},
+            }), encoding="utf-8")
+            from_path = load_artifact_decisions(path)
+            from_str = load_artifact_decisions(str(path))
+            self.assertEqual(from_path, from_str)
+            self.assertEqual(from_str[0]["decision_id"], "dec-1")
 
 
 class ResumeAndReviseIntegrationTests(unittest.TestCase):
@@ -247,6 +281,110 @@ class SddEntrySlimProofTests(unittest.TestCase):
                 self.assertEqual(payload.get("profile"), "slim")
                 self.assertEqual(payload.get("action"), "interview")
                 self.assertIn("tokens", payload)
+
+
+class VerifyEntryAndTicketAcceptTests(unittest.TestCase):
+    def test_verify_decision_consistency_subprocess_and_ticket_accept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "new_change.py"),
+                 "--target", tmp, "--name", "parity-gate",
+                 "--tier", "light", "--title", "gate"],
+                cwd=str(ROOT))
+            cdir = Path(tmp) / "openspec" / "changes" / "parity-gate"
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "decision_ctl.py"), "init",
+                 "--change-dir", str(cdir), "--host", "cursor", "--json"],
+                cwd=str(ROOT))
+            write_config(cdir, enabled=True, host="cursor")
+            store = open_store(cdir)
+            adapter = TerminalAdapter()
+            broker = DecisionBroker(
+                store, DecisionPolicy(), adapter,
+                run_id="gate-run", change_id=cdir.name, host="cursor")
+            submitted = broker.submit({
+                "decision_type": "business_clarification",
+                "phase": "0",
+                "title": "reuse",
+                "question": "沿用？",
+                "options": [{"option_id": "yes", "label": "是", "is_recommended": True}],
+                "presentation": {
+                    "boundary": {"last_accept": 4, "first_reject": 5},
+                    "record_kind": "keep_status_quo",
+                    "accepted_scope": {"reuse_existing_filter": True},
+                },
+            })
+            dec_id = submitted["record"]["decision_id"]
+            from wf.decision.model import DecisionStatus
+            rec = store.load(dec_id)
+            rec.status = DecisionStatus.APPROVED.value
+            rec.presentation = {
+                **(rec.presentation or {}),
+                "boundary": {"last_accept": 4, "first_reject": 5},
+            }
+            store.save(rec, event="approve")
+            evid = cdir / "evidence"
+            evid.mkdir(exist_ok=True)
+            bad = {
+                "decision_refs": [dec_id],
+                "boundary": {"last_accept": 3, "first_reject": 4},
+            }
+            good = {
+                "decision_refs": [dec_id],
+                "boundary": {"last_accept": 4, "first_reject": 5},
+            }
+            path = evid / "decision-consistency.json"
+            path.write_text(json.dumps(bad), encoding="utf-8")
+
+            # str path must not crash (historical AttributeError)
+            arts = load_artifact_decisions(str(path))
+            self.assertTrue(arts)
+
+            scripts_dir = Path(tmp) / "scripts"
+            scripts_dir.mkdir(exist_ok=True)
+            inv = scripts_dir / "invariants.json"
+            if not inv.exists():
+                inv.symlink_to(SCRIPTS / "invariants.json")
+
+            bad_strict = subprocess.run(
+                [sys.executable, str(SCRIPTS / "verify.py"),
+                 "decision-consistency", "--root", tmp,
+                 "--change", "parity-gate", "--strict"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertNotEqual(bad_strict.returncode, 0, bad_strict.stdout)
+            self.assertIn("last_accept", bad_strict.stdout + bad_strict.stderr)
+
+            bad_adv = subprocess.run(
+                [sys.executable, str(SCRIPTS / "verify.py"),
+                 "decision-consistency", "--root", tmp,
+                 "--change", "parity-gate"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(bad_adv.returncode, 0, bad_adv.stdout)
+            self.assertIn("ADVISORY:", bad_adv.stdout + bad_adv.stderr)
+
+            ta_bad = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "T01", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertNotEqual(ta_bad.returncode, 0, ta_bad.stdout)
+
+            path.write_text(json.dumps(good), encoding="utf-8")
+            good_strict = subprocess.run(
+                [sys.executable, str(SCRIPTS / "verify.py"),
+                 "decision-consistency", "--root", tmp,
+                 "--change", "parity-gate", "--strict"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(good_strict.returncode, 0, good_strict.stdout)
+
+            ta_good = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "T01", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(ta_good.returncode, 0, ta_good.stdout)
+            self.assertTrue((cdir / ".flow" / "ticket-accept-T01.json").is_file())
+
+            result = check_change_consistency(cdir, list(store.find()))
+            self.assertTrue(result["ok"])
 
 
 if __name__ == "__main__":

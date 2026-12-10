@@ -357,7 +357,15 @@
           "files": [
             "templates/execution-contract.md",
             "templates/acceptance-samples.md"
-          ]
+          ],
+          "actions": {
+            "implement": {
+              "inject": ["ticket", "entry", "acceptance"]
+            },
+            "diagnose": {
+              "inject": ["failed_assertion", "actual_output", "related_changes"]
+            }
+          }
         },
         "4": {
           "label": "Phase 4 审查（slim）",
@@ -368,7 +376,7 @@
             },
             {
               "file": "WORKFLOW.md",
-              "heading": "Phase 4: 审查 (Review)"
+              "heading": "Phase 4: 审查 (Code Review)"
             }
           ],
           "files": []

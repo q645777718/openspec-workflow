@@ -13,6 +13,8 @@ color: blue
 
 **2026-12-10 增量（clarify-dispatch-parity）**：公共派发条件四态、DecisionStore 三类澄清/审批/授权、slim 规则包由 /sdd 显式请求、`verify.py decision-consistency`；派生 revision=`46f39cedab3c`。
 
+**2026-12-10 修复（clarify-dispatch-parity 验收阻断）**：`decision-consistency` Path 兼容 + advisory 前缀；`ticket-accept` / task-done 边界门；P4 slim `Code Review` 锚点；Phase 3 `--action implement|diagnose` inject；派生 revision=`46f39cedab3c`。
+
 **2026-12-01 增量（a09-audit-closure-and-review-delegation）**：decision store 重签/挑战绑定、`verify.py archive`、无记忆子代理 L3 授权；派生 revision=`46f39cedab3c`。
 
 **2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`46f39cedab3c`。
@@ -243,9 +245,15 @@ python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" start --change-dir <change-dir> -
 # 任意阶段 N 开始（设计/质检/实现/… → slim）
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase N --profile slim
 
+# Phase 3：实现 vs 验证失败诊断（同一 slim 入口，action 不同 → inject 槽不同）
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase 3 --profile slim --action implement
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase 3 --profile slim --action diagnose
+
 # Phase 3 有 task-graph.json 时：
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" dispatch  --change-dir <change-dir> --task T01
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" task-done --change-dir <change-dir> --task T01
+# 串行票（无 task-graph）验收：
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" ticket-accept --change-dir <change-dir> --ticket T01
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" merge     --change-dir <change-dir> --repo <target-repo>
 
 # Phase 4 完成 / Phase 5 归档（仍经同一公共入口；/sdd 显式 slim）：
