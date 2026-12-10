@@ -2,22 +2,39 @@
 
 - Time (UTC): 2026-12-10T20:47:51Z
 - Baseline (false-PASS HEAD): `08ac891a66f429d6e7b365d1ff38d17e9d1bfb7f`
-- Fix tip (pre-bundle commit): `7995da208d11271bfd01dd17635d1b29fc5e483b`
+- Fix tip (pre-bundle commit): `3ec82cf2eed959a5b100ff1aa9a391087dec7e49`
 - Worktree: `/tmp/acc-closure-selftest-final` (detached; `.codegraph` rsynced)
 - Bundle: `acceptance-coverage-closure-provenance-fix.bundle`
 - Push: **not performed** (per request)
 
+## Bundle verify
+
+```
+openspec/changes/acceptance-coverage-closure/evidence/acceptance-coverage-closure-provenance-fix.bundle is okay
+The bundle contains this ref:
+3ec82cf2eed959a5b100ff1aa9a391087dec7e49 HEAD
+The bundle requires this ref:
+08ac891a66f429d6e7b365d1ff38d17e9d1bfb7f 
+The bundle uses this hash algorithm: sha1
+```
+
+## Bundle heads
+
+```
+3ec82cf2eed959a5b100ff1aa9a391087dec7e49 HEAD
+```
+
 ## Commits in fix range
 
 ```
-4887b0a fix(workflow): bind acceptance evidence to real CLI run logs
-4af61a9 fix(workflow): make closure test-results match executed-evidence pattern
-674fe93 docs(workflow): record provenance-fix self-test and git bundle
-b229cf7 docs(workflow): refresh provenance bundle through self-test commit
+3ec82cf fix(workflow): restore G3 baseline after provenance-bound runs
 7995da2 docs(workflow): include full provenance-fix commit range in bundle
+b229cf7 docs(workflow): refresh provenance bundle through self-test commit
+674fe93 docs(workflow): record provenance-fix self-test and git bundle
+4af61a9 fix(workflow): make closure test-results match executed-evidence pattern
+4887b0a fix(workflow): bind acceptance evidence to real CLI run logs
 ```
 
-Note: `7995da2` accidentally emptied the bundle blob; this deliverable restores it covering `08ac891..` tip.
 
 ## Commands run
 

@@ -1,7 +1,7 @@
 {
   "change": "acceptance-coverage-closure",
   "baseline_head": "08ac891a66f429d6e7b365d1ff38d17e9d1bfb7f",
-  "fix_head": "7995da208d11271bfd01dd17635d1b29fc5e483b",
+  "fix_head": "3ec82cf2eed959a5b100ff1aa9a391087dec7e49",
   "scenarios": {
     "S1": {
       "result": "PASS",
