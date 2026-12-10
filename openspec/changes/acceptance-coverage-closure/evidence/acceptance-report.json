@@ -1,7 +1,7 @@
 {
   "change": "acceptance-coverage-closure",
   "baseline_head": "08ac891a66f429d6e7b365d1ff38d17e9d1bfb7f",
-  "fix_head": "4af61a9de2dbaaefdc750c97ad844b9fcca6a127",
+  "fix_head": "7995da208d11271bfd01dd17635d1b29fc5e483b",
   "scenarios": {
     "S1": {
       "result": "PASS",
@@ -83,11 +83,11 @@
       "complete_rc": 0,
       "complete_overall": "pass",
       "complete_lines": [
-        "  · requirement-hardening: baseline v1 OK",
+        "  · requirement-hardening: baseline v2 OK",
         "  · 必需门禁（tier=standard，done）= ['G0', 'G2', 'G3', 'G4']",
         "  · 门禁基准: G0: baseline-hash 01b92b38d277 与当前产物一致",
         "  · 门禁基准: G2: baseline-hash feb2b9bcb28d 与当前产物一致",
-        "  · 门禁基准: G3: baseline-hash eb0161c414d2 与当前产物一致",
+        "  · 门禁基准: G3: baseline-hash c21fb0249ede 与当前产物一致",
         "  · 门禁基准: G4: N/A 接受（理由：语义审查（契约落地文件集不可解析；以独立审查报告为证据）；规则依据：语义审查（实现产物集由契约声明，无静态文件集；以独立审查报告为证据））",
         "  · 规则包已加载：['core', 'phase-4', 'profile-slim', 'action-review']；profile=slim ；14524 tokens（approx:cjk+ascii/4）",
         "  · 项目知识上下文: Phase 4 已注入（layers=11，CodeGraph hits=20）",
@@ -99,10 +99,10 @@
       "host_billing": "NOT_EVALUATED (no host bill in fixture)",
       "token_claim": "none (no invented reduction)",
       "prep": {
-        "baseline_decision_id": "dec-04a9f66807e3a9fd",
+        "baseline_decision_id": "dec-d9b5472d4037a107",
         "decision_ids": {
-          "release_irreversible": "dec-ea7d8ad6d17fb760",
-          "rollback_or_rerun": "dec-268686960ec52e41"
+          "release_irreversible": "dec-8fe845a8aac05a45",
+          "rollback_or_rerun": "dec-af7a3d709ec5e0db"
         }
       }
     }
