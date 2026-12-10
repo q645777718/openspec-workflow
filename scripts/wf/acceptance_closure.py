@@ -234,12 +234,144 @@ def _evidence_for(criterion_id: str, evidence: list[dict]) -> list[dict]:
     return [e for e in evidence if e.get("criterion_id") == criterion_id]
 
 
-def _assertions_ok(expects: dict, ev: dict) -> bool:
+def _needs_run_binding(criterion: dict) -> bool:
+    """CLI / reject_boundary / continuous-chain claims require a bound run log."""
+    entry = criterion.get("entry") or ENTRY_ANY
+    expects = dict(criterion.get("expects") or {})
+    if entry == ENTRY_CLI:
+        return True
+    if expects.get("outcome") == "reject_boundary":
+        return True
+    if expects.get("chain"):
+        return True
+    return False
+
+
+def _resolve_log_path(change_dir: Path, log_path: str) -> Path | None:
+    raw = Path(log_path)
+    if raw.is_absolute():
+        return raw if raw.is_file() else None
+    for base in (change_dir, change_dir.parent.parent.parent, Path.cwd()):
+        cand = (base / raw).resolve()
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _load_run_record(change_dir: Path, ev: dict) -> tuple[dict | None, str]:
+    """Load and verify the bound business-CLI run record.
+
+    Evidence must point at a warehouse log via ``log_path``. The file sha (or
+    stdout sha) must match what the evidence declares. Returns (record, err).
+    """
+    log_path = ev.get("log_path")
+    if not log_path:
+        return None, "missing log_path for provenance-bound evidence"
+    path = _resolve_log_path(change_dir, str(log_path))
+    if path is None:
+        return None, f"log_path not found: {log_path}"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return None, f"cannot read log_path: {exc}"
+
+    file_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    declared_file = ev.get("log_sha256") or ev.get("file_sha256")
+    if declared_file and declared_file != file_sha:
+        return None, "log_sha256 mismatch (stale or tampered run log)"
+
+    # Prefer last JSONL run event; fall back to whole-file stdout binding.
+    record: dict | None = None
+    run_id_want = ev.get("run_id")
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if obj.get("event") not in (None, "run"):
+            continue
+        if run_id_want and obj.get("run_id") != run_id_want:
+            continue
+        record = obj
+    if record is None and run_id_want:
+        return None, f"run_id {run_id_want!r} not found in log"
+    if record is None:
+        # Plain text log: synthesize a record from evidence + file body.
+        record = {
+            "stdout": text,
+            "stderr": "",
+            "rc": ev.get("rc"),
+            "command": ev.get("command"),
+            "run_id": ev.get("run_id") or _sha(text),
+            "stdout_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            "conflict_code": None,
+            "crash": False,
+            "complete": False,
+            "change": None,
+            "decision_id": None,
+            "ticket": None,
+            "synthetic": True,
+        }
+
+    stdout = str(record.get("stdout") or "")
+    stdout_sha = record.get("stdout_sha256") or hashlib.sha256(
+        stdout.encode("utf-8")).hexdigest()
+    declared_out = ev.get("stdout_sha256")
+    if declared_out and declared_out != stdout_sha:
+        return None, "stdout_sha256 mismatch (evidence not bound to this run)"
+
+    # rc in evidence must match the run record when both present.
+    if "rc" in ev and ev.get("rc") is not None and record.get("rc") is not None:
+        if str(ev.get("rc")) != str(record.get("rc")):
+            return None, f"rc mismatch evidence={ev.get('rc')} log={record.get('rc')}"
+
+    record = dict(record)
+    record["_log_path"] = str(path)
+    record["_file_sha256"] = file_sha
+    record["_stdout_sha256"] = stdout_sha
+    record["_stdout"] = stdout
+    record["_stderr"] = str(record.get("stderr") or "")
+    return record, ""
+
+
+def _log_conflict_code(record: dict) -> str | None:
+    """Extract boundary conflict from run log body — never from hand-filled fields alone."""
+    if record.get("conflict_code"):
+        # Only trust conflict_code when it also appears in stdout/stderr.
+        code = str(record["conflict_code"])
+        body = record.get("_stdout", "") + "\n" + record.get("_stderr", "")
+        if f"CONFLICT:{code}" in body or code in body.split():
+            return code
+        # Structured field present but not in body → ignore (hand-filled).
+    body = record.get("_stdout", "") + "\n" + record.get("_stderr", "")
+    m = re.search(r"CONFLICT:([A-Za-z0-9_.-]+)", body)
+    if m:
+        return m.group(1)
+    return None
+
+
+def _assertions_in_log(expects: dict, record: dict) -> bool:
     needed = list(expects.get("assertions") or [])
     if not needed:
         return True
+    body = record.get("_stdout", "") + "\n" + record.get("_stderr", "")
+    for a in needed:
+        if a not in body:
+            return False
+    return True
+
+
+def _assertions_ok(expects: dict, ev: dict, record: dict | None = None) -> bool:
+    needed = list(expects.get("assertions") or [])
+    if not needed:
+        return True
+    if record is not None:
+        # Provenance path: ignore self-reported assertions_found.
+        return _assertions_in_log(expects, record)
     found = set(ev.get("assertions_found") or [])
-    # Also allow scanning a shared log text for each assertion token.
     log = str(ev.get("log") or ev.get("stdout") or "")
     for a in needed:
         if a in found or a in log:
@@ -248,25 +380,54 @@ def _assertions_ok(expects: dict, ev: dict) -> bool:
     return True
 
 
-def _chain_ok(expects: dict, ev: dict) -> tuple[bool, str]:
+def _chain_ok(expects: dict, ev: dict, record: dict | None = None) -> tuple[bool, str]:
     if not expects.get("chain"):
         return True, ""
-    chain = ev.get("chain") or {}
-    required_keys = ("change", "decision_id", "ticket")
-    missing = [k for k in required_keys if not chain.get(k)]
-    if missing:
-        return False, f"chain missing {missing}"
-    if not chain.get("complete"):
-        return False, "chain incomplete (dispatch/result not both proven on same ids)"
     if ev.get("fragmented"):
         return False, "fragmented runs cannot prove continuous path"
+    if record is None:
+        return False, "chain requires bound run log (cannot trust hand-filled complete)"
+
+    # Continuous path must be proven by ONE run_id carrying change/decision/ticket
+    # and a successful complete outcome. Cross-ticket stitch (claiming complete
+    # while log shows different ticket / incomplete) ⇒ not_evaluated even when
+    # fragmented is omitted.
+    change = record.get("change")
+    decision_id = record.get("decision_id")
+    ticket = record.get("ticket")
+    claimed = dict(ev.get("chain") or {})
+    for key, got in (("change", change), ("decision_id", decision_id), ("ticket", ticket)):
+        want = claimed.get(key)
+        if want and got and want != got:
+            return False, f"chain stitch detected: claimed {key}={want!r} log={got!r}"
+        if not (want or got):
+            return False, f"chain missing {key} in bound run"
+    if claimed.get("ticket") and ticket and claimed.get("ticket") != ticket:
+        return False, "cross-ticket stitch cannot prove continuous path"
+    if not record.get("complete"):
+        return False, "chain incomplete (dispatch/result not both proven on same run_id)"
+    if str(record.get("rc")) not in ("0",):
+        return False, "chain dispatch/result failed in bound run"
+    # Final assertion (if required) must appear in the SAME run stdout.
     return True, ""
 
 
-def _entry_ok(need: str, ev: dict) -> tuple[bool, str]:
+def _entry_ok(need: str, ev: dict, record: dict | None = None) -> tuple[bool, str]:
     got = ev.get("entry") or ENTRY_ANY
     if need in (None, "", ENTRY_ANY):
         return True, ""
+    if need == ENTRY_CLI:
+        if got == ENTRY_LIBRARY and record is None:
+            return False, "entry_mismatch: library evidence cannot satisfy formal CLI"
+        if record is None and got == ENTRY_CLI:
+            return False, "entry_mismatch: cli claim without bound run log"
+        if record is not None:
+            cmd = record.get("command") or ev.get("command")
+            if not cmd:
+                return False, "entry_mismatch: bound run missing command argv"
+            return True, ""
+        if got != ENTRY_CLI:
+            return False, f"entry_mismatch: need cli, got {got}"
     if got == need:
         return True, ""
     if need == ENTRY_CLI and got == ENTRY_LIBRARY:
@@ -278,61 +439,74 @@ def _entry_ok(need: str, ev: dict) -> tuple[bool, str]:
     return False, f"entry_mismatch: need {need}, got {got}"
 
 
-def _reject_boundary_ok(expects: dict, ev: dict) -> tuple[str, str]:
-    """Return (status, reason) for negative boundary criteria."""
-    rc = ev.get("rc")
-    conflict = ev.get("conflict_code") or ev.get("conflict")
-    want = expects.get("conflict_code")
-    crash = bool(ev.get("crash") or ev.get("config_error")
-                 or ev.get("failure_class") in ("crash", "config", "env"))
+def _reject_boundary_ok(expects: dict, ev: dict,
+                        record: dict | None = None) -> tuple[str, str]:
+    """Return (status, reason) for negative boundary criteria.
+
+    conflict_code must be recoverable from the bound run log. Hand-filled
+    conflict_code alone, or success output that merely mentions the code,
+    cannot PASS.
+    """
+    if record is None:
+        return STATUS_NE, "reject_boundary requires bound run log"
+    rc = record.get("rc")
+    crash = bool(record.get("crash") or ev.get("crash") or ev.get("config_error")
+                 or ev.get("failure_class") in ("crash", "config", "env")
+                 or "CRASH:" in (record.get("_stderr") or "")
+                 or "CRASH:" in (record.get("_stdout") or ""))
     if crash:
         return STATUS_FAIL, "non-boundary failure (crash/config/env) ≠ boundary reject"
-    if rc in (0, "0", None) and not conflict:
+
+    want = expects.get("conflict_code")
+    conflict = _log_conflict_code(record)
+    # Success rc cannot prove boundary reject even if conflict token appears.
+    if rc in (0, "0"):
         return STATUS_FAIL, "expected boundary reject but command succeeded"
+
     if want:
         if conflict == want:
-            return STATUS_PASS, "boundary conflict matched"
+            return STATUS_PASS, "boundary conflict matched in bound log"
         if conflict:
             return STATUS_FAIL, f"conflict {conflict!r} ≠ required {want!r}"
-        # rc != 0 alone is insufficient
-        return STATUS_NE, "rc!=0 without identifiable boundary conflict"
+        # Hand-filled evidence.conflict_code is ignored without log support.
+        return STATUS_NE, "rc!=0 without identifiable boundary conflict in log"
     if conflict:
-        return STATUS_PASS, "boundary conflict identified"
+        return STATUS_PASS, "boundary conflict identified in bound log"
     if rc not in (0, "0", None):
         return STATUS_NE, "rc!=0 alone cannot prove boundary reject"
     return STATUS_FAIL, "no boundary reject evidence"
 
 
 def evaluate_criterion(criterion: dict, evidence: list[dict],
-                       *, live_fps: dict[str, str] | None = None) -> dict:
+                       *, live_fps: dict[str, str] | None = None,
+                       change_dir: Path | str | None = None) -> dict:
     cid = criterion["id"]
-    if criterion.get("na_reason"):
+    change = Path(change_dir) if change_dir else Path(".")
+
+    def _row(status, reason, *, refs=None, gap=None):
         return {
             "id": cid,
-            "status": STATUS_NA,
-            "reason": f"approved N/A: {criterion['na_reason']}",
+            "status": status,
+            "reason": reason,
             "required": bool(criterion.get("required", True)),
             "text": criterion.get("text"),
             "source": criterion.get("source"),
-            "evidence_refs": [],
+            "evidence_refs": refs or [],
+            "gap": gap,
         }
+
+    if criterion.get("na_reason"):
+        return _row(STATUS_NA, f"approved N/A: {criterion['na_reason']}")
 
     rows = _evidence_for(cid, evidence)
     if not rows:
-        return {
-            "id": cid,
-            "status": STATUS_NE,
-            "reason": "missing evidence",
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [],
-        }
+        return _row(STATUS_NE, "missing evidence")
 
     # Prefer newest matching row.
     ev = rows[-1]
     expects = dict(criterion.get("expects") or {})
     need_entry = criterion.get("entry") or ENTRY_ANY
+    refs = [ev.get("id") or ev.get("path") or ev.get("log_path") or "evidence"]
 
     # Stale: depends_on fingerprints drifted since evidence was recorded.
     live_fps = live_fps or {}
@@ -344,121 +518,52 @@ def evaluate_criterion(criterion: dict, evidence: list[dict],
         elif dep in live_fps and dep not in recorded:
             stale.append(dep)
     if stale:
-        return {
-            "id": cid,
-            "status": STATUS_NE,
-            "reason": f"stale evidence; deps changed: {stale}",
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or ev.get("path") or "evidence"],
-            "gap": GAP_REVERIFY,
-        }
+        return _row(STATUS_NE, f"stale evidence; deps changed: {stale}",
+                    refs=refs, gap=GAP_REVERIFY)
 
-    ok_entry, entry_reason = _entry_ok(need_entry, ev)
+    record = None
+    if _needs_run_binding(criterion):
+        record, bind_err = _load_run_record(change, ev)
+        if bind_err:
+            return _row(STATUS_NE, bind_err, refs=refs, gap=GAP_REVERIFY)
+
+    ok_entry, entry_reason = _entry_ok(need_entry, ev, record)
     if not ok_entry:
-        return {
-            "id": cid,
-            "status": STATUS_NE,
-            "reason": entry_reason,
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or "evidence"],
-            "gap": GAP_REVERIFY,
-        }
+        return _row(STATUS_NE, entry_reason, refs=refs, gap=GAP_REVERIFY)
 
     if expects.get("outcome") == "reject_boundary":
-        status, reason = _reject_boundary_ok(expects, ev)
+        status, reason = _reject_boundary_ok(expects, ev, record)
         gap = None
         if status == STATUS_NE:
             gap = GAP_REVERIFY
         elif status == STATUS_FAIL:
             gap = GAP_FIX
-        return {
-            "id": cid,
-            "status": status,
-            "reason": reason,
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or "evidence"],
-            "gap": gap,
-        }
+        return _row(status, reason, refs=refs, gap=gap)
 
-    ok_chain, chain_reason = _chain_ok(expects, ev)
+    ok_chain, chain_reason = _chain_ok(expects, ev, record)
     if not ok_chain:
-        return {
-            "id": cid,
-            "status": STATUS_NE,
-            "reason": chain_reason,
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or "evidence"],
-            "gap": GAP_REVERIFY,
-        }
+        return _row(STATUS_NE, chain_reason, refs=refs, gap=GAP_REVERIFY)
 
-    if not _assertions_ok(expects, ev):
-        return {
-            "id": cid,
-            "status": STATUS_NE,
-            "reason": "required assertions not found in evidence/log",
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or "evidence"],
-            "gap": GAP_REVERIFY,
-        }
+    if not _assertions_ok(expects, ev, record):
+        return _row(STATUS_NE, "required assertions not found in bound run log",
+                    refs=refs, gap=GAP_REVERIFY)
 
     if ev.get("declared_fail"):
-        return {
-            "id": cid,
-            "status": STATUS_FAIL,
-            "reason": ev.get("fail_reason") or "evidence declares failure",
-            "required": bool(criterion.get("required", True)),
-            "text": criterion.get("text"),
-            "source": criterion.get("source"),
-            "evidence_refs": [ev.get("id") or "evidence"],
-            "gap": GAP_FIX,
-        }
+        return _row(STATUS_FAIL, ev.get("fail_reason") or "evidence declares failure",
+                    refs=refs, gap=GAP_FIX)
 
     outcome = expects.get("outcome", "pass")
     if outcome == "pass":
-        rc = ev.get("rc")
+        rc = record.get("rc") if record is not None else ev.get("rc")
         if rc not in (0, "0", None) and need_entry == ENTRY_CLI:
-            return {
-                "id": cid,
-                "status": STATUS_FAIL,
-                "reason": f"formal entry rc={rc} (success path required)",
-                "required": bool(criterion.get("required", True)),
-                "text": criterion.get("text"),
-                "source": criterion.get("source"),
-                "evidence_refs": [ev.get("id") or "evidence"],
-                "gap": GAP_FIX,
-            }
+            return _row(STATUS_FAIL, f"formal entry rc={rc} (success path required)",
+                        refs=refs, gap=GAP_FIX)
         if ev.get("result") == "CANDIDATE" and expects.get("require_success_result"):
-            return {
-                "id": cid,
-                "status": STATUS_NE,
-                "reason": "CANDIDATE/helper output ≠ successful dispatch result",
-                "required": bool(criterion.get("required", True)),
-                "text": criterion.get("text"),
-                "source": criterion.get("source"),
-                "evidence_refs": [ev.get("id") or "evidence"],
-                "gap": GAP_REVERIFY,
-            }
+            return _row(STATUS_NE,
+                        "CANDIDATE/helper output ≠ successful dispatch result",
+                        refs=refs, gap=GAP_REVERIFY)
 
-    return {
-        "id": cid,
-        "status": STATUS_PASS,
-        "reason": "evidence satisfies criterion",
-        "required": bool(criterion.get("required", True)),
-        "text": criterion.get("text"),
-        "source": criterion.get("source"),
-        "evidence_refs": [ev.get("id") or "evidence"],
-        "gap": None,
-    }
+    return _row(STATUS_PASS, "evidence satisfies criterion", refs=refs)
 
 
 def evaluate(change_dir: Path | str,
@@ -470,7 +575,8 @@ def evaluate(change_dir: Path | str,
     evidence = evidence if evidence is not None else load_evidence(change)
     live_fps = live_fps if live_fps is not None else load_live_fingerprints(change)
 
-    rows = [evaluate_criterion(c, evidence, live_fps=live_fps) for c in criteria]
+    rows = [evaluate_criterion(c, evidence, live_fps=live_fps, change_dir=change)
+            for c in criteria]
     # Denominator integrity: criteria list is authoritative; deleting evidence
     # cannot remove a criterion from the report.
     summary = {
@@ -509,6 +615,52 @@ def load_live_fingerprints(change_dir: Path | str) -> dict[str, str]:
 
 def save_live_fingerprints(change_dir: Path | str, fps: dict[str, str]) -> None:
     _write_json(Path(change_dir) / ".flow" / "acceptance-fingerprints.json", fps)
+
+
+def evidence_from_run(
+    change_dir: Path | str,
+    *,
+    criterion_id: str,
+    log_path: str,
+    run_id: str | None = None,
+    entry: str = ENTRY_CLI,
+    evidence_id: str | None = None,
+    chain: dict | None = None,
+    fragmented: bool | None = None,
+) -> dict:
+    """Build an evidence row bound to a fixture/business CLI run log.
+
+    Reads the log, picks the matching run record, and fills command/rc/sha
+    fields from that record — callers must not invent assertions or conflicts.
+    """
+    change = Path(change_dir)
+    stub = {"log_path": log_path, "run_id": run_id}
+    record, err = _load_run_record(change, stub)
+    if err or record is None:
+        raise ValueError(f"cannot bind evidence: {err or 'no record'}")
+    row = {
+        "criterion_id": criterion_id,
+        "entry": entry,
+        "id": evidence_id or f"ev-{criterion_id}-{record.get('run_id')}",
+        "log_path": log_path,
+        "run_id": record.get("run_id"),
+        "command": record.get("command"),
+        "rc": record.get("rc"),
+        "stdout_sha256": record.get("_stdout_sha256") or record.get("stdout_sha256"),
+        "log_sha256": record.get("_file_sha256"),
+    }
+    if chain is not None:
+        row["chain"] = chain
+    elif any(record.get(k) for k in ("change", "decision_id", "ticket")):
+        row["chain"] = {
+            "change": record.get("change"),
+            "decision_id": record.get("decision_id"),
+            "ticket": record.get("ticket"),
+            "complete": bool(record.get("complete")),
+        }
+    if fragmented is not None:
+        row["fragmented"] = bool(fragmented)
+    return row
 
 
 def gap_ticket_id(criterion_id: str, gap_kind: str) -> str:

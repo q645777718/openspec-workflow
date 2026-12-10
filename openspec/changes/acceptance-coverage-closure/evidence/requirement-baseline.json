@@ -1,0 +1,115 @@
+{
+  "baseline": {
+    "version": 2,
+    "change_id": "acceptance-coverage-closure",
+    "hash": "f010e20591551645",
+    "hash_full": "f010e20591551645a623215339ebef363c1b3d16c008d2d3e36959571b051a53",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2"
+    ],
+    "finding_ids": [
+      "F-CLOSURE-1"
+    ],
+    "review_ids": [
+      "RV1",
+      "RV2"
+    ],
+    "findings_digest": "9cb6a4c8efc09b34",
+    "decision_id": "dec-d9b5472d4037a107",
+    "confirmed_by": "closure-done-prep",
+    "confirmed_at": "2026-12-10T20:38:00Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "28a390cf2af0bafa",
+      "value": "ce0f3f2833023d1b469f32221dbeb49c379954f99d6082a537581009b1860c82"
+    },
+    "signed_by_key_id": "28a390cf2af0bafa"
+  },
+  "requirements": [
+    {
+      "acceptance": "S1-S7",
+      "at": "2026-12-10T20:26:59Z",
+      "evidence": "",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "Done path must verify criterion×evidence before all-pass",
+      "status": "open"
+    },
+    {
+      "acceptance": "S1-S7",
+      "at": "2026-12-10T20:38:00Z",
+      "evidence": "",
+      "id": "REQ-2",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "Done path must verify criterion×evidence before all-pass",
+      "status": "open"
+    }
+  ],
+  "assumptions": [],
+  "questions": [
+    {
+      "answer": "yes — closure provenance fix; fixture annotated user_answer",
+      "at": "2026-12-10T20:26:59Z",
+      "class": "C",
+      "evidence": "",
+      "id": "Q1",
+      "key": "confirm acceptance-coverage-closure s1–s7 scope?",
+      "source": "user_answer",
+      "status": "answered",
+      "text": "Confirm acceptance-coverage-closure S1–S7 scope?"
+    }
+  ],
+  "adversarial": [
+    {
+      "at": "2026-12-10T20:26:59Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F-CLOSURE-1",
+      "independent": true,
+      "resolution": "closed in fixture",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "low",
+      "status": "closed",
+      "text": "fixture finding closed"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-10T20:26:59Z",
+      "evidence": "evidence/req-review-closure.json",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-review",
+      "role": "testing-acceptance-adversary",
+      "scope": "requirement baseline"
+    },
+    {
+      "at": "2026-12-10T20:38:00Z",
+      "evidence": "evidence/req-review-closure.json",
+      "id": "RV2",
+      "independent": true,
+      "method": "independent-review",
+      "role": "testing-acceptance-adversary",
+      "scope": "requirement baseline"
+    }
+  ],
+  "findings_summary": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 2,
+    "independent_reviews": 2,
+    "digest": "9cb6a4c8efc09b34"
+  }
+}

@@ -38,11 +38,11 @@
 
 ## 3. 档位判定
 
-- 计算档位: `standard`
+- 计算档位: `light`
 - 声明档位: `standard`
-- 一致: `true`
-- 升级理由: `—`
+- 一致: `false`
+- 升级理由: `公共完成入口（accept-coverage / done opt-in）影响全宿主宣告完成路径，虽信号复算为 light，仍按 standard 跑齐 S1–S7 与门禁链，避免轻量档漏验完成闭包。`
 
 ## 5. 不可走轻量路线的理由（声明 light 时必填）
 
-- 本 change 声明 standard：完成判定影响全宿主公共路径，需完整 S1–S7 证据。
+- 本 change 不声明 light：完成判定影响全宿主公共路径，需完整 S1–S7 证据。

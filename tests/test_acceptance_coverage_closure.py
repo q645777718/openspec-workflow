@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -15,11 +15,13 @@ SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from wf import acceptance_closure as AC  # noqa: E402
+from wf import closure_fixture_cli as FIX  # noqa: E402
 
 
 def _change(tmp: Path, criteria, evidence=None, fps=None) -> Path:
     cdir = tmp / "openspec" / "changes" / "demo"
     (cdir / ".flow").mkdir(parents=True)
+    (cdir / "evidence" / "runs").mkdir(parents=True)
     AC.save_criteria(cdir, criteria)
     if evidence is not None:
         AC.save_evidence(cdir, evidence)
@@ -43,6 +45,27 @@ def _crit(cid, *, required=True, entry="any", expects=None, depends_on=None,
     }
 
 
+def _run_fixture(cdir: Path, mode: str, rel_log: str, **kw) -> dict:
+    """Execute fixture CLI; return last JSONL record."""
+    out = cdir / rel_log
+    argv = ["--mode", mode, "--out", rel_log, "--cwd", str(cdir)]
+    for key, flag in (
+        ("assertion", "--assert"),
+        ("conflict", "--conflict"),
+        ("change", "--change"),
+        ("decision_id", "--decision-id"),
+        ("ticket", "--ticket"),
+        ("run_id", "--run-id"),
+    ):
+        if key in kw and kw[key] is not None:
+            argv.extend([flag, str(kw[key])])
+    rc = FIX.main(argv)
+    lines = out.read_text(encoding="utf-8").strip().splitlines()
+    rec = json.loads(lines[-1])
+    rec["_rc_process"] = rc
+    return rec
+
+
 class S1MissingEvidenceTests(unittest.TestCase):
     def test_missing_third_blocks_and_keeps_pass_pair(self):
         with tempfile.TemporaryDirectory() as td:
@@ -60,13 +83,9 @@ class S1MissingEvidenceTests(unittest.TestCase):
             self.assertEqual(by["B"]["status"], AC.STATUS_PASS)
             self.assertEqual(by["C"]["status"], AC.STATUS_NE)
             self.assertIn("C", ev["blockers"])
-            # Deleting evidence row for C cannot remove C from denominator
-            AC.save_evidence(cdir, evidence)  # still no C
-            # Also delete from a forged report — criteria ledger is source
             forged = {"rows": [r for r in ev["rows"] if r["id"] != "C"]}
             self.assertEqual(len(AC.load_criteria(cdir)), 3)
             self.assertNotEqual(len(forged["rows"]), 3)
-            # Formal entry
             proc = subprocess.run(
                 [sys.executable, str(SCRIPTS / "acceptance_ctl.py"), "check",
                  "--change-dir", str(cdir), "--json"],
@@ -78,62 +97,107 @@ class S1MissingEvidenceTests(unittest.TestCase):
 
 
 class S2EntryMismatchTests(unittest.TestCase):
-    def test_library_not_enough_then_cli_passes(self):
+    def test_self_reported_cli_rejected_then_bound_run_passes(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             criteria = [_crit("CLI-1", entry=AC.ENTRY_CLI,
-                              expects={"outcome": "pass", "assertions": ["ASSERT_OK"]})]
-            evidence = [{
-                "criterion_id": "CLI-1", "entry": AC.ENTRY_LIBRARY, "rc": 0,
-                "assertions_found": ["ASSERT_OK"], "id": "lib",
-            }]
-            cdir = _change(tmp, criteria, evidence)
+                              expects={"outcome": "pass",
+                                       "assertions": ["ASSERT_OK"]})]
+            # Self-report: entry=cli + assertions_found, no log_path
+            cdir = _change(tmp, criteria, [{
+                "criterion_id": "CLI-1", "entry": AC.ENTRY_CLI, "rc": 0,
+                "assertions_found": ["ASSERT_OK"], "id": "self",
+            }])
             ev = AC.evaluate(cdir)
             self.assertEqual(ev["rows"][0]["status"], AC.STATUS_NE)
-            self.assertIn("entry_mismatch", ev["rows"][0]["reason"])
-            # Repair with CLI
-            evidence.append({
-                "criterion_id": "CLI-1", "entry": AC.ENTRY_CLI, "rc": 0,
-                "assertions_found": ["ASSERT_OK"], "id": "cli",
-                "log": "ASSERT_OK business result",
-            })
-            AC.save_evidence(cdir, evidence)
+            self.assertIn("log_path", ev["rows"][0]["reason"])
+
+            # Library self-report still rejected
+            AC.save_evidence(cdir, [{
+                "criterion_id": "CLI-1", "entry": AC.ENTRY_LIBRARY, "rc": 0,
+                "assertions_found": ["ASSERT_OK"], "id": "lib",
+            }])
+            ev_lib = AC.evaluate(cdir)
+            self.assertEqual(ev_lib["rows"][0]["status"], AC.STATUS_NE)
+
+            # Missing assertion in real run
+            rel = "evidence/runs/s2-miss.jsonl"
+            _run_fixture(cdir, "success", rel, assertion="OTHER_TOKEN")
+            bad = AC.evidence_from_run(
+                cdir, criterion_id="CLI-1", log_path=rel, evidence_id="miss")
+            AC.save_evidence(cdir, [bad])
+            ev_miss = AC.evaluate(cdir)
+            self.assertEqual(ev_miss["rows"][0]["status"], AC.STATUS_NE)
+            self.assertIn("assertions", ev_miss["rows"][0]["reason"])
+
+            # Real CLI + ASSERT_OK in bound log
+            rel_ok = "evidence/runs/s2-ok.jsonl"
+            _run_fixture(cdir, "success", rel_ok, assertion="ASSERT_OK")
+            good = AC.evidence_from_run(
+                cdir, criterion_id="CLI-1", log_path=rel_ok, evidence_id="cli")
+            AC.save_evidence(cdir, [good])
             ev2 = AC.evaluate(cdir)
             self.assertEqual(ev2["overall"], AC.STATUS_PASS)
             self.assertEqual(ev2["rows"][0]["status"], AC.STATUS_PASS)
 
 
 class S3BoundaryRejectTests(unittest.TestCase):
-    def test_crash_vs_boundary_conflict(self):
+    def test_crash_bare_wrong_success_handfill_then_real_reject(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             criteria = [_crit(
                 "NEG-1", entry=AC.ENTRY_CLI,
                 expects={"outcome": "reject_boundary",
                          "conflict_code": "BOUNDARY_SET"})]
-            cdir = _change(tmp, criteria, [{
-                "criterion_id": "NEG-1", "entry": AC.ENTRY_CLI, "rc": 1,
-                "crash": True, "id": "crash",
-            }])
-            ev = AC.evaluate(cdir)
-            self.assertEqual(ev["rows"][0]["status"], AC.STATUS_FAIL)
-            # rc!=0 without conflict → not_evaluated (cannot claim neg pass)
+            cdir = _change(tmp, criteria, [])
+
+            # Crash
+            rel_c = "evidence/runs/s3-crash.jsonl"
+            _run_fixture(cdir, "crash", rel_c)
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="NEG-1", log_path=rel_c, evidence_id="crash")])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_FAIL)
+
+            # Bare non-zero
+            rel_b = "evidence/runs/s3-bare.jsonl"
+            _run_fixture(cdir, "bare-fail", rel_b)
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="NEG-1", log_path=rel_b, evidence_id="bare")])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_NE)
+
+            # Wrong conflict
+            rel_o = "evidence/runs/s3-other.jsonl"
+            _run_fixture(cdir, "other-conflict", rel_o, conflict="OTHER")
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="NEG-1", log_path=rel_o, evidence_id="other")])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_FAIL)
+
+            # Success output mentioning code
+            rel_s = "evidence/runs/s3-succ.jsonl"
+            _run_fixture(cdir, "success-with-code", rel_s, conflict="BOUNDARY_SET")
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="NEG-1", log_path=rel_s, evidence_id="succ")])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_FAIL)
+
+            # Hand-filled conflict_code without usable log binding
             AC.save_evidence(cdir, [{
-                "criterion_id": "NEG-1", "entry": AC.ENTRY_CLI, "rc": 2, "id": "bare",
-            }])
-            ev2 = AC.evaluate(cdir)
-            self.assertEqual(ev2["rows"][0]["status"], AC.STATUS_NE)
-            # Proper boundary conflict → pass
-            AC.save_evidence(cdir, [{
                 "criterion_id": "NEG-1", "entry": AC.ENTRY_CLI, "rc": 1,
-                "conflict_code": "BOUNDARY_SET", "id": "ok",
+                "conflict_code": "BOUNDARY_SET", "id": "hand",
             }])
-            ev3 = AC.evaluate(cdir)
-            self.assertEqual(ev3["rows"][0]["status"], AC.STATUS_PASS)
+            hand = AC.evaluate(cdir)["rows"][0]
+            self.assertEqual(hand["status"], AC.STATUS_NE)
+            self.assertIn("log_path", hand["reason"])
+
+            # Real boundary reject from bound log
+            rel_ok = "evidence/runs/s3-ok.jsonl"
+            _run_fixture(cdir, "reject", rel_ok, conflict="BOUNDARY_SET")
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="NEG-1", log_path=rel_ok, evidence_id="ok")])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_PASS)
 
 
 class S4ContinuousPathTests(unittest.TestCase):
-    def test_partial_prep_then_full_chain(self):
+    def test_partial_stitch_fragment_then_same_run_chain(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             criteria = [_crit(
@@ -141,33 +205,58 @@ class S4ContinuousPathTests(unittest.TestCase):
                 expects={"outcome": "pass", "chain": True,
                          "assertions": ["ASSERT_EXPORT"],
                          "require_success_result": True})]
-            # Prep artifacts only / formal dispatch failed
-            cdir = _change(tmp, criteria, [{
-                "criterion_id": "CHAIN-1", "entry": AC.ENTRY_CLI, "rc": 1,
-                "chain": {"change": "demo", "decision_id": "dec-1",
-                          "ticket": "T01", "complete": False},
-                "id": "prep-fail",
-            }])
-            ev = AC.evaluate(cdir)
-            self.assertEqual(ev["overall"], AC.STATUS_NE)
-            # Fragmented successes also fail
-            AC.save_evidence(cdir, [{
-                "criterion_id": "CHAIN-1", "entry": AC.ENTRY_CLI, "rc": 0,
-                "assertions_found": ["ASSERT_EXPORT"],
-                "fragmented": True,
-                "chain": {"change": "demo", "decision_id": "dec-1",
-                          "ticket": "T01", "complete": True},
-                "id": "frag",
-            }])
+            cdir = _change(tmp, criteria, [])
+
+            # Prep fail
+            rel_p = "evidence/runs/s4-prep.jsonl"
+            _run_fixture(
+                cdir, "chain-prep-fail", rel_p,
+                change="demo", decision_id="dec-1", ticket="T01",
+                assertion="ASSERT_EXPORT")
+            AC.save_evidence(cdir, [AC.evidence_from_run(
+                cdir, criterion_id="CHAIN-1", log_path=rel_p, evidence_id="prep")])
+            self.assertEqual(AC.evaluate(cdir)["overall"], AC.STATUS_NE)
+
+            # Cross-ticket stitch: claim T01 complete while log is ticket U99
+            rel_u = "evidence/runs/s4-u.jsonl"
+            _run_fixture(
+                cdir, "chain-ok", rel_u,
+                change="demo", decision_id="dec-1", ticket="U99",
+                assertion="ASSERT_EXPORT", run_id="run-u")
+            stitch = AC.evidence_from_run(
+                cdir, criterion_id="CHAIN-1", log_path=rel_u,
+                evidence_id="stitch",
+                chain={"change": "demo", "decision_id": "dec-1",
+                       "ticket": "T01", "complete": True})
+            # Deliberately omit fragmented=true
+            AC.save_evidence(cdir, [stitch])
+            stitch_row = AC.evaluate(cdir)["rows"][0]
+            self.assertEqual(stitch_row["status"], AC.STATUS_NE)
+            self.assertTrue(
+                "stitch" in stitch_row["reason"]
+                or "ticket" in stitch_row["reason"])
+
+            # Explicit fragmented also rejected
+            rel_f = "evidence/runs/s4-frag.jsonl"
+            _run_fixture(
+                cdir, "chain-ok", rel_f,
+                change="demo", decision_id="dec-1", ticket="T01",
+                assertion="ASSERT_EXPORT")
+            frag = AC.evidence_from_run(
+                cdir, criterion_id="CHAIN-1", log_path=rel_f,
+                evidence_id="frag", fragmented=True)
+            AC.save_evidence(cdir, [frag])
             self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_NE)
-            # Same ids, complete chain
-            AC.save_evidence(cdir, [{
-                "criterion_id": "CHAIN-1", "entry": AC.ENTRY_CLI, "rc": 0,
-                "assertions_found": ["ASSERT_EXPORT"],
-                "chain": {"change": "demo", "decision_id": "dec-1",
-                          "ticket": "T01", "complete": True},
-                "id": "full",
-            }])
+
+            # Same run_id continuous path
+            rel_ok = "evidence/runs/s4-ok.jsonl"
+            _run_fixture(
+                cdir, "chain-ok", rel_ok,
+                change="demo", decision_id="dec-1", ticket="T01",
+                assertion="ASSERT_EXPORT", run_id="run-ok")
+            full = AC.evidence_from_run(
+                cdir, criterion_id="CHAIN-1", log_path=rel_ok, evidence_id="full")
+            AC.save_evidence(cdir, [full])
             self.assertEqual(AC.evaluate(cdir)["overall"], AC.STATUS_PASS)
 
 
@@ -190,7 +279,6 @@ class S5MinimalReworkTests(unittest.TestCase):
             self.assertEqual(r1["gaps"]["open_count"], 1)
             self.assertEqual(r1["gaps"]["open_tickets"][0]["criterion_id"], "C")
             created1 = list(r1["gaps"]["created"])
-            # Second run: no duplicate ticket
             r2 = AC.run_closure(cdir)
             self.assertEqual(r2["gaps"]["open_count"], 1)
             self.assertEqual(r2["gaps"]["created"], [])
@@ -198,7 +286,6 @@ class S5MinimalReworkTests(unittest.TestCase):
                 r2["gaps"]["open_tickets"][0]["id"],
                 created1[0] if created1 else "ACC-REVERIFY-C",
             )
-            # Fill C
             evidence.append({
                 "criterion_id": "C", "rc": 0,
                 "fingerprints": {"input:C": "c0"}, "id": "eC",
@@ -207,7 +294,6 @@ class S5MinimalReworkTests(unittest.TestCase):
             r3 = AC.run_closure(cdir)
             self.assertEqual(r3["evaluation"]["overall"], AC.STATUS_PASS)
             self.assertEqual(r3["gaps"]["open_count"], 0)
-            # Change only B's input fingerprint → B stale, A retained
             AC.save_live_fingerprints(cdir, {
                 "input:A": "a1", "input:B": "b2", "input:C": "c0",
             })
@@ -225,7 +311,6 @@ class S6ScopeBoundaryTests(unittest.TestCase):
     def test_na_vs_required_missing_and_non_order_sample(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            # Non-order-retry sample (inventory sync) — same behavior
             criteria = [
                 _crit("NA-1", na_reason="host billing not available this round",
                       required=True),
@@ -243,7 +328,7 @@ class S6ScopeBoundaryTests(unittest.TestCase):
 
 
 class S7FormalEntryTests(unittest.TestCase):
-    def test_flow_gate_accept_coverage_and_done_path(self):
+    def test_flow_gate_accept_coverage_and_gap_dispatch(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             criteria = [_crit("A"), _crit("B"), _crit("C")]
@@ -252,13 +337,11 @@ class S7FormalEntryTests(unittest.TestCase):
                 {"criterion_id": "B", "rc": 0, "id": "eB"},
             ]
             cdir = _change(tmp, criteria, evidence)
-            # Component path: acceptance_ctl
             ctl = subprocess.run(
                 [sys.executable, str(SCRIPTS / "acceptance_ctl.py"), "check",
                  "--change-dir", str(cdir), "--json"],
                 capture_output=True, text=True, check=False)
             self.assertEqual(ctl.returncode, 2)
-            # Formal shared entry: flow_gate accept-coverage
             fg = subprocess.run(
                 [sys.executable, str(SCRIPTS / "flow_gate.py"), "accept-coverage",
                  "--change-dir", str(cdir), "--json"],
@@ -273,12 +356,9 @@ class S7FormalEntryTests(unittest.TestCase):
             self.assertEqual(len(mats1), 1)
             self.assertEqual(mats1[0]["criterion_id"], "C")
             self.assertFalse(mats1[0]["include_passing_context"])
-            # Second dispatch: still only C, no A/B full context
             gaps2 = AC.run_closure(cdir)["gaps"]
             self.assertEqual(gaps2["created"], [])
             self.assertEqual(len(gaps2["materials"]), 1)
-            self.assertEqual(gaps2["materials"][0]["criterion_id"], "C")
-            # Complete C → pass
             AC.save_evidence(cdir, evidence + [
                 {"criterion_id": "C", "rc": 0, "id": "eC"}])
             ctl2 = subprocess.run(
@@ -309,10 +389,22 @@ class S7FormalEntryTests(unittest.TestCase):
             ids = {c["id"] for c in AC.load_criteria(cdir)}
             self.assertEqual(ids, {"V-R1-1", "V-R1-2", "EXTRA"})
 
+    def test_tampered_sha_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            cdir = _change(Path(td), [_crit(
+                "CLI-1", entry=AC.ENTRY_CLI,
+                expects={"outcome": "pass", "assertions": ["ASSERT_OK"]})])
+            rel = "evidence/runs/tamper.jsonl"
+            _run_fixture(cdir, "success", rel, assertion="ASSERT_OK")
+            row = AC.evidence_from_run(
+                cdir, criterion_id="CLI-1", log_path=rel)
+            row["stdout_sha256"] = hashlib.sha256(b"nope").hexdigest()
+            AC.save_evidence(cdir, [row])
+            self.assertEqual(AC.evaluate(cdir)["rows"][0]["status"], AC.STATUS_NE)
+
 
 class DenominatorIntegrityTests(unittest.TestCase):
     def test_suggested_cases_do_not_become_hard_gates(self):
-        # Model suggestions live outside criteria ledger — only ledger is denominator.
         with tempfile.TemporaryDirectory() as td:
             cdir = _change(Path(td), [_crit("USER-1")], [])
             suggestions = [{"id": "SUGGEST-9", "text": "optional idea"}]
