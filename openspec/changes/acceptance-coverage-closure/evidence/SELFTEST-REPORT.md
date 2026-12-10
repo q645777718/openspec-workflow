@@ -2,14 +2,12 @@
 
 - Time (UTC): 2026-12-10T20:43:27Z
 - Baseline (false-PASS HEAD): `08ac891a66f429d6e7b365d1ff38d17e9d1bfb7f`
-- Fix HEAD: `4af61a9de2dbaaefdc750c97ad844b9fcca6a127`
+w4fe93f57dd0420721c22e438ab212b7a89efed`
 - Worktree: `/tmp/acc-closure-selftest-final` (detached at fix; `.codegraph` rsynced — gitignored index)
 - Bundle: `acceptance-coverage-closure-provenance-fix.bundle`
 - Push: **not performed** (per request)
 
-## Commits in bundle
-
-```
+w4fe93 docs(workflow): record provenance-fix self-test and git bundle
 4af61a9 fix(workflow): make closure test-results match executed-evidence pattern
 4887b0a fix(workflow): bind acceptance evidence to real CLI run logs
 ```
