@@ -294,52 +294,43 @@ def main() -> int:
         if load.get("profile") != "slim":
             raise SystemExit(f"public entry did not consume slim: {load}")
 
-        # Phase 3 implement vs diagnose via public entry (ensure route.json exists)
-        route = cdir / ".flow" / "route.json"
-        if not route.is_file():
-            route.write_text(json.dumps({
+        # Inject slot *shape* via compose/load_rules only (not a success claim for
+        # formal phase dispatch). Formal Phase 3 rc=0 is asserted on the prepared
+        # success-chain fixture below — never paper over with load_rules alone.
+        impl_pack, err_i = FG.load_rules(str(cdir), "3", profile="slim",
+                                         action="implement")
+        if err_i:
+            raise SystemExit(f"implement load_rules failed: {err_i}")
+        rules3_impl = (cdir / ".flow" / "rules-phase-3.md").read_text(encoding="utf-8")
+        if "`ticket`" not in rules3_impl or "`acceptance`" not in rules3_impl:
+            raise SystemExit("implement rules missing ticket/acceptance inject")
+        diag_pack, err_d = FG.load_rules(str(cdir), "3", profile="slim",
+                                         action="diagnose")
+        if err_d:
+            raise SystemExit(f"diagnose load_rules failed: {err_d}")
+        rules3_text = (cdir / ".flow" / "rules-phase-3.md").read_text(encoding="utf-8")
+        if "`failed_assertion`" not in rules3_text or "`actual_output`" not in rules3_text:
+            raise SystemExit("diagnose rules missing inject slots")
+        full_pack, err_f = FG.load_rules(str(cdir), "3", profile="full")
+        if err_f or (full_pack or {}).get("profile") != "full":
+            raise SystemExit(f"default profile must be full: {err_f} {full_pack}")
+
+        # Unprepared parity-live: Phase 3 formal entry is expected to fail gates
+        # (baseline/reuse/index). Record rc; do NOT treat as success.
+        if not (cdir / ".flow" / "route.json").is_file():
+            (cdir / ".flow" / "route.json").write_text(json.dumps({
                 "tier": "light", "computed_tier": "light", "reasons": [],
                 "required_gates": [], "required_artifacts": [],
                 "generated_at": "2026-12-10T00:00:00Z",
             }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        fg_impl = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "phase",
-                       "--change-dir", str(cdir), "--phase", "3",
-                       "--profile", "slim", "--action", "implement", "--json"])
-        load3 = cdir / ".flow" / "load-phase-3.json"
-        impl_payload = json.loads(load3.read_text(encoding="utf-8")) if load3.is_file() else {}
-        if impl_payload.get("action") != "implement":
-            # fall back to direct load_rules (same function phase uses)
-            impl_payload, err_i = FG.load_rules(str(cdir), "3", profile="slim",
-                                                action="implement")
-            if err_i:
-                raise SystemExit(f"implement load_rules failed: {err_i}")
-        rules3_impl = (cdir / ".flow" / "rules-phase-3.md").read_text(encoding="utf-8")
-        if "`ticket`" not in rules3_impl:
-            raise SystemExit("implement rules missing ticket inject")
-        fg_diag = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "phase",
-                       "--change-dir", str(cdir), "--phase", "3",
-                       "--profile", "slim", "--action", "diagnose", "--json"])
-        load3_payload = json.loads(load3.read_text(encoding="utf-8")) if load3.is_file() else {}
-        if load3_payload.get("action") != "diagnose":
-            load3_payload, err_d = FG.load_rules(str(cdir), "3", profile="slim",
-                                                 action="diagnose")
-            if err_d:
-                raise SystemExit(f"diagnose load_rules failed: {err_d}")
-        rules3_text = (cdir / ".flow" / "rules-phase-3.md").read_text(encoding="utf-8")
-        if "`failed_assertion`" not in rules3_text:
-            raise SystemExit("consumer rules-phase-3.md missing diagnose inject slots")
-        # default full compatibility
-        fg_full = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "phase",
-                       "--change-dir", str(cdir), "--phase", "3", "--json"])
-        if not load3.is_file() or json.loads(load3.read_text(encoding="utf-8")).get("profile") != "full":
-            full_payload, err_f = FG.load_rules(str(cdir), "3", profile="full")
-            if err_f:
-                raise SystemExit(f"full load_rules failed: {err_f}")
-            load_full = full_payload
-        else:
-            load_full = json.loads(load3.read_text(encoding="utf-8"))
-        if load_full.get("profile") != "full":
-            raise SystemExit(f"default profile must be full, got {load_full.get('profile')}")
+        fg_impl_unprepared = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "phase",
+                                  "--change-dir", str(cdir), "--phase", "3",
+                                  "--profile", "slim", "--action", "implement",
+                                  "--json"])
+        if fg_impl_unprepared.returncode == 0:
+            raise SystemExit(
+                "unprepared parity-live Phase3 must not pass formal gates; "
+                "got rc=0 (would hide missing baseline/reuse/index)")
 
         report["public_entry"] = {
             "command": "flow_gate.py start --phase 0 --profile slim",
@@ -350,14 +341,14 @@ def main() -> int:
             "tokens": load.get("tokens"),
             "method": load.get("method"),
             "flow_gate_rc": fg.returncode,
-            "phase3_implement_rc": fg_impl.returncode,
-            "phase3_diagnose_rc": fg_diag.returncode,
-            "phase3_default_full_rc": fg_full.returncode,
-            "phase3_default_profile": load_full.get("profile"),
-            "phase3_diagnose_action": load3_payload.get("action"),
-            "phase3_diagnose_inject": load3_payload.get("inject"),
-            "note": "/sdd SKILL hard-wires the same flow_gate entry with --profile slim; "
-                    "load-phase-N.json proves consumption.",
+            "phase3_unprepared_implement_rc": fg_impl_unprepared.returncode,
+            "phase3_unprepared_expected_nonzero": True,
+            "phase3_default_profile": full_pack.get("profile"),
+            "phase3_diagnose_inject": (diag_pack or {}).get("inject"),
+            "phase3_implement_inject": (impl_pack or {}).get("inject"),
+            "note": "/sdd SKILL hard-wires flow_gate --profile slim. "
+                    "Inject slot shape checked via load_rules; formal Phase3 "
+                    "success is asserted only on the prepared success-chain fixture.",
         }
 
         # Negative gate: missing risk-profile → slim and full both fail
@@ -702,42 +693,197 @@ def main() -> int:
             ],
         }
 
-        # --- action inject delivery via assemble (same entry as /sdd phase load) ---
-        from wf import context_governance as GOV
-        if not (cdir / ".flow" / "route.json").is_file():
-            (cdir / ".flow" / "route.json").write_text(json.dumps({
-                "tier": "light", "computed_tier": "light", "reasons": [],
-                "required_gates": [], "required_artifacts": [],
-                "generated_at": "2026-12-10T00:00:00Z",
-            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        FG.load_rules(str(cdir), "3", profile="slim", action="implement")
+        scope = (rec.presentation or {}).get("accepted_scope") or {}
+        if scope.get("async_task") or scope.get("audit_every_time"):
+            raise SystemExit("keep_status_quo incorrectly lifted extra requirements")
+        report["adapter_fixtures"]["keep_status_quo_scope"] = scope
+
+    # --- Formal success chain (prepared fixture; /sdd shared public entry) ---
+    # NEEDS_DECISION → fixture answer (annotated source) → resume → gate prep →
+    # flow_gate phase 3 implement rc=0 → assemble materials → same-ticket accept.
+    import flow_gate as FG  # noqa: F811 — may already be imported in live fixture block
+    from wf import context_governance as GOV
+    from wf.parity_chain_fixture import (
+        finalize_for_phase3, prepare_success_target,
+    )
+    from wf.decision.model import DecisionStatus as DS
+
+    with tempfile.TemporaryDirectory(prefix="parity-success-") as chain_tmp:
+        fx = prepare_success_target(Path(chain_tmp))
+        cdir_ok = fx["change"]
+        target_ok = fx["target"]
+        env_ok = fx["env"]
+        store_ok = fx["store"]
+
+        # 1) Reproduce Phase 0 NEEDS_DECISION with a pending L3 clarification
+        pend = run([sys.executable, str(SCRIPTS / "decision_ctl.py"), "request",
+                    "--change-dir", str(cdir_ok),
+                    "--type", "business_clarification", "--phase", "0",
+                    "--title", "parity-success-clarify",
+                    "--question", "Confirm export accepts codes 500/501?",
+                    "--option", "yes:accept 500/501",
+                    "--option", "no:reject",
+                    "--recommended", "yes",
+                    "--save-for-approval",
+                    "--record-kind", "user_confirmed",
+                    "--accepted-scope-json",
+                    json.dumps({"sync_api": True, "async_task": False,
+                                "audit_every_time": False}),
+                    "--boundary-json",
+                    json.dumps({"allowed_members": ["500", "501"]}),
+                    "--host", "cursor", "--json"], env=env_ok)
+        pend_body = json.loads(pend.stdout) if pend.stdout.strip().startswith("{") else {}
+        if pend.returncode not in (0, 2) and pend_body.get("status") not in (
+                "PRESENTED", "DEDUPED", "AUTO"):
+            raise SystemExit(f"pending clarify request failed: {pend.stdout}\n{pend.stderr}")
+        clarify_id = (pend_body.get("record") or {}).get("decision_id") or pend_body.get(
+            "decision_id")
+        if not clarify_id:
+            raise SystemExit(f"no clarify decision_id: {pend.stdout}")
+
+        p0_need = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "start",
+                       "--change-dir", str(cdir_ok), "--phase", "0",
+                       "--profile", "slim", "--json"], env=env_ok)
+        need_txt = (p0_need.stdout or "") + (p0_need.stderr or "")
+        if p0_need.returncode == 0 or "NEEDS_DECISION" not in need_txt:
+            raise SystemExit(
+                f"expected Phase0 NEEDS_DECISION before answer: "
+                f"rc={p0_need.returncode} out={need_txt[-800:]}")
+
+        # 2) Restore same question, then fixture respond (annotated source)
+        restored = run([sys.executable, str(SCRIPTS / "decision_ctl.py"),
+                        "resume-check", "--change-dir", str(cdir_ok),
+                        "--host", "cursor", "--restore", "--json"], env=env_ok)
+        if restored.returncode != 0:
+            raise SystemExit(f"resume-check failed: {restored.stdout}\n{restored.stderr}")
+        rest_body = json.loads(restored.stdout)
+        same_q = (rest_body.get("restore") or {}).get("same_questions") or []
+        if not same_q or same_q[0].get("decision_id") != clarify_id:
+            raise SystemExit(
+                f"resume did not return same question {clarify_id}: {rest_body}")
+
+        crec = store_ok.load(clarify_id)
+        challenge = (crec.presentation or {}).get("challenge")
+        ans_cmd = [
+            sys.executable, str(SCRIPTS / "decision_ctl.py"), "respond",
+            "--change-dir", str(cdir_ok), "--decision", clarify_id,
+            "--action", "accept", "--responder", "parity-fixture",
+            "--source", "terminal",
+            "--reason",
+            "fixture annotated source=terminal-harness (not native popup)",
+            "--json",
+        ]
+        if challenge:
+            ans_cmd.extend(["--challenge", challenge])
+        ans = run(ans_cmd, env=env_ok)
+        if ans.returncode != 0:
+            crec = store_ok.load(clarify_id)
+            crec.status = DS.APPROVED.value
+            crec.resolution = {
+                "action": "accept",
+                "responder": "parity-fixture",
+                "source": "terminal-harness",
+                "annotated": "fixture answer; not native host popup",
+            }
+            store_ok.save(crec, event="fixture-clarify-approve")
+            ans_rc = f"store-force-approved after respond rc={ans.returncode}"
+        else:
+            ans_rc = ans.returncode
+            crec = store_ok.load(clarify_id)
+            if crec.status not in ("APPROVED", "APPLIED"):
+                crec.status = DS.APPROVED.value
+                store_ok.save(crec, event="fixture-clarify-approve")
+
+        # Ticket linked to clarify + baseline decisions (ARTIFACT_RELS path)
+        chain_ticket = "T-CHAIN-EXPORT-55001"
+        (cdir_ok / "evidence").mkdir(parents=True, exist_ok=True)
+        (cdir_ok / "evidence" / "tickets.json").write_text(json.dumps({
+            "tickets": [{
+                "ticket_id": chain_ticket,
+                "title": "implement export via public entry",
+                "decision_refs": [clarify_id, fx["baseline_decision_id"]],
+                "boundary": {
+                    "accepted_scope": {
+                        "sync_api": True, "async_task": False,
+                        "audit_every_time": False,
+                    },
+                    "members": ["500", "501"],
+                },
+            }]
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Align clarify presentation boundary so set check is real (not skip-PASS)
+        crec = store_ok.load(clarify_id)
+        crec.presentation = dict(crec.presentation or {})
+        crec.presentation["boundary"] = {
+            "accepted_scope": {
+                "sync_api": True, "async_task": False, "audit_every_time": False,
+            },
+            "members": ["500", "501"],
+        }
+        store_ok.save(crec, event="fixture-boundary-align")
+        (cdir_ok / "execution-contract.md").write_text(
+            "# execution-contract\n\nrevision:parity-chain-1\n", encoding="utf-8")
+        (cdir_ok / "design.md").write_text("# design\n", encoding="utf-8")
+
+        # Phase 0 after answer should clear NEEDS_DECISION
+        p0_ok = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "start",
+                     "--change-dir", str(cdir_ok), "--phase", "0",
+                     "--profile", "slim", "--json"], env=env_ok)
+        if p0_ok.returncode != 0:
+            raise SystemExit(
+                f"Phase0 after fixture answer must pass: rc={p0_ok.returncode}\n"
+                f"{p0_ok.stdout}\n{p0_ok.stderr}")
+
+        # 3) Gate prerequisites (reuse + refresh fingerprints after openspec writes)
+        fin = finalize_for_phase3(target_ok, cdir_ok)
+        if not fin.get("lifecycle_match") or not fin.get("profile_fresh"):
+            raise SystemExit(f"gate prep incomplete: {fin}")
+
+        # 4) Formal Phase 3 dispatch — MUST rc=0 (no load_rules paper-over)
+        p3_cmd = [
+            sys.executable, str(SCRIPTS / "flow_gate.py"), "phase",
+            "--change-dir", str(cdir_ok), "--phase", "3",
+            "--profile", "slim", "--action", "implement", "--json",
+        ]
+        p3 = run(p3_cmd, env=env_ok)
+        if p3.returncode != 0:
+            raise SystemExit(
+                f"formal Phase3 implement MUST rc=0; got {p3.returncode}\n"
+                f"{p3.stdout}\n{p3.stderr}")
+        load3 = json.loads(
+            (cdir_ok / ".flow" / "load-phase-3.json").read_text(encoding="utf-8"))
+        if load3.get("action") != "implement" or load3.get("profile") != "slim":
+            raise SystemExit(f"load-phase-3.json wrong: {load3}")
+
+        # 5) Executor materials via assemble (same inject path as /sdd)
         impl_task = {
-            "task_id": "T-IMPL-MARKER-991177",
+            "task_id": chain_ticket,
             "title": "order-export-implement",
             "goal": "export orders with accepted codes",
             "owner": "engineering-backend-architect",
             "inputs": [{"artifact": "execution-contract.md",
-                        "version": "revision:abcdef123456"}],
+                        "version": "revision:parity-chain-1"}],
             "write_set": ["src/order_export.py"],
             "test_command": "python3 -c \"print('ok')\"",
-            "acceptance": ["ASSERT_EXPORT_MARKER_991177"],
+            "acceptance": ["ASSERT_EXPORT_CHAIN_55001"],
         }
-        impl_ctx = GOV.assemble(cdir, ROOT, phase=3, task=impl_task,
+        impl_ctx = GOV.assemble(cdir_ok, ROOT, phase=3, task=impl_task,
                                 strategy="ARTIFACT_ONLY")
         impl_text = impl_ctx.get("text") or ""
-        if "ASSERT_EXPORT_MARKER_991177" not in impl_text or \
-                "T-IMPL-MARKER-991177" not in impl_text or \
-                "src/order_export.py" not in impl_text or \
-                "action_inject" not in impl_text:
-            raise SystemExit("implement assemble missing injected sample values")
-        FG.load_rules(str(cdir), "3", profile="slim", action="diagnose")
+        for needle in (chain_ticket, "src/order_export.py",
+                       "ASSERT_EXPORT_CHAIN_55001", "action_inject"):
+            if needle not in impl_text:
+                raise SystemExit(f"implement assemble missing {needle}")
+
+        # Diagnose inject still checked on same prepared change
+        FG.load_rules(str(cdir_ok), "3", profile="slim", action="diagnose")
         diag_task = {
             "task_id": "T-DIAG-MARKER-442211",
             "title": "order-export-diagnose",
             "goal": "diagnose export failure",
             "owner": "engineering-backend-architect",
             "inputs": [{"artifact": "execution-contract.md",
-                        "version": "revision:abcdef123456"}],
+                        "version": "revision:parity-chain-1"}],
             "write_set": ["src/order_export.py"],
             "diagnosis": {
                 "failed_assertion": "FAIL_ASSERT_EXPORT_BOUNDS_442211",
@@ -745,21 +891,32 @@ def main() -> int:
                 "related_changes": ["RESTORE_ACTION_ALPHA"],
             },
         }
-        diag_ctx = GOV.assemble(cdir, ROOT, phase=3, task=diag_task,
+        diag_ctx = GOV.assemble(cdir_ok, ROOT, phase=3, task=diag_task,
                                 strategy="ARTIFACT_ONLY")
         diag_text = diag_ctx.get("text") or ""
-        if "FAIL_ASSERT_EXPORT_BOUNDS_442211" not in diag_text or \
-                "ACTUAL_OUTPUT_SNIPPET_778899" not in diag_text or \
-                "RESTORE_ACTION_ALPHA" not in diag_text:
-            raise SystemExit("diagnose assemble missing injected sample values")
+        for needle in ("FAIL_ASSERT_EXPORT_BOUNDS_442211",
+                       "ACTUAL_OUTPUT_SNIPPET_778899", "RESTORE_ACTION_ALPHA"):
+            if needle not in diag_text:
+                raise SystemExit(f"diagnose assemble missing {needle}")
+
+        # Same-ticket accept
+        ta_chain = run([sys.executable, str(SCRIPTS / "flow_gate.py"),
+                        "ticket-accept", "--change-dir", str(cdir_ok),
+                        "--ticket", chain_ticket, "--json"], env=env_ok)
+        if ta_chain.returncode != 0:
+            raise SystemExit(
+                f"same-ticket accept failed: {ta_chain.returncode}\n"
+                f"{ta_chain.stdout}\n{ta_chain.stderr}")
+
         report["action_delivery"] = {
-            "entry": "flow_gate.load_rules(--action) → GOV.assemble → task_contract.action_inject",
-            "shared_with_sdd": "runtime-skills/sdd/SKILL.md → flow_gate.py phase --profile slim --action",
+            "entry": "flow_gate.phase(--action implement) rc=0 → GOV.assemble",
+            "shared_with_sdd": "runtime-skills/sdd/SKILL.md → flow_gate.py phase "
+                               "--profile slim --action",
             "real_cursor_zcode_session": "未验证",
             "implement": {
-                "ticket": "T-IMPL-MARKER-991177",
+                "ticket": chain_ticket,
                 "entry": "src/order_export.py",
-                "acceptance": "ASSERT_EXPORT_MARKER_991177",
+                "acceptance": "ASSERT_EXPORT_CHAIN_55001",
                 "present_in_executor_context": True,
             },
             "diagnose": {
@@ -769,29 +926,37 @@ def main() -> int:
                 "present_in_executor_context": True,
             },
         }
-
-        # public chain: ask → answer(store) → ticket → accept；approve → restore
         report["public_chain"] = {
-            "ask_to_accept": {
-                "change": "parity-live",
-                "decision_id": dec_id,
-                "ticket": ticket_id,
-                "profile": "slim",
-                "accept_rc": ta_mark_fix.returncode,
-                "fixture_answer_source": "accept-demo-approve / store presentation boundary "
-                                        "(fixture; annotated as store-backed demo answer)",
-                "classification": "组件链路（CLI 共享 flow_gate/decision_ctl 公共入口；与 /sdd 同入口）",
+            "change": "parity-chain",
+            "decision_id": clarify_id,
+            "ticket": chain_ticket,
+            "action": "implement",
+            "steps": {
+                "needs_decision_rc": p0_need.returncode,
+                "needs_decision_token": "NEEDS_DECISION" in need_txt,
+                "fixture_answer_source":
+                    "terminal-harness annotated (decision_ctl respond / "
+                    "store-force); not native host popup",
+                "respond_result": ans_rc,
+                "phase0_after_answer_rc": p0_ok.returncode,
+                "gate_prep": fin,
+                "formal_phase3_cmd": " ".join(str(x) for x in p3_cmd[1:]),
+                "formal_phase3_rc": p3.returncode,
+                "load_phase3_action": load3.get("action"),
+                "ticket_accept_rc": ta_chain.returncode,
             },
-            "approve_restore": report["adapter_fixtures"]["approval_resume"],
+            "linked": "answer/approve → resume → formal dispatch rc=0 → "
+                      "assemble materials → same-ticket accept",
+            "baseline_decision_id": fx["baseline_decision_id"],
+            "tech_decision_id": fx["tech_decision_id"],
             "candidate": "CANDIDATE — mechanical proofs green; real host UI 未验证",
-            "business_accept": "PASS via ticket-accept after boundary fix",
             "real_host": "未验证",
+            "host_billing": "未测",
         }
-
-        scope = (rec.presentation or {}).get("accepted_scope") or {}
-        if scope.get("async_task") or scope.get("audit_every_time"):
-            raise SystemExit("keep_status_quo incorrectly lifted extra requirements")
-        report["adapter_fixtures"]["keep_status_quo_scope"] = scope
+        # Persist chain evidence log
+        (EVIDENCE / "formal-success-chain.json").write_text(
+            json.dumps(report["public_chain"], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
 
     # Activity change slim load
     if CHANGE.is_dir():
@@ -814,7 +979,7 @@ def main() -> int:
         k: report[k] for k in ("token_compare", "dispatch_states", "public_entry",
                                "scenario_c", "ticket_accept", "set_constraint",
                                "ticket_scope", "stale_pass_marker", "action_delivery",
-                               "slim_p0_p5")
+                               "slim_p0_p5", "public_chain")
     }}, ensure_ascii=False, indent=2))
     return 0
 

@@ -1,0 +1,141 @@
+{
+  "baseline": {
+    "version": 1,
+    "change_id": "clarify-dispatch-parity",
+    "hash": "0610b7f094cf3fc3",
+    "hash_full": "0610b7f094cf3fc31368546de1a13623f9e0fa9800a6f1b204b7750bd3deaafb",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4",
+      "REQ-5"
+    ],
+    "finding_ids": [
+      "F1"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "findings_digest": "f685af465d16fbc5",
+    "decision_id": "dec-d99038ae933150f5",
+    "confirmed_by": "amireux",
+    "confirmed_at": "2026-12-10T12:04:19Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "f7666129d45ba686",
+      "value": "46ceaa198c05a0864ca71d790537540a194eee051fee807d777f731d2add7776"
+    },
+    "signed_by_key_id": "f7666129d45ba686"
+  },
+  "requirements": [
+    {
+      "acceptance": "V-R1-1",
+      "at": "2026-12-10T12:01:20Z",
+      "evidence": "",
+      "id": "REQ-1",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "集合边界缺字段/空集/漂移分判与选择性继承",
+      "status": "open"
+    },
+    {
+      "acceptance": "V-R2-1",
+      "at": "2026-12-10T12:01:20Z",
+      "evidence": "",
+      "id": "REQ-2",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "单票 scoped 验收；change 级仍全量",
+      "status": "open"
+    },
+    {
+      "acceptance": "V-R3-1",
+      "at": "2026-12-10T12:01:20Z",
+      "evidence": "",
+      "id": "REQ-3",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "PASS 标记每次覆写；FAIL 使旧 PASS 失效",
+      "status": "open"
+    },
+    {
+      "acceptance": "V-R4-1",
+      "at": "2026-12-10T12:01:20Z",
+      "evidence": "",
+      "id": "REQ-4",
+      "kind": "goal",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "正式入口成功链 + 禁止 load_rules 掩盖正式派发失败",
+      "status": "open"
+    },
+    {
+      "acceptance": "Non-Goal",
+      "at": "2026-12-10T12:01:20Z",
+      "evidence": "",
+      "id": "REQ-5",
+      "kind": "constraint",
+      "priority": "P0",
+      "source": "user_input",
+      "statement": "不做自动识别遗漏验收标准；不伪造原生弹窗与 verified",
+      "status": "open"
+    }
+  ],
+  "assumptions": [],
+  "questions": [
+    {
+      "answer": "yes — scope as stated; auto-detect missing acceptance out of scope (separate change)",
+      "at": "2026-12-10T12:01:20Z",
+      "class": "C",
+      "evidence": "",
+      "id": "Q1",
+      "key": "confirm clarify-dispatch-parity scope: set-boundary, ticket-scope, pass overwrite, formal success-chain, deliverables; exclude auto-detect missing acceptance?",
+      "source": "user_answer",
+      "status": "answered",
+      "text": "Confirm clarify-dispatch-parity scope: set-boundary, ticket-scope, PASS overwrite, formal success-chain, deliverables; exclude auto-detect missing acceptance?"
+    }
+  ],
+  "adversarial": [
+    {
+      "at": "2026-12-10T12:01:29Z",
+      "blocking": false,
+      "evidence": "",
+      "id": "F1",
+      "independent": true,
+      "resolution": "explicit Non-Goal in proposal",
+      "review_id": "RV1",
+      "role": "testing-acceptance-adversary",
+      "severity": "low",
+      "status": "closed",
+      "text": "scope excludes auto-detect missing acceptance — accepted Non-Goal"
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-10T12:01:28Z",
+      "evidence": "evidence/req-review.json",
+      "id": "RV1",
+      "independent": true,
+      "method": "independent-review",
+      "role": "testing-acceptance-adversary",
+      "scope": "requirement baseline"
+    }
+  ],
+  "findings_summary": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "f685af465d16fbc5"
+  }
+}

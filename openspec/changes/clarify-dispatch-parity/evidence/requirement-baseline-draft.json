@@ -1,0 +1,46 @@
+{
+  "change": "clarify-dispatch-parity",
+  "status": "CONFIRMED",
+  "prospective_hash": "0610b7f094cf3fc3",
+  "prospective_hash_full": "0610b7f094cf3fc31368546de1a13623f9e0fa9800a6f1b204b7750bd3deaafb",
+  "baseline_registered": true,
+  "note": "User chose 1=approve in chat; registered via decision_ctl respond + req_ctl baseline",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "kind": "goal",
+      "statement": "集合边界缺字段/空集/漂移分判与选择性继承",
+      "acceptance": "V-R1-1"
+    },
+    {
+      "id": "REQ-2",
+      "kind": "goal",
+      "statement": "单票 scoped 验收；change 级仍全量",
+      "acceptance": "V-R2-1"
+    },
+    {
+      "id": "REQ-3",
+      "kind": "goal",
+      "statement": "PASS 标记每次覆写；FAIL 使旧 PASS 失效",
+      "acceptance": "V-R3-1"
+    },
+    {
+      "id": "REQ-4",
+      "kind": "goal",
+      "statement": "正式入口成功链 + 禁止 load_rules 掩盖正式派发失败",
+      "acceptance": "V-R4-1"
+    },
+    {
+      "id": "REQ-5",
+      "kind": "constraint",
+      "statement": "不做自动识别遗漏验收标准；不伪造原生弹窗与 verified",
+      "acceptance": "Non-Goal"
+    }
+  ],
+  "non_goals": [
+    "自动识别遗漏验收标准（另开 change）",
+    "真实宿主弹窗与账单验收"
+  ],
+  "decision_id": "dec-d99038ae933150f5",
+  "confirmed_by": "amireux"
+}

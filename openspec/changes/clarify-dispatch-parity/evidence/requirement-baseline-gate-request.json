@@ -1,0 +1,228 @@
+{
+  "status": "PRESENTED",
+  "decision_id": "dec-d99038ae933150f5",
+  "level": "L3",
+  "record": {
+    "version": 1,
+    "decision_id": "dec-d99038ae933150f5",
+    "run_id": "run-85be7a74858f",
+    "change_id": "clarify-dispatch-parity",
+    "phase": "0",
+    "task_id": "",
+    "expert_role": "",
+    "decision_type": "requirement_scope",
+    "decision_level": "L3",
+    "title": "确认 clarify-dispatch-parity 需求基线",
+    "question": "是否批准将下列需求登记为已确认基线？纳入：集合边界/单票隔离/PASS覆写/正式入口成功链/交付物；排除：自动识别遗漏验收标准；约束：不伪造原生弹窗与 verified。prospective_hash=0610b7f094cf3fc3",
+    "recommended_option": "approve",
+    "recommendation_reason": "",
+    "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。",
+    "options": [
+      {
+        "option_id": "approve",
+        "label": "批准并登记基线",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": true,
+        "record_kind": "user_confirmed",
+        "accepted_scope": {},
+        "boundary": {}
+      },
+      {
+        "option_id": "reject",
+        "label": "驳回，需修改后再提",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false,
+        "record_kind": "user_confirmed",
+        "accepted_scope": {},
+        "boundary": {}
+      }
+    ],
+    "tradeoffs": [],
+    "risks": [],
+    "evidence_refs": [],
+    "affected_tasks": [],
+    "input_hash": "0610b7f094cf3fc3",
+    "gate_hash": "0610b7f094cf3fc31368546de1a13623f9e0fa9800a6f1b204b7750bd3deaafb",
+    "status": "PRESENTED",
+    "created_at": "2026-12-10T12:01:45Z",
+    "updated_at": "2026-12-10T12:01:45Z",
+    "expires_at": "2026-12-10T14:01:45Z",
+    "depends_on": [],
+    "merges": [],
+    "merged_into": null,
+    "auto": false,
+    "presentation": {
+      "adapter": "cursor",
+      "capability": "H1",
+      "challenge": "1162bb63b8a25ba1ade39f03581f77fe",
+      "host": "cursor",
+      "record_kind": "user_confirmed"
+    },
+    "responses": [],
+    "history": [
+      {
+        "actor": "broker",
+        "at": "2026-12-10T12:01:45Z",
+        "from": "PENDING",
+        "reason": "created",
+        "to": "PENDING"
+      },
+      {
+        "actor": "broker",
+        "at": "2026-12-10T12:01:45Z",
+        "from": "PENDING",
+        "reason": "presented via cursor",
+        "to": "PRESENTED"
+      }
+    ],
+    "host": "cursor",
+    "adapter": "cursor",
+    "record_sha256": "8df9f5b4e14625ee1b89915930f8b7fcece79abba300fc6a311514f9028ba29e",
+    "signature": {},
+    "supersedes": "",
+    "superseded_by": ""
+  },
+  "envelope": {
+    "kind": "human-decision-request",
+    "version": 1,
+    "decision_id": "dec-d99038ae933150f5",
+    "change_id": "clarify-dispatch-parity",
+    "host": "cursor",
+    "adapter": "cursor",
+    "capability": "H1",
+    "mode": "terminal",
+    "native_tool": null,
+    "request": {
+      "version": 1,
+      "decision_id": "dec-d99038ae933150f5",
+      "run_id": "run-85be7a74858f",
+      "change_id": "clarify-dispatch-parity",
+      "phase": "0",
+      "task_id": "",
+      "expert_role": "",
+      "decision_type": "requirement_scope",
+      "decision_level": "L3",
+      "title": "确认 clarify-dispatch-parity 需求基线",
+      "question": "是否批准将下列需求登记为已确认基线？纳入：集合边界/单票隔离/PASS覆写/正式入口成功链/交付物；排除：自动识别遗漏验收标准；约束：不伪造原生弹窗与 verified。prospective_hash=0610b7f094cf3fc3",
+      "recommended_option": "approve",
+      "recommendation_reason": "",
+      "why_human": "范围是验收的根；扩大或偷减范围必须由用户拍板。",
+      "options": [
+        {
+          "option_id": "approve",
+          "label": "批准并登记基线",
+          "description": "",
+          "tradeoffs": [],
+          "risks": [],
+          "is_recommended": true,
+          "record_kind": "user_confirmed",
+          "accepted_scope": {},
+          "boundary": {}
+        },
+        {
+          "option_id": "reject",
+          "label": "驳回，需修改后再提",
+          "description": "",
+          "tradeoffs": [],
+          "risks": [],
+          "is_recommended": false,
+          "record_kind": "user_confirmed",
+          "accepted_scope": {},
+          "boundary": {}
+        }
+      ],
+      "tradeoffs": [],
+      "risks": [],
+      "evidence_refs": [],
+      "affected_tasks": [],
+      "input_hash": "0610b7f094cf3fc3",
+      "gate_hash": "0610b7f094cf3fc31368546de1a13623f9e0fa9800a6f1b204b7750bd3deaafb",
+      "status": "PENDING",
+      "created_at": "2026-12-10T12:01:45Z",
+      "updated_at": "2026-12-10T12:01:45Z",
+      "expires_at": "2026-12-10T14:01:45Z",
+      "depends_on": [],
+      "merges": [],
+      "merged_into": null,
+      "auto": false,
+      "presentation": {
+        "record_kind": "user_confirmed",
+        "challenge": "1162bb63b8a25ba1ade39f03581f77fe",
+        "adapter": "cursor",
+        "host": "cursor",
+        "capability": "H1"
+      },
+      "responses": [],
+      "history": [
+        {
+          "at": "2026-12-10T12:01:45Z",
+          "from": "PENDING",
+          "to": "PENDING",
+          "reason": "created",
+          "actor": "broker"
+        }
+      ],
+      "host": "cursor",
+      "adapter": "cursor",
+      "supersedes": "",
+      "superseded_by": ""
+    },
+    "challenge": "1162bb63b8a25ba1ade39f03581f77fe",
+    "instruction": "Cursor 交互：在聊天中向用户展示结构化决策（不要自动选择）。\n标题：确认 clarify-dispatch-parity 需求基线\n推荐：approve（无）\n用户答复后运行：python3 scripts/decision_ctl.py respond --decision dec-d99038ae933150f5 --action <accept|choose|reject|research|comment> --responder <name> --source host-mediated --adapter cursor --challenge 1162bb63b8a25ba1ade39f03581f77fe",
+    "response_file": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/clarify-dispatch-parity/.decisions/inbox/dec-d99038ae933150f5.response.json",
+    "response_protocol": {
+      "command": "python3 scripts/decision_ctl.py respond",
+      "required": [
+        "decision_id",
+        "action",
+        "responder",
+        "challenge"
+      ],
+      "actions": [
+        "accept",
+        "choose",
+        "reject",
+        "research",
+        "comment"
+      ]
+    },
+    "created_at": "2026-12-10T12:01:45Z"
+  },
+  "brief": {
+    "decision_id": "dec-d99038ae933150f5",
+    "what_is_missing": "requirement_scope（L3）需要人类决策：确认 clarify-dispatch-parity 需求基线",
+    "why_it_blocks_acceptance": "范围是验收的根；扩大或偷减范围必须由用户拍板。",
+    "what_human_must_do": "通过 cursor 交互选择（推荐 approve），或运行 decision_ctl.py respond --decision dec-d99038ae933150f5",
+    "options": [
+      {
+        "option_id": "approve",
+        "label": "批准并登记基线",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": true,
+        "record_kind": "user_confirmed",
+        "accepted_scope": {},
+        "boundary": {}
+      },
+      {
+        "option_id": "reject",
+        "label": "驳回，需修改后再提",
+        "description": "",
+        "tradeoffs": [],
+        "risks": [],
+        "is_recommended": false,
+        "record_kind": "user_confirmed",
+        "accepted_scope": {},
+        "boundary": {}
+      }
+    ],
+    "affected_tasks": [],
+    "created_at": "2026-12-10T12:01:45Z",
+    "expires_at": "2026-12-10T14:01:45Z"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "current_fp_at_write": "cf319eb708d804be37a6830450536c2c9d73560a083b0bf7823f038c53a20876",
+  "attribution": {
+    "project-discovery": "本轮引起：指纹算法含未提交工作树；.openspec/project-profile.json 被 gitignore，基线提交不跟踪。已 PD.write_profile 刷新。",
+    "index-freshness": "本轮引起：openspec/changes 与 scripts 改动推高 current；已 CG.ensure 刷新 lifecycle。",
+    "architecture-consistency": "本轮引起：同上；已 AP.write_profile；style=ddd 保持。"
+  },
+  "baseline_commit": "7a28417bb4fb0fea4f26c76b46be64d2cb6ee123",
+  "baseline_evidence": {
+    "git_check_ignore": [
+      ".openspec/",
+      ".codegraph/"
+    ],
+    "in_baseline_tree": false,
+    "note": "环境既有忽略文件；本轮脏树导致 stale，按机制刷新而非基线历史债务。"
+  }
+}

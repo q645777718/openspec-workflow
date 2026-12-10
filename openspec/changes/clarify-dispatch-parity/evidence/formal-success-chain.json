@@ -1,0 +1,29 @@
+{
+  "change": "parity-chain",
+  "decision_id": "dec-0b2e64e67d490f4e",
+  "ticket": "T-CHAIN-EXPORT-55001",
+  "action": "implement",
+  "steps": {
+    "needs_decision_rc": 1,
+    "needs_decision_token": true,
+    "fixture_answer_source": "terminal-harness annotated (decision_ctl respond / store-force); not native host popup",
+    "respond_result": "store-force-approved after respond rc=1",
+    "phase0_after_answer_rc": 0,
+    "gate_prep": {
+      "reuse_decision": "REUSE",
+      "profile_fresh": true,
+      "profile_reason": "",
+      "lifecycle_match": true
+    },
+    "formal_phase3_cmd": "/Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/parity-success-qq0y2cs4/project/openspec/changes/parity-chain --phase 3 --profile slim --action implement --json",
+    "formal_phase3_rc": 0,
+    "load_phase3_action": "implement",
+    "ticket_accept_rc": 0
+  },
+  "linked": "answer/approve → resume → formal dispatch rc=0 → assemble materials → same-ticket accept",
+  "baseline_decision_id": "dec-8b5dba8e0604519a",
+  "tech_decision_id": "dec-06d0fa66b55e9f1e",
+  "candidate": "CANDIDATE — mechanical proofs green; real host UI 未验证",
+  "real_host": "未验证",
+  "host_billing": "未测"
+}

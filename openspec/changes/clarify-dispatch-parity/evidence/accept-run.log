@@ -31,17 +31,20 @@
     "tokens": 18919,
     "method": "approx:cjk+ascii/4",
     "flow_gate_rc": 1,
-    "phase3_implement_rc": 1,
-    "phase3_diagnose_rc": 1,
-    "phase3_default_full_rc": 1,
+    "phase3_unprepared_implement_rc": 1,
+    "phase3_unprepared_expected_nonzero": true,
     "phase3_default_profile": "full",
-    "phase3_diagnose_action": "diagnose",
     "phase3_diagnose_inject": [
       "failed_assertion",
       "actual_output",
       "related_changes"
     ],
-    "note": "/sdd SKILL hard-wires the same flow_gate entry with --profile slim; load-phase-N.json proves consumption.",
+    "phase3_implement_inject": [
+      "ticket",
+      "entry",
+      "acceptance"
+    ],
+    "note": "/sdd SKILL hard-wires flow_gate --profile slim. Inject slot shape checked via load_rules; formal Phase3 success is asserted only on the prepared success-chain fixture.",
     "gate_parity_missing_risk": {
       "slim_rc": 1,
       "full_rc": 1,
@@ -99,10 +102,10 @@
         "status": "PASS",
         "strict": false,
         "conflict_lines": [
-          "ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3",
-          "ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4"
+          "ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3",
+          "ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4"
         ],
-        "stdout_tail": "  ✅ decision-consistency: PASS\n       ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\n       ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\n       parity-live: checked=1 effective=1\n\nPASS=1 FAIL=0 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: pass\n\n"
+        "stdout_tail": "  ✅ decision-consistency: PASS\n       ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\n       ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\n       parity-live: checked=1 effective=1\n\nPASS=1 FAIL=0 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: pass\n\n"
       },
       "strict": {
         "label": "bad-retry-strict",
@@ -110,10 +113,10 @@
         "status": "FAIL",
         "strict": true,
         "conflict_lines": [
-          "parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3",
-          "parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4"
+          "parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3",
+          "parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4"
         ],
-        "stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\n       parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n\n"
+        "stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\n       parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n\n"
       }
     },
     "bad_5xx": {
@@ -123,9 +126,9 @@
         "status": "PASS",
         "strict": false,
         "conflict_lines": [
-          "ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']"
+          "ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']"
         ],
-        "stdout_tail": "  ✅ decision-consistency: PASS\n       ADVISORY: parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']\n       parity-live: checked=1 effective=1\n\nPASS=1 FAIL=0 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: pass\n\n"
+        "stdout_tail": "  ✅ decision-consistency: PASS\n       ADVISORY: parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']\n       parity-live: checked=1 effective=1\n\nPASS=1 FAIL=0 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: pass\n\n"
       },
       "strict": {
         "label": "bad-5xx-strict",
@@ -133,9 +136,9 @@
         "status": "FAIL",
         "strict": true,
         "conflict_lines": [
-          "parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']"
+          "parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']"
         ],
-        "stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n\n"
+        "stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): set members drifted: added=[] removed=['501']\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n\n"
       }
     },
     "strict_semantics": "advisory=PASS+ADVISORY exit0; --strict=FAIL exit!=0; conflicts named"
@@ -144,28 +147,28 @@
     "ticket": "parity-core",
     "entry": "flow_gate.py ticket-accept",
     "bad_rc": 1,
-    "bad_stdout_tail": "{\n  \"status\": \"FAIL\",\n  \"lines\": [\n    \"  ✗ decision-consistency: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\",\n    \"  ✗ decision-consistency: dec-8b23e8ca812b5465 (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\",\n    \"  · 串行票 parity-core 验收未通过；标记已覆写为 FAIL （旧 PASS 不得继续生效）\"\n  ],\n  \"artifacts\": {}\n}\n",
+    "bad_stdout_tail": "{\n  \"status\": \"FAIL\",\n  \"lines\": [\n    \"  ✗ decision-consistency: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): last_accept: expected 4 vs artifact 3\",\n    \"  ✗ decision-consistency: dec-dc6f4b23e60aedad (ticket/artifact=parity-core): first_reject: expected 5 vs artifact 4\",\n    \"  · 串行票 parity-core 验收未通过；标记已覆写为 FAIL （旧 PASS 不得继续生效）\"\n  ],\n  \"artifacts\": {}\n}\n",
     "good_rc": 0,
     "good_stdout_tail": "{\n  \"status\": \"PASS\",\n  \"lines\": [\n    \"  · decision-consistency: PASS checked=1 effective=1 ticket=parity-core\",\n    \"  · 串行票 parity-core 验收通过（decision-consistency）\"\n  ],\n  \"artifacts\": {}\n}\n",
     "marker": ".flow/ticket-accept-parity-core.json",
     "marker_status": "PASS"
   },
   "set_constraint": {
-    "decision_id": "dec-8b23e8ca812b5465",
+    "decision_id": "dec-dc6f4b23e60aedad",
     "ticket": "set-core",
     "missing_strict_rc": 1,
     "missing_ticket_rc": 1,
     "empty_conflict_rc": 1,
     "empty_match_rc": 0,
     "fixed_rc": 0,
-    "missing_stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-8b23e8ca812b5465 (ticket/artifact=set-core): members: missing in artifact (expected ['500', '501'])\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n"
+    "missing_stdout_tail": "  ❌ decision-consistency: FAIL\n       parity-live: dec-dc6f4b23e60aedad (ticket/artifact=set-core): members: missing in artifact (expected ['500', '501'])\n       parity-live: checked=1 effective=1\n\nPASS=0 FAIL=1 SKIP=0\n「OpenSpec 产物齐全」: NOT EVALUATED（0 项适用检查；0 项 SKIP）\n「业务门禁通过」: fail（失败：['decision-consistency']）\n"
   },
   "ticket_scope": {
     "A_bad_rc": 1,
     "B_pass_rc": 0,
     "change_strict_rc": 1,
     "A_fixed_rc": 0,
-    "A_stdout_tail": "{\n  \"status\": \"FAIL\",\n  \"lines\": [\n    \"  ✗ decision-consistency: dec-8b23e8ca812b5465 (ticket/artifact=A): set members drifted: added=[] removed=['501']\",\n    \"  · 串行票 A 验收未通过；标记已覆写为 FAIL （旧 PASS 不得继续生效）\"\n  ],\n  \"artifacts\": {}\n}\n"
+    "A_stdout_tail": "{\n  \"status\": \"FAIL\",\n  \"lines\": [\n    \"  ✗ decision-consistency: dec-dc6f4b23e60aedad (ticket/artifact=A): set members drifted: added=[] removed=['501']\",\n    \"  · 串行票 A 验收未通过；标记已覆写为 FAIL （旧 PASS 不得继续生效）\"\n  ],\n  \"artifacts\": {}\n}\n"
   },
   "stale_pass_marker": {
     "path": ".flow/ticket-accept-parity-core.json",
@@ -190,13 +193,13 @@
     ]
   },
   "action_delivery": {
-    "entry": "flow_gate.load_rules(--action) → GOV.assemble → task_contract.action_inject",
+    "entry": "flow_gate.phase(--action implement) rc=0 → GOV.assemble",
     "shared_with_sdd": "runtime-skills/sdd/SKILL.md → flow_gate.py phase --profile slim --action",
     "real_cursor_zcode_session": "未验证",
     "implement": {
-      "ticket": "T-IMPL-MARKER-991177",
+      "ticket": "T-CHAIN-EXPORT-55001",
       "entry": "src/order_export.py",
-      "acceptance": "ASSERT_EXPORT_MARKER_991177",
+      "acceptance": "ASSERT_EXPORT_CHAIN_55001",
       "present_in_executor_context": true
     },
     "diagnose": {
@@ -237,5 +240,34 @@
       "header": "# Resolved rule pack — phase 5（Phase 5 归档（slim）） profile=slim action=archive",
       "ok": true
     }
+  },
+  "public_chain": {
+    "change": "parity-chain",
+    "decision_id": "dec-0b2e64e67d490f4e",
+    "ticket": "T-CHAIN-EXPORT-55001",
+    "action": "implement",
+    "steps": {
+      "needs_decision_rc": 1,
+      "needs_decision_token": true,
+      "fixture_answer_source": "terminal-harness annotated (decision_ctl respond / store-force); not native host popup",
+      "respond_result": "store-force-approved after respond rc=1",
+      "phase0_after_answer_rc": 0,
+      "gate_prep": {
+        "reuse_decision": "REUSE",
+        "profile_fresh": true,
+        "profile_reason": "",
+        "lifecycle_match": true
+      },
+      "formal_phase3_cmd": "/Users/amireux/Documents/project/openspec-workflow/scripts/flow_gate.py phase --change-dir /var/folders/6y/hrbx336x1_1ccc80b3c_c66m0000gn/T/parity-success-qq0y2cs4/project/openspec/changes/parity-chain --phase 3 --profile slim --action implement --json",
+      "formal_phase3_rc": 0,
+      "load_phase3_action": "implement",
+      "ticket_accept_rc": 0
+    },
+    "linked": "answer/approve → resume → formal dispatch rc=0 → assemble materials → same-ticket accept",
+    "baseline_decision_id": "dec-8b5dba8e0604519a",
+    "tech_decision_id": "dec-06d0fa66b55e9f1e",
+    "candidate": "CANDIDATE — mechanical proofs green; real host UI 未验证",
+    "real_host": "未验证",
+    "host_billing": "未测"
   }
 }

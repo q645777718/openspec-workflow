@@ -21,6 +21,16 @@ change=clarify-dispatch-parity
 - B6：`clarify_parity_accept.py` 子进程复验 → `evidence/acceptance-report.json`；ticket-accept 错→对
 - B7：终报更新；install-agent-runtime + 本地提交（不推送）
 
+### Refactor 收口
+
+| ticket | status | note |
+|--------|--------|------|
+| T01 | N/A | 纯一致性分支与错误信息，无构造/重复提取空间；理由=逻辑已在测试钉死 |
+| T02 | N/A | scoped 过滤为单点改动；理由=无额外可读性债 |
+| T03 | done | 标记覆写路径统一 FAIL/PASS 写入，去掉残留 PASS 歧义 |
+| T04 | done | 成功链抽到 parity_chain_fixture，accept 判据与 phase rc 绑定 |
+| T05 | N/A | 交付物与证据整理；理由=无实现重构对象 |
+
 ### 申报（删除 / 改名）
 
 ### Confusions
@@ -28,3 +38,4 @@ change=clarify-dispatch-parity
 - 真实 Cursor/ZCode 弹窗本轮标未验证（定案第 4 条）
 - 宿主账单未测
 - 活动 change 未 init decision gate ⇒ 对本 change 的 verify decision-consistency 为 SKIP（夹具另证）
+- 台账门禁记录行无 pass 结论 ⇒ gate-bindings 为空对象（不伪造 verified）

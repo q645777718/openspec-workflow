@@ -1,0 +1,47 @@
+{
+  "status": "OK",
+  "baseline": {
+    "version": 1,
+    "change_id": "clarify-dispatch-parity",
+    "hash": "0610b7f094cf3fc3",
+    "hash_full": "0610b7f094cf3fc31368546de1a13623f9e0fa9800a6f1b204b7750bd3deaafb",
+    "hash_algo": "semantic-v2",
+    "requirements": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-3",
+      "REQ-4",
+      "REQ-5"
+    ],
+    "finding_ids": [
+      "F1"
+    ],
+    "review_ids": [
+      "RV1"
+    ],
+    "findings_digest": "f685af465d16fbc5",
+    "decision_id": "dec-d99038ae933150f5",
+    "confirmed_by": "amireux",
+    "confirmed_at": "2026-12-10T12:04:19Z",
+    "status": "confirmed",
+    "signature": {
+      "alg": "hmac-sha256",
+      "v": 2,
+      "key_id": "f7666129d45ba686",
+      "value": "46ceaa198c05a0864ca71d790537540a194eee051fee807d777f731d2add7776"
+    },
+    "signed_by_key_id": "f7666129d45ba686"
+  },
+  "evidence": "/Users/amireux/Documents/project/openspec-workflow/openspec/changes/clarify-dispatch-parity/evidence/requirement-baseline.json",
+  "signature": "valid",
+  "findings": {
+    "total": 1,
+    "closed": 1,
+    "open": 0,
+    "blocking_open": 0,
+    "independent": 1,
+    "reviews": 1,
+    "independent_reviews": 1,
+    "digest": "f685af465d16fbc5"
+  }
+}
