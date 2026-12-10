@@ -1,7 +1,7 @@
 # clarify-dispatch-parity — 验收终报（修复后）
 
 **基线提交**：`88fb9d71ed150e69e264a361d755b951d386ea97`  
-**本修复提交**：`8c29bd49c63c7bd0711b0e1905c578abb272bda6`  
+**本修复提交**：`a0171ab7d998203bcf6aa31f5fea5ac9fd1be081`  
 **证据目录**：`openspec/changes/clarify-dispatch-parity/evidence/`
 
 ## 原有能力与实际缺口 → 修复
