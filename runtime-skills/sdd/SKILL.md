@@ -11,21 +11,23 @@ icon: rocket
 color: blue
 ---
 
-**2026-12-01 增量（a09-audit-closure-and-review-delegation）**：decision store 重签/挑战绑定、`verify.py archive`、无记忆子代理 L3 授权；派生 revision=`668283ec7367`。
+**2026-12-10 增量（clarify-dispatch-parity）**：公共派发条件四态、DecisionStore 三类澄清/审批/授权、slim 规则包由 /sdd 显式请求、`verify.py decision-consistency`；派生 revision=`46f39cedab3c`。
 
-**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`668283ec7367`。
+**2026-12-01 增量（a09-audit-closure-and-review-delegation）**：decision store 重签/挑战绑定、`verify.py archive`、无记忆子代理 L3 授权；派生 revision=`46f39cedab3c`。
 
-**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`668283ec7367`。
+**2026-11-30 增量（unified-human-decision-orchestration）**：统一人工决策门禁（L1/L2/L3、H0–H3、decision_ctl、未审批不推进）；派生 revision=`46f39cedab3c`。
 
-**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`668283ec7367`。
+**2026-11-25 增量（tool-evidence-hygiene）**：工具取证卫生硬约束（够用即停 / 溯源按需 / 非 Shell 优先 / Aborted 规避）；core 规则包常驻；不 hook Cursor Shell。细则见 WORKFLOW「工具取证卫生」；派生 revision=`46f39cedab3c`。
 
-**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`668283ec7367`。
+**2026-11-23 增量（topology-fault-derivation）**：七信号故障推导 + 反向验证；`verify.py fault-derivation` advisory；Phase 3 出口 fatal 形状第 6 项；派生 revision=`46f39cedab3c`。
 
-**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`668283ec7367`。
+**2026-11-17 增量（tdd-readability-hardening）**：规则层覆盖上游 tdd no-refactor；companion `tdd-readability`；`verify.py refactor-log`；技能 33=24+5+4；派生 revision=`46f39cedab3c`。
 
-**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`668283ec7367`。
+**2026-11-16 增量（constituent-depth-exploration-loop / business-landing-depth）**：业务落地主路径；`verify.py business-landing`；派生 revision=`46f39cedab3c`。
 
-**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`668283ec7367`。
+**2026-11-16 增量（implementation-depth-adjudication）**：构成深度表 + G2/G3 形状核对；；派生 revision=`46f39cedab3c`。
+
+**2026-11-16 增量（business-closed-loop-check）**：Phase 3 业务闭环 hop；技能 32=24+5+3；`verify.py closed-loop`；派生 revision=`46f39cedab3c`。
 
 **2026-11-16 增量（cross-capability-interaction-probe）**：Phase 0 跨能力业务交互；技能 31=24+5+2；`delivery-chain` 形状核对。
 
@@ -35,7 +37,7 @@ color: blue
 
 **2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据；CodeGraph 钉版本 bootstrap；技能 31=24+5+2。
 
-**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`668283ec7367`。
+**2026-10-22 增量（sdd-agent-delivery-chain）**：交付链 Agent 补齐（需求拆解/条件契约/测试一体化/联调诊断/发布校验）+ `verify.py delivery-chain`；派生 revision=`46f39cedab3c`。
 
 **2026-11-05 增量（matt-onramp-hardening）**：架构体检 DEEPENING/DESIGN-IT-TWICE/ADR 闭环；wayfinder/triage；会话边界；retro/pr/wizard；implement-spec 非默认。
 
@@ -47,7 +49,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `668283ec7367`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `46f39cedab3c`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）
@@ -231,20 +233,27 @@ qc-report = pass（或旧 PASS）且未完成实现 → Phase 3 apply
 每次进入阶段前，**必须**运行入口门禁；它把风险档位、规则包、任务图接到真实流程，不是可选检查：
 
 ```bash
-# Phase 0 开始：风险档位 + core/phase-0 规则包
-python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" start --change-dir <change-dir> --phase 0
+# /sdd 正常路径：按当前动作显式请求 slim（访谈/设计/实现/审查/归档共用同一公共入口）。
+# flow_gate 默认仍是 full，既有脚本不传 --profile 保持兼容；slim 与 full 同权限同门禁。
+# 验收时核对 .flow/load-phase-N.json 的 action / profile / tokens。
 
-# 任意阶段 N 开始：core + phase-N 规则包
-python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase N
+# Phase 0 开始（访谈动作 → slim）
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" start --change-dir <change-dir> --phase 0 --profile slim
+
+# 任意阶段 N 开始（设计/质检/实现/… → slim）
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase N --profile slim
 
 # Phase 3 有 task-graph.json 时：
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" dispatch  --change-dir <change-dir> --task T01
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" task-done --change-dir <change-dir> --task T01
 python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" merge     --change-dir <change-dir> --repo <target-repo>
 
-# Phase 4 完成 / Phase 5 归档：
-python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" done     --change-dir <change-dir> --repo <target-repo>
-python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" archived --change-dir <change-dir>
+# Phase 4 完成 / Phase 5 归档（仍经同一公共入口；/sdd 显式 slim）：
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" done     --change-dir <change-dir> --repo <target-repo> --profile slim
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" archived --change-dir <change-dir> --profile slim
+
+# 审计/排障需要完整规则包时显式：
+python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> --phase N --profile full
 ```
 
 **失败处理（不得绕过）**：

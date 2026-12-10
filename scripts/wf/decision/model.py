@@ -136,6 +136,13 @@ class CapabilityLevel(str, Enum):
 CAPABILITY_ORDER = {"H0": 0, "H1": 1, "H2": 2, "H3": 3}
 
 
+RECORD_KINDS = frozenset({
+    "user_confirmed",      # user explicitly confirmed this business choice
+    "keep_status_quo",     # keep current behaviour / filter / policy
+    "impl_suggestion",     # expert implementation suggestion (not a user requirement)
+})
+
+
 @dataclass
 class DecisionOption:
     option_id: str
@@ -144,6 +151,10 @@ class DecisionOption:
     tradeoffs: list[str] = field(default_factory=list)
     risks: list[str] = field(default_factory=list)
     is_recommended: bool = False
+    # One option = one independent business choice. Extra claims belong elsewhere.
+    record_kind: str = "user_confirmed"
+    accepted_scope: dict = field(default_factory=dict)
+    boundary: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
@@ -153,10 +164,16 @@ class DecisionOption:
             "tradeoffs": list(self.tradeoffs),
             "risks": list(self.risks),
             "is_recommended": bool(self.is_recommended),
+            "record_kind": self.record_kind or "user_confirmed",
+            "accepted_scope": dict(self.accepted_scope or {}),
+            "boundary": dict(self.boundary or {}),
         }
 
     @classmethod
     def from_dict(cls, raw: dict) -> "DecisionOption":
+        kind = str(raw.get("record_kind") or "user_confirmed")
+        if kind not in RECORD_KINDS:
+            kind = "user_confirmed"
         return cls(
             option_id=str(raw.get("option_id") or raw.get("id") or ""),
             label=str(raw.get("label") or raw.get("option_id") or ""),
@@ -164,6 +181,9 @@ class DecisionOption:
             tradeoffs=[str(x) for x in raw.get("tradeoffs") or []],
             risks=[str(x) for x in raw.get("risks") or []],
             is_recommended=bool(raw.get("is_recommended")),
+            record_kind=kind,
+            accepted_scope=dict(raw.get("accepted_scope") or {}),
+            boundary=dict(raw.get("boundary") or {}),
         )
 
 
@@ -204,6 +224,9 @@ class DecisionRequest:
     adapter: str = ""
     record_sha256: str = ""
     signature: dict = field(default_factory=dict)
+    # Soft fields for clarify/dispatch parity (absent on old records → defaults).
+    supersedes: str = ""
+    superseded_by: str = ""
 
     # ------------------------------------------------------------------ shape
     def payload(self) -> dict:
@@ -249,6 +272,8 @@ class DecisionRequest:
             "adapter": self.adapter,
             "record_sha256": self.record_sha256,
             "signature": dict(self.signature),
+            "supersedes": self.supersedes or "",
+            "superseded_by": self.superseded_by or "",
         }
         for key in omit:
             raw.pop(key, None)
@@ -256,6 +281,7 @@ class DecisionRequest:
 
     @classmethod
     def from_dict(cls, raw: dict) -> "DecisionRequest":
+        # Old records without supersedes/accepted_scope remain readable.
         return cls(
             decision_id=str(raw.get("decision_id") or ""),
             run_id=str(raw.get("run_id") or ""),
@@ -292,6 +318,8 @@ class DecisionRequest:
             adapter=str(raw.get("adapter") or ""),
             record_sha256=str(raw.get("record_sha256") or ""),
             signature=dict(raw.get("signature") or {}),
+            supersedes=str(raw.get("supersedes") or ""),
+            superseded_by=str(raw.get("superseded_by") or ""),
         )
 
     # ------------------------------------------------------------- semantics

@@ -119,6 +119,7 @@ ADVISORY_CHECKS = frozenset({
     "selection-order",
     "fault-derivation",
     "decision",
+    "decision-consistency",
 })
 
 
@@ -172,6 +173,7 @@ BUSINESS_SEGMENT = frozenset({
     "implement-trace",
     "selection-order",
     "fault-derivation",
+    "decision-consistency",
 })
 
 # 活动 change 作用域过滤（CLI `--change` / selftest 隔离夹具）；None = 全扫。
@@ -2373,8 +2375,8 @@ def check_decisions(root, cfg, report):
         policy = DecisionPolicy()
         lines.append(f"decision matrix: {len(policy.types)} types, "
                      f"{len(policy.phase_requirements)} phases")
-        if len(policy.types) < 19:
-            problems.append(f"矩阵类型 {len(policy.types)} < 19")
+        if len(policy.types) < 22:
+            problems.append(f"矩阵类型 {len(policy.types)} < 22")
         registry = default_registry()
         caps = {row["host"]: row for row in registry.probe_all()}
         for host in ("zcode", "cursor", "claude-code", "codex", "cline"):
@@ -2409,6 +2411,58 @@ def check_decisions(root, cfg, report):
     if problems:
         lines = problems + lines
     report.add("decision", _advisory_status("decision", problems), lines)
+
+
+def check_decision_consistency(root, cfg, report):
+    """决策引用 + 边界一致性（默认 advisory；场景 C 用 --strict）。
+
+    禁止仅凭 decision_id 相同宣称语义一致：须同时核 boundary
+    （last_accept/first_reject 或 set members）。
+    """
+    problems, lines = [], []
+    try:
+        scripts = os.path.join(root, "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        from wf.decision import open_store, load_config
+        from wf.decision.consistency import check_consistency, load_artifact_decisions
+    except Exception as exc:  # noqa: BLE001
+        report.add("decision-consistency", SKIP,
+                   [f"decision-consistency unavailable: {exc}"])
+        return
+    dirs = change_dirs(root)
+    if not dirs:
+        report.add("decision-consistency", SKIP, ["无活动 change"])
+        return
+    for change in dirs:
+        name = os.path.basename(change)
+        config = load_config(change)
+        if config is None:
+            lines.append(f"{name}: decision gate unconfigured ⇒ SKIP 本 change")
+            continue
+        store = open_store(change, config)
+        records = list(store.find(change_id=name))
+        artifacts = []
+        for rel in (
+            "execution-contract.md",
+            "acceptance-samples.md",
+            "tasks.md",
+            "evidence/decision-consistency.json",
+            "evidence/tickets.json",
+        ):
+            artifacts.extend(load_artifact_decisions(os.path.join(change, rel)))
+        if not artifacts:
+            lines.append(f"{name}: 无 decision_refs 产物 ⇒ SKIP 形状（未声明则不冒充已核）")
+            continue
+        result = check_consistency(records, artifacts, require_boundary=True)
+        lines.append(
+            f"{name}: checked={result['checked']} effective={result['effective_count']}")
+        for p in result["problems"]:
+            problems.append(f"{name}: {p}")
+    if problems:
+        lines = problems + lines
+    report.add("decision-consistency",
+               _advisory_status("decision-consistency", problems), lines)
 
 
 def check_archive(root, cfg, report, name):
@@ -2464,6 +2518,7 @@ SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain
                "selection-order",
                "fault-derivation",
                "decision",
+               "decision-consistency",
                "requirement-ledger",
                "project-discovery", "index-freshness", "reuse-first",
                "architecture-consistency",
@@ -6121,6 +6176,7 @@ ALL_CHECKS = (
     ("selection-order", check_selection_order),
     ("fault-derivation", check_fault_derivation),
     ("decision", check_decisions),
+    ("decision-consistency", check_decision_consistency),
     ("requirement-ledger", check_requirement_ledger),
     ("project-discovery", check_project_discovery),
     ("index-freshness", check_index_freshness),

@@ -235,6 +235,19 @@
 
 ---
 
+## 公共派发条件（跨宿主 / 跨模型 · 决策）
+
+**同一业务状态 → 同一下一步**；不按模型名/强弱/供应商分支。宿主差异只留在弹窗/聊天/审批/恢复适配层。
+
+| 状态 | 下一步 |
+|------|--------|
+| 仓库可查明 | 先查，不提问（`LOOKUP_REPO`） |
+| 影响验收且需用户取舍 | 立即问（`ASK_USER`）；不得把推荐当已确认事实派下游 |
+| 须先审批 | 保存澄清题；批准后恢复**同一题**（`SAVE_PENDING_THEN_APPROVE` → `RESUME_SAME_QUESTION`） |
+| 信息充分 | 直接推进（`PROCEED`）；无最低提问数 |
+
+决策类型区分：`business_clarification` / `plan_start_approval` / `implementation_authorization`。登记分栏：`user_confirmed` / `keep_status_quo` / `impl_suggestion`。票与验收须 `decision_refs` **且** boundary 一致（`verify.py decision-consistency`）。`/sdd` 正常路径按动作显式请求规则包 `slim`；`flow_gate` 默认 `full` 保持兼容。机械入口 = `decision_ctl next-step` / `resume-check --restore` / `flow_gate --profile slim`；操作落点 = [`WORKFLOW.md`](WORKFLOW.md)。
+
 ## 意图预检与追踪（Phase 0 · 决策）
 
 **为什么**：工作流精于校验「已声明的东西是否合规」，但需求入口常把「用户真正要的业务结果」「未说出口的约束」「高风险未知」漏在聊天里。结果是下游按字面方案实现，验收时才发现做错对象。本节只定**谁、何时、什么形态、什么分级**；操作步骤的唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0。

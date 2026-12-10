@@ -1,0 +1,71 @@
+{
+  "task": "clarify-dispatch-parity",
+  "estimator": "rules_pack.measure_text",
+  "host_billing": "未测",
+  "real_host_ui": {
+    "cursor_native": "未验证",
+    "zcode_popup": "未验证"
+  },
+  "adapter_fixtures": {
+    "approval_resume": {
+      "decision_id": "dec-76af60f9ad107c14",
+      "restore_1_count": 1,
+      "restore_2_count": 2,
+      "same_question": "失败重试是否沿用原筛选？",
+      "deduped": true
+    },
+    "keep_status_quo_scope": {
+      "reuse_existing_filter": true,
+      "max_retries": 3
+    }
+  },
+  "public_entry": {
+    "command": "flow_gate.py start --phase 0 --profile slim",
+    "function": "flow_gate.load_rules(..., profile='slim')",
+    "sdd_skill_requests_slim": true,
+    "action": "interview",
+    "profile": "slim",
+    "tokens": 18911,
+    "method": "approx:cjk+ascii/4",
+    "flow_gate_rc": 1,
+    "note": "/sdd SKILL hard-wires the same flow_gate entry with --profile slim; load-phase-0.json proves consumption.",
+    "activity_change": {
+      "profile": "slim",
+      "action": "interview",
+      "tokens": 18911,
+      "flow_gate_rc": 1
+    }
+  },
+  "token_compare": {
+    "action": "interview",
+    "phase": "0",
+    "before_full_tokens": 31549,
+    "after_full_tokens": 31864,
+    "after_slim_tokens": 18911,
+    "method": "approx:cjk+ascii/4",
+    "host_billing": "未测",
+    "slim_reduction_vs_before_full": 12638
+  },
+  "scenario_c": {
+    "positive_ok": true,
+    "positive_problems": [],
+    "bad_retry_ok": false,
+    "bad_retry_problems": [
+      "dec-76af60f9ad107c14: last_accept: expected 4 vs artifact 3",
+      "dec-76af60f9ad107c14: first_reject: expected 5 vs artifact 4"
+    ],
+    "bad_5xx_ok": false,
+    "bad_5xx_problems": [
+      "dec-76af60f9ad107c14: last_accept: missing in artifact (expected 4)",
+      "dec-76af60f9ad107c14: first_reject: missing in artifact (expected 5)",
+      "dec-76af60f9ad107c14: set members drifted: added=[] removed=['501']"
+    ],
+    "strict_semantics": "fixtures assert non-zero conflicts; verify.py --strict raises FAIL"
+  },
+  "dispatch_states": {
+    "repo_answerable": "LOOKUP_REPO",
+    "needs_user_decision": "ASK_USER",
+    "approval_gated": "SAVE_PENDING_THEN_APPROVE",
+    "info_sufficient": "PROCEED"
+  }
+}

@@ -37,6 +37,7 @@ class ResumePlanner:
                    if r.status in UNRESOLVED_STATUSES]
         rows = []
         blocked = []
+        resume_questions = []
         for record in pending:
             row = {
                 "decision_id": record.decision_id,
@@ -46,7 +47,16 @@ class ResumePlanner:
                 "presented_host": record.host,
                 "presented_adapter": record.adapter,
                 "task_id": record.task_id,
+                "question": record.question,
             }
+            saved = (record.presentation or {}).get("saved_for_approval")
+            if saved:
+                row["saved_for_approval"] = True
+                resume_questions.append({
+                    "decision_id": record.decision_id,
+                    "question": record.question,
+                    "decision_type": record.decision_type,
+                })
             if current.level == "H0":
                 row["action"] = "BLOCK"
                 row["reason"] = "current host has no reliable human channel (H0)"
@@ -57,6 +67,9 @@ class ResumePlanner:
                 row["action"] = action
                 row["reason"] = f"host switched {record.host} -> {current.host}"
                 row["target_capability"] = current.level
+            elif saved:
+                row["action"] = "RESUME_SAME_QUESTION"
+                row["reason"] = "restore the same clarification after approval"
             else:
                 row["action"] = "AWAIT"
                 row["reason"] = "same host; waiting for the existing response"
@@ -67,21 +80,29 @@ class ResumePlanner:
             "current_capability": current.level,
             "pending": rows,
             "blocked": blocked,
+            "resume_questions": resume_questions,
             "can_resume": not blocked,
             "note": ("pending decisions are never auto-approved; resume only "
-                     "re-presents or waits for a real response"),
+                     "re-presents or waits for a real response; "
+                     "duplicate restore must not re-register the same question"),
         }
 
     def restore(self, host: str | None = None) -> dict:
-        """Re-present unresolved decisions through the current host adapter."""
+        """Re-present unresolved decisions through the current host adapter.
+
+        Idempotent for the same pending clarification: repeated restore does not
+        create a second DecisionStore record (fingerprint dedupe at submit time;
+        here we only re-present existing ids).
+        """
         host = host or self.current_host
         adapter = self._adapter(host)
         capability = adapter.probe()
         done = []
+        same_questions = []
         if capability.level == "H0":
             return {"status": "BLOCKED",
                     "reason": "current host has no reliable human channel (H0)",
-                    "restored": done}
+                    "restored": done, "same_questions": same_questions}
         for record in self.gate.store.find(change_id=self.change_dir.name):
             if record.status not in {DecisionStatus.PENDING.value,
                                      DecisionStatus.PRESENTED.value,
@@ -89,11 +110,19 @@ class ResumePlanner:
                 continue
             record.host = host
             record.adapter = adapter.host_id
+            prior_restores = int((record.presentation or {}).get("restore_count") or 0)
             record.presentation = {
                 **(record.presentation or {}),
                 "rehosted_to": host,
                 "capability": capability.level,
+                "restore_count": prior_restores + 1,
             }
+            if (record.presentation or {}).get("saved_for_approval"):
+                same_questions.append({
+                    "decision_id": record.decision_id,
+                    "question": record.question,
+                    "restore_count": prior_restores + 1,
+                })
             if record.status in {DecisionStatus.PENDING.value,
                                  DecisionStatus.COMMENTED.value}:
                 from . import state as STATE
@@ -104,7 +133,8 @@ class ResumePlanner:
                             str((record.presentation or {}).get("challenge") or ""))
             done.append(record.decision_id)
         return {"status": "RESTORED", "host": host, "capability": capability.level,
-                "restored": done}
+                "restored": done, "same_questions": same_questions,
+                "deduped": True}
 
 
 def plan(change_dir: Path | str, current_host: str | None = None) -> dict:

@@ -21,6 +21,7 @@ from .model import (APPROVED_STATUSES, ACTIVE_STATUSES, UNRESOLVED_STATUSES,
 from .policy import DecisionPolicy, PolicyError, Resolved
 from .probe import capability_rank, detect_host, probe, satisfies
 from .resume import ResumePlanner, plan as resume_plan
+from . import dispatch as dispatch_next
 from .spi import (HostAdapterRegistry, HostCapability, HostInteractionAdapter,
                   InteractionEnvelope, default_registry)
 from .store import DecisionStore, StoreCorrupt
@@ -35,5 +36,5 @@ __all__ = [
     "PolicyError", "Resolved", "detect_host", "probe", "satisfies",
     "capability_rank", "ResumePlanner", "resume_plan", "HostAdapterRegistry",
     "HostCapability", "HostInteractionAdapter", "InteractionEnvelope",
-    "DecisionStore", "StoreCorrupt", "default_registry",
+    "DecisionStore", "StoreCorrupt", "default_registry", "dispatch_next",
 ]

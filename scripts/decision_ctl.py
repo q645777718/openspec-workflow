@@ -129,6 +129,15 @@ def cmd_init(args) -> int:
 def cmd_request(args) -> int:
     change = Path(args.change_dir).absolute()
     broker, config, store, policy, _ = _broker(args, change)
+    presentation = {}
+    if getattr(args, "save_for_approval", False):
+        presentation["saved_for_approval"] = True
+    if getattr(args, "record_kind", None):
+        presentation["record_kind"] = args.record_kind
+    if getattr(args, "accepted_scope_json", None):
+        presentation["accepted_scope"] = json.loads(args.accepted_scope_json)
+    if getattr(args, "boundary_json", None):
+        presentation["boundary"] = json.loads(args.boundary_json)
     spec = {
         "decision_type": args.type,
         "phase": args.phase,
@@ -147,12 +156,21 @@ def cmd_request(args) -> int:
         "gate_hash": args.gate_hash or "",
         "depends_on": args.depends_on or [],
         "expires_in_seconds": args.expires,
+        "presentation": presentation,
     }
     try:
         result = broker.submit(spec, context=_ctx(args.context))
     except ERR.Rejected as exc:
         emit({"status": "REJECTED", "error": str(exc)}, args.json)
         return 1
+    # Attach presentation flags onto the stored record when submit created/deduped.
+    dec_id = (result.get("record") or {}).get("decision_id") or result.get("decision_id")
+    if dec_id and presentation:
+        record = store.load(dec_id)
+        if record is not None:
+            record.presentation = {**(record.presentation or {}), **presentation}
+            store.save(record, event="decision-presentation")
+            result["record"] = record.to_dict()
     emit(result, args.json)
     return 0 if result["status"] in ("AUTO", "PRESENTED", "DEDUPED",
                                      "DEDUPED_APPROVED") else 2
@@ -416,6 +434,57 @@ def cmd_resume_check(args) -> int:
     return 0 if plan["can_resume"] else 2
 
 
+def cmd_next_step(args) -> int:
+    """Public dispatch next-step (host/model agnostic)."""
+    from wf.decision import dispatch as D
+    change = Path(args.change_dir).absolute()
+    gate = DecisionGate(change)
+    records = list(gate.store.find(change_id=change.name))
+    unanswered = D.unanswered_clarifications(records)
+    pending = unanswered[0] if unanswered else None
+    result = D.next_action(
+        repo_answerable=bool(args.repo_answerable),
+        needs_user_choice=bool(args.needs_user_choice),
+        acceptance_affecting=bool(args.acceptance_affecting),
+        approval_required_first=bool(args.approval_required_first),
+        info_sufficient=bool(args.info_sufficient),
+        pending_approval_cleared=bool(args.pending_approval_cleared),
+        unanswered_clarification=pending,
+    )
+    result["effective_decisions"] = D.latest_effective_decisions(records)
+    result["unanswered"] = unanswered
+    emit(result, args.json)
+    return 0
+
+
+def cmd_revise(args) -> int:
+    """User changed a prior answer: invalidate old, submit superseding question."""
+    change = Path(args.change_dir).absolute()
+    broker, config, store, policy, _ = _broker(args, change)
+    spec = {
+        "decision_type": args.type,
+        "phase": args.phase,
+        "task_id": args.task or "",
+        "expert_role": args.expert or "",
+        "title": args.title or "",
+        "question": args.question,
+        "options": _options(args.option),
+        "recommended_option": args.recommended or "",
+        "recommendation_reason": args.reason or "",
+        "input_hash": args.input_hash or "",
+        "gate_hash": args.gate_hash or "",
+    }
+    try:
+        result = broker.revise_answer(
+            args.decision, spec, context=_ctx(args.context),
+            reason=args.revise_reason or "user revised answer")
+    except ERR.Rejected as exc:
+        emit({"status": "REJECTED", "error": str(exc)}, args.json)
+        return 1
+    emit(result, args.json)
+    return 0
+
+
 def cmd_handoff(args) -> int:
     change = Path(args.change_dir).absolute()
     rows = HANDOFF.collect(change, phase=args.phase, task_id=args.task)
@@ -569,6 +638,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--expires", type=int)
     sp.add_argument("--run-id")
     sp.add_argument("--host")
+    sp.add_argument("--save-for-approval", action="store_true",
+                    help="mark clarification saved until plan_start_approval clears")
+    sp.add_argument("--record-kind",
+                    choices=["user_confirmed", "keep_status_quo", "impl_suggestion"])
+    sp.add_argument("--accepted-scope-json", dest="accepted_scope_json",
+                    help='JSON object for accepted_scope, e.g. {"reuse_filter":true}')
+    sp.add_argument("--boundary-json", dest="boundary_json",
+                    help='JSON object for boundary, e.g. {"last_accept":4,"first_reject":5}')
     sp.add_argument("--json", action="store_true")
 
     sp = add("respond", cmd_respond)
@@ -628,6 +705,36 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--change-dir", required=True)
     sp.add_argument("--host")
     sp.add_argument("--restore", action="store_true")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("next-step", cmd_next_step)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--repo-answerable", action="store_true")
+    sp.add_argument("--needs-user-choice", action="store_true")
+    sp.add_argument("--acceptance-affecting", action="store_true")
+    sp.add_argument("--approval-required-first", action="store_true")
+    sp.add_argument("--info-sufficient", action="store_true")
+    sp.add_argument("--pending-approval-cleared", action="store_true")
+    sp.add_argument("--json", action="store_true")
+
+    sp = add("revise", cmd_revise)
+    sp.add_argument("--change-dir", required=True)
+    sp.add_argument("--decision", required=True)
+    sp.add_argument("--type", required=True)
+    sp.add_argument("--question", required=True)
+    sp.add_argument("--title")
+    sp.add_argument("--phase", default="0")
+    sp.add_argument("--task", default="")
+    sp.add_argument("--expert", default="")
+    sp.add_argument("--option", action="append")
+    sp.add_argument("--recommended")
+    sp.add_argument("--reason")
+    sp.add_argument("--revise-reason", default="user revised answer")
+    sp.add_argument("--input-hash", default="")
+    sp.add_argument("--gate-hash", default="")
+    sp.add_argument("--context", action="append")
+    sp.add_argument("--run-id")
+    sp.add_argument("--host")
     sp.add_argument("--json", action="store_true")
 
     sp = add("handoff", cmd_handoff)

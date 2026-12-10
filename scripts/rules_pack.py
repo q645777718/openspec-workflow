@@ -63,41 +63,64 @@ def resolve_anchor(root: str, anchor: dict):
     return {"body": body, "start": start, "end": end, "source": anchor["file"]}, None
 
 
-def compose_pack(root: str, cfg: dict, phase: str):
+def _pack_layers(cfg: dict, phase: str, profile: str):
+    """Resolve core + phase layers for profile full|slim.
+
+    full (default): existing core + phases[phase] — keeps legacy callers compatible.
+    slim: profiles.slim overlay when present; otherwise a reduced subset of full.
+    """
+    profile = (profile or "full").strip().lower()
+    if profile not in {"full", "slim"}:
+        return None, None, f"未知 profile：{profile!r}（只允许 full|slim）"
+    if phase not in cfg["phases"]:
+        return None, None, f"未知 phase：{phase}"
+    if profile == "full" or "profiles" not in cfg or "slim" not in cfg.get("profiles", {}):
+        return cfg["core"], cfg["phases"][phase], None
+    slim = cfg["profiles"]["slim"]
+    core = slim.get("core") or cfg["core"]
+    pack = (slim.get("phases") or {}).get(phase) or cfg["phases"][phase]
+    return core, pack, None
+
+
+def compose_pack(root: str, cfg: dict, phase: str, profile: str = "full"):
     parts = []
     provenance = []
-    core = cfg["core"]
+    core, pack, err = _pack_layers(cfg, phase, profile)
+    if err:
+        return None, err
+    profile = (profile or "full").strip().lower()
     for anchor in core["anchors"]:
         got, err = resolve_anchor(root, anchor)
         if err:
             return None, err
-        provenance.append(f"{anchor['file']}#{anchor['heading']} → core")
-        parts.append(f"<!-- source: {anchor['file']} :: {anchor['heading']} (core) -->\n{got['body']}")
-    for rel in core["files"]:
+        provenance.append(f"{anchor['file']}#{anchor['heading']} → core/{profile}")
+        parts.append(f"<!-- source: {anchor['file']} :: {anchor['heading']} (core/{profile}) -->\n{got['body']}")
+    for rel in core.get("files", []):
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
             return None, f"核心包文件不存在：{rel}"
-        provenance.append(f"{rel} → core")
-        parts.append(f"<!-- source: {rel} (core) -->\n{C.read_text(path)}")
-    if phase not in cfg["phases"]:
-        return None, f"未知 phase：{phase}"
-    pack = cfg["phases"][phase]
-    for anchor in pack["anchors"]:
+        provenance.append(f"{rel} → core/{profile}")
+        parts.append(f"<!-- source: {rel} (core/{profile}) -->\n{C.read_text(path)}")
+    for anchor in pack.get("anchors", []):
         got, err = resolve_anchor(root, anchor)
         if err:
             return None, err
-        provenance.append(f"{anchor['file']}#{anchor['heading']} → phase {phase}")
-        parts.append(f"<!-- source: {anchor['file']} :: {anchor['heading']} (phase {phase}) -->\n{got['body']}")
+        provenance.append(f"{anchor['file']}#{anchor['heading']} → phase {phase}/{profile}")
+        parts.append(
+            f"<!-- source: {anchor['file']} :: {anchor['heading']} "
+            f"(phase {phase}/{profile}) -->\n{got['body']}")
     for rel in pack.get("files", []):
         path = os.path.join(root, rel)
         if not os.path.isfile(path):
             return None, f"Phase {phase} 包文件不存在：{rel}"
-        provenance.append(f"{rel} → phase {phase}")
-        parts.append(f"<!-- source: {rel} (phase {phase}) -->\n{C.read_text(path)}")
+        provenance.append(f"{rel} → phase {phase}/{profile}")
+        parts.append(f"<!-- source: {rel} (phase {phase}/{profile}) -->\n{C.read_text(path)}")
     header = (
-        f"# Resolved rule pack — phase {phase}（{pack.get('label', '')}）\n\n"
+        f"# Resolved rule pack — phase {phase}（{pack.get('label', cfg['phases'][phase].get('label', ''))}）"
+        f" profile={profile}\n\n"
         "> 本文件由 scripts/rules_pack.py 从权威规则集组装；不要手改。\n"
-        "> 权威源：AGENTS.md / WORKFLOW.md / docs/glossary.md；派生规则见 docs/ext/rule-packs.md。\n\n"
+        "> 权威源：AGENTS.md / WORKFLOW.md / docs/glossary.md；派生规则见 docs/ext/rule-packs.md。\n"
+        f"> profile={profile}（slim 与 full 共用同一套权限与门禁规则，仅裁剪上下文锚点）。\n\n"
         "## 来源清单\n\n" + "\n".join(f"- {p}" for p in provenance) + "\n\n---\n\n"
     )
     return header + "\n\n".join(parts), None

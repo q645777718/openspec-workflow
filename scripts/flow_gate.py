@@ -117,8 +117,16 @@ def risk_route(change_dir):
     return parsed["declared"], payload
 
 
-def load_rules(change_dir, phase):
-    """加载 core + phase 规则包；返回 (payload, error)。"""
+def load_rules(change_dir, phase, profile="full"):
+    """加载 core + phase 规则包；返回 (payload, error)。
+
+    profile 默认 ``full``，保持既有 flow_gate 调用兼容。
+    /sdd 正常路径须显式传 ``slim``（见 runtime-skills/sdd/SKILL.md）。
+    slim 与 full 共用同一套权限与门禁规则，只裁剪上下文锚点。
+    """
+    profile = (profile or "full").strip().lower() or "full"
+    if profile not in {"full", "slim"}:
+        return None, f"未知 profile：{profile!r}（只允许 full|slim）"
     cfg = RPK.load_config(WORKFLOW_ROOT)
     if phase not in cfg["phases"]:
         return None, f"未知 phase：{phase!r}（只允许 {sorted(cfg['phases'])}）；不得静默套用其他阶段规则"
@@ -126,7 +134,7 @@ def load_rules(change_dir, phase):
     if res.status != C.PASS:
         return None, "规则包完整性校验失败：" + "；".join(
             line.strip("  ✗") for line in res.lines if line.strip().startswith("✗"))
-    text, err = RPK.compose_pack(WORKFLOW_ROOT, cfg, phase)
+    text, err = RPK.compose_pack(WORKFLOW_ROOT, cfg, phase, profile=profile)
     if err:
         return None, f"规则包组装失败：{err}"
     m = RPK.measure_text(text)
@@ -136,10 +144,17 @@ def load_rules(change_dir, phase):
         fh.write(text)
     payload = {
         "phase": phase,
-        "loaded": ["core", f"phase-{phase}"],
+        "profile": profile,
+        "action": {
+            "0": "interview", "1": "design", "2": "qc",
+            "3": "implement", "4": "review", "5": "archive",
+        }.get(str(phase), f"phase-{phase}"),
+        "loaded": ["core", f"phase-{phase}", f"profile-{profile}"],
         "core_invariants": details.get("core_invariants", []),
         "phase_anchors": details.get("phases", {}).get(phase, {}).get("anchors", []),
         "tokens": m["tokens"],
+        "chars": m["chars"],
+        "lines": m["lines"],
         "method": m["method"],
         "rules_file": rules_path,
         "generated_at": now(),
@@ -712,11 +727,14 @@ def cmd_start(args):
             res.add(False, line.strip("  ✗"))
     if risk_res.status == C.FAIL:
         res.add(False, "风险档位机械核对未通过 ⇒ 不进入 Phase 0")
-    rules, err = load_rules(change_dir, args.phase)
+    profile = getattr(args, "profile", None) or "full"
+    rules, err = load_rules(change_dir, args.phase, profile=profile)
     if err:
         res.add(False, err)
     else:
-        res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
+        res.note(
+            f"规则包已加载：{rules['loaded']}；profile={rules.get('profile')} "
+            f"action={rules.get('action')}；{rules['tokens']} tokens（{rules['method']}）")
     decision_ok, decision = _decision_check(change_dir, args.phase, entry=True)
     if not decision_ok:
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
@@ -744,11 +762,14 @@ def cmd_phase(args):
     if not os.path.isfile(route_path):
         res.add(False, "缺 .flow/route.json ⇒ 先运行 flow_gate.py start（阶段入口不可绕过）")
         return emit(res, args.json)
-    rules, err = load_rules(change_dir, args.phase)
+    profile = getattr(args, "profile", None) or "full"
+    rules, err = load_rules(change_dir, args.phase, profile=profile)
     if err:
         res.add(False, err)
     else:
-        res.note(f"规则包已加载：{rules['loaded']}；{rules['tokens']} tokens（{rules['method']}）")
+        res.note(
+            f"规则包已加载：{rules['loaded']}；profile={rules.get('profile')} "
+            f"action={rules.get('action')}；{rules['tokens']} tokens（{rules['method']}）")
     graph_path = os.path.join(change_dir, "task-graph.json")
     if args.phase == "3" and os.path.isfile(graph_path):
         graph = C.load_json(graph_path)
@@ -1019,11 +1040,14 @@ def cmd_done(args):
             res.add(False, f"风险/完成态: {line.strip('  ✗')}")
     if risk_res.status == C.PASS:
         _apply_baseline(res, change_dir, archived=False)
-    rules, err = load_rules(change_dir, "4")
+    profile = getattr(args, "profile", None) or "full"
+    rules, err = load_rules(change_dir, "4", profile=profile)
     if err:
         res.add(False, err)
     else:
-        res.note(f"规则包已加载：{rules['loaded']}")
+        res.note(
+            f"规则包已加载：{rules['loaded']}；profile={rules.get('profile')} "
+            f"；{rules['tokens']} tokens（{rules['method']}）")
         if _phase_zero_context_ready(change_dir, res):
             _phase_project_context(change_dir, args.repo or default_repo(change_dir), "4", res)
     graph_path = os.path.join(change_dir, "task-graph.json")
@@ -1112,11 +1136,14 @@ def cmd_archived(args):
     if risk_res.status == C.PASS:
         _apply_baseline(res, change_dir, archived=True)
         _release_approval(change_dir, _g5_hash(change_dir), res)
-    rules, err = load_rules(change_dir, "5")
+    profile = getattr(args, "profile", None) or "full"
+    rules, err = load_rules(change_dir, "5", profile=profile)
     if err:
         res.add(False, err)
     else:
-        res.note(f"规则包已加载：{rules['loaded']}")
+        res.note(
+            f"规则包已加载：{rules['loaded']}；profile={rules.get('profile')} "
+            f"；{rules['tokens']} tokens（{rules['method']}）")
     target = getattr(args, "repo", "") or default_repo(change_dir)
     try:
         info = _refresh_project_knowledge(target)
@@ -1155,14 +1182,21 @@ def cmd_status(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="阶段入口门禁")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    def _add_profile(parser):
+        parser.add_argument(
+            "--profile", choices=["full", "slim"], default="full",
+            help="规则包 profile；默认 full（兼容既有调用）。/sdd 正常路径须显式传 slim。")
+
     p = sub.add_parser("start")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--phase", default="0")
+    _add_profile(p)
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("phase")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--phase", required=True)
     p.add_argument("--repo", default="")
+    _add_profile(p)
     p.add_argument("--json", action="store_true")
     for name in ("dispatch", "task-done"):
         p = sub.add_parser(name)
@@ -1177,10 +1211,12 @@ def main(argv=None):
     p = sub.add_parser("done")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--repo", default="")
+    _add_profile(p)
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("archived")
     p.add_argument("--change-dir", required=True)
     p.add_argument("--repo", default="")
+    _add_profile(p)
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("status")
     p.add_argument("--change-dir", required=True)

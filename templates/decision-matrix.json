@@ -533,6 +533,74 @@
         "delegation-decision.json",
         "shared-inputs.json"
       ]
+    },
+    "business_clarification": {
+      "title": "业务澄清（单一业务取舍）",
+      "default_level": "L2",
+      "phases": [
+        "0",
+        "1",
+        "3"
+      ],
+      "owners": [
+        "product-manager",
+        "engineering-software-architect"
+      ],
+      "escalate_if": [
+        "acceptance_change",
+        "scope_change",
+        "conflict"
+      ],
+      "why_human": "影响交付范围、用户可见结果或验收结论的业务取舍，不得把推荐答案当成已确认事实。",
+      "evidence": [
+        "clarify.md §5 决策账本",
+        "decision store accepted_scope"
+      ]
+    },
+    "plan_start_approval": {
+      "title": "启动计划审批",
+      "default_level": "L3",
+      "phases": [
+        "0",
+        "1",
+        "2"
+      ],
+      "owners": [
+        "product-manager",
+        "project-manager-senior"
+      ],
+      "escalate_if": [
+        "scope_change",
+        "risk_high"
+      ],
+      "why_human": "同意启动计划不等于确认业务行为，也不等于批准实施；必须单独授权。",
+      "evidence": [
+        "proposal.md",
+        "workpad.md"
+      ]
+    },
+    "implementation_authorization": {
+      "title": "实施授权",
+      "default_level": "L3",
+      "phases": [
+        "2",
+        "3"
+      ],
+      "owners": [
+        "project-manager-senior",
+        "engineering-backend-architect",
+        "engineering-frontend-developer"
+      ],
+      "escalate_if": [
+        "irreversible",
+        "production",
+        "privilege"
+      ],
+      "why_human": "批准实施不得被「同意启动计划」或「确认一项业务行为」替代。",
+      "evidence": [
+        "execution-contract.md",
+        "qc-report.md"
+      ]
     }
   }
 }

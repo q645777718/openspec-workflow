@@ -1,0 +1,83 @@
+{
+  "estimator": "approx:cjk+ascii/4",
+  "at": "2026-12-10T07:03:50Z",
+  "task": "clarify-dispatch-parity",
+  "phases": {
+    "0": {
+      "action_label": "interview",
+      "profile": "full",
+      "tokens": 31549,
+      "chars": 64053,
+      "lines": 1434,
+      "method": "approx:cjk+ascii/4"
+    },
+    "1": {
+      "action_label": "design",
+      "profile": "full",
+      "tokens": 35453,
+      "chars": 72263,
+      "lines": 1774,
+      "method": "approx:cjk+ascii/4"
+    },
+    "2": {
+      "action_label": "qc",
+      "profile": "full",
+      "tokens": 24767,
+      "chars": 48789,
+      "lines": 1036,
+      "method": "approx:cjk+ascii/4"
+    },
+    "3": {
+      "action_label": "implement",
+      "profile": "full",
+      "tokens": 35169,
+      "chars": 70249,
+      "lines": 1638,
+      "method": "approx:cjk+ascii/4"
+    },
+    "4": {
+      "action_label": "review",
+      "profile": "full",
+      "tokens": 25557,
+      "chars": 51055,
+      "lines": 1184,
+      "method": "approx:cjk+ascii/4"
+    },
+    "5": {
+      "action_label": "archive",
+      "profile": "full",
+      "tokens": 20828,
+      "chars": 40244,
+      "lines": 825,
+      "method": "approx:cjk+ascii/4"
+    }
+  },
+  "full_baseline": {
+    "lines": 2368,
+    "chars": 115492,
+    "cjk_chars": 41826,
+    "tokens": 60243,
+    "method": "approx:cjk+ascii/4",
+    "files": [
+      "AGENTS.md",
+      "WORKFLOW.md",
+      "docs/glossary.md"
+    ]
+  },
+  "host_billing": "未测",
+  "notes": [
+    "Same estimator for before/after: rules_pack.measure_text",
+    "Host billing unavailable this run → 未测"
+  ],
+  "implement_ticket_proxy_inputs": {
+    "files": [
+      "templates/context-manifest.yaml",
+      "templates/clarify.md"
+    ],
+    "tokens": 3519,
+    "chars": 8235,
+    "lines": 284,
+    "method": "approx:cjk+ascii/4",
+    "note": "proxy for implement-ticket business input before change; not a real ticket"
+  }
+}

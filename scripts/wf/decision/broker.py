@@ -103,7 +103,12 @@ class DecisionBroker:
 
             candidate.expires_at = _expiry(level, spec.get("expires_in_seconds"),
                                            self.policy)
+            # Merge caller presentation (saved_for_approval / accepted_scope /
+            # boundary / record_kind) with challenge envelope fields.
+            prior = dict(candidate.presentation or {})
+            prior.update(dict(spec.get("presentation") or {}))
             candidate.presentation = {
+                **prior,
                 "challenge": secrets.token_hex(16),
                 "adapter": self.adapter.host_id,
                 "host": self.host,
@@ -160,6 +165,8 @@ class DecisionBroker:
             input_hash=str(spec.get("input_hash") or ""),
             gate_hash=str(spec.get("gate_hash") or ""),
             depends_on=[str(x) for x in spec.get("depends_on") or []],
+            presentation=dict(spec.get("presentation") or {}),
+            supersedes=str(spec.get("supersedes") or ""),
         )
 
     def _find_by_fingerprint(self, fingerprint: str) -> DecisionRequest | None:
@@ -278,6 +285,39 @@ class DecisionBroker:
         STATE.invalidate(record, reason=reason)
         self.store.save(record, event="decision-invalidated")
         return record.to_dict()
+
+    def revise_answer(self, old_decision_id: str, spec: dict,
+                      context: dict | None = None,
+                      *, reason: str = "user revised answer") -> dict:
+        """Invalidate the old decision and submit a superseding clarification.
+
+        Downstream dispatch must use ``latest_effective_decisions`` so only the
+        new record counts; the old record remains readable.
+        """
+        old = self.store.load(old_decision_id)
+        if old is None:
+            raise Rejected(f"unknown decision {old_decision_id}")
+        STATE.invalidate(old, reason=reason)
+        self.store.save(old, event="decision-invalidated")
+        result = self.submit(spec, context=context)
+        new_record = result.get("record") or {}
+        new_id = new_record.get("decision_id") or result.get("decision_id")
+        if new_id:
+            new = self.store.load(new_id)
+            if new is not None:
+                new.supersedes = old_decision_id
+                new.presentation = {
+                    **(new.presentation or {}),
+                    "revises": old_decision_id,
+                    "revise_reason": reason,
+                }
+                self.store.save(new, event="decision-supersedes")
+                old.superseded_by = new_id
+                self.store.save(old, event="decision-superseded-link")
+                result["record"] = new.to_dict()
+                result["supersedes"] = old_decision_id
+        result["invalidated"] = old_decision_id
+        return result
 
     def consume(self, *, phase: str | None = None,
                 task_id: str | None = None) -> list[str]:
