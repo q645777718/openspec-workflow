@@ -77,6 +77,7 @@ def _summarize_verify(label: str, result: dict, *, expect_fail: bool) -> dict:
     conflicts = [ln.strip() for ln in out.splitlines()
                  if "last_accept" in ln or "first_reject" in ln
                  or "removed=" in ln or "set members" in ln
+                 or "members: missing" in ln
                  or "ID match only" in ln or "ADVISORY:" in ln]
     if expect_fail:
         if result["rc"] == 0 and status != "FAIL" and "ADVISORY:" not in out:
@@ -115,8 +116,12 @@ def main() -> int:
         "token_compare": {},
         "scenario_c": {},
         "ticket_accept": {},
+        "set_constraint": {},
+        "ticket_scope": {},
+        "stale_pass_marker": {},
         "slim_p0_p5": {},
         "action_inject": {},
+        "action_delivery": {},
         "cross_host": {},
         "dispatch_states": {},
         "public_chain": {},
@@ -393,22 +398,37 @@ def main() -> int:
         evid = cdir / "evidence"
         evid.mkdir(exist_ok=True)
         good = {
+            "ticket_id": "parity-core",
             "decision_refs": [dec_id],
             "boundary": {"last_accept": 4, "first_reject": 5},
         }
         bad_retry = {
+            "ticket_id": "parity-core",
             "decision_refs": [dec_id],
             "boundary": {"last_accept": 3, "first_reject": 4},
         }
         bad_5xx = {
+            "ticket_id": "parity-core",
             "decision_refs": [dec_id],
             "boundary": {"members": ["500", "502", "503", "504"]},
         }
+        tickets_path = evid / "tickets.json"
         consistency_path = evid / "decision-consistency.json"
+
+        def write_ticket_artifact(payload):
+            tickets_path.write_text(
+                json.dumps({"tickets": [payload]}, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8")
+            # Prefer tickets.json only — avoids double-scanning the same refs via
+            # evidence/decision-consistency.json.
+            if consistency_path.is_file():
+                consistency_path.unlink()
 
         # empty artifacts
         if consistency_path.is_file():
             consistency_path.unlink()
+        if tickets_path.is_file():
+            tickets_path.unlink()
         empty_adv = run_verify(tgt, "parity-live", strict=False)
         empty_strict = run_verify(tgt, "parity-live", strict=True)
         empty_out = empty_adv["stdout"] + empty_adv["stderr"]
@@ -422,8 +442,7 @@ def main() -> int:
         }
 
         # good
-        consistency_path.write_text(json.dumps(good, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
+        write_ticket_artifact(good)
         good_adv = run_verify(tgt, "parity-live", strict=False)
         good_strict = run_verify(tgt, "parity-live", strict=True)
         good_sum = {
@@ -432,8 +451,7 @@ def main() -> int:
         }
 
         # bad retry counts
-        consistency_path.write_text(json.dumps(bad_retry, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
+        write_ticket_artifact(bad_retry)
         bad_adv = run_verify(tgt, "parity-live", strict=False)
         bad_strict = run_verify(tgt, "parity-live", strict=True)
         bad_sum = {
@@ -448,8 +466,7 @@ def main() -> int:
             raise SystemExit("--strict conflict must non-zero exit")
 
         # bad 5xx set
-        consistency_path.write_text(json.dumps(bad_5xx, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
+        write_ticket_artifact(bad_5xx)
         bad5_adv = run_verify(tgt, "parity-live", strict=False)
         bad5_strict = run_verify(tgt, "parity-live", strict=True)
         bad5_sum = {
@@ -471,14 +488,12 @@ def main() -> int:
 
         # --- ticket-accept: same ticket, bad then good ---
         ticket_id = "parity-core"
-        consistency_path.write_text(json.dumps(bad_retry, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
+        write_ticket_artifact(bad_retry)
         ta_bad = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
                       "--change-dir", str(cdir), "--ticket", ticket_id, "--json"])
         if ta_bad.returncode == 0:
             raise SystemExit(f"ticket-accept must block bad boundary: {ta_bad.stdout}")
-        consistency_path.write_text(json.dumps(good, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
+        write_ticket_artifact(good)
         ta_good = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
                        "--change-dir", str(cdir), "--ticket", ticket_id, "--json"])
         if ta_good.returncode != 0:
@@ -488,6 +503,9 @@ def main() -> int:
         marker = cdir / ".flow" / f"ticket-accept-{ticket_id}.json"
         if not marker.is_file():
             raise SystemExit("ticket-accept pass marker missing")
+        marker_pass = json.loads(marker.read_text(encoding="utf-8"))
+        if marker_pass.get("status") != "PASS":
+            raise SystemExit(f"pass marker status wrong: {marker_pass}")
         report["ticket_accept"] = {
             "ticket": ticket_id,
             "entry": "flow_gate.py ticket-accept",
@@ -496,15 +514,273 @@ def main() -> int:
             "good_rc": ta_good.returncode,
             "good_stdout_tail": (ta_good.stdout + ta_good.stderr)[-800:],
             "marker": str(marker.relative_to(cdir)),
+            "marker_status": marker_pass.get("status"),
+        }
+
+        # --- set constraint: missing / empty / fix via formal CLI ---
+        set_dec = store.load(dec_id)
+        set_dec.presentation = {
+            **(set_dec.presentation or {}),
+            "boundary": {"members": ["500", "501"]},
+        }
+        store.save(set_dec, event="set-only-boundary")
+        set_ticket = "set-core"
+        missing_payload = {
+            "ticket_id": set_ticket,
+            "decision_refs": [dec_id],
+            "boundary": {},
+        }
+        write_ticket_artifact(missing_payload)
+        set_missing_strict = run_verify(tgt, "parity-live", strict=True)
+        if set_missing_strict["rc"] == 0:
+            raise SystemExit("set-missing --strict must fail")
+        set_out = set_missing_strict["stdout"] + set_missing_strict["stderr"]
+        if dec_id not in set_out or "members: missing" not in set_out:
+            raise SystemExit(f"set-missing must name decision + missing members:\n{set_out}")
+        ta_set_missing = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                              "--change-dir", str(cdir), "--ticket", set_ticket, "--json"])
+        if ta_set_missing.returncode == 0:
+            raise SystemExit(f"ticket-accept must fail missing set: {ta_set_missing.stdout}")
+
+        empty_ok_payload = {
+            "ticket_id": set_ticket,
+            "decision_refs": [dec_id],
+            "boundary": {"members": []},
+        }
+        # empty vs non-empty decision ⇒ fail
+        write_ticket_artifact(empty_ok_payload)
+        ta_empty_conflict = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                                 "--change-dir", str(cdir), "--ticket", set_ticket, "--json"])
+        if ta_empty_conflict.returncode == 0:
+            raise SystemExit("explicit empty set must conflict with non-empty decision")
+        # empty vs empty decision ⇒ pass
+        set_dec.presentation = {
+            **(set_dec.presentation or {}),
+            "boundary": {"members": []},
+        }
+        store.save(set_dec, event="set-empty-boundary")
+        write_ticket_artifact(empty_ok_payload)
+        ta_empty_ok = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                           "--change-dir", str(cdir), "--ticket", set_ticket, "--json"])
+        if ta_empty_ok.returncode != 0:
+            raise SystemExit(f"explicit empty set matching decision must pass: {ta_empty_ok.stdout}")
+
+        # restore non-empty decision; correct members ⇒ pass
+        set_dec.presentation = {
+            **(set_dec.presentation or {}),
+            "boundary": {"members": ["500", "501"]},
+        }
+        store.save(set_dec, event="set-restore")
+        write_ticket_artifact({
+            "ticket_id": set_ticket,
+            "decision_refs": [dec_id],
+            "boundary": {"members": ["500", "501"]},
+        })
+        ta_set_ok = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                         "--change-dir", str(cdir), "--ticket", set_ticket, "--json"])
+        if ta_set_ok.returncode != 0:
+            raise SystemExit(f"correct set members must pass: {ta_set_ok.stdout}")
+        report["set_constraint"] = {
+            "decision_id": dec_id,
+            "ticket": set_ticket,
+            "missing_strict_rc": set_missing_strict["rc"],
+            "missing_ticket_rc": ta_set_missing.returncode,
+            "empty_conflict_rc": ta_empty_conflict.returncode,
+            "empty_match_rc": ta_empty_ok.returncode,
+            "fixed_rc": ta_set_ok.returncode,
+            "missing_stdout_tail": set_out[-800:],
+        }
+
+        # --- ticket scope: A bad / B unrelated pass / change-level still fails ---
+        # Restore multi-dim decision used by earlier scenarios for isolation demo.
+        rec = store.load(dec_id)
+        rec.presentation = {
+            **(rec.presentation or {}),
+            "boundary": {"members": ["500", "501"]},
+        }
+        store.save(rec, event="scope-set")
+        tickets_path.write_text(json.dumps({
+            "tickets": [
+                {"ticket_id": "A", "decision_refs": [dec_id], "boundary": {"members": ["500"]}},
+                {"ticket_id": "B", "decision_refs": [], "boundary": {}},
+            ]
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if consistency_path.is_file():
+            consistency_path.unlink()
+        ta_a = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                    "--change-dir", str(cdir), "--ticket", "A", "--json"])
+        if ta_a.returncode == 0 or dec_id not in (ta_a.stdout + ta_a.stderr):
+            raise SystemExit(f"scope A must fail naming its decision: {ta_a.stdout}")
+        ta_b = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                    "--change-dir", str(cdir), "--ticket", "B", "--json"])
+        if ta_b.returncode != 0:
+            raise SystemExit(f"scope B without dependency must pass: {ta_b.stdout}")
+        scope_strict = run_verify(tgt, "parity-live", strict=True)
+        if scope_strict["rc"] == 0 or "A" not in (
+                scope_strict["stdout"] + scope_strict["stderr"]):
+            # change-level should still see ticket A conflict (decision id / drifted)
+            if "removed" not in (scope_strict["stdout"] + scope_strict["stderr"]) and \
+                    "drifted" not in (scope_strict["stdout"] + scope_strict["stderr"]):
+                raise SystemExit(
+                    f"change-level --strict must still report A conflict:\n"
+                    f"{scope_strict['stdout']}")
+        # fix A only
+        tickets_path.write_text(json.dumps({
+            "tickets": [
+                {"ticket_id": "A", "decision_refs": [dec_id],
+                 "boundary": {"members": ["500", "501"]}},
+                {"ticket_id": "B", "decision_refs": [], "boundary": {}},
+            ]
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ta_a_fix = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                         "--change-dir", str(cdir), "--ticket", "A", "--json"])
+        if ta_a_fix.returncode != 0:
+            raise SystemExit(f"scope A after fix must pass: {ta_a_fix.stdout}")
+        report["ticket_scope"] = {
+            "A_bad_rc": ta_a.returncode,
+            "B_pass_rc": ta_b.returncode,
+            "change_strict_rc": scope_strict["rc"],
+            "A_fixed_rc": ta_a_fix.returncode,
+            "A_stdout_tail": (ta_a.stdout + ta_a.stderr)[-600:],
+        }
+
+        # --- stale PASS marker: correct → wrong → marker FAIL ---
+        write_ticket_artifact({
+            "ticket_id": ticket_id,
+            "decision_refs": [dec_id],
+            "boundary": {"members": ["500", "501"]},
+        })
+        # restore decision boundary for parity-core
+        rec = store.load(dec_id)
+        rec.presentation = {
+            **(rec.presentation or {}),
+            "boundary": {"last_accept": 4, "first_reject": 5,
+                         "members": ["500", "501"]},
+        }
+        store.save(rec, event="marker-restore")
+        write_ticket_artifact({
+            "ticket_id": ticket_id,
+            "decision_refs": [dec_id],
+            "boundary": {"last_accept": 4, "first_reject": 5},
+        })
+        ta_mark_ok = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                          "--change-dir", str(cdir), "--ticket", ticket_id, "--json"])
+        if ta_mark_ok.returncode != 0:
+            raise SystemExit(f"marker good pass failed: {ta_mark_ok.stdout}")
+        st1 = json.loads(marker.read_text(encoding="utf-8"))
+        write_ticket_artifact({
+            "ticket_id": ticket_id,
+            "decision_refs": [dec_id],
+            "boundary": {"last_accept": 3, "first_reject": 4},
+        })
+        ta_mark_bad = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                           "--change-dir", str(cdir), "--ticket", ticket_id, "--json"])
+        if ta_mark_bad.returncode == 0:
+            raise SystemExit("marker re-accept with bad boundary must fail")
+        st2 = json.loads(marker.read_text(encoding="utf-8"))
+        if st1.get("status") != "PASS" or st2.get("status") != "FAIL":
+            raise SystemExit(f"marker must flip PASS→FAIL: {st1} → {st2}")
+        write_ticket_artifact({
+            "ticket_id": ticket_id,
+            "decision_refs": [dec_id],
+            "boundary": {"last_accept": 4, "first_reject": 5},
+        })
+        ta_mark_fix = run([sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                           "--change-dir", str(cdir), "--ticket", ticket_id, "--json"])
+        st3 = json.loads(marker.read_text(encoding="utf-8"))
+        if ta_mark_fix.returncode != 0 or st3.get("status") != "PASS":
+            raise SystemExit(f"marker fix must PASS: rc={ta_mark_fix.returncode} {st3}")
+        report["stale_pass_marker"] = {
+            "path": str(marker.relative_to(cdir)),
+            "writer": "flow_gate.cmd_ticket_accept → _write_accept_marker",
+            "readers": "no gate reads marker as live status; command rc is current; "
+                       "marker overwritten each run so stale PASS cannot linger",
+            "sequence": [
+                {"step": "good", "rc": ta_mark_ok.returncode, "marker": st1.get("status")},
+                {"step": "bad", "rc": ta_mark_bad.returncode, "marker": st2.get("status")},
+                {"step": "fixed", "rc": ta_mark_fix.returncode, "marker": st3.get("status")},
+            ],
+        }
+
+        # --- action inject delivery via assemble (same entry as /sdd phase load) ---
+        from wf import context_governance as GOV
+        if not (cdir / ".flow" / "route.json").is_file():
+            (cdir / ".flow" / "route.json").write_text(json.dumps({
+                "tier": "light", "computed_tier": "light", "reasons": [],
+                "required_gates": [], "required_artifacts": [],
+                "generated_at": "2026-12-10T00:00:00Z",
+            }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        FG.load_rules(str(cdir), "3", profile="slim", action="implement")
+        impl_task = {
+            "task_id": "T-IMPL-MARKER-991177",
+            "title": "order-export-implement",
+            "goal": "export orders with accepted codes",
+            "owner": "engineering-backend-architect",
+            "inputs": [{"artifact": "execution-contract.md",
+                        "version": "revision:abcdef123456"}],
+            "write_set": ["src/order_export.py"],
+            "test_command": "python3 -c \"print('ok')\"",
+            "acceptance": ["ASSERT_EXPORT_MARKER_991177"],
+        }
+        impl_ctx = GOV.assemble(cdir, ROOT, phase=3, task=impl_task,
+                                strategy="ARTIFACT_ONLY")
+        impl_text = impl_ctx.get("text") or ""
+        if "ASSERT_EXPORT_MARKER_991177" not in impl_text or \
+                "T-IMPL-MARKER-991177" not in impl_text or \
+                "src/order_export.py" not in impl_text or \
+                "action_inject" not in impl_text:
+            raise SystemExit("implement assemble missing injected sample values")
+        FG.load_rules(str(cdir), "3", profile="slim", action="diagnose")
+        diag_task = {
+            "task_id": "T-DIAG-MARKER-442211",
+            "title": "order-export-diagnose",
+            "goal": "diagnose export failure",
+            "owner": "engineering-backend-architect",
+            "inputs": [{"artifact": "execution-contract.md",
+                        "version": "revision:abcdef123456"}],
+            "write_set": ["src/order_export.py"],
+            "diagnosis": {
+                "failed_assertion": "FAIL_ASSERT_EXPORT_BOUNDS_442211",
+                "actual_output": "ACTUAL_OUTPUT_SNIPPET_778899",
+                "related_changes": ["RESTORE_ACTION_ALPHA"],
+            },
+        }
+        diag_ctx = GOV.assemble(cdir, ROOT, phase=3, task=diag_task,
+                                strategy="ARTIFACT_ONLY")
+        diag_text = diag_ctx.get("text") or ""
+        if "FAIL_ASSERT_EXPORT_BOUNDS_442211" not in diag_text or \
+                "ACTUAL_OUTPUT_SNIPPET_778899" not in diag_text or \
+                "RESTORE_ACTION_ALPHA" not in diag_text:
+            raise SystemExit("diagnose assemble missing injected sample values")
+        report["action_delivery"] = {
+            "entry": "flow_gate.load_rules(--action) → GOV.assemble → task_contract.action_inject",
+            "shared_with_sdd": "runtime-skills/sdd/SKILL.md → flow_gate.py phase --profile slim --action",
+            "real_cursor_zcode_session": "未验证",
+            "implement": {
+                "ticket": "T-IMPL-MARKER-991177",
+                "entry": "src/order_export.py",
+                "acceptance": "ASSERT_EXPORT_MARKER_991177",
+                "present_in_executor_context": True,
+            },
+            "diagnose": {
+                "failed_assertion": "FAIL_ASSERT_EXPORT_BOUNDS_442211",
+                "actual_output": "ACTUAL_OUTPUT_SNIPPET_778899",
+                "related_changes": "RESTORE_ACTION_ALPHA",
+                "present_in_executor_context": True,
+            },
         }
 
         # public chain: ask → answer(store) → ticket → accept；approve → restore
         report["public_chain"] = {
             "ask_to_accept": {
+                "change": "parity-live",
                 "decision_id": dec_id,
                 "ticket": ticket_id,
-                "accept_rc": ta_good.returncode,
-                "classification": "组件链路（CLI 共享 flow_gate/decision_ctl 公共入口）",
+                "profile": "slim",
+                "accept_rc": ta_mark_fix.returncode,
+                "fixture_answer_source": "accept-demo-approve / store presentation boundary "
+                                        "(fixture; annotated as store-backed demo answer)",
+                "classification": "组件链路（CLI 共享 flow_gate/decision_ctl 公共入口；与 /sdd 同入口）",
             },
             "approve_restore": report["adapter_fixtures"]["approval_resume"],
             "candidate": "CANDIDATE — mechanical proofs green; real host UI 未验证",
@@ -536,7 +812,9 @@ def main() -> int:
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "PASS", "report": str(out), **{
         k: report[k] for k in ("token_compare", "dispatch_states", "public_entry",
-                               "scenario_c", "ticket_accept", "slim_p0_p5")
+                               "scenario_c", "ticket_accept", "set_constraint",
+                               "ticket_scope", "stale_pass_marker", "action_delivery",
+                               "slim_p0_p5")
     }}, ensure_ascii=False, indent=2))
     return 0
 

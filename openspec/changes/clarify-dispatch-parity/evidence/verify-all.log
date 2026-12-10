@@ -1,0 +1,202 @@
+  ✅ revision: PASS
+       关键文档集 = AGENTS.md + WORKFLOW.md + docs/glossary.md
+       复算 revision = 46f39cedab3c
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md → 46f39cedab3c
+       /Users/amireux/.cursor/skills/sdd/SKILL.md → 46f39cedab3c
+  ✅ copies: PASS
+       /Users/amireux/.zcode/skills/openspec-sdd/SKILL.md: sha256 9a8f4a0186525585…
+       /Users/amireux/.cursor/skills/sdd/SKILL.md: sha256 9a8f4a0186525585…
+  ✅ skills: PASS
+       基线文件数 = 80，当前 = 80
+  ✅ experts: PASS
+       专家文件数 = 17
+       类 gate-grade: 17/17 命中（措辞变体 4 种）
+       类 blocked-brief: 17/17 命中（措辞变体 1 种）
+       类 rework-mode: 17/17 命中（措辞变体 2 种）
+       类 ledger-write-scope: 17/17 命中（措辞变体 1 种）
+       类 review-response: 17/17 命中（措辞变体 2 种）
+       类 review-scope-declaration: 1/1 命中（仅 1 个文件承担）（措辞变体 1 种）
+       类 simplification-marker: 2/2 命中（仅 2 个文件承担）（措辞变体 1 种）
+  ✅ delivery-chain: PASS
+       需求拆解模板: OK
+       需求拆解跨能力交互节: OK
+       design 条件强制: OK
+       契约联调样板: OK
+       契约测试一体化样板: OK
+       契约发布校验样板: OK
+       专家 testing-integration.md: OK
+       专家 integration-diagnosis.md: OK
+       专家 release-verification.md: OK
+       专家清单计数=17 与文件数一致: OK
+  ✅ skill-count: PASS
+       扫描 5 个文件，允许清单 = ['24 个上游内嵌技能', '33 个技能', '4 个本仓自建技能', '5 个 OpenSpec 自带技能']
+  ✅ closed-loop: PASS
+       AS 模板闭环 hop 节: OK
+       技能 business-closed-loop-check: OK
+       活动 change clarify-dispatch-parity: 未适用闭环形状核对 — OK
+       无适用的活动闭环证据（仅模板/技能核对）
+  ✅ refactor-log: PASS
+       技能 tdd-readability: OK
+       AGENTS.md RGR 覆盖声明: OK
+       WORKFLOW.md 含 refactor-log: OK
+       pinned 不含 tdd-readability: OK
+       活动 change clarify-dispatch-parity: 无已完成实现票，跳过收口行核
+       无已完成实现票的活动 change（仅技能/规则层核对）
+  ❌ human-brief: FAIL
+       human-brief 模板: OK
+       templates/proposal.md 扫读节: OK
+       templates/design.md 扫读节: OK
+       templates/tasks.md 扫读节: OK
+       ERROR: clarify-dispatch-parity human-brief 缺节「一句话问题」
+WHY: 形状 fatal：五节齐备
+FIX: 补齐「一句话问题」节
+       ERROR: clarify-dispatch-parity human-brief 缺节「关键决策」
+WHY: 形状 fatal：五节齐备
+FIX: 补齐「关键决策」节
+       ERROR: clarify-dispatch-parity human-brief 缺节「不做」
+WHY: 形状 fatal：五节齐备
+FIX: 补齐「不做」节
+       ERROR: clarify-dispatch-parity human-brief 缺节「验收一句话」
+WHY: 形状 fatal：五节齐备
+FIX: 补齐「验收一句话」节
+       ERROR: clarify-dispatch-parity human-brief 缺节「任务依赖概览」
+WHY: 形状 fatal：五节齐备
+FIX: 补齐「任务依赖概览」节
+  ❌ constituent-depth: FAIL
+       模板 constituent-depth.md: OK
+       ✗ clarify-dispatch-parity 缺种子层行 '对外契约'（不得删行）
+       ✗ clarify-dispatch-parity 缺种子层行 '领域/业务逻辑'（不得删行）
+       ✗ clarify-dispatch-parity 缺种子层行 '持久化'（不得删行）
+       ✗ clarify-dispatch-parity 缺种子层行 '身份/立场'（不得删行）
+       ✗ clarify-dispatch-parity 缺种子层行 '可观测/运维'（不得删行）
+       ✗ clarify-dispatch-parity 缺种子层行 '评价/样本'（不得删行）
+       ✗ clarify-dispatch-parity 构成深度表无有效层行且未整表 N/A
+  ❌ business-landing: FAIL
+       拆解模板含业务落地映射: OK
+       ✗ clarify-dispatch-parity 缺 requirements-decomposition.md
+  ✅ pinned-skills: PASS
+       PINNED.md: OK
+       install-agent-runtime.sh: OK
+       源 /sdd (sdd): OK
+       源 /workflow-conductor (workflow-conductor): OK
+       源 /cross-capability-probe (cross-capability-probe): OK
+       源 /business-closed-loop-check (business-closed-loop-check): OK
+       挂载 sdd @ /Users/amireux/.cursor/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.cursor/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.cursor/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.cursor/skills: OK
+       挂载 sdd @ /Users/amireux/.agents/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.agents/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.agents/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.agents/skills: OK
+       挂载 sdd @ /Users/amireux/.zcode/skills: OK
+       挂载 workflow-conductor @ /Users/amireux/.zcode/skills: OK
+       挂载 cross-capability-probe @ /Users/amireux/.zcode/skills: OK
+       挂载 business-closed-loop-check @ /Users/amireux/.zcode/skills: OK
+  ❌ specs: FAIL
+       检查 39 份规约（共享 + 各 change delta，不含归档）
+       ✗ openspec/changes/clarify-dispatch-parity/specs/clarify-dispatch-parity/spec.md: 行首锚定 `## Validation Matrix` 出现 0 次（应为 1）
+       ✗ openspec/changes/clarify-dispatch-parity/specs/clarify-dispatch-parity/spec.md: 行首锚定 `## Definition of Done` 出现 0 次（应为 1）
+  ❌ gate-binding: FAIL
+       clarify-dispatch-parity: gate-bindings.json 不可读（FileNotFoundError）
+  ✅ workpad: PASS
+       核对 0 行门禁记录（1 份台账）
+       openspec/changes/clarify-dispatch-parity/workpad.md：无门禁记录行（尚未过门禁）
+  ❌ reports: FAIL
+       活动 change 有 design.md 但未找到质检/审查报告（clarify-dispatch-parity） ⇒ 缺必需证据不得放行（R3）
+  ⏭️  scope: SKIP
+       无声明外部范围权威的活动变更 ⇒ 本条不适用
+  ❌ architecture: FAIL
+       核对 1 份活动 design.md
+       openspec/changes/clarify-dispatch-parity/design.md：缺「候选方案与取舍」章节（至少两个候选 + 决策因素 + 可逆性 + 否决理由 + 改选触发）
+       openspec/changes/clarify-dispatch-parity/design.md：缺「质量属性 / QAS」章节（刺激 / 响应 / 度量 / 机制 / fitness check）
+  ✅ architecture-fitness: PASS
+       核对 1 个活动 change
+       clarify-dispatch-parity：无触发项且无适应度文件 ⇒ 跳过
+  ⏭️  test-evidence: SKIP
+       未找到活动 change 的 test-results / coverage-matrix
+  ✅ quality-metrics: PASS
+       ADVISORY: clarify-dispatch-parity: 缺 evidence/quality-metrics.md
+  ✅ ambiguity-scan: PASS
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 缺 §2′ 歧义扫描 | FIX: 按模板补 ## 2′. 歧义扫描
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 缺 §2″ 示例映射 | FIX: 按模板补 ## 2″. 示例映射
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 缺 §7 问题召回双统计 | FIX: 补 ## 7. 问题召回双统计
+  ✅ implement-trace: PASS
+       clarify-dispatch-parity/execution-contract.md: 无实现票 Txx，跳过三动作核
+  ⏭️  selection-order: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ✅ fault-derivation: PASS
+       ADVISORY: ERROR: clarify-dispatch-parity/test-strategy.md 缺 §4′ 故障推导表（或 fault-derivation N/A） | FIX: 补 §4′ 七信号表或 > fault-derivation N/A: 理由
+  ✅ decision: PASS
+       decision matrix: 24 types, 6 phases
+       clarify-dispatch-parity: decision gate unconfigured（未启用，显式记录）
+  ✅ decision-consistency: PASS
+       clarify-dispatch-parity: decision gate unconfigured ⇒ SKIP 本 change
+  ❌ requirement-ledger: FAIL
+       核对 1 个活动 change
+       opt-in 1
+       clarify-dispatch-parity: no confirmed requirement baseline
+       clarify-dispatch-parity: 缺项目知识证据（req_ctl context）
+       clarify-dispatch-parity: 基线决策未获批准
+  ❌ project-discovery: FAIL
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/project-profile.json: profile status=OK
+       profile fingerprint is stale
+  ❌ index-freshness: FAIL
+       /Users/amireux/Documents/project/openspec-workflow/.codegraph/lifecycle.json: checked
+       索引指纹过期: state=81ee76595ffe current=b1dd7dc04a46
+  ⏭️  reuse-first: SKIP
+       无 evidence/reuse-analysis.json（未执行复用分析）
+  ❌ architecture-consistency: FAIL
+       /Users/amireux/Documents/project/openspec-workflow/.openspec/architecture-profile.json: style=ddd
+       architecture profile 指纹过期: 81ee76595ffe != b1dd7dc04a46
+  ✅ guard: PASS
+       核对 1 个活动 change
+  ✅ metrics: PASS
+       openspec/changes/clarify-dispatch-parity/workpad.md：进度 1 条 / 耗时合计 0 min / attempt>1 1 次 / 门禁 return|blocked 0 次 / findings 0
+  ✅ commands: PASS
+       子命令 50 个 / 命令表列出 50 行
+  ✅ dispatch: PASS
+       派发表行数 = 9
+       clarify-dispatch-parity: 无「下一跳 Command」数据行 ⇒ 形状核对无对象
+       合计 Command 行 = 0
+  ✅ test-quality: PASS
+       术语 3 条（各含 _Avoid_）/ R1 类数期望 10 / 核对项 2 项 × 3 处（Phase 2 / Phase 3 / 规则文档）
+  ✅ acceptance-coverage: PASS
+       术语 4 / fatal 项 4 / advisory 2 / 对抗者专家 + 模板 + 活库示范
+  ❌ completion: FAIL
+       核对 1 个活动 change（基线 6 项 + 按 status 追加）
+       ✗ openspec/changes/clarify-dispatch-parity：必需产物缺失且未被申报覆盖 —— proposal.md（判 drift）
+       ✗ openspec/changes/clarify-dispatch-parity：必需产物缺失且未被申报覆盖 —— tasks.md（判 drift）
+  ❌ clarify: FAIL
+       clarify-dispatch-parity/clarify.md: checked
+       ERROR: clarify 形状核对未通过
+       ERROR: clarify-dispatch-parity/clarify.md 覆盖网格数据行=0（须恰好 10） | WHY: 十维覆盖是 DoR 前提 | FIX: 补齐或删除多余维度行
+       ERROR: clarify-dispatch-parity/clarify.md 缺 §3 问题卡 | FIX: 补 ## 3. 问题卡
+       ERROR: clarify-dispatch-parity/assumptions.md 假设行1 列数=5<8 | WHY: 假设表须 8 列 | FIX: 补齐依据/影响/验证/Owner/状态/到期
+       ERROR: clarify-dispatch-parity/clarify.md 缺 §5 决策账本 | FIX: 补决策账本表
+       ERROR: clarify-dispatch-parity/clarify.md 缺 §6 DoR | FIX: 补 DoR 复选框
+  ❌ assumptions: FAIL
+       clarify-dispatch-parity/assumptions.md: 1 行
+       ERROR: clarify-dispatch-parity/assumptions.md 假设行1 列数=5<8 | WHY: 假设表须 8 列 | FIX: 补齐依据/影响/验证/Owner/状态/到期
+  ⏭️  selection: SKIP
+       未找到活动 change 的 selection-matrix.md
+  ⏭️  coverage: SKIP
+       未找到活动 change 的 coverage-matrix.md / evidence/coverage-matrix.md
+  ✅ standards: PASS
+       standards/java.md: §1–§10 核对
+       review-checklist-java.md: 7 行
+  ✅ presence: PASS
+       clarify-dispatch-parity: status=aligned 必需文件齐全
+  ✅ intake: PASS
+       clarify-dispatch-parity/clarify.md: profile=missing reqs=1
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 缺 ## 0. 需求画像或字段表为空 | FIX: 按模板补需求画像表
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 意图卡未决决策未标 Q/OQ/A/N/A | FIX: 挂 Q-id/OQ-id/A-id，或写「无（已核对：<证据>）」
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 意图卡测试维度未列 normal/exception/boundary/extreme/distributed | FIX: 列维度；不适用写 N/A: 理由
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 意图卡命中并发/分布式风险但测试维度缺 distributed | FIX: 补 distributed 场景推导或写 N/A: 理由
+       ADVISORY: ERROR: clarify-dispatch-parity/clarify.md 意图卡风险档位缺档位值 | FIX: light / standard / high
+  ✅ trace: PASS
+       openspec/changes/clarify-dispatch-parity/requirement-trace.md (G2): 1 行
+
+PASS=27 FAIL=14 SKIP=6
+「OpenSpec 产物齐全」: fail（失败：['specs']）
+「业务门禁通过」: fail（失败：['human-brief', 'constituent-depth', 'business-landing', 'gate-binding', 'reports', 'architecture', 'completion', 'clarify', 'assumptions']）

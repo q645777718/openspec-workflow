@@ -21,7 +21,7 @@ from wf.decision import (  # noqa: E402
 from wf.decision import dispatch as D  # noqa: E402
 from wf.decision.consistency import (  # noqa: E402
     check_change_consistency, check_consistency, compare_boundaries,
-    load_artifact_decisions,
+    filter_artifacts_for_ticket, load_artifact_decisions,
 )
 from wf.decision.adapters.terminal import TerminalAdapter  # noqa: E402
 import rules_pack as RPK  # noqa: E402
@@ -107,6 +107,25 @@ class ConsistencyBoundaryTests(unittest.TestCase):
         act = {"members": ["500", "502", "503", "504"]}
         problems = compare_boundaries(exp, act)
         self.assertTrue(any("removed" in x for x in problems))
+
+    def test_set_missing_field_vs_empty_vs_drift(self):
+        exp = {"members": ["500", "501"]}
+        missing = compare_boundaries(exp, {})
+        self.assertTrue(any("members: missing" in x for x in missing), missing)
+        empty = compare_boundaries(exp, {"members": []})
+        self.assertTrue(any("drifted" in x and "500" in x for x in empty), empty)
+        self.assertFalse(any("missing" in x for x in empty), empty)
+        ok_empty = compare_boundaries({"members": []}, {"members": []})
+        self.assertEqual(ok_empty, [])
+        conflict_empty = compare_boundaries({"members": ["500"]}, {"members": []})
+        self.assertTrue(any("drifted" in x for x in conflict_empty))
+
+    def test_selective_inheritance_skips_unclaimed_set(self):
+        exp = {"last_accept": 4, "first_reject": 5,
+               "members": ["500", "501", "502", "503", "504"]}
+        # Ticket contract only claims numeric dims.
+        self.assertEqual(
+            compare_boundaries(exp, {"last_accept": 4, "first_reject": 5}), [])
 
     def test_id_only_forbidden(self):
         class Rec:
@@ -326,19 +345,22 @@ class VerifyEntryAndTicketAcceptTests(unittest.TestCase):
             evid = cdir / "evidence"
             evid.mkdir(exist_ok=True)
             bad = {
+                "ticket_id": "T01",
                 "decision_refs": [dec_id],
                 "boundary": {"last_accept": 3, "first_reject": 4},
             }
             good = {
+                "ticket_id": "T01",
                 "decision_refs": [dec_id],
                 "boundary": {"last_accept": 4, "first_reject": 5},
             }
-            path = evid / "decision-consistency.json"
-            path.write_text(json.dumps(bad), encoding="utf-8")
+            path = evid / "tickets.json"
+            path.write_text(json.dumps({"tickets": [bad]}), encoding="utf-8")
 
             # str path must not crash (historical AttributeError)
             arts = load_artifact_decisions(str(path))
             self.assertTrue(arts)
+            self.assertEqual(arts[0].get("ticket_id"), "T01")
 
             scripts_dir = Path(tmp) / "scripts"
             scripts_dir.mkdir(exist_ok=True)
@@ -367,8 +389,10 @@ class VerifyEntryAndTicketAcceptTests(unittest.TestCase):
                  "--change-dir", str(cdir), "--ticket", "T01", "--json"],
                 cwd=str(ROOT), capture_output=True, text=True)
             self.assertNotEqual(ta_bad.returncode, 0, ta_bad.stdout)
+            marker = json.loads((cdir / ".flow" / "ticket-accept-T01.json").read_text())
+            self.assertEqual(marker.get("status"), "FAIL")
 
-            path.write_text(json.dumps(good), encoding="utf-8")
+            path.write_text(json.dumps({"tickets": [good]}), encoding="utf-8")
             good_strict = subprocess.run(
                 [sys.executable, str(SCRIPTS / "verify.py"),
                  "decision-consistency", "--root", tmp,
@@ -381,10 +405,131 @@ class VerifyEntryAndTicketAcceptTests(unittest.TestCase):
                  "--change-dir", str(cdir), "--ticket", "T01", "--json"],
                 cwd=str(ROOT), capture_output=True, text=True)
             self.assertEqual(ta_good.returncode, 0, ta_good.stdout)
-            self.assertTrue((cdir / ".flow" / "ticket-accept-T01.json").is_file())
+            marker = json.loads((cdir / ".flow" / "ticket-accept-T01.json").read_text())
+            self.assertEqual(marker.get("status"), "PASS")
 
             result = check_change_consistency(cdir, list(store.find()))
             self.assertTrue(result["ok"])
+
+    def test_set_only_id_blocked_and_ticket_scope_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "new_change.py"),
+                 "--target", tmp, "--name", "set-scope",
+                 "--tier", "light", "--title", "set"],
+                cwd=str(ROOT))
+            cdir = Path(tmp) / "openspec" / "changes" / "set-scope"
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "decision_ctl.py"), "init",
+                 "--change-dir", str(cdir), "--host", "cursor", "--json"],
+                cwd=str(ROOT))
+            write_config(cdir, enabled=True, host="cursor")
+            store = open_store(cdir)
+            adapter = TerminalAdapter()
+            broker = DecisionBroker(
+                store, DecisionPolicy(), adapter,
+                run_id="set-run", change_id=cdir.name, host="cursor")
+            submitted = broker.submit({
+                "decision_type": "business_clarification",
+                "phase": "0",
+                "title": "codes",
+                "question": "which codes?",
+                "options": [{"option_id": "a", "label": "a", "is_recommended": True}],
+                "presentation": {
+                    "boundary": {"members": ["500", "501"]},
+                    "record_kind": "user_confirmed",
+                },
+            })
+            dec_id = submitted["record"]["decision_id"]
+            from wf.decision.model import DecisionStatus
+            rec = store.load(dec_id)
+            rec.status = DecisionStatus.APPROVED.value
+            rec.presentation = {
+                **(rec.presentation or {}),
+                "boundary": {"members": ["500", "501"]},
+            }
+            store.save(rec, event="approve")
+
+            evid = cdir / "evidence"
+            evid.mkdir(exist_ok=True)
+            tickets = {
+                "tickets": [
+                    {"ticket_id": "A", "decision_refs": [dec_id], "boundary": {}},
+                    {"ticket_id": "B", "decision_refs": [], "boundary": {}},
+                ]
+            }
+            (evid / "tickets.json").write_text(
+                json.dumps(tickets), encoding="utf-8")
+
+            scripts_dir = Path(tmp) / "scripts"
+            scripts_dir.mkdir(exist_ok=True)
+            inv = scripts_dir / "invariants.json"
+            if not inv.exists():
+                inv.symlink_to(SCRIPTS / "invariants.json")
+
+            # A inherits set constraint but omits members ⇒ fail
+            ta_a = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "A", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertNotEqual(ta_a.returncode, 0, ta_a.stdout)
+            out_a = ta_a.stdout + ta_a.stderr
+            self.assertIn(dec_id, out_a)
+            self.assertIn("members: missing", out_a)
+            self.assertEqual(
+                json.loads((cdir / ".flow" / "ticket-accept-A.json").read_text())["status"],
+                "FAIL")
+
+            # B has no dependency on the set decision ⇒ pass while A stays wrong
+            ta_b = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "B", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(ta_b.returncode, 0, ta_b.stdout)
+
+            # change-level strict still reports A's conflict
+            change_strict = subprocess.run(
+                [sys.executable, str(SCRIPTS / "verify.py"),
+                 "decision-consistency", "--root", tmp,
+                 "--change", "set-scope", "--strict"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertNotEqual(change_strict.returncode, 0, change_strict.stdout)
+            self.assertIn("members: missing", change_strict.stdout + change_strict.stderr)
+
+            # Fix A → pass; marker flips PASS
+            tickets["tickets"][0]["boundary"] = {"members": ["500", "501"]}
+            (evid / "tickets.json").write_text(
+                json.dumps(tickets), encoding="utf-8")
+            ta_a2 = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "A", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(ta_a2.returncode, 0, ta_a2.stdout)
+            self.assertEqual(
+                json.loads((cdir / ".flow" / "ticket-accept-A.json").read_text())["status"],
+                "PASS")
+
+            # Stale PASS invalidated: good → bad → marker FAIL
+            tickets["tickets"][0]["boundary"] = {"members": ["500"]}
+            (evid / "tickets.json").write_text(
+                json.dumps(tickets), encoding="utf-8")
+            ta_a3 = subprocess.run(
+                [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                 "--change-dir", str(cdir), "--ticket", "A", "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertNotEqual(ta_a3.returncode, 0, ta_a3.stdout)
+            self.assertEqual(
+                json.loads((cdir / ".flow" / "ticket-accept-A.json").read_text())["status"],
+                "FAIL")
+
+            scoped = check_change_consistency(
+                cdir, list(store.find()), ticket_id="B")
+            self.assertTrue(scoped["ok"])
+            self.assertEqual(scoped.get("ticket_id"), "B")
+            self.assertEqual(
+                filter_artifacts_for_ticket(
+                    [{"ticket_id": "A"}, {"ticket_id": "B"}, {}], "A"),
+                [{"ticket_id": "A"}])
 
 
 if __name__ == "__main__":

@@ -947,11 +947,14 @@ def cmd_dispatch(args):
     return emit(res, args.json)
 
 
-def _decision_consistency_gate(change_dir, res, *, extra_paths=None):
+def _decision_consistency_gate(change_dir, res, *, extra_paths=None, ticket_id=None):
     """Reuse decision-consistency for ticket acceptance (task-done / ticket-accept).
 
     Unconfigured gate ⇒ skip (serial changes may not have opted in).
     Declared decision_refs with boundary conflicts ⇒ FAIL with concrete problems.
+
+    When ``ticket_id`` is set, only that ticket's artifacts / deps are checked;
+    change-level ``verify.py decision-consistency`` still scans the whole change.
     """
     try:
         from wf.decision import open_store, load_config
@@ -967,17 +970,36 @@ def _decision_consistency_gate(change_dir, res, *, extra_paths=None):
     name = os.path.basename(os.path.abspath(change_dir))
     records = list(store.find(change_id=name))
     result = check_change_consistency(
-        change_dir, records, require_boundary=True, extra_paths=extra_paths)
+        change_dir, records, require_boundary=True, extra_paths=extra_paths,
+        ticket_id=ticket_id)
     if not result.get("artifact_count") and not result.get("checked"):
         res.note("decision-consistency: 无 decision_refs 产物 ⇒ 跳过")
         return
     if result["ok"]:
+        scope = f" ticket={ticket_id}" if ticket_id else ""
         res.note(
             f"decision-consistency: PASS checked={result['checked']} "
-            f"effective={result['effective_count']}")
+            f"effective={result['effective_count']}{scope}")
         return
     for problem in result["problems"]:
         res.add(False, f"decision-consistency: {problem}")
+
+
+def _write_accept_marker(change_dir, *, kind, item_id, status, **extra):
+    """Write/overwrite accept marker so a later FAIL invalidates a prior PASS."""
+    name = f"{kind}-{item_id}.json"
+    payload = {
+        "status": status,
+        "generated_at": now(),
+        "decision_consistency": status == C.PASS,
+        **extra,
+    }
+    if kind == "ticket-accept":
+        payload["ticket_id"] = item_id
+    else:
+        payload["task_id"] = item_id
+    write_json(os.path.join(flow_dir(change_dir), name), payload)
+    return payload
 
 
 def cmd_task_done(args):
@@ -1004,12 +1026,14 @@ def cmd_task_done(args):
                                              task.get("decision_types") or [])
     if not decision_ok:
         res.add(False, "人工决策门禁: " + _decision_reason(decision))
-    _decision_consistency_gate(change_dir, res)
+    _decision_consistency_gate(change_dir, res, ticket_id=args.task)
+    marker = _write_accept_marker(
+        change_dir, kind="task-done", item_id=args.task, status=res.status,
+        lines=[ln for ln in res.lines if "decision-consistency" in ln][-5:])
     if res.status == C.PASS:
-        write_json(os.path.join(flow_dir(change_dir), f"task-done-{args.task}.json"),
-                   {"task_id": args.task, "status": "PASS", "generated_at": now(),
-                    "decision_consistency": True})
         res.note("输出文件/测试证据/双轴评审/workpad/decision-consistency 均通过")
+    else:
+        res.note(f"task-done 标记已覆写为 {marker['status']}（旧 PASS 失效）")
     return emit(res, args.json)
 
 
@@ -1037,12 +1061,18 @@ def cmd_ticket_accept(args):
             res.add(False, f"票产物不存在：{path}")
             return emit(res, args.json)
         extra.append(path)
-    _decision_consistency_gate(change_dir, res, extra_paths=extra or None)
+    _decision_consistency_gate(
+        change_dir, res, extra_paths=extra or None, ticket_id=ticket)
+    marker = _write_accept_marker(
+        change_dir, kind="ticket-accept", item_id=ticket, status=res.status,
+        artifact=artifact or None,
+        lines=[ln for ln in res.lines if "decision-consistency" in ln][-8:])
     if res.status == C.PASS:
-        write_json(os.path.join(flow_dir(change_dir), f"ticket-accept-{ticket}.json"),
-                   {"ticket_id": ticket, "status": "PASS", "artifact": artifact or None,
-                    "decision_consistency": True, "generated_at": now()})
         res.note(f"串行票 {ticket} 验收通过（decision-consistency）")
+    else:
+        res.note(
+            f"串行票 {ticket} 验收未通过；标记已覆写为 {marker['status']} "
+            f"（旧 PASS 不得继续生效）")
     return emit(res, args.json)
 
 

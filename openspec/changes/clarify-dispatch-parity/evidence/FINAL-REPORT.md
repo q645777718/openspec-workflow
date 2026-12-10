@@ -1,83 +1,94 @@
-# clarify-dispatch-parity — 验收终报（修复后）
+# clarify-dispatch-parity — 最后一轮收口终报
 
-**基线提交**：`88fb9d71ed150e69e264a361d755b951d386ea97`  
-**本修复提交**：`a0171ab7d998203bcf6aa31f5fea5ac9fd1be081`  
+**基线提交（已独立验收）**：`251bed250e59cbb7159e211f781fc591558ed288`  
+**本轮修复**：工作区未提交（相对基线；见下方修改文件；**未推送**）  
 **证据目录**：`openspec/changes/clarify-dispatch-parity/evidence/`
 
-## 原有能力与实际缺口 → 修复
+## 修改文件
 
-| 行为 | 独立验收发现 | 修复后 |
-|------|-------------|--------|
-| `verify.py decision-consistency` | `str` 传入 `Path.is_file` 崩溃 | `load_artifact_decisions(Path\|str)`；`check_change_consistency`；advisory 行带 `ADVISORY:` |
-| 票验收拦边界 | 未接通一致性 | `flow_gate ticket-accept`（串行）+ `task-done` 内 `_decision_consistency_gate` |
-| P4 slim | 锚点 `Review` ≠ `Code Review` | `rule-packs.json` 已对齐；`rules_pack.verify` 核 slim 锚点 |
-| action → 组包/消费 | 仅 phase 标签 | `--action implement\|diagnose`；inject 槽写入 pack；`assemble` 填入 `task_contract.action_inject` |
-| accept 脚本 C | 只调库、宣称入口 PASS | 子进程实测 `verify.py` advisory/`--strict` + 空/正/错次数/错集合 |
-
-## 修改文件与生效入口
-
-- `scripts/wf/decision/consistency.py` — Path 兼容、`check_change_consistency`
-- `scripts/verify.py` — 用共享核；advisory 前缀
-- `scripts/flow_gate.py` — `ticket-accept`、task-done 边界门、`--action`
-- `scripts/rules_pack.py` — action overlay + slim 锚点校验
-- `scripts/wf/context_governance.py` — inject 填槽
-- `openspec/ext/rule-packs.json` — P4 标题 + Phase3 actions
-- `scripts/clarify_parity_accept.py` — 子进程复验
-- `tests/test_clarify_dispatch_parity.py` — 入口/票验收/P0–P5/action
-- `runtime-skills/sdd/SKILL.md` — diagnose / ticket-accept 命令
-
-生效：`decision_ctl` / `flow_gate --profile slim [--action …]` / `verify.py decision-consistency` / `ticket-accept`。
-
-## 场景命令与退出码（摘自 acceptance-report.json）
-
-复跑：`python3 scripts/clarify_parity_accept.py` → exit **0**  
-完整 JSON：[`acceptance-report.json`](acceptance-report.json) · 日志：[`accept-run.log`](accept-run.log)
-
-| 场景 | 命令要点 | rc | 结论 |
-|------|---------|----|------|
-| 四态派发 | `decision_ctl next-step` ×4 | 0 | PASS |
-| 审批→恢复×2 | `resume-check --restore` | 0 | 同 decision_id |
-| 空产物 | `verify.py decision-consistency` | 0 | SKIP 形状 |
-| 正确边界 advisory/strict | 同上 ±`--strict` | 0 / 0 | PASS |
-| 错误次数 advisory | 同上 | 0 | PASS + `ADVISORY: last_accept…` |
-| 错误次数 strict | `--strict` | **1** | FAIL 点名冲突 |
-| 错误 5xx 缺 501 strict | `--strict` | **1** | `removed=['501']` |
-| ticket-accept 错边界 | `flow_gate ticket-accept` | **1** | 拦 |
-| ticket-accept 修正后 | 同入口 | **0** | 放行 + marker |
-| slim P0–P5 | `compose_pack(…, slim)` | — | 全 ok（含 P4） |
-| implement vs diagnose | `--action` | — | inject 槽不同 |
-| 缺 risk-profile | slim/full `start` | 均 ≠0 | 门禁决定一致 |
-| 单测 | `unittest tests.test_clarify_dispatch_parity` | 0 | 17 OK |
-
-## Token（同估算器 `rules_pack.measure_text`）
-
-| 栏 | 值 |
-|----|-----|
-| 改前 full（P0） | 31549 |
-| 改后 full（P0） | 见 accept report `after_full_tokens` |
-| 改后 slim（P0） | ≈18919 |
-| P3 implement slim | ≈20371 |
-| 宿主账单 | **未测** |
-
-## Cursor / ZCode 对照
-
-见 `acceptance-report.json` → `cross_host`：同一业务输入下 next-step / restore decision_id / boundary 并列记录（**适配器/CLI 夹具**）。
-
-| 层级 | 结论 |
+| 文件 | 作用 |
 |------|------|
-| CANDIDATE | 机械证明绿 |
-| 业务验收 | ticket-accept 修正边界后 PASS |
-| 真实宿主弹窗 | **未验证** |
+| `scripts/wf/decision/consistency.py` | 集合缺字段/空集/漂移分判；票契约选择性继承；按 `ticket_id` 过滤产物 |
+| `scripts/flow_gate.py` | `ticket-accept` / `task-done` 单票扫描；验收标记每次覆写（FAIL 使旧 PASS 失效） |
+| `scripts/clarify_parity_accept.py` | 正式 CLI 反例：集合 / 单票范围 / 旧 PASS / 入口链 / assemble 送达 |
+| `tests/test_clarify_dispatch_parity.py` | 单测覆盖上述行为（20 OK） |
+| `evidence/*` | accept-run / acceptance-report / verify-all / 本终报 |
+
+## 各缺陷：修前 → 修后
+
+### 1. 承接集合约束的票只凭 ID 也能通过
+
+| | 结果 |
+|--|------|
+| **修前** | 决定 `members=["500","501"]` + 票 `boundary={}` → `flow_gate ticket-accept` **rc=0**、`checked=1` |
+| **修后** | 同前置 → **rc≠0**；输出含决定 ID、`members: missing`、冲突产物；明确空集与非空决定冲突失败；空=空通过；补全正确集合后通过 |
+| **证据** | `acceptance-report.json` → `set_constraint`；单测 `test_set_missing_field_vs_empty_vs_drift` / `test_set_only_id_blocked…` |
+
+多维决定仍按票契约选择性继承：票只声明次数边界时不强制复制 `members`（原场景 C / 次数边界用例保持绿）。
+
+### 2. 单票验收扫描范围过大
+
+| | 结果 |
+|--|------|
+| **修前** | `ticket-accept` 扫全 change 产物 → 无关票被牵连 |
+| **修后** | 同 change：A 集合错误 → A **rc≠0** 且点名 A 的决定；保留 A 错误验收 B（无该依赖）→ B **rc=0**；change 级 `--strict` 仍报 A；只修 A 后 A 通过 |
+| **证据** | `acceptance-report.json` → `ticket_scope` |
+
+`task-done` 同样传入 `ticket_id=task`；change 级 `verify.py decision-consistency` 仍全量核对。
+
+### 3. 旧 PASS 标记
+
+| | 结果 |
+|--|------|
+| **查清** | 写入方 = `flow_gate._write_accept_marker`；仓库内**无门禁把该文件当 live 状态**（当前结果 = 命令退出码） |
+| **修复** | 每次验收覆写标记；失败写 `status=FAIL`，旧 `PASS` 无法残留为最后结果 |
+| **证据** | 同票 good→bad→fixed：`PASS/rc0 → FAIL/rc1 → PASS/rc0`（`stale_pass_marker.sequence`） |
+
+### 4. 正常入口链 + 动作材料送达
+
+| 链 | 结果 |
+|----|------|
+| 识别问题 → 夹具回答（store / `accept-demo-approve`，来源已标注）→ 更新票 → `ticket-accept` 通过 | PASS（CLI；与 `/sdd` 共用 `flow_gate` / `decision_ctl`） |
+| 必须先审批 → `resume-check --restore` ×2 同 `decision_id` | PASS（既有） |
+| Phase 3 `implement` assemble | 执行上下文含 `T-IMPL-MARKER-991177` / `src/order_export.py` / `ASSERT_EXPORT_MARKER_991177` |
+| Phase 3 `diagnose` assemble | 执行上下文含失败断言 / 实际输出 / `RESTORE_ACTION_ALPHA` |
+| 真实 Cursor/ZCode 会话 | **未验证** |
 | 宿主账单 | **未测** |
 
-## 仍未验证 / 已知限制
+入口：`flow_gate.load_rules(--action)` → `GOV.assemble` → `task_contract.action_inject`（非仅槽位名/SKILL 文本）。
+
+## 回归
+
+| 项 | 结果 |
+|----|------|
+| `python3 -m unittest tests.test_clarify_dispatch_parity` | **20 OK** |
+| `python3 scripts/clarify_parity_accept.py` | **exit 0**（含原 A–E / 场景 C） |
+| P0–P5 slim 组包 / flow_gate 默认 full | 保持 |
+| `verify.py decision-consistency` advisory / `--strict` | 保持 |
+| `verify.py all` | 见 `verify-all.log`（分类如下） |
+
+### `verify.py all` 失败分类
+
+| 类别 | 项 |
+|------|----|
+| **本 change 交付缺口（本轮适用已修）** | 集合 ID-only、单票范围、旧 PASS 覆写、assemble 送达 — 由专项单测 + accept 脚本覆盖；**非** `verify.py all` 行项 |
+| **既有（活动 change 骨架未填）** | `specs` / `human-brief` / `constituent-depth` / `business-landing` / `reports` / `architecture` / `completion` / `clarify` / `assumptions` / `gate-binding` / `requirement-ledger` 等（与上轮终报「待填」一致；非本轮行为阻断范围） |
+| **环境** | `project-discovery` / `index-freshness` / `architecture-consistency` 指纹过期 |
+
+## 运行时副本
+
+- 规则集 revision 仍 = `46f39cedab3c`（未改 AGENTS / WORKFLOW / glossary；组包内容本轮未改）
+- 已执行 `scripts/install-agent-runtime.sh --host all`（同步含 `flow_gate` / `consistency` 的 workflow 副本）
+- `verify.py revision` → PASS（Cursor / ZCode 派生标记一致）
+
+## Token / 账单
+
+- 组包估算：与上轮同口径（P0 slim ≈18919 等）；本轮未改 rule-packs → **组包内容未变**
+- 宿主账单：**未测**
+
+## 剩余未验证
 
 1. Cursor / ZCode **真实弹窗**与交互审批  
 2. 宿主 **用量账单**  
-3. 活动 change `clarify-dispatch-parity` 自身 decision gate **未 init** ⇒ 对本 change 跑 `verify.py decision-consistency` 会 SKIP（夹具在临时 change 上已覆盖入口）  
-4. OpenSpec clarify/design/spec 骨架仍多「待填」（非本轮行为阻断；未回填 G0–G5 台账行）
-
-## 运行时同步
-
-- 规则集 revision 仍 = `46f39cedab3c`（未改 AGENTS/WORKFLOW/glossary）  
-- `scripts/install-agent-runtime.sh --host all` 同步 `/sdd` 等 pinned 技能到 Cursor/ZCode  
+3. 真实 IDE 会话里专家消费 assemble 上下文（CLI/`GOV.assemble` 已证；宿主会话标未验证）  
+4. 活动 change OpenSpec 骨架补齐 / G0–G5 台账（非本轮缺陷范围）
