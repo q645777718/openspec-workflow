@@ -8,7 +8,7 @@ change=acceptance-coverage-closure
 |---------|-----------|---------------|------|------|---------|--------|----------|
 | G0 | clarify.md, assumptions.md | 01b92b38d277 | pass | — | 1 | 2026-12-10T12:53:00Z | true |
 | G2 | proposal, design, specs, samples, contract | feb2b9bcb28d | pass | — | 1 | 2026-12-11T04:50:00Z | true |
-| G3 | engine+entry+tests+evidence | bf46c8715a31 | pass | — | 1 | 2026-12-11T04:50:00Z | true |
+| G3 | engine+entry+tests+evidence | 356ee551ee7a | pass | — | 1 | 2026-12-11T04:50:00Z | true |
 | G4 | 实现产物集+规约集；N/A: 语义审查（契约落地文件集不可解析；以独立审查报告为证据） | f915ad2ef9d0 | pass | — | 1 | 2026-12-11T04:50:00Z | true |
 
 ## 进度
