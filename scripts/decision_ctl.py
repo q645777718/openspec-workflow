@@ -441,7 +441,11 @@ def cmd_next_step(args) -> int:
     gate = DecisionGate(change)
     records = list(gate.store.find(change_id=change.name))
     unanswered = D.unanswered_clarifications(records)
-    pending = unanswered[0] if unanswered else None
+    pending = D.pick_blocking_clarification(
+        unanswered,
+        phase=str(getattr(args, "phase", None) or ""),
+        task_id=str(getattr(args, "task", None) or ""),
+    )
     result = D.next_action(
         repo_answerable=bool(args.repo_answerable),
         needs_user_choice=bool(args.needs_user_choice),
@@ -453,6 +457,7 @@ def cmd_next_step(args) -> int:
     )
     result["effective_decisions"] = D.latest_effective_decisions(records)
     result["unanswered"] = unanswered
+    result["blocking_clarification"] = pending
     emit(result, args.json)
     return 0
 
@@ -715,6 +720,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--approval-required-first", action="store_true")
     sp.add_argument("--info-sufficient", action="store_true")
     sp.add_argument("--pending-approval-cleared", action="store_true")
+    sp.add_argument("--phase", default="",
+                    help="prefer unanswered clarifications for this phase")
+    sp.add_argument("--task", default="",
+                    help="only block when clarification affects this task_id")
     sp.add_argument("--json", action="store_true")
 
     sp = add("revise", cmd_revise)

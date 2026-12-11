@@ -91,6 +91,14 @@ class DecisionBroker:
             return {"status": "AUTO", "record": record.to_dict(), "level": "L1"}
 
         candidate = self._new_request(spec, resolved, level, task_id, title, question)
+        # Reject bundled multi-dimension scopes before persist/present.
+        from . import dispatch as _disp
+        prior_presentation = dict(candidate.presentation or {})
+        prior_presentation.update(dict(spec.get("presentation") or {}))
+        _disp.validate_clarification_atomicity(
+            [o.to_dict() for o in (candidate.options or [])],
+            prior_presentation,
+        )
         fingerprint = candidate.fingerprint()
         # Cross-process dedupe: two experts may submit the same decision at the
         # same time. The lock makes "find or create" atomic per change.
@@ -105,8 +113,7 @@ class DecisionBroker:
                                            self.policy)
             # Merge caller presentation (saved_for_approval / accepted_scope /
             # boundary / record_kind) with challenge envelope fields.
-            prior = dict(candidate.presentation or {})
-            prior.update(dict(spec.get("presentation") or {}))
+            prior = prior_presentation
             candidate.presentation = {
                 **prior,
                 "challenge": secrets.token_hex(16),
@@ -219,6 +226,21 @@ class DecisionBroker:
             self.store.save(record, event="decision-expired")
             raise Rejected(f"decision {decision_id} expired at {record.expires_at}")
 
+        # Bind structured business value from the *chosen* option — never from
+        # request-level recommended presentation.accepted_scope.
+        chosen_scope: dict = {}
+        chosen_kind = ""
+        chosen_boundary: dict = {}
+        if action in ("choose", "accept") and option_id:
+            opt = record.option(option_id)
+            if opt is not None:
+                if isinstance(opt.accepted_scope, dict) and opt.accepted_scope:
+                    chosen_scope = dict(opt.accepted_scope)
+                if getattr(opt, "record_kind", None):
+                    chosen_kind = str(opt.record_kind)
+                if isinstance(getattr(opt, "boundary", None), dict) and opt.boundary:
+                    chosen_boundary = dict(opt.boundary)
+
         response = DecisionResponse(
             decision_id=decision_id,
             action=action,
@@ -233,6 +255,9 @@ class DecisionBroker:
             challenge=challenge or expected or "",
             identity_verified=bool(identity_verified),
             attestation=attestation,
+            accepted_scope=chosen_scope,
+            record_kind=chosen_kind,
+            boundary=chosen_boundary,
         )
         trust = response.trust()
         if not self.policy.trust_ok(record.decision_level, trust,

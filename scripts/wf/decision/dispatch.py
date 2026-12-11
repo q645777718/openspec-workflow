@@ -62,17 +62,21 @@ def next_action(
 
     Priority (high → low):
     1. Resume unanswered clarification after approval cleared
-    2. Info sufficient → proceed
-    3. Repo can answer and no user choice → lookup
-    4. Approval required before asking → save question, then approve
-    5. Acceptance-affecting user choice → ask now
-    6. Otherwise proceed (no minimum question count)
+    2. Approval still required while a clarification is pending → save/keep
+    3. Unanswered ledger clarification → ASK_USER (``--info-sufficient``
+       cannot override; same decision_id must be restored)
+    4. Info sufficient → proceed (only when no unanswered clarification)
+    5. Repo can answer and no user choice → lookup
+    6. Approval required before asking a *new* choice → save then approve
+    7. Acceptance-affecting user choice → ask now
+    8. Otherwise proceed (no minimum question count)
     """
     if unanswered_clarification and pending_approval_cleared:
         return {
             "next_action": NEXT_RESUME_QUESTION,
             "state": "resume_after_approval",
             "question_id": unanswered_clarification.get("decision_id"),
+            "decision_id": unanswered_clarification.get("decision_id"),
             "question": unanswered_clarification.get("question"),
             "reason": "approval cleared; restore the same pending clarification",
         }
@@ -81,8 +85,24 @@ def next_action(
             "next_action": NEXT_SAVE_PENDING_APPROVAL,
             "state": "approval_gated_question",
             "question_id": unanswered_clarification.get("decision_id"),
+            "decision_id": unanswered_clarification.get("decision_id"),
             "question": unanswered_clarification.get("question"),
             "reason": "approval still required; keep the saved question",
+        }
+    # Ledger-backed unanswered business clarifications block proceed even when
+    # the caller claims info is sufficient or omits needs_user_choice flags.
+    if unanswered_clarification:
+        return {
+            "next_action": NEXT_ASK,
+            "state": "needs_user_decision",
+            "question_id": unanswered_clarification.get("decision_id"),
+            "decision_id": unanswered_clarification.get("decision_id"),
+            "question": unanswered_clarification.get("question"),
+            "reason": (
+                "unanswered business clarification on the ledger; "
+                "ask/restore the original question "
+                f"(decision_id={unanswered_clarification.get('decision_id')})"
+            ),
         }
     if info_sufficient and not needs_user_choice:
         return {
@@ -167,9 +187,86 @@ def unanswered_clarifications(records: list) -> list[dict]:
             "decision_type": record.decision_type,
             "question": record.question,
             "status": record.status,
+            "phase": str(getattr(record, "phase", "") or ""),
+            "task_id": str(getattr(record, "task_id", "") or ""),
+            "affected_tasks": list(getattr(record, "affected_tasks", None) or []),
             "presentation": dict(getattr(record, "presentation", None) or {}),
         })
     return out
+
+
+def pick_blocking_clarification(
+    unanswered: list[dict],
+    *,
+    phase: str = "",
+    task_id: str = "",
+) -> dict | None:
+    """Select the clarification that blocks *this* action — not every phase.
+
+    - With ``task_id``: only block when the clarification lists that task in
+      ``affected_tasks`` (or has the same ``task_id``). Unrelated tasks proceed.
+    - Without ``task_id``: prefer same ``phase`` if given, else the first
+      unanswered (Phase 0 /sdd default query).
+    """
+    if not unanswered:
+        return None
+    if task_id:
+        for u in unanswered:
+            affected = list(u.get("affected_tasks") or [])
+            if task_id in affected or str(u.get("task_id") or "") == task_id:
+                return u
+        return None
+    if phase not in (None, ""):
+        same = [u for u in unanswered if str(u.get("phase") or "") == str(phase)]
+        if same:
+            return same[0]
+    return unanswered[0]
+
+
+def validate_clarification_atomicity(
+    options: list[dict],
+    presentation: dict | None,
+) -> None:
+    """Reject bundled multi-dimension scopes that cannot be one confirmation.
+
+    One confirmable option ⇒ one top-level dimension key (nested objects under
+    that key may hold a composite value such as a time window). Request-level
+    ``accepted_scope`` with multiple top-level keys and no per-option scopes is
+    the classic bundled anti-pattern and must not present as PRESENTED.
+    """
+    from ..errors import Rejected  # package-level errors (wf.errors)
+
+    presentation = dict(presentation or {})
+    req_scope = presentation.get("accepted_scope")
+    if not isinstance(req_scope, dict):
+        req_scope = {}
+    opts = list(options or [])
+    opts_with = [
+        o for o in opts
+        if isinstance(o.get("accepted_scope"), dict) and o.get("accepted_scope")
+    ]
+    req_keys = [k for k in req_scope.keys() if not str(k).startswith("_")]
+    if req_keys and not opts_with and len(req_keys) > 1:
+        raise Rejected(
+            "bundled accepted_scope keys "
+            f"{req_keys} must be split into independent clarifications "
+            "or attached per-option; one confirmable choice = one dimension "
+            f"(split e.g. {req_keys[0]!r} from {req_keys[1:]!r})"
+        )
+    if req_keys and opts_with:
+        raise Rejected(
+            "request-level accepted_scope conflicts with per-option scopes; "
+            "remove --accepted-scope-json and put values on each --option JSON"
+        )
+    for o in opts_with:
+        scope = o.get("accepted_scope") or {}
+        keys = [k for k in scope.keys() if not str(k).startswith("_")]
+        if len(keys) > 1:
+            raise Rejected(
+                f"option {o.get('option_id')!r}: accepted_scope has multiple "
+                f"top-level keys {keys}; one option confirms one dimension "
+                "(nest composite fields under a single policy key)"
+            )
 
 
 def _record_key(record) -> str:
@@ -181,32 +278,74 @@ def _record_key(record) -> str:
     ])
 
 
-def _accepted_scope(record) -> dict:
-    presentation = getattr(record, "presentation", None) or {}
-    if isinstance(presentation.get("accepted_scope"), dict):
-        return dict(presentation["accepted_scope"])
+def _chosen_option(record):
+    """Return the DecisionOption matching the latest choose/accept response."""
     response = None
     if hasattr(record, "latest_response"):
         response = record.latest_response()
-    if isinstance(response, dict) and isinstance(response.get("accepted_scope"), dict):
-        return dict(response["accepted_scope"])
+    if not isinstance(response, dict):
+        return None, None
+    action = str(response.get("action") or "")
+    if action not in {"choose", "accept"}:
+        return response, None
+    oid = str(response.get("option_id") or "")
+    if not oid or not hasattr(record, "option"):
+        return response, None
+    return response, record.option(oid)
+
+
+def _accepted_scope(record) -> dict:
+    """Prefer the *chosen* option's scope over request-level presentation.
+
+    Priority: response.accepted_scope → chosen option.accepted_scope →
+    presentation (only when no choose/accept selected an option).
+    Never let a recommended presentation scope override option B.
+    """
+    response, opt = _chosen_option(record)
+    if isinstance(response, dict):
+        scope = response.get("accepted_scope")
+        if isinstance(scope, dict) and scope:
+            return dict(scope)
+        if opt is not None and isinstance(getattr(opt, "accepted_scope", None), dict):
+            if opt.accepted_scope:
+                return dict(opt.accepted_scope)
+        # Chose an option with no structured scope → unverified (empty),
+        # do not fall back to presentation (would re-introduce recommended A).
+        if response.get("option_id"):
+            return {}
+    presentation = getattr(record, "presentation", None) or {}
+    if isinstance(presentation.get("accepted_scope"), dict):
+        return dict(presentation["accepted_scope"])
     return {}
 
 
 def _record_kind(record) -> str:
+    response, opt = _chosen_option(record)
+    if isinstance(response, dict):
+        if response.get("record_kind"):
+            return str(response["record_kind"])
+        if opt is not None and getattr(opt, "record_kind", None):
+            return str(opt.record_kind)
+        if response.get("option_id"):
+            return "user_confirmed"
     presentation = getattr(record, "presentation", None) or {}
     kind = presentation.get("record_kind") or ""
     if kind:
         return str(kind)
-    response = None
-    if hasattr(record, "latest_response"):
-        response = record.latest_response()
-    if isinstance(response, dict) and response.get("record_kind"):
-        return str(response["record_kind"])
     return "user_confirmed"
 
 
 def _boundary(record) -> dict:
+    response, opt = _chosen_option(record)
+    if isinstance(response, dict):
+        b = response.get("boundary")
+        if isinstance(b, dict) and b:
+            return dict(b)
+        if opt is not None and isinstance(getattr(opt, "boundary", None), dict):
+            if opt.boundary:
+                return dict(opt.boundary)
+        if response.get("option_id"):
+            return {}
     presentation = getattr(record, "presentation", None) or {}
     if isinstance(presentation.get("boundary"), dict):
         return dict(presentation["boundary"])

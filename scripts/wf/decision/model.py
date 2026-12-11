@@ -397,6 +397,11 @@ class DecisionResponse:
     at: str = field(default_factory=now_iso)
     identity_verified: bool = False
     attestation: dict = field(default_factory=dict)
+    # Structured business value taken from the *chosen* option (never from
+    # request-level recommended presentation).
+    accepted_scope: dict = field(default_factory=dict)
+    record_kind: str = ""
+    boundary: dict = field(default_factory=dict)
 
     def trust(self) -> str:
         raw = self.attestation.get("trust") or self.source
@@ -406,7 +411,7 @@ class DecisionResponse:
             return TrustLevel.AGENT.value
 
     def to_dict(self) -> dict:
-        return {
+        out = {
             "response_id": self.response_id,
             "decision_id": self.decision_id,
             "action": self.action,
@@ -422,3 +427,10 @@ class DecisionResponse:
             "challenge": self.challenge,
             "at": self.at,
         }
+        if self.accepted_scope:
+            out["accepted_scope"] = dict(self.accepted_scope)
+        if self.record_kind:
+            out["record_kind"] = self.record_kind
+        if self.boundary:
+            out["boundary"] = dict(self.boundary)
+        return out

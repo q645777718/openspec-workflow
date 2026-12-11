@@ -532,5 +532,43 @@ class VerifyEntryAndTicketAcceptTests(unittest.TestCase):
                 [{"ticket_id": "A"}])
 
 
+class DispatchClarificationHelpersTests(unittest.TestCase):
+    """pick_blocking_clarification + validate_clarification_atomicity."""
+
+    def test_pick_blocking_by_task_and_phase(self):
+        from wf.decision.dispatch import pick_blocking_clarification
+        unanswered = [
+            {"decision_id": "d0", "phase": "0", "task_id": "",
+             "affected_tasks": []},
+            {"decision_id": "d3", "phase": "3", "task_id": "T01",
+             "affected_tasks": ["T01", "T02"]},
+        ]
+        self.assertEqual(
+            pick_blocking_clarification(unanswered, task_id="T01")["decision_id"],
+            "d3")
+        self.assertIsNone(
+            pick_blocking_clarification(unanswered, task_id="T99"))
+        self.assertEqual(
+            pick_blocking_clarification(unanswered, phase="0")["decision_id"],
+            "d0")
+
+    def test_atomicity_rejects_bundled_request_scope(self):
+        from wf.decision.dispatch import validate_clarification_atomicity
+        from wf.errors import Rejected
+        with self.assertRaises(Rejected) as ctx:
+            validate_clarification_atomicity(
+                [], {"accepted_scope": {"max_retries": 3, "async_task": True}})
+        self.assertIn("bundled", str(ctx.exception))
+
+    def test_atomicity_rejects_multi_key_option_scope(self):
+        from wf.decision.dispatch import validate_clarification_atomicity
+        from wf.errors import Rejected
+        with self.assertRaises(Rejected):
+            validate_clarification_atomicity(
+                [{"option_id": "A",
+                  "accepted_scope": {"a": 1, "b": 2}}],
+                {})
+
+
 if __name__ == "__main__":
     unittest.main()
