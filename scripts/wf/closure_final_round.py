@@ -50,21 +50,40 @@ def _run(cmd, *, cwd: Path, env: dict, out_stdout: Path | None = None,
     return proc
 
 
-def _g3_check(repo: Path, formal: Path, env: dict) -> dict:
-    """Return {rc, status, g3_line, stdout} for workpad check (or done snippet)."""
-    proc = _run(
-        [sys.executable, str(SCRIPTS / "verify.py"), "workpad",
-         "--change", formal.name],
-        cwd=repo, env=env)
-    text = (proc.stdout or "") + "\n" + (proc.stderr or "")
-    g3_lines = [ln for ln in text.splitlines() if "G3" in ln or "g3" in ln]
-    return {
-        "rc": proc.returncode,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
-        "g3_lines": g3_lines,
-        "ok": proc.returncode == 0,
-    }
+def _g3_baseline_observe(repo: Path, formal: Path) -> dict:
+    """Compare workpad G3 baseline-hash to recomputed aggregate (no binding sha).
+
+    Returns ok=True iff hashes match. Catches UnicodeDecodeError as crash≠drift.
+    """
+    import verify as V
+    import risk_profile as RP
+    from flow_gate import WORKFLOW_ROOT, baseline_evaluate
+
+    try:
+        failures, ne, notes = baseline_evaluate(
+            str(formal), ["G3"], workflow_root=WORKFLOW_ROOT, repo_root=str(repo))
+        # Also prove aggregate itself does not crash on .bundle
+        paths = V.load_gate_paths(WORKFLOW_ROOT)
+        rels = V.gate_files(paths, "G3", formal.name, str(repo)) or []
+        want = V.aggregate(rels, str(repo)) if rels else ""
+        gates = RP.parse_gates(str(formal / "workpad.md"))
+        got = (gates.get("G3") or {}).get("baseline-hash", "")
+        ok = (not failures) and (not ne) and got == want and bool(want)
+        return {
+            "ok": ok,
+            "got": got,
+            "want": want,
+            "failures": failures,
+            "not_evaluated": ne,
+            "notes": notes,
+            "crash": None,
+        }
+    except UnicodeDecodeError as exc:
+        return {
+            "ok": False, "got": None, "want": None,
+            "failures": [], "not_evaluated": [], "notes": [],
+            "crash": f"UnicodeDecodeError: {exc}",
+        }
 
 
 def run_g3_triad(*, repo: Path, formal: Path, bundle: Path, out: Path,
@@ -76,49 +95,51 @@ def run_g3_triad(*, repo: Path, formal: Path, bundle: Path, out: Path,
     # Establish honest G3 baseline once before observations.
     refresh_gate_hashes(formal, repo=repo, gate_ids=("G3",))
 
-    pass1 = _g3_check(repo, formal, env)
+    pass1 = _g3_baseline_observe(repo, formal)
     (triad_dir / "01-pass.json").write_text(
         json.dumps(pass1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if not pass1["ok"]:
-        raise AssertionError(
-            f"G3 triad pass1 failed: rc={pass1['rc']} lines={pass1['g3_lines']}")
+    if not pass1["ok"] or pass1.get("crash"):
+        raise AssertionError(f"G3 triad pass1 failed: {pass1}")
 
     bak = triad_dir / "bundle.bak"
     shutil.copy2(bundle, bak)
     with bundle.open("ab") as fh:
         fh.write(b"\x00")
 
-    fail = _g3_check(repo, formal, env)
+    fail = _g3_baseline_observe(repo, formal)
     (triad_dir / "02-fail.json").write_text(
         json.dumps(fail, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    # Must fail baseline (not UnicodeDecodeError)
-    blob = (fail.get("stdout") or "") + (fail.get("stderr") or "")
-    if "UnicodeDecodeError" in blob:
+    if fail.get("crash"):
         shutil.copy2(bak, bundle)
-        raise AssertionError("G3 triad fail-state still UnicodeDecodeError")
+        raise AssertionError(f"G3 triad fail-state still decode crash: {fail['crash']}")
     if fail["ok"]:
         shutil.copy2(bak, bundle)
-        raise AssertionError("G3 triad fail-state unexpectedly passed after mutate")
+        raise AssertionError("G3 triad fail-state unexpectedly matched after mutate")
+    if not fail.get("failures"):
+        shutil.copy2(bak, bundle)
+        raise AssertionError(
+            f"G3 triad fail-state missing baseline failure entry: {fail}")
 
     shutil.copy2(bak, bundle)
-    pass2 = _g3_check(repo, formal, env)
+    pass2 = _g3_baseline_observe(repo, formal)
     (triad_dir / "03-restore-pass.json").write_text(
         json.dumps(pass2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if not pass2["ok"]:
-        raise AssertionError(
-            f"G3 triad restore-pass failed: rc={pass2['rc']} {pass2['g3_lines']}")
+    if not pass2["ok"] or pass2.get("crash"):
+        raise AssertionError(f"G3 triad restore-pass failed: {pass2}")
 
     result = {
-        "pass1": {"rc": pass1["rc"], "g3_lines": pass1["g3_lines"]},
-        "fail": {"rc": fail["rc"], "g3_lines": fail["g3_lines"]},
-        "restore": {"rc": pass2["rc"], "g3_lines": pass2["g3_lines"]},
+        "pass1": {"ok": True, "got": pass1["got"], "want": pass1["want"]},
+        "fail": {
+            "ok": False, "got": fail["got"], "want": fail["want"],
+            "failures": fail["failures"],
+        },
+        "restore": {"ok": True, "got": pass2["got"], "want": pass2["want"]},
         "refreshed_before_observations": True,
         "refreshed_between_observations": False,
     }
     (triad_dir / "summary.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
-
 
 def post_collect_bind_formal(*, repo: Path, formal: Path, out: Path,
                              env: dict) -> list[dict]:
