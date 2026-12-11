@@ -356,6 +356,7 @@ def formal_final_done(*, repo: Path, formal: Path, out: Path,
         "rc": 0, "status": "PASS", "closure": art,
         "prep_env_used": True,
         "baseline_decision_id": prep.get("baseline_decision_id"),
+        "run_env": run_env,
     }
 
 
@@ -491,8 +492,10 @@ def main(*, inject_verify_all_rc: int | None = None) -> int:
     _write_coverage_matrix(formal, run_id)
 
     # --- Formal prepare → refresh G3 → done (uses prep env) ---
-    delivery["formal_done"] = formal_final_done(
+    formal_result = formal_final_done(
         repo=repo, formal=formal, out=out, env=env)
+    formal_env = formal_result.pop("run_env", env)
+    delivery["formal_done"] = formal_result
 
     # Remove fixture change so verify.all does not treat it as activity
     _remove_fixture_change(repo)
@@ -551,7 +554,7 @@ def main(*, inject_verify_all_rc: int | None = None) -> int:
                 [sys.executable, str(SCRIPTS / "flow_gate.py"), "done",
                  "--change-dir", str(formal), "--repo", str(repo),
                  "--profile", "slim", "--json"],
-                cwd=repo, env=env,
+                cwd=repo, env=formal_env,
                 out_stdout=out / "post-success-done.json",
                 out_stderr=out / "post-success-done.stderr.txt",
             )

@@ -450,10 +450,6 @@ class BinaryGateHashTests(unittest.TestCase):
             self.assertEqual(len(h), 12)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MatrixBindNegativeTests(unittest.TestCase):
     """Collector must reject bad four-step bundles before formal writes."""
 
@@ -540,6 +536,43 @@ class MatrixBindNegativeTests(unittest.TestCase):
                 validate_four_step_bundle(out)
             self.assertIn("V-R4-1", str(ctx.exception))
 
+    def test_missing_step2_rework_rejects_vr41(self):
+        from wf.closure_matrix_bind import validate_four_step_bundle
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            t = {
+                "id": "ACC-REVERIFY-C", "criterion_id": "C", "status": "open",
+                "created_at": "2026-12-11T00:00:00Z",
+            }
+            evid_ab = {"A": "eA", "B": "eB"}
+            evid_abc = {"A": "eA", "B": "eB", "C": "eC"}
+            self._minimal_step(
+                out, 1, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t], "history": [
+                    {"created": ["ACC-REVERIFY-C"], "open_count": 1}]})
+            self._minimal_step(
+                out, 2, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t], "history": [{"created": [], "open_count": 1}]})
+            (out / "s5-step2.rework.json").unlink()
+            t3 = dict(t)
+            t3["status"] = "closed"
+            self._minimal_step(
+                out, 3, rc=0, status="PASS", overall="pass",
+                blockers=[], evid=evid_abc,
+                rework={"tickets": [t3], "history": [{"created": [], "open_count": 0}]})
+            tb = {"id": "ACC-REVERIFY-B", "criterion_id": "B", "status": "open",
+                  "created_at": "2026-12-11T00:00:02Z"}
+            self._minimal_step(
+                out, 4, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["B"], evid=evid_abc,
+                rework={"tickets": [t3, tb], "history": [
+                    {"created": ["ACC-REVERIFY-B"], "open_count": 1}]})
+            with self.assertRaises((AssertionError, FileNotFoundError)) as ctx:
+                validate_four_step_bundle(out)
+            self.assertIn("V-R4-1", str(ctx.exception))
+
     def test_collector_failure_must_not_claim_formal_pass(self):
         """After collector reject, delivery status must not be PASS."""
         delivery = {"failures": [], "status": "NOT_EVALUATED"}
@@ -573,3 +606,7 @@ class MatrixBindNegativeTests(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertEqual(delivery["status"], "FAIL")
         self.assertIn("verify.py all", delivery["failures"][0]["command"])
+
+
+if __name__ == "__main__":
+    unittest.main()

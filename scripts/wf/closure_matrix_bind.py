@@ -196,6 +196,30 @@ def archive_outer_to_formal(out: Path, formal: Path, run_id: str) -> str:
     return rel
 
 
+def _preflight_s6_and_vr5(formal: Path, out: Path) -> dict:
+    """Validate V-R4-2 / V-R5-1 inputs before any formal matrix write."""
+    accept_report = formal / "evidence" / "acceptance-report.json"
+    if not accept_report.is_file():
+        raise AssertionError("V-R4-2: missing evidence/acceptance-report.json")
+    report = _load_json(accept_report)
+    s6 = (report.get("scenarios") or {}).get("S6") or {}
+    if s6.get("result") != "PASS" or not s6.get("statuses"):
+        raise AssertionError(f"V-R4-2: S6 result missing/invalid: {s6}")
+    statuses = s6["statuses"]
+    if statuses.get("NA-HOST") != "na" or statuses.get("INV-SYNC") != "not_evaluated":
+        raise AssertionError(f"V-R4-2: unexpected S6 statuses {statuses}")
+
+    for name in ("unittest.rc", "unittest.stdout", "unittest.stderr",
+                 "accept.rc", "accept.stdout", "accept.stderr"):
+        _require_file(out / name, f"V-R5-1 {name}")
+    unit_rc = int((out / "unittest.rc").read_text(encoding="utf-8").strip())
+    accept_rc = int((out / "accept.rc").read_text(encoding="utf-8").strip())
+    if unit_rc != 0 or accept_rc != 0:
+        raise AssertionError(
+            f"V-R5-1: unittest.rc={unit_rc} accept.rc={accept_rc} (need 0)")
+    return {"s6": s6, "unit_rc": unit_rc, "accept_rc": accept_rc}
+
+
 def bind_matrix_from_run(
     *,
     formal: Path,
@@ -204,7 +228,12 @@ def bind_matrix_from_run(
     head: str,
     validated: dict,
 ) -> list[dict]:
-    """Write formal matrix evidence after validation; returns evidence rows."""
+    """Write formal matrix evidence after validation; returns evidence rows.
+
+    Preflight of S6/V-R5-1 happens **before** archive or matrix writes so a
+    failed collector cannot leave a half-updated formal PASS set.
+    """
+    pre = _preflight_s6_and_vr5(formal, out)
     archive_rel = archive_outer_to_formal(out, formal, run_id)
     runs = formal / "evidence" / "runs"
     runs.mkdir(parents=True, exist_ok=True)
@@ -328,17 +357,9 @@ def bind_matrix_from_run(
     ))
     rows[-1]["archive_root"] = archive_rel
 
-    # V-R4-2 — from accept report S6 (actual two-row result)
-    accept_report = formal / "evidence" / "acceptance-report.json"
-    if not accept_report.is_file():
-        raise AssertionError("V-R4-2: missing evidence/acceptance-report.json")
-    report = _load_json(accept_report)
-    s6 = (report.get("scenarios") or {}).get("S6") or {}
-    if s6.get("result") != "PASS" or not s6.get("statuses"):
-        raise AssertionError(f"V-R4-2: S6 result missing/invalid: {s6}")
+    # V-R4-2 — from accept report S6 (actual two-row result; preflighted)
+    s6 = pre["s6"]
     statuses = s6["statuses"]
-    if statuses.get("NA-HOST") != "na" or statuses.get("INV-SYNC") != "not_evaluated":
-        raise AssertionError(f"V-R4-2: unexpected S6 statuses {statuses}")
     vr42_body = {
         "event": "run",
         "at": now,
@@ -364,12 +385,9 @@ def bind_matrix_from_run(
     ))
     rows[-1]["source_report"] = "evidence/acceptance-report.json#scenarios.S6"
 
-    # V-R5-1 — unittest + accept after process exit (include stderr)
-    unit_rc = int((out / "unittest.rc").read_text(encoding="utf-8").strip())
-    accept_rc = int((out / "accept.rc").read_text(encoding="utf-8").strip())
-    if unit_rc != 0 or accept_rc != 0:
-        raise AssertionError(
-            f"V-R5-1: unittest.rc={unit_rc} accept.rc={accept_rc} (need 0)")
+    # V-R5-1 — unittest + accept after process exit (include stderr; preflighted)
+    unit_rc = pre["unit_rc"]
+    accept_rc = pre["accept_rc"]
     unit_out = (out / "unittest.stdout").read_text(encoding="utf-8")
     unit_err = (out / "unittest.stderr").read_text(encoding="utf-8")
     acc_out = (out / "accept.stdout").read_text(encoding="utf-8")
