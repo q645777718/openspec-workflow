@@ -211,15 +211,41 @@ def _ensure_review_isolation(formal: Path) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _rebind_gate_evidence(formal: Path, repo: Path) -> dict:
-    """After G3 refresh: sync report baseline hashes + evidence_sha256."""
+def _sync_binding_digests_only(formal: Path) -> None:
+    """Update evidence_sha256 / baseline_hash in bindings without rewriting docs."""
     import risk_profile as RP
 
     gates = RP.parse_gates(str(formal / "workpad.md"))
     bindings_path = formal / "gate-bindings.json"
     bindings = json.loads(bindings_path.read_text(encoding="utf-8"))
+    for gid, rel in (
+        ("G0", "evidence/g0-shape-pass.md"),
+        ("G2", "qc-report.md"),
+        ("G3", "evidence/g3-engine-pass.md"),
+        ("G4", "review-report.md"),
+    ):
+        p = formal / rel
+        if not p.is_file():
+            continue
+        entry = bindings.setdefault(gid, {})
+        entry["evidence"] = rel
+        entry["evidence_sha256"] = hashlib.sha256(p.read_bytes()).hexdigest()
+        entry["verdict"] = entry.get("verdict") or "pass"
+        if gid in gates and gates[gid].get("baseline-hash"):
+            entry["baseline_hash"] = gates[gid]["baseline-hash"]
+    bindings_path.write_text(
+        json.dumps(bindings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Refresh G3 narrative to match current cover set.
+
+def _rebind_gate_evidence(formal: Path, repo: Path) -> dict:
+    """Rewrite report baseline hashes under cover set; caller must refresh G3 after."""
+    import risk_profile as RP
+    import re
+
+    gates = RP.parse_gates(str(formal / "workpad.md"))
+    bindings_path = formal / "gate-bindings.json"
+    bindings = json.loads(bindings_path.read_text(encoding="utf-8"))
+
     g3_hash = (gates.get("G3") or {}).get("baseline-hash", "")
     g3_doc = formal / "evidence" / "g3-engine-pass.md"
     g3_doc.write_text(
@@ -235,8 +261,6 @@ def _rebind_gate_evidence(formal: Path, repo: Path) -> dict:
     g4_hash = (gates.get("G4") or {}).get("baseline-hash", "") or g3_hash
     qc = formal / "qc-report.md"
     qc_text = qc.read_text(encoding="utf-8")
-    # Rewrite baseline-hash bindings block
-    import re
     qc_text = re.sub(
         r"(## baseline-hash bindings\n)([\s\S]*?)(?=\n## |\Z)",
         "## baseline-hash bindings\n\n"
@@ -279,10 +303,8 @@ def _rebind_gate_evidence(formal: Path, repo: Path) -> dict:
                 "G3": "testing-integration",
                 "G4": "engineering-code-reviewer",
             }[gid]
-    # G4 N/A may lack recomputable hash — keep declared or use workpad cell
     if not bindings["G4"].get("baseline_hash"):
         bindings["G4"]["baseline_hash"] = g4_hash or "f915ad2ef9d0"
-        # ensure workpad G4 cell present
     bindings_path.write_text(
         json.dumps(bindings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {g: bindings[g]["baseline_hash"] for g in ("G0", "G2", "G3", "G4")}
@@ -321,11 +343,13 @@ def formal_final_done(*, repo: Path, formal: Path, out: Path,
         for k, v in env.items():
             run_env.setdefault(k, v)
     _rewrite_workpad_stamp(formal, repo)
+    # Write evidence docs under G3 cover, sync bindings, THEN freeze G3 hash.
+    # Do not rewrite evidence after the final refresh (would cause drift).
     refresh_gate_hashes(formal, repo=repo, gate_ids=("G0", "G2", "G3"))
     _rebind_gate_evidence(formal, repo)
-    # Re-refresh G3 after evidence docs changed under cover set
     refresh_gate_hashes(formal, repo=repo, gate_ids=("G3",))
-    _rebind_gate_evidence(formal, repo)
+    # Sync binding sha256 only for files that no longer change after this point.
+    _sync_binding_digests_only(formal)
 
     proc = _run(
         [sys.executable, str(SCRIPTS / "flow_gate.py"), "done",

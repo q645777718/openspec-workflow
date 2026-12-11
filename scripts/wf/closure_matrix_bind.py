@@ -320,11 +320,17 @@ def bind_matrix_from_run(
     ]
 
     # V-R4-1 — full four-step
+    vr41_cmd = [
+        "python3", "scripts/flow_gate.py", "done",
+        "--change-dir", "<fixture>", "--repo", "<repo>",
+        "--profile", "slim", "--json",
+    ]
     vr41 = {
         "event": "run",
         "at": now,
         "run_id": f"vr41-{run_id}",
         "criterion_id": "V-R4-1",
+        "command": vr41_cmd,
         "ticket_c_id": validated["ticket_c_id"],
         "ticket_c_created_at": validated["ticket_c_created_at"],
         "steps": {
