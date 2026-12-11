@@ -415,5 +415,40 @@ class DenominatorIntegrityTests(unittest.TestCase):
             self.assertNotIn("SUGGEST-9", ids)
 
 
+class BinaryGateHashTests(unittest.TestCase):
+    """G3 members: UTF-8 text stays norm_text; .bundle uses raw bytes."""
+
+    def test_text_hash_matches_norm_path(self):
+        import verify as V
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "a.md"
+            raw = b"\xef\xbb\xbfhello \n"
+            p.write_bytes(raw)
+            self.assertEqual(
+                V.file_hash(str(p)),
+                hashlib.sha256(V.norm_text(raw).encode("utf-8")).hexdigest())
+
+    def test_bundle_uses_raw_bytes_and_detects_flip(self):
+        import verify as V
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "x.bundle"
+            raw = b"PACK\x00\x9a\xffbinary"
+            p.write_bytes(raw)
+            h1 = V.file_hash(str(p))
+            self.assertEqual(h1, hashlib.sha256(raw).hexdigest())
+            p.write_bytes(raw + b"\x00")
+            h2 = V.file_hash(str(p))
+            self.assertNotEqual(h1, h2)
+
+    def test_aggregate_with_bundle_does_not_raise(self):
+        import verify as V
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "t.md").write_text("ok\n", encoding="utf-8")
+            (root / "x.bundle").write_bytes(b"\x9a\xff")
+            h = V.aggregate(["t.md", "x.bundle"], str(root))
+            self.assertEqual(len(h), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

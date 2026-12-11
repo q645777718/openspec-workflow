@@ -27,3 +27,4 @@ examples/java-order-service/target/
 
 # Runtime project knowledge (derived)
 .openspec/
+openspec/changes/acc-closure-fixture/

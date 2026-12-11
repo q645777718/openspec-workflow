@@ -71,7 +71,10 @@ from datetime import datetime
 
 
 def norm_text(raw: bytes) -> str:
-    """规范化：去 BOM / 行尾归一 / 去行尾空白 / 末尾空行压成一个 LF。"""
+    """规范化：去 BOM / 行尾归一 / 去行尾空白 / 末尾空行压成一个 LF。
+
+    仅用于可严格 UTF-8 解码的文本成员。调用方在二进制路径上不得调用本函数。
+    """
     if raw.startswith(b"\xef\xbb\xbf"):
         raw = raw[3:]
     text = raw.decode("utf-8")
@@ -81,9 +84,26 @@ def norm_text(raw: bytes) -> str:
     return text + "\n" if text else ""
 
 
+def _is_raw_byte_hash_path(path: str) -> bool:
+    """``.bundle`` and other non-UTF-8 members use raw content hashes."""
+    return path.lower().endswith(".bundle")
+
+
 def file_hash(path: str) -> str:
+    """单文件哈希（全 64 位 hex）。
+
+    - 路径以 ``.bundle`` 结尾，或正文不可严格 UTF-8 解码 → ``sha256(raw_bytes)``
+      （原始字节，不做 norm；跨检出一致，改 1 字节即变）。
+    - 其余可 UTF-8 文本 → ``sha256(norm_text(raw))``（与历史基线兼容）。
+    """
     with open(path, "rb") as fh:
-        return hashlib.sha256(norm_text(fh.read()).encode("utf-8")).hexdigest()
+        raw = fh.read()
+    if _is_raw_byte_hash_path(path):
+        return hashlib.sha256(raw).hexdigest()
+    try:
+        return hashlib.sha256(norm_text(raw).encode("utf-8")).hexdigest()
+    except UnicodeDecodeError:
+        return hashlib.sha256(raw).hexdigest()
 
 
 def aggregate(rel_paths, root: str) -> str:

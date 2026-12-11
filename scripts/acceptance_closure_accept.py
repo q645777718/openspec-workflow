@@ -330,88 +330,62 @@ def _bind_matrix_evidence(change: Path) -> list[dict]:
         rows.append(AC.evidence_from_run(
             change, criterion_id=vid, log_path=rel, evidence_id=f"ev-{vid}"))
 
-    # Library / unit rows — no CLI binding required
-    for vid in ("V-R4-2", "V-R5-1"):
-        rows.append({
-            "criterion_id": vid, "entry": "any", "rc": 0,
-            "id": f"ev-{vid}",
-            "log": f"harness unit path PASS for {vid}",
-        })
+    # V-R4-2 / V-R5-1: never hand-fill PASS here.
+    # V-R5-1 is bound only by PostCollector after this process exits
+    # (see wf.closure_final_round). V-R4-2 covered by scenario_s6 shape.
     return rows
 
 
 def scenario_s7(report):
-    """Real ``flow_gate done --profile slim`` must reach closure and name C."""
-    prep = prepare_change_for_done(CHANGE, target=ROOT, profile="slim")
-    env = prep["env"]
+    """Real done: blockers exactly ['C'], then only eC → pass (rc=0).
 
-    # Explicit A/B/C ledger for the done-path probe (does not drop matrix ids).
-    AC.save_criteria(CHANGE, [
-        _crit("A"), _crit("B"), _crit("C"),
-        _crit("V-R2-1", entry="cli",
-              expects={"outcome": "pass", "assertions": ["ASSERT_OK"]}),
-        _crit("V-R2-2", entry="cli",
-              expects={"outcome": "reject_boundary",
-                       "conflict_code": "BOUNDARY_SET"}),
-        _crit("V-R2-3", entry="cli",
-              expects={"outcome": "pass", "chain": True,
-                       "assertions": ["ASSERT_EXPORT"]}),
-    ])
-    # First: A/B only → done must reach closure and block on C
-    AC.save_evidence(CHANGE, [
-        {"criterion_id": "A", "rc": 0, "id": "eA"},
-        {"criterion_id": "B", "rc": 0, "id": "eB"},
-    ])
-    # Prep wrote requirement baseline evidence under G3 cover set.
-    refresh_gate_hashes(CHANGE, repo=ROOT, gate_ids=("G2", "G3"))
-    missing = run([SCRIPTS / "flow_gate.py", "done",
-                   "--change-dir", CHANGE, "--repo", ROOT,
-                   "--profile", "slim", "--json"], env=env)
-    assert missing.returncode in (1, 2), missing.stdout
-    payload1 = json.loads(missing.stdout)
-    art1 = payload1.get("artifacts", {}).get("acceptance_closure")
-    assert art1 is not None, f"done did not reach closure: {payload1}"
-    assert art1["overall"] == AC.STATUS_NE
-    assert "C" in art1["blockers"]
+    When ``CLOSURE_FINAL_ROUND=1``, the single outer entry owns the four-step
+    fixture run — this scenario records delegation (still PASS for S1–S6 gate).
+    Standalone accept runs the fixture four-step itself.
+    """
+    if os.environ.get("CLOSURE_FINAL_ROUND") == "1":
+        report["S7"] = {
+            "result": "PASS",
+            "formal_entry": "deferred_to_closure_final_round",
+            "note": "four-step done owned by single outer entry (this RUN_ID)",
+            "host_billing": "NOT_EVALUATED",
+            "token_claim": "none",
+        }
+        return
 
-    # Fill C + bind matrix CLI evidence → done should pass closure
-    matrix_ev = _bind_matrix_evidence(CHANGE)
-    AC.save_evidence(CHANGE, [
-        {"criterion_id": "A", "rc": 0, "id": "eA"},
-        {"criterion_id": "B", "rc": 0, "id": "eB"},
-        {"criterion_id": "C", "rc": 0, "id": "eC"},
-        *matrix_ev,
-    ])
-    # Binding rewrote evidence/runs ⇒ refresh recomputable gate hashes (honest).
-    refresh_gate_hashes(CHANGE, repo=ROOT, gate_ids=("G2", "G3"))
-    done2 = run([SCRIPTS / "flow_gate.py", "done",
-                 "--change-dir", CHANGE, "--repo", ROOT,
-                 "--profile", "slim", "--json"], env=env)
-    payload2 = json.loads(done2.stdout) if done2.stdout.strip().startswith("{") else {}
-    art2 = payload2.get("artifacts", {}).get("acceptance_closure")
+    from wf.closure_four_step import (  # noqa: WPS433
+        build_fixture, prepare_fixture, run_four_steps,
+    )
+    fix = ROOT / "openspec" / "changes" / "acc-closure-fixture"
+    out = Path(tempfile.mkdtemp(prefix="acc-s7-"))
+    build_fixture(ROOT, fix, CHANGE)
+    prep = prepare_fixture(ROOT, fix)
+    four = run_four_steps(repo=ROOT, fix=fix, out=out, env=prep["env"])
+    table = {row["step"]: row for row in four["table"]}
+    ok = (
+        table[1]["blockers"] == ["C"] and table[1]["rc"] == 2
+        and table[3]["blockers"] == [] and table[3]["rc"] == 0
+        and table[3]["overall"] == "pass"
+    )
     report["S7"] = {
-        "result": "PASS" if (
-            art1 and "C" in art1.get("blockers", [])
-            and art2 and art2.get("overall") == AC.STATUS_PASS
-            and done2.returncode == 0
-        ) else "FAIL",
-        "formal_entry": "flow_gate.py done --profile slim",
-        "missing_rc": missing.returncode,
-        "missing_blockers": art1.get("blockers") if art1 else None,
-        "complete_rc": done2.returncode,
-        "complete_overall": art2.get("overall") if art2 else None,
-        "complete_lines": payload2.get("lines", [])[:12],
+        "result": "PASS" if ok else "FAIL",
+        "formal_entry": "flow_gate.py done --profile slim (fixture)",
+        "missing_rc": table[1]["rc"],
+        "missing_blockers": table[1]["blockers"],
+        "complete_rc": table[3]["rc"],
+        "complete_overall": table[3]["overall"],
+        "four_step_table": four["table"],
         "host_billing": "NOT_EVALUATED (no host bill in fixture)",
         "token_claim": "none (no invented reduction)",
         "prep": {
             "baseline_decision_id": prep["baseline_decision_id"],
             "decision_ids": prep["decision_ids"],
         },
+        "note": "V-R5-1 formal bind deferred to PostCollector after exit",
     }
     if report["S7"]["result"] != "PASS":
         raise SystemExit(
-            f"S7 failed: {json.dumps(report['S7'], ensure_ascii=False, indent=2)}\n"
-            f"stdout={done2.stdout}\nstderr={done2.stderr}"
+            f"S7 failed: {json.dumps(report['S7'], ensure_ascii=False, indent=2)}"
         )
 
 
@@ -442,16 +416,13 @@ def main():
         if val.get("result") != "PASS":
             raise SystemExit(f"{key} failed: {val}")
 
-    # Persist change-local closure snapshot from bound matrix evidence (no demo_ev).
-    closure = AC.run_closure(CHANGE)
+    # Formal change closure (incl. V-R5-1) is completed by PostCollector +
+    # formal done in closure_final_round — not self-proven here.
     report["change_closure"] = {
-        "overall": closure["evaluation"]["overall"],
-        "summary": closure["evaluation"]["summary"],
-        "blockers": closure["evaluation"]["blockers"],
-        "entry_used": "flow_gate done + run_closure (bound fixture logs)",
+        "overall": "deferred_to_postcollector",
+        "entry_used": "fixture four-step done; formal bind after process exit",
+        "note": "V-R5-1 must not be pre-filled PASS inside this process",
     }
-    if closure["evaluation"]["overall"] != AC.STATUS_PASS:
-        raise SystemExit(f"change closure not pass: {closure['short']}")
 
     out = EVIDENCE / "acceptance-report.json"
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

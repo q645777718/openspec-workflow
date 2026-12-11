@@ -70,7 +70,7 @@ python3 <WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py bootstrap --target . -
 
 **算法（可按文复算；规则层内的唯一定义点 = 本节，溯源见本 change 的设计说明 §4.2）**
 
-规范化 `norm(f)`（对每个成员文件）：
+规范化 `norm(f)`（仅用于可严格 UTF-8 解码的**文本**成员）：
 
 1. 去除 UTF-8 BOM；
 2. 行尾 `CRLF` / `CR` 统一为 `LF`；
@@ -78,9 +78,11 @@ python3 <WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py bootstrap --target . -
 4. 文件末尾多余空行压缩为单个 `LF`；
 5. 空文件视为空串。
 
+**二进制 / 非 UTF-8 成员**（含路径以 `.bundle` 结尾的文件，以及正文不可严格 UTF-8 解码的成员）：**不做** `norm`；`h(f) = sha256(raw_bytes(f))`（原始字节；跨检出一致；改动任意一字节即变）。**禁止**以删文件、排除覆盖集、`errors=ignore` 或关闭门禁来回避。
+
 哈希与聚合：
 
-- 单文件：`h(f) = sha256(norm(f))`，取十六进制小写**全 64 位**（仅用于聚合，**不写入台账**）；
+- 单文件：文本 → `h(f) = sha256(norm(f))`；`.bundle` / 非 UTF-8 → `h(f) = sha256(raw_bytes(f))`。取十六进制小写**全 64 位**（仅用于聚合，**不写入台账**）；
 - 聚合：`baseline = sha256(join_{f ∈ sort_by_path(集合)}( path(f) + "\n" + h(f) + "\n" ))`，取十六进制小写**前 12 位**写入台账；
 - 比较 = 写入台账的 **12 位**字符串相等。
 
