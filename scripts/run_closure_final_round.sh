@@ -14,11 +14,6 @@ if [[ -d "$WT" ]]; then
 fi
 git -C "$SRC" worktree add --detach "$WT" "$FIX_TIP"
 
-# Optional CodeGraph index (degraded if absent — do not forge)
-if [[ -d "$SRC/.codegraph" ]]; then
-  rsync -a --delete "$SRC/.codegraph/" "$WT/.codegraph/" || true
-fi
-
 # Export for Python os.environ (required)
 export REPO="$WT"
 export FIX="$WT/openspec/changes/acc-closure-fixture"
@@ -35,6 +30,24 @@ echo "REPO=$REPO"
 echo "OUT=$OUT"
 echo "HEAD=$(git -C "$REPO" rev-parse HEAD)"
 
+# Pinned CodeGraph on the worktree under test (not author-machine copy alone).
 cd "$REPO"
+if [[ -x "$SRC/scripts/ensure-codegraph.sh" ]]; then
+  bash "$SRC/scripts/ensure-codegraph.sh" || {
+    echo "WARN: ensure-codegraph failed; lifecycle will record DEGRADED" >&2
+  }
+fi
+# Prefer init/sync via lifecycle (Python) on $REPO — do not forge consumed flags.
+python3 - <<'PY' || true
+import os, sys
+sys.path.insert(0, os.environ["PYTHONPATH"].split(os.pathsep)[0])
+from pathlib import Path
+from wf import codegraph_lifecycle as CG
+repo = Path(os.environ["REPO"])
+r = CG.ensure(repo, repo, auto_init=True, auto_sync=True,
+              granted_by="run_closure_final_round")
+print("codegraph_ensure", r.get("status"), r.get("reason", ""))
+PY
+
 python3 -m wf.closure_final_round
 echo "DELIVERY=$OUT/DELIVERY.json"

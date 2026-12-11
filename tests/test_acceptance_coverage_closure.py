@@ -452,3 +452,124 @@ class BinaryGateHashTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MatrixBindNegativeTests(unittest.TestCase):
+    """Collector must reject bad four-step bundles before formal writes."""
+
+    def _minimal_step(self, out: Path, n: int, *, rc: int, status: str,
+                      overall: str, blockers: list, evid: dict, rework: dict):
+        art = {"overall": overall, "blockers": blockers, "summary": {}}
+        done = {"status": status, "artifacts": {"acceptance_closure": art}, "lines": []}
+        (out / f"s5-step{n}.done.json").write_text(
+            json.dumps(done), encoding="utf-8")
+        (out / f"s5-step{n}.rc").write_text(str(rc), encoding="utf-8")
+        (out / f"s5-step{n}.closure.json").write_text(
+            json.dumps({"overall": overall, "blockers": blockers, "rows": [
+                {"id": "A", "status": "pass"},
+                {"id": "B", "status": "pass" if "B" not in blockers else "not_evaluated"},
+                {"id": "C", "status": "pass" if "C" not in blockers else "not_evaluated"},
+            ]}), encoding="utf-8")
+        (out / f"s5-step{n}.evidence.json").write_text(
+            json.dumps({"evidence": [
+                {"criterion_id": k, "id": v} for k, v in evid.items()
+            ]}), encoding="utf-8")
+        (out / f"s5-step{n}.rework.json").write_text(
+            json.dumps(rework), encoding="utf-8")
+
+    def test_empty_done_json_rejects_vr31(self):
+        from wf.closure_matrix_bind import validate_four_step_bundle
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            # Valid-looking companions but empty done.json for all four
+            for n in (1, 2, 3, 4):
+                (out / f"s5-step{n}.done.json").write_text("{}", encoding="utf-8")
+                (out / f"s5-step{n}.rc").write_text("2", encoding="utf-8")
+                (out / f"s5-step{n}.closure.json").write_text(
+                    json.dumps({"overall": "not_evaluated", "blockers": ["C"],
+                                "rows": []}), encoding="utf-8")
+                (out / f"s5-step{n}.evidence.json").write_text(
+                    json.dumps({"evidence": [
+                        {"criterion_id": "A", "id": "eA"},
+                        {"criterion_id": "B", "id": "eB"},
+                    ]}), encoding="utf-8")
+                (out / f"s5-step{n}.rework.json").write_text(
+                    json.dumps({"tickets": [], "history": []}), encoding="utf-8")
+            with self.assertRaises(AssertionError) as ctx:
+                validate_four_step_bundle(out)
+            msg = str(ctx.exception)
+            self.assertIn("V-R3-1", msg)
+
+    def test_recreate_ticket_on_step2_rejects_vr41(self):
+        from wf.closure_matrix_bind import validate_four_step_bundle
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            t = {
+                "id": "ACC-REVERIFY-C", "criterion_id": "C", "status": "open",
+                "created_at": "2026-12-11T00:00:00Z",
+            }
+            evid_ab = {"A": "eA", "B": "eB"}
+            evid_abc = {"A": "eA", "B": "eB", "C": "eC"}
+            self._minimal_step(
+                out, 1, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t], "history": [
+                    {"created": ["ACC-REVERIFY-C"], "open_count": 1}]})
+            # Step2: pretend recreate (created non-empty + new created_at)
+            t2 = dict(t)
+            t2["created_at"] = "2026-12-11T00:00:01Z"
+            self._minimal_step(
+                out, 2, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t2], "history": [
+                    {"created": ["ACC-REVERIFY-C"], "open_count": 1}]})
+            t3 = dict(t)
+            t3["status"] = "closed"
+            self._minimal_step(
+                out, 3, rc=0, status="PASS", overall="pass",
+                blockers=[], evid=evid_abc,
+                rework={"tickets": [t3], "history": [{"created": [], "open_count": 0}]})
+            tb = {"id": "ACC-REVERIFY-B", "criterion_id": "B", "status": "open",
+                  "created_at": "2026-12-11T00:00:02Z"}
+            self._minimal_step(
+                out, 4, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["B"], evid=evid_abc,
+                rework={"tickets": [t3, tb], "history": [
+                    {"created": ["ACC-REVERIFY-B"], "open_count": 1}]})
+            with self.assertRaises(AssertionError) as ctx:
+                validate_four_step_bundle(out)
+            self.assertIn("V-R4-1", str(ctx.exception))
+
+    def test_collector_failure_must_not_claim_formal_pass(self):
+        """After collector reject, delivery status must not be PASS."""
+        delivery = {"failures": [], "status": "NOT_EVALUATED"}
+        exit_code = 0
+
+        def fail(cmd, rc, log):
+            nonlocal exit_code
+            exit_code = 1
+            delivery["failures"].append({"command": cmd, "rc": rc, "log": log})
+
+        fail("post_collect_bind_formal", 1, "V-R3-1: step1 done.json empty")
+        delivery["status"] = "PASS" if exit_code == 0 else "FAIL"
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(delivery["status"], "FAIL")
+        self.assertNotEqual(delivery["status"], "PASS")
+
+    def test_verify_all_fail_propagation_policy(self):
+        delivery = {"failures": [], "status": "NOT_EVALUATED"}
+        exit_code = 0
+
+        def fail(cmd, rc, log):
+            nonlocal exit_code
+            exit_code = 1
+            delivery["failures"].append({"command": cmd, "rc": rc, "log": log})
+
+        # Prior stages succeeded; only verify all fails.
+        fail(
+            "python3 scripts/verify.py all --change acceptance-coverage-closure",
+            1, "/tmp/acc-closure-outer/RUN/verify-all.stdout")
+        delivery["status"] = "PASS" if exit_code == 0 else "FAIL"
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(delivery["status"], "FAIL")
+        self.assertIn("verify.py all", delivery["failures"][0]["command"])

@@ -345,9 +345,14 @@ def scenario_s7(report):
     """
     if os.environ.get("CLOSURE_FINAL_ROUND") == "1":
         report["S7"] = {
-            "result": "PASS",
+            "result": "DELEGATED",
             "formal_entry": "deferred_to_closure_final_round",
-            "note": "four-step done owned by single outer entry (this RUN_ID)",
+            "delegated_to": "wf.closure_four_step.run_four_steps",
+            "note": (
+                "S7 not self-proven here; outer closure_final_round owns the "
+                "four-step done for this RUN_ID and must rewrite this section "
+                "with completed four_step_table before formal matrix bind"
+            ),
             "host_billing": "NOT_EVALUATED",
             "token_claim": "none",
         }
@@ -413,7 +418,7 @@ def main():
     scenario_s6(report["scenarios"])
     scenario_s7(report["scenarios"])
     for key, val in report["scenarios"].items():
-        if val.get("result") != "PASS":
+        if val.get("result") not in ("PASS", "DELEGATED"):
             raise SystemExit(f"{key} failed: {val}")
 
     # Formal change closure (incl. V-R5-1) is completed by PostCollector +

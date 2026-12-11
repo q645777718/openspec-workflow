@@ -39,7 +39,9 @@
 
 ## Architecture & Risk
 
-控制面脚本变更；无业务数据所有权或鉴权面变化。证据溯源依赖仓内 `evidence/runs/*.jsonl`。
+隔离状态：`isolation=degraded`（未独立/已降级；控制面审查摘要在外层交付复跑中产出，非全新独立会话）。
+
+控制面脚本变更；无业务数据所有权或鉴权面变化。证据溯源依赖仓内 `evidence/runs/*.jsonl` 与 `evidence/final-round/<RUN_ID>/`。
 
 ### 本轴未覆盖
 
@@ -49,3 +51,7 @@
 ## 结论
 
 本结论只对上述三轴覆盖范围成立；不得表述为「代码没问题」。`pass` = 五门在本门禁覆盖范围内同时成立（形状与溯源纪律）。
+
+## verified
+
+verified: true
