@@ -27,8 +27,16 @@ STORE_REL = Path(".flow") / "acceptance-closure.json"
 CRITERIA_REL = Path(".flow") / "acceptance-criteria.json"
 EVIDENCE_REL = Path(".flow") / "acceptance-evidence.json"
 REWORK_REL = Path(".flow") / "acceptance-rework.json"
+# Current vs last-success formal matrix bind attempt (R1/R2). Persisted on the
+# change so a new process reading accept-coverage/done sees R2 failure without
+# needing --run-id. Not under evidence/** (outside G3 cover).
+BIND_ATTEMPT_REL = Path(".flow") / "acceptance-bind-attempt.json"
 MATRIX_HEAD = re.compile(r"^## Validation Matrix$", re.M)
 DOD_HEAD = re.compile(r"^## Definition of Done$", re.M)
+
+# Criteria published by the final-round PostCollector (this RUN_ID bind).
+BIND_MATRIX_CRITERIA = ("V-R3-1", "V-R4-1", "V-R4-2", "V-R5-1")
+_BIND_CRIT_RE = re.compile(r"\b(V-R[345]-[12])\b")
 
 STATUS_PASS = "pass"
 STATUS_FAIL = "fail"
@@ -566,6 +574,146 @@ def evaluate_criterion(criterion: dict, evidence: list[dict],
     return _row(STATUS_PASS, "evidence satisfies criterion", refs=refs)
 
 
+def load_bind_attempt(change_dir: Path | str) -> dict | None:
+    """Load bind-attempt ledger; None if absent (legacy / unrelated changes)."""
+    raw = _read_json(Path(change_dir) / BIND_ATTEMPT_REL)
+    return raw if isinstance(raw, dict) else None
+
+
+def save_bind_attempt(change_dir: Path | str, payload: dict) -> None:
+    _write_json(Path(change_dir) / BIND_ATTEMPT_REL, payload)
+
+
+def parse_failed_criteria_from_error(exc: BaseException) -> list[str]:
+    """Extract V-R3-1 / V-R4-1 / … ids named in collector errors."""
+    text = str(exc)
+    found: list[str] = []
+    for m in _BIND_CRIT_RE.finditer(text):
+        cid = m.group(1)
+        if cid not in found:
+            found.append(cid)
+    return found
+
+
+def begin_bind_attempt(change_dir: Path | str, *, run_id: str,
+                       pending: list[str] | None = None) -> dict:
+    """Mark current bind as attempting (blocks old PASS until succeed/fail)."""
+    change = Path(change_dir)
+    prev = load_bind_attempt(change) or {"version": 1}
+    pending_ids = list(pending or BIND_MATRIX_CRITERIA)
+    current = {
+        "run_id": run_id,
+        "status": "attempting",
+        "pending_criteria": pending_ids,
+        "failed_criteria": [],
+        "reason": None,
+        "materials": [],
+        "started_at": _now(),
+    }
+    payload = {
+        "version": 1,
+        "current": current,
+        "last_success": prev.get("last_success"),
+    }
+    save_bind_attempt(change, payload)
+    return payload
+
+
+def fail_bind_attempt(change_dir: Path | str, *, run_id: str,
+                      failed_criteria: list[str], reason: str,
+                      materials: list[str] | None = None) -> dict:
+    """Persist R2 failure on the change so new-process CLI sees NE."""
+    change = Path(change_dir)
+    prev = load_bind_attempt(change) or {"version": 1}
+    ids = list(failed_criteria) or list(BIND_MATRIX_CRITERIA)
+    current = {
+        "run_id": run_id,
+        "status": "failed",
+        "pending_criteria": [],
+        "failed_criteria": ids,
+        "reason": reason,
+        "materials": list(materials or []),
+        "failed_at": _now(),
+        "started_at": ((prev.get("current") or {}).get("started_at")),
+    }
+    payload = {
+        "version": 1,
+        "current": current,
+        "last_success": prev.get("last_success"),
+    }
+    save_bind_attempt(change, payload)
+    return payload
+
+
+def succeed_bind_attempt(change_dir: Path | str, *, run_id: str,
+                         bound_criteria: list[str] | None = None) -> dict:
+    """Mark this RUN_ID bind as current success; clear failure overlay."""
+    change = Path(change_dir)
+    prev = load_bind_attempt(change) or {"version": 1}
+    ids = list(bound_criteria or BIND_MATRIX_CRITERIA)
+    success = {
+        "run_id": run_id,
+        "status": "succeeded",
+        "bound_criteria": ids,
+        "bound_at": _now(),
+    }
+    payload = {
+        "version": 1,
+        "current": success,
+        "last_success": dict(success),
+    }
+    # Preserve prior last_success history pointer only via current overwrite;
+    # last_success always tracks the latest successful bind.
+    _ = prev  # kept for API symmetry / future history list
+    save_bind_attempt(change, payload)
+    return payload
+
+
+def _apply_bind_attempt_overlay(change: Path, rows: list[dict]) -> dict | None:
+    """Force NE for criteria blocked by a non-succeeded current bind attempt.
+
+    Preserves R1 evidence on disk; does not shrink the denominator. Unrelated
+    changes with no bind-attempt file are untouched.
+    """
+    attempt = load_bind_attempt(change)
+    if not attempt:
+        return None
+    current = attempt.get("current") or {}
+    status = current.get("status")
+    if status == "succeeded":
+        return {"bind_attempt": current, "overlaid": []}
+    if status not in ("failed", "attempting"):
+        return None
+    if status == "failed":
+        blocked = list(current.get("failed_criteria") or [])
+    else:
+        blocked = list(current.get("pending_criteria") or BIND_MATRIX_CRITERIA)
+    if not blocked:
+        blocked = list(BIND_MATRIX_CRITERIA)
+    blocked_set = set(blocked)
+    run_id = current.get("run_id") or "?"
+    reason = current.get("reason") or (
+        f"bind attempt {run_id} still in progress — prior PASS not current"
+        if status == "attempting"
+        else f"bind attempt {run_id} failed"
+    )
+    overlaid = []
+    for row in rows:
+        if row.get("id") not in blocked_set:
+            continue
+        if row.get("status") == STATUS_NA:
+            continue
+        row["status"] = STATUS_NE
+        row["reason"] = (
+            f"bind attempt {run_id} ({status}): {reason}"
+        )
+        row["gap"] = GAP_REVERIFY
+        row["bind_attempt_run_id"] = run_id
+        row["bind_attempt_status"] = status
+        overlaid.append(row["id"])
+    return {"bind_attempt": current, "overlaid": overlaid}
+
+
 def evaluate(change_dir: Path | str,
              *, live_fps: dict[str, str] | None = None,
              criteria: list[dict] | None = None,
@@ -577,6 +725,7 @@ def evaluate(change_dir: Path | str,
 
     rows = [evaluate_criterion(c, evidence, live_fps=live_fps, change_dir=change)
             for c in criteria]
+    overlay_meta = _apply_bind_attempt_overlay(change, rows)
     # Denominator integrity: criteria list is authoritative; deleting evidence
     # cannot remove a criterion from the report.
     summary = {
@@ -595,7 +744,7 @@ def evaluate(change_dir: Path | str,
         STATUS_FAIL if any(r["status"] == STATUS_FAIL for r in blockers)
         else STATUS_NE
     )
-    return {
+    out = {
         "change": change.name,
         "overall": overall,
         "summary": summary,
@@ -603,6 +752,10 @@ def evaluate(change_dir: Path | str,
         "blockers": [r["id"] for r in blockers],
         "generated_at": _now(),
     }
+    if overlay_meta is not None:
+        out["bind_attempt"] = overlay_meta.get("bind_attempt")
+        out["bind_attempt_overlaid"] = overlay_meta.get("overlaid")
+    return out
 
 
 def load_live_fingerprints(change_dir: Path | str) -> dict[str, str]:
@@ -805,7 +958,7 @@ def run_closure(change_dir: Path | str, *, persist: bool = True) -> dict:
         "short": short_report(evaluation, gaps),
     }
     if persist:
-        _write_json(change / STORE_REL, {
+        snap = {
             "version": 1,
             "generated_at": _now(),
             "overall": evaluation["overall"],
@@ -813,7 +966,11 @@ def run_closure(change_dir: Path | str, *, persist: bool = True) -> dict:
             "rows": evaluation["rows"],
             "blockers": evaluation["blockers"],
             "rework_open": gaps["open_count"],
-        })
+        }
+        if evaluation.get("bind_attempt"):
+            snap["bind_attempt"] = evaluation["bind_attempt"]
+            snap["bind_attempt_overlaid"] = evaluation.get("bind_attempt_overlaid") or []
+        _write_json(change / STORE_REL, snap)
     return report
 
 

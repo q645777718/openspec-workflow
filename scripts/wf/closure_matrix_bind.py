@@ -232,6 +232,9 @@ def bind_matrix_from_run(
 
     Preflight of S6/V-R5-1 happens **before** archive or matrix writes so a
     failed collector cannot leave a half-updated formal PASS set.
+
+    Caller (``post_collect_bind_formal``) owns begin/fail/succeed bind-attempt
+    ledger writes; this function must not mark success before ``save_evidence``.
     """
     pre = _preflight_s6_and_vr5(formal, out)
     archive_rel = archive_outer_to_formal(out, formal, run_id)

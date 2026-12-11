@@ -1173,7 +1173,7 @@ def _acceptance_closure_gate(change_dir, res, *, enforce=None):
     evaluation = report["evaluation"]
     if enforce is None:
         enforce = _acceptance_closure_enforced(change_dir)
-    res.details["acceptance_closure"] = {
+    art = {
         "overall": evaluation["overall"],
         "summary": evaluation["summary"],
         "blockers": evaluation["blockers"],
@@ -1181,6 +1181,10 @@ def _acceptance_closure_gate(change_dir, res, *, enforce=None):
         "short": report["short"],
         "enforced": enforce,
     }
+    if evaluation.get("bind_attempt"):
+        art["bind_attempt"] = evaluation["bind_attempt"]
+        art["bind_attempt_overlaid"] = evaluation.get("bind_attempt_overlaid") or []
+    res.details["acceptance_closure"] = art
     for line in report["short"].splitlines():
         if line.startswith("blockers:") or line.startswith("  -") \
                 or line.startswith("acceptance-closure:") \

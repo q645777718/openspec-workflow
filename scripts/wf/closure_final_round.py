@@ -137,16 +137,41 @@ def run_g3_triad(*, repo: Path, formal: Path, bundle: Path, out: Path,
 
 def post_collect_bind_formal(*, repo: Path, formal: Path, out: Path,
                              env: dict, head: str) -> list[dict]:
-    """Validate THIS RUN_ID inputs, then bind formal matrix (no half writes)."""
-    unit_rc = int((out / "unittest.rc").read_text(encoding="utf-8").strip())
-    accept_rc = int((out / "accept.rc").read_text(encoding="utf-8").strip())
-    if unit_rc != 0 or accept_rc != 0:
-        raise AssertionError(
-            f"PostCollector refused: unittest.rc={unit_rc} accept.rc={accept_rc}")
+    """Validate THIS RUN_ID inputs, then bind formal matrix (no half writes).
 
-    validated = validate_four_step_bundle(out)
-    return bind_matrix_from_run(
-        formal=formal, out=out, run_id=out.name, head=head, validated=validated)
+    Persists bind-attempt state on ``formal`` so a later process running
+    accept-coverage/done without RUN_ID still sees R2 failure (not R1 PASS).
+    """
+    run_id = out.name
+    AC.begin_bind_attempt(formal, run_id=run_id)
+    try:
+        unit_rc = int((out / "unittest.rc").read_text(encoding="utf-8").strip())
+        accept_rc = int((out / "accept.rc").read_text(encoding="utf-8").strip())
+        if unit_rc != 0 or accept_rc != 0:
+            raise AssertionError(
+                f"V-R5-1: PostCollector refused "
+                f"unittest.rc={unit_rc} accept.rc={accept_rc}")
+
+        validated = validate_four_step_bundle(out)
+        rows = bind_matrix_from_run(
+            formal=formal, out=out, run_id=run_id, head=head, validated=validated)
+        AC.succeed_bind_attempt(
+            formal, run_id=run_id,
+            bound_criteria=[r["criterion_id"] for r in rows
+                            if r.get("criterion_id") in AC.BIND_MATRIX_CRITERIA]
+            or list(AC.BIND_MATRIX_CRITERIA))
+        return rows
+    except Exception as exc:  # noqa: BLE001
+        failed = AC.parse_failed_criteria_from_error(exc)
+        materials = []
+        if "V-R3-1" in failed:
+            materials.append("s5-step1.done.json")
+        if "V-R4-1" in failed:
+            materials.append("s5-step2.rework.json")
+        AC.fail_bind_attempt(
+            formal, run_id=run_id, failed_criteria=failed or list(AC.BIND_MATRIX_CRITERIA),
+            reason=str(exc), materials=materials)
+        raise
 
 
 def _rewrite_workpad_stamp(formal: Path, repo: Path) -> None:

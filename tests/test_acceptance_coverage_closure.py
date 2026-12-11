@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -606,6 +607,192 @@ class MatrixBindNegativeTests(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertEqual(delivery["status"], "FAIL")
         self.assertIn("verify.py all", delivery["failures"][0]["command"])
+
+
+class BindAttemptStalePassTests(unittest.TestCase):
+    """R2 collector reject must make new-process accept-coverage see NE, not R1 PASS."""
+
+    def _formal_with_r1_pass(self, tmp: Path) -> Path:
+        formal = tmp / "openspec" / "changes" / "acc-bind"
+        (formal / ".flow").mkdir(parents=True)
+        (formal / "evidence" / "runs").mkdir(parents=True)
+        (formal / ".openspec.yaml").write_text(
+            "name: acc-bind\nacceptance_closure: true\n", encoding="utf-8")
+        criteria = [
+            _crit("A"), _crit("B"), _crit("C"),
+            _crit("V-R3-1", entry="any"),
+            _crit("V-R4-1", entry="any"),
+        ]
+        evidence = [
+            {"criterion_id": "A", "rc": 0, "id": "eA"},
+            {"criterion_id": "B", "rc": 0, "id": "eB"},
+            {"criterion_id": "C", "rc": 0, "id": "eC"},
+            {"criterion_id": "V-R3-1", "rc": 0, "id": "ev-V-R3-1"},
+            {"criterion_id": "V-R4-1", "rc": 0, "id": "ev-V-R4-1"},
+        ]
+        AC.save_criteria(formal, criteria)
+        AC.save_evidence(formal, evidence)
+        AC.succeed_bind_attempt(
+            formal, run_id="R1-success",
+            bound_criteria=["V-R3-1", "V-R4-1"])
+        ev = AC.evaluate(formal)
+        self.assertEqual(ev["overall"], AC.STATUS_PASS, ev)
+        return formal
+
+    def _accept_coverage_subprocess(self, formal: Path) -> dict:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(SCRIPTS) + (
+            os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        # No RUN_ID / CLOSURE_FINAL_ROUND — plain formal CLI.
+        env.pop("RUN_ID", None)
+        env.pop("CLOSURE_FINAL_ROUND", None)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "flow_gate.py"), "accept-coverage",
+             "--change-dir", str(formal), "--json"],
+            cwd=str(ROOT), env=env, text=True, capture_output=True, check=False)
+        payload = {}
+        if (proc.stdout or "").strip().startswith("{"):
+            payload = json.loads(proc.stdout)
+        return {"rc": proc.returncode, "payload": payload,
+                "stderr": proc.stderr or ""}
+
+    def test_scenario1_empty_done_rejects_then_accept_ne_vr31(self):
+        from wf.closure_final_round import post_collect_bind_formal
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            formal = self._formal_with_r1_pass(tmp)
+            r1 = self._accept_coverage_subprocess(formal)
+            self.assertEqual(r1["rc"], 0, r1)
+            art1 = (r1["payload"].get("artifacts") or {}).get("acceptance_closure") or {}
+            self.assertEqual(art1.get("overall"), "pass")
+
+            # Build R2 outer dir from valid-looking companions + empty done.json
+            out = tmp / "outer-R2a"
+            out.mkdir()
+            (out / "unittest.rc").write_text("0\n", encoding="utf-8")
+            (out / "accept.rc").write_text("0\n", encoding="utf-8")
+            for name in ("unittest.stdout", "unittest.stderr",
+                         "accept.stdout", "accept.stderr"):
+                (out / name).write_text("", encoding="utf-8")
+            for n in (1, 2, 3, 4):
+                (out / f"s5-step{n}.done.json").write_text("{}", encoding="utf-8")
+                (out / f"s5-step{n}.rc").write_text("2", encoding="utf-8")
+                (out / f"s5-step{n}.closure.json").write_text(
+                    json.dumps({"overall": "not_evaluated", "blockers": ["C"],
+                                "rows": []}), encoding="utf-8")
+                (out / f"s5-step{n}.evidence.json").write_text(
+                    json.dumps({"evidence": [
+                        {"criterion_id": "A", "id": "eA"},
+                        {"criterion_id": "B", "id": "eB"},
+                    ]}), encoding="utf-8")
+                (out / f"s5-step{n}.rework.json").write_text(
+                    json.dumps({"tickets": [], "history": []}), encoding="utf-8")
+
+            with self.assertRaises(AssertionError) as ctx:
+                post_collect_bind_formal(
+                    repo=tmp, formal=formal, out=out, env={}, head="deadbeef")
+            self.assertIn("V-R3-1", str(ctx.exception))
+
+            attempt = AC.load_bind_attempt(formal)
+            self.assertEqual((attempt or {}).get("current", {}).get("status"), "failed")
+            self.assertIn(
+                "V-R3-1",
+                (attempt or {}).get("current", {}).get("failed_criteria") or [])
+            self.assertEqual(
+                (attempt or {}).get("last_success", {}).get("run_id"), "R1-success")
+
+            r2 = self._accept_coverage_subprocess(formal)
+            self.assertEqual(r2["rc"], 2, r2)
+            art2 = (r2["payload"].get("artifacts") or {}).get("acceptance_closure") or {}
+            self.assertEqual(art2.get("overall"), "not_evaluated")
+            self.assertIn("V-R3-1", art2.get("blockers") or [])
+            self.assertEqual(
+                (art2.get("bind_attempt") or {}).get("run_id"), out.name)
+
+    def test_scenario2_missing_rework_rejects_then_accept_ne_vr41(self):
+        from wf.closure_final_round import post_collect_bind_formal
+        from wf.closure_matrix_bind import validate_four_step_bundle
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            formal = self._formal_with_r1_pass(tmp)
+            out = tmp / "outer-R2b"
+            out.mkdir()
+            (out / "unittest.rc").write_text("0\n", encoding="utf-8")
+            (out / "accept.rc").write_text("0\n", encoding="utf-8")
+            for name in ("unittest.stdout", "unittest.stderr",
+                         "accept.stdout", "accept.stderr"):
+                (out / name).write_text("", encoding="utf-8")
+
+            # Nearly valid four-step except missing step2 rework
+            t = {
+                "id": "ACC-REVERIFY-C", "criterion_id": "C", "status": "open",
+                "created_at": "2026-12-11T00:00:00Z",
+            }
+            evid_ab = {"A": "eA", "B": "eB"}
+            evid_abc = {"A": "eA", "B": "eB", "C": "eC"}
+            helper = MatrixBindNegativeTests()
+            helper._minimal_step(
+                out, 1, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t], "history": [
+                    {"created": ["ACC-REVERIFY-C"], "open_count": 1}]})
+            helper._minimal_step(
+                out, 2, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["C"], evid=evid_ab,
+                rework={"tickets": [t], "history": [{"created": [], "open_count": 1}]})
+            (out / "s5-step2.rework.json").unlink()
+            t3 = dict(t)
+            t3["status"] = "closed"
+            helper._minimal_step(
+                out, 3, rc=0, status="PASS", overall="pass",
+                blockers=[], evid=evid_abc,
+                rework={"tickets": [t3], "history": [{"created": [], "open_count": 0}]})
+            tb = {"id": "ACC-REVERIFY-B", "criterion_id": "B", "status": "open",
+                  "created_at": "2026-12-11T00:00:02Z"}
+            helper._minimal_step(
+                out, 4, rc=2, status="NOT EVALUATED", overall="not_evaluated",
+                blockers=["B"], evid=evid_abc,
+                rework={"tickets": [t3, tb], "history": [
+                    {"created": ["ACC-REVERIFY-B"], "open_count": 1}]})
+
+            with self.assertRaises((AssertionError, FileNotFoundError)) as ctx:
+                post_collect_bind_formal(
+                    repo=tmp, formal=formal, out=out, env={}, head="deadbeef")
+            self.assertIn("V-R4-1", str(ctx.exception))
+
+            r2 = self._accept_coverage_subprocess(formal)
+            self.assertEqual(r2["rc"], 2, r2)
+            art2 = (r2["payload"].get("artifacts") or {}).get("acceptance_closure") or {}
+            self.assertEqual(art2.get("overall"), "not_evaluated")
+            self.assertIn("V-R4-1", art2.get("blockers") or [])
+
+    def test_scenario4_rebind_success_restores_pass(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            formal = self._formal_with_r1_pass(tmp)
+            AC.fail_bind_attempt(
+                formal, run_id="R2-fail", failed_criteria=["V-R3-1"],
+                reason="V-R3-1: step1 done.json empty",
+                materials=["s5-step1.done.json"])
+            mid = self._accept_coverage_subprocess(formal)
+            self.assertEqual(mid["rc"], 2, mid)
+            art_m = (mid["payload"].get("artifacts") or {}).get("acceptance_closure") or {}
+            self.assertIn("V-R3-1", art_m.get("blockers") or [])
+
+            AC.succeed_bind_attempt(
+                formal, run_id="R3-rebind",
+                bound_criteria=["V-R3-1", "V-R4-1"])
+            ok = self._accept_coverage_subprocess(formal)
+            self.assertEqual(ok["rc"], 0, ok)
+            art = (ok["payload"].get("artifacts") or {}).get("acceptance_closure") or {}
+            self.assertEqual(art.get("overall"), "pass")
+            self.assertEqual(
+                (art.get("bind_attempt") or {}).get("run_id"), "R3-rebind")
+            self.assertEqual(
+                (AC.load_bind_attempt(formal) or {})
+                .get("current", {}).get("status"), "succeeded")
 
 
 if __name__ == "__main__":
