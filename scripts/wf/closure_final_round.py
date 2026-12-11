@@ -524,6 +524,26 @@ def main(*, inject_verify_all_rc: int | None = None) -> int:
     # Remove fixture change so verify.all does not treat it as activity
     _remove_fixture_change(repo)
 
+    # Refresh project/architecture profiles + CodeGraph after evidence churn
+    # so verify project-discovery / index-freshness / architecture-consistency
+    # see the same worktree state under test (not a stale author-machine stamp).
+    try:
+        from wf import project_discovery as PD
+        from wf import architecture_profiler as AP
+        from flow_gate import WORKFLOW_ROOT
+        PD.write_profile(repo, WORKFLOW_ROOT)
+        AP.write_profile(repo, WORKFLOW_ROOT)
+        delivery["profiles_refreshed"] = True
+    except Exception as exc:  # noqa: BLE001
+        delivery["profiles_refreshed"] = False
+        delivery["profiles_error"] = f"{type(exc).__name__}: {exc}"
+    try:
+        delivery["codegraph_presync"] = ensure_codegraph(repo, repo)
+    except Exception as exc:  # noqa: BLE001
+        delivery["codegraph_presync"] = {
+            "status": "DEGRADED", "reason": f"{type(exc).__name__}: {exc}",
+        }
+
     # --- verify subcommands (required) ---
     v_acc = _run(
         [sys.executable, str(SCRIPTS / "verify.py"), "acceptance-closure"],
