@@ -746,12 +746,13 @@ class TicketAcceptScopeCliTests(unittest.TestCase):
             store = open_store(cdir)
             rec = store.load(dec_id)
             chal = (rec.presentation or {}).get("challenge") or ""
+            adapter = (rec.presentation or {}).get("adapter")
             ans = subprocess.run(
                 [sys.executable, str(SCRIPTS / "decision_ctl.py"), "respond",
                  "--change-dir", str(cdir), "--decision", dec_id,
                  "--action", "choose", "--option", "B",
                  "--responder", "unit-test", "--source", "host-bridge",
-                 "--adapter", "cursor", "--host-session", "unit-scope",
+                 "--adapter", adapter, "--host-session", "unit-scope",
                  "--challenge", chal, "--json"],
                 cwd=str(ROOT), capture_output=True, text=True)
             self.assertEqual(ans.returncode, 0, ans.stdout + ans.stderr)
