@@ -270,6 +270,23 @@ class DecisionGate:
         scoped = [r for r in records
                   if (phase is None or str(r.phase) == str(phase))
                   and (task_id is None or r.task_id in ("", task_id))]
+        # Cross-phase blockers: unresolved clarifications that opt into
+        # blocks_phases containing the current phase (normal /sdd path).
+        cross_blockers = []
+        if phase is not None:
+            phase_s = str(phase)
+            for r in records:
+                if r.status not in UNRESOLVED_STATUSES:
+                    continue
+                blocks = [str(x) for x in (getattr(r, "blocks_phases", None) or [])]
+                if phase_s not in blocks:
+                    continue
+                if task_id is not None and r.task_id not in ("", task_id):
+                    affected = list(getattr(r, "affected_tasks", None) or [])
+                    if task_id not in affected:
+                        continue
+                if r.decision_id not in {x.decision_id for x in scoped}:
+                    cross_blockers.append(r)
 
         # 1) Required types must have a valid approval.
         for decision_type in required:
@@ -315,6 +332,13 @@ class DecisionGate:
                     verdict.pending.append(row)
                 verdict.ok = False
 
+        # 3) Cross-phase blocks_phases (opt-in; does not freeze unrelated Phase 0 Qs).
+        for record in cross_blockers:
+            row = _pending_row(record)
+            if not any(p["decision_id"] == row["decision_id"] for p in verdict.pending):
+                verdict.pending.append(row)
+            verdict.ok = False
+
         if mode == "unconfigured":
             verdict.notes.append(
                 "decision gate is unconfigured for this change; only existing "
@@ -347,6 +371,8 @@ def _pending_row(record: DecisionRequest) -> dict:
         "status": record.status,
         "phase": record.phase,
         "task_id": record.task_id,
+        "blocks_phases": [str(x) for x in (
+            getattr(record, "blocks_phases", None) or [])],
         "adapter": record.adapter,
         "expires_at": record.expires_at,
     }

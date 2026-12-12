@@ -848,7 +848,7 @@ Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态*
 - `python3 scripts/workflow_ctl.py decision ...`（主控制器透传，不另建第二套）
 - 机械核：`python3 scripts/verify.py decision`（默认 advisory；`--strict` 升 FAIL）
 
-**统一请求协议**：至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / input_hash / gate_hash / status`。推荐方案**不得**自动成为审批结果。
+**统一请求协议**：至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / blocks_phases / input_hash / gate_hash / status`。`blocks_phases` 为可选列表（CLI：`--blocks-phase`，可重复）：声明该未决澄清会阻断哪些后续阶段入口（例：Phase 0 业务题影响选型时 `--blocks-phase 1`）；未声明则**不**因任意 Phase 0 未答题冻结 Phase 1。任务级隔离仍用 `affected_tasks`。推荐方案**不得**自动成为审批结果。
 
 **宿主能力等级**：`H3` 原生结构化弹窗、`H2` 原生交互提问、`H1` 结构化聊天或终端确认、`H0` 无可靠人工通道。优先用最高等级；H2/H3 不可用时允许**显式降级**到真实人工通道；H0 必须阻塞；**禁止**把 CLI 输出、Markdown 文本或审批 JSON 冒充原生弹窗，**禁止**虚构工具名。
 

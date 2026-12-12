@@ -190,6 +190,8 @@ def unanswered_clarifications(records: list) -> list[dict]:
             "phase": str(getattr(record, "phase", "") or ""),
             "task_id": str(getattr(record, "task_id", "") or ""),
             "affected_tasks": list(getattr(record, "affected_tasks", None) or []),
+            "blocks_phases": [str(x) for x in (
+                getattr(record, "blocks_phases", None) or [])],
             "presentation": dict(getattr(record, "presentation", None) or {}),
         })
     return out
@@ -205,8 +207,11 @@ def pick_blocking_clarification(
 
     - With ``task_id``: only block when the clarification lists that task in
       ``affected_tasks`` (or has the same ``task_id``). Unrelated tasks proceed.
-    - Without ``task_id``: prefer same ``phase`` if given, else the first
-      unanswered (Phase 0 /sdd default query).
+    - Without ``task_id`` and with ``phase``: prefer same-phase unanswered, then
+      unanswered that list this phase in ``blocks_phases``. Do **not** fall back
+      to every Phase 0 unanswered (that would freeze Phase 1 on unrelated Qs).
+    - Without ``task_id`` and without ``phase``: first unanswered (Phase 0 /sdd
+      default query).
     """
     if not unanswered:
         return None
@@ -220,6 +225,13 @@ def pick_blocking_clarification(
         same = [u for u in unanswered if str(u.get("phase") or "") == str(phase)]
         if same:
             return same[0]
+        cross = [
+            u for u in unanswered
+            if str(phase) in [str(x) for x in (u.get("blocks_phases") or [])]
+        ]
+        if cross:
+            return cross[0]
+        return None
     return unanswered[0]
 
 

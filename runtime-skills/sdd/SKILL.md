@@ -282,13 +282,22 @@ python3 "<WORKFLOW_ROOT>/scripts/flow_gate.py" phase --change-dir <change-dir> -
 
 1. 门禁未配置时先启用（否则门禁不触发、不会弹窗）：
    `python3 "<WORKFLOW_ROOT>/scripts/decision_ctl.py" init --change-dir <change-dir> --host <host> --all-phase`
-2. 取弹窗信封：`decision_ctl present --change-dir <change-dir> --format zcode --json`
+2. **出题（正常 `/sdd` 路径）**：用正式 CLI 登记，业务值走 JSON `--option`（含 `accepted_scope`）；若本题影响后续阶段选型/验收，**必须**持久化 `blocks_phases`（例：Phase 0 业务题挡住 Phase 1 时加 `--blocks-phase 1`）。任务级隔离用 `--affected-task`。未声明 `--blocks-phase` 的 Phase 0 题**不得**冻结 Phase 1。
+   ```bash
+   python3 "<WORKFLOW_ROOT>/scripts/decision_ctl.py" request \
+     --change-dir <change-dir> --type business_clarification --phase 0 \
+     --title <title> --question <question> --recommended <id> \
+     --option '{"option_id":"A","label":"...","is_recommended":true,"accepted_scope":{"<dim>":"<val>"}}' \
+     --option '{"option_id":"B","label":"...","is_recommended":false,"accepted_scope":{"<dim>":"<val>"}}' \
+     --affected-task T01 --blocks-phase 1 --json
+   ```
+3. 取弹窗信封：`decision_ctl present --change-dir <change-dir> --format zcode --json`
    → 输出 `tool`（`AskUserQuestion`）、`tool_args`、`challenges`、`respond_commands`。
-3. **调用宿主原生弹窗**：把 `tool_args` **原样**传给宿主 `AskUserQuestion` 工具，取得真实人类选择。
-4. 回写真实答复（回显 challenge）：
+4. **调用宿主原生弹窗**：把 `tool_args` **原样**传给宿主 `AskUserQuestion` 工具，取得真实人类选择。
+5. 回写真实答复（回显 challenge）：
    `python3 "<WORKFLOW_ROOT>/scripts/decision_ctl.py" respond --change-dir <change-dir> --decision <id> --action accept|reject|choose --option <opt> --responder <human-id> --source native-tool --adapter <host> --challenge <challenge>`
-5. **重跑**入口门禁；仅当该决策转 `APPROVED`（或合法 reject 已处置）后才继续，否则维持 pending。
-6. H0（无可靠人工通道）/ CI 无人类 ⇒ `blocked` 三段式 brief；**不得**伪造批准、不得把 pending 当 ready。
+6. **重跑**入口门禁；仅当该决策转 `APPROVED`（或合法 reject 已处置）后才继续，否则维持 pending。
+7. H0（无可靠人工通道）/ CI 无人类 ⇒ `blocked` 三段式 brief；**不得**伪造批准、不得把 pending 当 ready。
 
 > 硬约束：**决策/门禁节点一律弹窗审批**；H1 降级须显式声明；**禁止**用"停止汇报"替代弹窗。
 

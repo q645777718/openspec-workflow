@@ -207,6 +207,9 @@ class DecisionRequest:
     risks: list[str] = field(default_factory=list)
     evidence_refs: list[str] = field(default_factory=list)
     affected_tasks: list[str] = field(default_factory=list)
+    # Soft field: phases this unresolved clarification blocks (e.g. ["1"]).
+    # Absent on old records → []. Opt-in; does not freeze all later work.
+    blocks_phases: list[str] = field(default_factory=list)
     input_hash: str = ""
     gate_hash: str = ""
     status: str = DecisionStatus.PENDING.value
@@ -255,6 +258,7 @@ class DecisionRequest:
             "risks": list(self.risks),
             "evidence_refs": list(self.evidence_refs),
             "affected_tasks": list(self.affected_tasks),
+            "blocks_phases": [str(x) for x in self.blocks_phases],
             "input_hash": self.input_hash,
             "gate_hash": self.gate_hash,
             "status": self.status,
@@ -301,6 +305,7 @@ class DecisionRequest:
             risks=[str(x) for x in raw.get("risks") or []],
             evidence_refs=[str(x) for x in raw.get("evidence_refs") or []],
             affected_tasks=[str(x) for x in raw.get("affected_tasks") or []],
+            blocks_phases=[str(x) for x in raw.get("blocks_phases") or []],
             input_hash=str(raw.get("input_hash") or ""),
             gate_hash=str(raw.get("gate_hash") or ""),
             status=str(raw.get("status") or DecisionStatus.PENDING.value),

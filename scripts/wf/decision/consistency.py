@@ -1,15 +1,20 @@
-"""Decision → ticket/acceptance consistency (refs + boundaries).
+"""Decision → ticket/acceptance consistency (refs + boundaries + accepted_scope).
 
 Never treat matching IDs alone as semantic agreement. Compare accepted
-boundaries (numeric last_accept/first_reject, set members) against what
-tickets/samples declare.
+boundaries (numeric last_accept/first_reject, set members) and accepted_scope
+business values against what tickets/samples declare.
 
-Ticket contract (selective inheritance): recognized keys on the artifact
-boundary declare which dimensions that ticket inherits. A multi-dimension
-decision does not force every related ticket to copy every boundary key.
-An empty / unrecognized-only boundary that still refs a constrained
-decision is treated as claiming all of that decision's dimensions — so
-``boundary={}`` cannot sneak past a set-only decision by ID alone.
+Ticket contract (selective inheritance):
+  * Recognized boundary keys on the artifact declare which *boundary*
+    dimensions that ticket inherits from the decision.
+  * Non-empty accepted_scope keys on the artifact declare which *business*
+    dimensions that ticket inherits.
+  * A multi-dimension decision does not force every related ticket to copy
+    every key — a numeric-only ticket that selectively inherits boundary
+    dims and omits accepted_scope is 「本票未承接」for scope.
+  * Empty / unrecognized-only boundary that still refs a constrained
+    decision cannot sneak past by ID alone, and cannot dodge required
+    accepted_scope by stuffing unrelated keys into boundary.
 """
 
 from __future__ import annotations
@@ -87,7 +92,7 @@ def check_change_consistency(change_dir: Path | str, store_records: list,
                              *, require_boundary: bool = True,
                              extra_paths: list[Path | str] | None = None,
                              ticket_id: str | None = None) -> dict:
-    """Run boundary consistency against a change's ticket/acceptance artifacts.
+    """Run boundary/scope consistency against a change's ticket/acceptance artifacts.
 
     ``ticket_id`` scopes the scan to that ticket's artifacts (serial accept /
     task-done). Omit it for change-level ``verify.py decision-consistency``.
@@ -122,7 +127,10 @@ def _from_json(raw: Any, *, ticket_id: str | None = None,
     if isinstance(raw, dict):
         here = _ticket_id_of(raw, ticket_id)
         if "decision_refs" in raw:
-            for item in _normalize_refs(raw.get("decision_refs"), raw.get("boundary")):
+            for item in _normalize_refs(
+                    raw.get("decision_refs"),
+                    raw.get("boundary"),
+                    raw.get("accepted_scope")):
                 if here:
                     item["ticket_id"] = here
                 if source:
@@ -144,6 +152,7 @@ def _from_json(raw: Any, *, ticket_id: str | None = None,
 _REF_LINE = re.compile(
     r"decision_refs?\s*[:=]\s*`?([A-Za-z0-9_.,\-\s]+)`?", re.I)
 _BOUNDARY_JSON = re.compile(r"boundary\s*[:=]\s*(\{.*?\})", re.I | re.S)
+_SCOPE_JSON = re.compile(r"accepted_scope\s*[:=]\s*(\{.*?\})", re.I | re.S)
 _FENCE_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.I | re.S)
 _TICKET_LINE = re.compile(
     r"(?:ticket|task)(?:_id)?\s*[:=]\s*`?([A-Za-z0-9_.\-]+)`?", re.I)
@@ -161,7 +170,8 @@ def _from_markdown(text: str, *, ticket_id: str | None = None,
     for m in _REF_LINE.finditer(text):
         ids = [x.strip() for x in re.split(r"[,/\s]+", m.group(1)) if x.strip()]
         boundary = {}
-        # nearest boundary json after the ref line
+        scope = {}
+        # nearest boundary / accepted_scope json after the ref line
         tail = text[m.end(): m.end() + 400]
         bm = _BOUNDARY_JSON.search(tail)
         if bm:
@@ -169,11 +179,18 @@ def _from_markdown(text: str, *, ticket_id: str | None = None,
                 boundary = json.loads(bm.group(1))
             except json.JSONDecodeError:
                 boundary = {}
+        sm = _SCOPE_JSON.search(tail)
+        if sm:
+            try:
+                scope = json.loads(sm.group(1))
+            except json.JSONDecodeError:
+                scope = {}
         head = text[max(0, m.start() - 200): m.start()]
         tm = _TICKET_LINE.search(head) or _TICKET_LINE.search(tail)
         here = tm.group(1) if tm else ticket_id
         for did in ids:
-            item = {"decision_id": did, "boundary": boundary}
+            item = {"decision_id": did, "boundary": boundary,
+                    "accepted_scope": dict(scope)}
             if here:
                 item["ticket_id"] = here
             if source:
@@ -182,20 +199,33 @@ def _from_markdown(text: str, *, ticket_id: str | None = None,
     return out
 
 
-def _normalize_refs(refs, boundary=None) -> list[dict]:
+def _normalize_refs(refs, boundary=None, accepted_scope=None) -> list[dict]:
     out = []
     boundary = boundary if isinstance(boundary, dict) else {}
+    top_scope = accepted_scope if isinstance(accepted_scope, dict) else {}
     if isinstance(refs, str):
         refs = [refs]
     if not isinstance(refs, list):
         return out
     for item in refs:
         if isinstance(item, str):
-            out.append({"decision_id": item, "boundary": dict(boundary)})
+            out.append({
+                "decision_id": item,
+                "boundary": dict(boundary),
+                "accepted_scope": dict(top_scope),
+            })
         elif isinstance(item, dict):
             did = item.get("decision_id") or item.get("id") or ""
             b = item.get("boundary") if isinstance(item.get("boundary"), dict) else boundary
-            row = {"decision_id": str(did), "boundary": dict(b or {})}
+            if isinstance(item.get("accepted_scope"), dict):
+                scope = item.get("accepted_scope")
+            else:
+                scope = top_scope
+            row = {
+                "decision_id": str(did),
+                "boundary": dict(b or {}),
+                "accepted_scope": dict(scope or {}),
+            }
             tid = _ticket_id_of(item)
             if tid:
                 row["ticket_id"] = tid
@@ -207,6 +237,10 @@ def _has_set(boundary: dict) -> bool:
     return any(k in boundary for k in _SET_KEYS)
 
 
+def _has_recognized_boundary(boundary: dict) -> bool:
+    return any(k in boundary for k in (*_NUMERIC_KEYS, *_SET_KEYS))
+
+
 def _set_values(boundary: dict) -> set:
     if "members" in boundary:
         raw = boundary.get("members")
@@ -215,6 +249,21 @@ def _set_values(boundary: dict) -> set:
     if raw is None:
         return set()
     return {str(x) for x in raw}
+
+
+def _boundary_selectively_inherited(expected: dict, actual: dict) -> bool:
+    """True when artifact declares recognized boundary dims the decision also has.
+
+    Unrelated numeric keys on a scope-only decision do *not* count — that is
+    anti-omission dodge, not 「本票未承接」.
+    """
+    if not _has_recognized_boundary(actual):
+        return False
+    if any(k in actual and k in expected for k in _NUMERIC_KEYS):
+        return True
+    if _has_set(actual) and _has_set(expected):
+        return True
+    return False
 
 
 def compare_boundaries(expected: dict, actual: dict) -> list[str]:
@@ -234,7 +283,7 @@ def compare_boundaries(expected: dict, actual: dict) -> list[str]:
     if not expected and not actual:
         return problems
 
-    recognized = any(k in actual for k in (*_NUMERIC_KEYS, *_SET_KEYS))
+    recognized = _has_recognized_boundary(actual)
     check_numeric = (
         any(k in actual for k in _NUMERIC_KEYS) if recognized
         else any(k in expected for k in _NUMERIC_KEYS))
@@ -269,14 +318,55 @@ def compare_boundaries(expected: dict, actual: dict) -> list[str]:
     return problems
 
 
+def compare_accepted_scopes(expected: dict, actual: dict) -> list[str]:
+    """Return scope conflict messages; empty means compatible.
+
+    Selective inheritance: when ``actual`` declares keys, only those keys are
+    checked (值冲突 if values differ; unknown key on artifact is also a conflict).
+    When ``actual`` is empty, caller decides whether to require all expected
+    keys (必需字段缺失) or skip (本票未承接).
+    """
+    problems = []
+    if not expected and not actual:
+        return problems
+    if actual:
+        for key, act_val in actual.items():
+            if key not in expected:
+                problems.append(
+                    f"accepted_scope.{key}: artifact {act_val!r} "
+                    f"but decision has no such key")
+                continue
+            if expected[key] != act_val:
+                problems.append(
+                    f"accepted_scope.{key}: expected {expected[key]!r} "
+                    f"vs artifact {act_val!r}")
+        return problems
+    for key, exp_val in expected.items():
+        problems.append(
+            f"accepted_scope.{key}: missing in artifact (expected {exp_val!r})")
+    return problems
+
+
+def _problem_prefix(did: str, art: dict) -> str:
+    src = art.get("ticket_id") or art.get("source")
+    if src:
+        return f"{did} (ticket/artifact={src})"
+    return did
+
+
 def check_consistency(store_records: list, artifacts: list[dict],
                       *, require_boundary: bool = True) -> dict:
-    """Compare artifact decision_refs (+boundaries) to latest effective decisions.
+    """Compare artifact decision_refs (+boundaries + accepted_scope) to effective.
 
     Returns ``{"ok": bool, "problems": [...], "checked": N}``.
-    Matching IDs with conflicting boundaries ⇒ not ok.
-    Matching IDs with empty boundaries on both sides is ID-only and reported as
-    a problem when require_boundary is True.
+
+    Error classes:
+      * 值冲突 — declared accepted_scope / boundary key disagrees with ledger
+      * 必需字段缺失 — decision has constraints the ticket must inherit but
+        ticket omitted them (including anti-omission: empty scope + unrelated
+        boundary on a scope-only decision)
+      * 本票未承接 — ticket selectively inherits other dims only; scope keys
+        on the decision are not required for that ticket
     """
     effective = latest_effective_decisions(store_records)
     by_id = {v["decision_id"]: v for v in effective.values()}
@@ -304,17 +394,32 @@ def check_consistency(store_records: list, artifacts: list[dict],
             continue
         exp_b = rec.get("boundary") or {}
         act_b = art.get("boundary") or {}
-        if require_boundary and not exp_b and not act_b:
+        exp_s = rec.get("accepted_scope") or {}
+        act_s = art.get("accepted_scope") or {}
+        prefix = _problem_prefix(did, art)
+
+        has_recog_b = _has_recognized_boundary(act_b)
+        has_scope_decl = bool(act_s)
+
+        if require_boundary and not exp_b and not exp_s and not has_recog_b and not has_scope_decl:
             problems.append(
-                f"{did}: ID match only — no boundary on decision or artifact "
-                "(forbidden to claim consistency by ID alone)")
+                f"{prefix}: ID match only — no boundary/accepted_scope on "
+                "decision or artifact (forbidden to claim consistency by ID alone)")
             continue
+
         for msg in compare_boundaries(exp_b, act_b):
-            prefix = f"{did}"
-            src = art.get("ticket_id") or art.get("source")
-            if src:
-                problems.append(f"{prefix} (ticket/artifact={src}): {msg}")
-            else:
+            problems.append(f"{prefix}: {msg}")
+
+        # Scope: selective when artifact declares keys; otherwise require all
+        # unless the ticket selectively inherits real boundary dims from this
+        # decision (本票未承接 scope).
+        if act_s:
+            for msg in compare_accepted_scopes(exp_s, act_s):
                 problems.append(f"{prefix}: {msg}")
+        elif exp_s and not _boundary_selectively_inherited(exp_b, act_b):
+            for msg in compare_accepted_scopes(exp_s, {}):
+                problems.append(f"{prefix}: {msg}")
+        # else: 本票未承接 accepted_scope — skip
+
     return {"ok": not problems, "problems": problems, "checked": checked,
             "effective_count": len(by_id)}

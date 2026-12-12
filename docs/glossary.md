@@ -601,7 +601,7 @@ _Avoid_: 用 SKIP 冒充不适用；用裸 N/A 空文件；把缺失当成可选
 ## 统一人工决策
 
 **决策请求（decision request）**:
-一条人类必须回答的决策记录；至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / input_hash / gate_hash / status`。
+一条人类必须回答的决策记录；至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / blocks_phases / input_hash / gate_hash / status`。`blocks_phases` 可选：未决时要阻断的后续阶段号列表（正常 `/sdd` 出题经 `decision_ctl request --blocks-phase` 持久化）；缺省空列表不跨阶段冻结。
 推荐的回答**不是**结果；只有真实响应写入后才可能变成 `APPROVED`。
 _Avoid_: 弹窗文案、聊天里的一问一答、只存 prompt 不存记录
 

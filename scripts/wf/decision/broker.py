@@ -169,6 +169,7 @@ class DecisionBroker:
             risks=[str(x) for x in spec.get("risks") or []],
             evidence_refs=[str(x) for x in spec.get("evidence_refs") or []],
             affected_tasks=[str(x) for x in spec.get("affected_tasks") or []],
+            blocks_phases=[str(x) for x in spec.get("blocks_phases") or []],
             input_hash=str(spec.get("input_hash") or ""),
             gate_hash=str(spec.get("gate_hash") or ""),
             depends_on=[str(x) for x in spec.get("depends_on") or []],

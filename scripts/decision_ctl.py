@@ -152,6 +152,7 @@ def cmd_request(args) -> int:
         "risks": args.risk or [],
         "evidence_refs": args.evidence or [],
         "affected_tasks": args.affected_task or [],
+        "blocks_phases": [str(x) for x in (args.blocks_phase or [])],
         "input_hash": args.input_hash or "",
         "gate_hash": args.gate_hash or "",
         "depends_on": args.depends_on or [],
@@ -636,6 +637,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--risk", action="append")
     sp.add_argument("--evidence", action="append")
     sp.add_argument("--affected-task", action="append")
+    sp.add_argument("--blocks-phase", action="append",
+                    help="Phase this clarification blocks until answered "
+                         "(repeatable; e.g. --blocks-phase 1). Opt-in; "
+                         "without it, Phase 0 Qs do not freeze Phase 1.")
     sp.add_argument("--input-hash", default="")
     sp.add_argument("--gate-hash", default="")
     sp.add_argument("--depends-on", action="append")

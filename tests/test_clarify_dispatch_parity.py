@@ -20,8 +20,8 @@ from wf.decision import (  # noqa: E402
 )
 from wf.decision import dispatch as D  # noqa: E402
 from wf.decision.consistency import (  # noqa: E402
-    check_change_consistency, check_consistency, compare_boundaries,
-    filter_artifacts_for_ticket, load_artifact_decisions,
+    check_change_consistency, check_consistency, compare_accepted_scopes,
+    compare_boundaries, filter_artifacts_for_ticket, load_artifact_decisions,
 )
 from wf.decision.adapters.terminal import TerminalAdapter  # noqa: E402
 import rules_pack as RPK  # noqa: E402
@@ -539,9 +539,9 @@ class DispatchClarificationHelpersTests(unittest.TestCase):
         from wf.decision.dispatch import pick_blocking_clarification
         unanswered = [
             {"decision_id": "d0", "phase": "0", "task_id": "",
-             "affected_tasks": []},
+             "affected_tasks": [], "blocks_phases": []},
             {"decision_id": "d3", "phase": "3", "task_id": "T01",
-             "affected_tasks": ["T01", "T02"]},
+             "affected_tasks": ["T01", "T02"], "blocks_phases": []},
         ]
         self.assertEqual(
             pick_blocking_clarification(unanswered, task_id="T01")["decision_id"],
@@ -551,6 +551,23 @@ class DispatchClarificationHelpersTests(unittest.TestCase):
         self.assertEqual(
             pick_blocking_clarification(unanswered, phase="0")["decision_id"],
             "d0")
+        # Phase 1 with only unrelated Phase 0 Q (no blocks_phases) → not blocked
+        self.assertIsNone(
+            pick_blocking_clarification(unanswered, phase="1"))
+
+    def test_pick_blocking_blocks_phases_cross(self):
+        from wf.decision.dispatch import pick_blocking_clarification
+        unanswered = [
+            {"decision_id": "d-cross", "phase": "0", "task_id": "",
+             "affected_tasks": ["T01"], "blocks_phases": ["1"]},
+            {"decision_id": "d-noise", "phase": "0", "task_id": "",
+             "affected_tasks": [], "blocks_phases": []},
+        ]
+        self.assertEqual(
+            pick_blocking_clarification(unanswered, phase="1")["decision_id"],
+            "d-cross")
+        self.assertIsNone(
+            pick_blocking_clarification(unanswered, task_id="T02"))
 
     def test_atomicity_rejects_bundled_request_scope(self):
         from wf.decision.dispatch import validate_clarification_atomicity
@@ -568,6 +585,233 @@ class DispatchClarificationHelpersTests(unittest.TestCase):
                 [{"option_id": "A",
                   "accepted_scope": {"a": 1, "b": 2}}],
                 {})
+
+
+class AcceptedScopeConsistencyTests(unittest.TestCase):
+    """值冲突 / 必需字段缺失 / 本票未承接 — shared check_consistency."""
+
+    def _eff(self, did, *, scope=None, boundary=None):
+        class R:
+            decision_id = did
+            decision_type = "business_clarification"
+            status = "APPROVED"
+            question = "q"
+            change_id = "c"
+            title = "t"
+            updated_at = "2026-01-01T00:00:00Z"
+            presentation = {
+                "accepted_scope": scope or {},
+                "boundary": boundary or {},
+            }
+            responses = [{
+                "action": "choose", "option_id": "B",
+                "accepted_scope": scope or {},
+                "boundary": boundary or {},
+            }]
+
+            def latest_response(self):
+                return self.responses[-1]
+
+            def option(self, oid):
+                return None
+        return R()
+
+    def test_compare_accepted_scopes_value_conflict_and_missing(self):
+        exp = {"retry_artifact_policy": "reuse_existing"}
+        bad = compare_accepted_scopes(exp, {"retry_artifact_policy": "regenerate"})
+        self.assertTrue(any("expected 'reuse_existing'" in m for m in bad))
+        missing = compare_accepted_scopes(exp, {})
+        self.assertTrue(any("missing in artifact" in m for m in missing))
+        self.assertEqual(
+            compare_accepted_scopes(exp, {"retry_artifact_policy": "reuse_existing"}),
+            [])
+
+    def test_scope_wrong_right_omit_unrelated_boundary(self):
+        rec = self._eff("dec-s", scope={"retry_artifact_policy": "reuse_existing"})
+        wrong = check_consistency(
+            [rec],
+            [{"decision_id": "dec-s", "ticket_id": "T01",
+              "accepted_scope": {"retry_artifact_policy": "regenerate"},
+              "boundary": {}}])
+        self.assertFalse(wrong["ok"])
+        self.assertTrue(any("regenerate" in p and "reuse_existing" in p
+                            for p in wrong["problems"]))
+
+        right = check_consistency(
+            [rec],
+            [{"decision_id": "dec-s", "ticket_id": "T01",
+              "accepted_scope": {"retry_artifact_policy": "reuse_existing"},
+              "boundary": {}}])
+        self.assertTrue(right["ok"], right["problems"])
+
+        omitted = check_consistency(
+            [rec],
+            [{"decision_id": "dec-s", "ticket_id": "T01",
+              "accepted_scope": {}, "boundary": {}}])
+        self.assertFalse(omitted["ok"])
+        self.assertTrue(any("missing in artifact" in p for p in omitted["problems"]))
+
+        # Anti-omission: unrelated numeric boundary on a scope-only decision
+        dodge = check_consistency(
+            [rec],
+            [{"decision_id": "dec-s", "ticket_id": "T01",
+              "accepted_scope": {},
+              "boundary": {"last_accept": 4, "first_reject": 5}}])
+        self.assertFalse(dodge["ok"])
+        self.assertTrue(any("accepted_scope.retry_artifact_policy" in p
+                            for p in dodge["problems"]))
+
+        # Unrecognized boundary keys still require scope
+        stuffed = check_consistency(
+            [rec],
+            [{"decision_id": "dec-s", "ticket_id": "T01",
+              "accepted_scope": {},
+              "boundary": {"retry_artifact_policy": "regenerate"}}])
+        self.assertFalse(stuffed["ok"])
+
+    def test_numeric_only_ticket_does_not_require_scope(self):
+        """本票未承接: decision has both dims; ticket inherits numeric only."""
+        rec = self._eff(
+            "dec-both",
+            scope={"retry_artifact_policy": "reuse_existing"},
+            boundary={"last_accept": 4, "first_reject": 5})
+        numeric_only = check_consistency(
+            [rec],
+            [{"decision_id": "dec-both", "ticket_id": "T-num",
+              "accepted_scope": {},
+              "boundary": {"last_accept": 4, "first_reject": 5}}])
+        self.assertTrue(numeric_only["ok"], numeric_only["problems"])
+
+        numeric_bad = check_consistency(
+            [rec],
+            [{"decision_id": "dec-both", "ticket_id": "T-num",
+              "accepted_scope": {},
+              "boundary": {"last_accept": 3, "first_reject": 4}}])
+        self.assertFalse(numeric_bad["ok"])
+
+    def test_normalize_preserves_accepted_scope(self):
+        arts = load_artifact_decisions  # via temp file
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.json"
+            path.write_text(json.dumps({
+                "ticket_id": "T01",
+                "decision_refs": [{
+                    "decision_id": "dec-1",
+                    "accepted_scope": {"retry_artifact_policy": "reuse_existing"},
+                }],
+            }), encoding="utf-8")
+            rows = load_artifact_decisions(path, ticket_id="T01")
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(
+                rows[0]["accepted_scope"],
+                {"retry_artifact_policy": "reuse_existing"})
+
+
+class TicketAcceptScopeCliTests(unittest.TestCase):
+    """Formal ticket-accept: wrong → omit → unrelated boundary fail; right pass."""
+
+    def test_ticket_accept_scope_anti_omission(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "new_change.py"),
+                 "--target", tmp, "--name", "scope-accept",
+                 "--tier", "light", "--title", "scope"],
+                cwd=str(ROOT))
+            cdir = Path(tmp) / "openspec" / "changes" / "scope-accept"
+            subprocess.check_call(
+                [sys.executable, str(SCRIPTS / "decision_ctl.py"), "init",
+                 "--change-dir", str(cdir), "--host", "cursor", "--json"],
+                cwd=str(ROOT))
+            write_config(cdir, enabled=True, host="cursor")
+            opt_a = json.dumps({
+                "option_id": "A", "label": "regenerate", "is_recommended": True,
+                "accepted_scope": {"retry_artifact_policy": "regenerate"},
+            }, ensure_ascii=False)
+            opt_b = json.dumps({
+                "option_id": "B", "label": "reuse", "is_recommended": False,
+                "accepted_scope": {"retry_artifact_policy": "reuse_existing"},
+            }, ensure_ascii=False)
+            req = subprocess.run(
+                [sys.executable, str(SCRIPTS / "decision_ctl.py"), "request",
+                 "--change-dir", str(cdir),
+                 "--type", "business_clarification", "--phase", "0",
+                 "--title", "retry-artifact-policy",
+                 "--question", "文件已生成但下载失败，重试复用文件还是重新生成？",
+                 "--option", opt_a, "--option", opt_b, "--recommended", "A",
+                 "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(req.returncode, 0, req.stdout + req.stderr)
+            body = json.loads(req.stdout)
+            dec_id = body.get("decision_id") or body["record"]["decision_id"]
+            store = open_store(cdir)
+            rec = store.load(dec_id)
+            chal = (rec.presentation or {}).get("challenge") or ""
+            ans = subprocess.run(
+                [sys.executable, str(SCRIPTS / "decision_ctl.py"), "respond",
+                 "--change-dir", str(cdir), "--decision", dec_id,
+                 "--action", "choose", "--option", "B",
+                 "--responder", "unit-test", "--source", "host-bridge",
+                 "--adapter", "cursor", "--host-session", "unit-scope",
+                 "--challenge", chal, "--json"],
+                cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(ans.returncode, 0, ans.stdout + ans.stderr)
+
+            evid = cdir / "evidence"
+            evid.mkdir(exist_ok=True)
+
+            def write_art(name, payload):
+                path = evid / name
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                return path
+
+            def ta(path):
+                return subprocess.run(
+                    [sys.executable, str(SCRIPTS / "flow_gate.py"), "ticket-accept",
+                     "--change-dir", str(cdir), "--ticket", "T01",
+                     "--artifact", str(path), "--json"],
+                    cwd=str(ROOT), capture_output=True, text=True)
+
+            wrong = write_art("t01-wrong.json", {
+                "ticket_id": "T01",
+                "decision_refs": [{
+                    "decision_id": dec_id,
+                    "accepted_scope": {"retry_artifact_policy": "regenerate"},
+                }],
+            })
+            r_wrong = ta(wrong)
+            self.assertNotEqual(r_wrong.returncode, 0, r_wrong.stdout)
+            self.assertIn("retry_artifact_policy", r_wrong.stdout)
+            self.assertIn("reuse_existing", r_wrong.stdout)
+            self.assertIn("regenerate", r_wrong.stdout)
+
+            omitted = write_art("t01-omit.json", {
+                "ticket_id": "T01",
+                "decision_refs": [{"decision_id": dec_id}],
+            })
+            r_omit = ta(omitted)
+            self.assertNotEqual(r_omit.returncode, 0, r_omit.stdout)
+            self.assertIn("missing", r_omit.stdout)
+
+            dodge = write_art("t01-dodge.json", {
+                "ticket_id": "T01",
+                "decision_refs": [{
+                    "decision_id": dec_id,
+                    "boundary": {"last_accept": 4, "first_reject": 5},
+                }],
+            })
+            r_dodge = ta(dodge)
+            self.assertNotEqual(r_dodge.returncode, 0, r_dodge.stdout)
+
+            right = write_art("t01-right.json", {
+                "ticket_id": "T01",
+                "decision_refs": [{
+                    "decision_id": dec_id,
+                    "accepted_scope": {"retry_artifact_policy": "reuse_existing"},
+                }],
+            })
+            r_right = ta(right)
+            self.assertEqual(r_right.returncode, 0, r_right.stdout)
+            self.assertIn("checked=1", r_right.stdout)
 
 
 if __name__ == "__main__":
