@@ -89,6 +89,60 @@ def state_path(change: Path) -> Path:
     return state_dir(change) / "state.json"
 
 
+def legacy_path(change: Path) -> Path:
+    return state_dir(change) / "legacy.json"
+
+
+def _iter_artifacts(change: Path) -> dict[str, str]:
+    """change 下除 .harness/ 外的所有文件 → sha256。"""
+    out: dict[str, str] = {}
+    for path in sorted(change.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(change)
+        if rel.parts and rel.parts[0] == ".harness":
+            continue
+        out[str(rel)] = sha256_file(path)
+    return out
+
+
+def freeze(change: Path, *, reason: str = "") -> dict:
+    """将旧 change 冻结为只读：记录全部产物哈希，后续任何改动都可检出。"""
+    change = change.resolve()
+    payload = {
+        "schema": "osw.legacy.v1",
+        "change": change.name,
+        "frozen_at": _now(),
+        "reason": reason or "旧模板产物，只读冻结；新 change 走 osw new",
+        "artifacts": _iter_artifacts(change),
+    }
+    path = legacy_path(change)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
+def legacy_status(change: Path) -> dict | None:
+    """返回冻结状态；未冻结返回 None。"""
+    path = legacy_path(change)
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    recorded: dict[str, str] = data.get("artifacts", {})
+    current = _iter_artifacts(change)
+    drift = [rel for rel, want in recorded.items() if rel in current and current[rel] != want]
+    missing = [rel for rel in recorded if rel not in current]
+    extra = sorted(set(current) - set(recorded))
+    return {
+        "frozen_at": data.get("frozen_at"),
+        "reason": data.get("reason", ""),
+        "artifacts": len(recorded),
+        "drift": drift,
+        "missing": missing,
+        "extra": extra,
+    }
+
+
 def load(change: Path) -> dict:
     path = state_path(change)
     if not path.is_file():
@@ -191,6 +245,10 @@ def verify(change: Path) -> dict:
                 continue
             if sha256_file(path) != meta["sha256"]:
                 drift.append(f"{phase}:{name}")
+    legacy = legacy_status(change)
+    if legacy:
+        drift.extend(f"legacy:{rel}" for rel in legacy["drift"])
+        missing.extend(f"legacy:{rel}" for rel in legacy["missing"])
     return {
         "schema": "osw.state.verify.v1",
         "change": state["change"],
@@ -198,6 +256,7 @@ def verify(change: Path) -> dict:
         "phases_passed": sorted(state["phases"]),
         "drift": drift,
         "missing": missing,
+        "legacy": legacy,
         "ok": not drift and not missing,
     }
 
@@ -221,6 +280,7 @@ def show(change: Path) -> dict:
         "current": state["current"],
         "rows": rows,
         "history": state["history"],
+        "legacy": legacy_status(change),
     }
 
 
@@ -245,6 +305,10 @@ def main(argv: list[str] | None = None) -> int:
     p_show = sub.add_parser("show", help="打印阶段表")
     p_show.add_argument("--change", required=True)
     p_show.add_argument("--json", action="store_true")
+
+    p_freeze = sub.add_parser("freeze", help="旧 change 只读冻结（记录产物哈希）")
+    p_freeze.add_argument("--change", required=True)
+    p_freeze.add_argument("--reason", default="")
 
     args = parser.parse_args(argv)
     change = Path(args.change)
@@ -276,6 +340,14 @@ def main(argv: list[str] | None = None) -> int:
                 if result["missing"]:
                     print(f"   缺失：{', '.join(result['missing'])}")
             return 0 if result["ok"] else 1
+
+        if args.cmd == "freeze":
+            payload = freeze(change, reason=args.reason)
+            print(
+                f"✅ {payload['change']} 已冻结（{len(payload['artifacts'])} 份产物）"
+                f" → {legacy_path(change.resolve())}"
+            )
+            return 0
 
         result = show(change)
         if args.json:
