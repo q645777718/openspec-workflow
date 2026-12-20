@@ -1395,6 +1395,8 @@ def _field(text: str, name: str):
 def change_dirs(root):
     """活动 change 目录（不含归档 —— 归档是只读历史，不纳入核对）。
 
+    已发布（current==S6，osw ship 冻结）的 change 同样只读，不纳入活动核对；
+    显式核对单个 change 用 `--change NAME`（state freeze 后 archive 子命令另证）。
     若已 `set_change_filter(name)`，只返回该目录（未命中则空列表）。
     """
     base = os.path.join(root, "openspec", "changes")
@@ -1405,7 +1407,21 @@ def change_dirs(root):
             and not n.startswith(".")]
     if _change_filter is not None:
         dirs = [d for d in dirs if os.path.basename(d) == _change_filter]
+    else:
+        dirs = [d for d in dirs if not _shipped(d)]
     return dirs
+
+
+def _shipped(change_dir):
+    """osw 状态机 current==S6 ⇒ 已发布冻结，只读。"""
+    path = os.path.join(change_dir, ".harness", "state.json")
+    if not os.path.isfile(path):
+        return False
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh).get("current") == "S6"
+    except (OSError, json.JSONDecodeError):
+        return False
 
 
 def load_gate_paths(root):

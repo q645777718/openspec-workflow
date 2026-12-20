@@ -1,0 +1,49 @@
+{
+  "schema": "osw.checks.v1",
+  "change": "readme-rewrite",
+  "profile": "run",
+  "checks": [
+    {
+      "id": "build",
+      "name": "字节码编译",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m compileall -q scripts",
+      "rc": 0,
+      "out_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_ms": 21,
+      "detail": []
+    },
+    {
+      "id": "specs",
+      "name": "规约漂移",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python scripts/verify.py specs",
+      "rc": 0,
+      "out_sha256": "38e5d34cf2be325cb0263d686fdb940d4cc5a747c91111451a121a4c2b48b9bc",
+      "duration_ms": 51,
+      "detail": []
+    },
+    {
+      "id": "deps",
+      "name": "依赖清单可解析",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -c import json,pathlib,sys;bad=[];\nfor p in pathlib.Path('.').rglob('*.json'):\n    if 'node_modules' in p.parts or '.venv' in p.parts or p.stat().st_size == 0:\n        continue\n    try:\n        json.loads(p.read_text(encoding='utf-8'))\n    except Exception as exc:\n        bad.append(f'{p}: {exc}')\nprint('\\n'.join(bad))\nsys.exit(1 if bad else 0)",
+      "rc": 0,
+      "out_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "duration_ms": 149,
+      "detail": []
+    },
+    {
+      "id": "diff-review",
+      "name": "补丁卫生",
+      "status": "pass",
+      "cmd": "review_patch(diff)",
+      "rc": 0,
+      "out_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_ms": 0,
+      "detail": []
+    }
+  ],
+  "all_pass": true,
+  "recorded_at": "2026-12-20T09:58:14Z"
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "osw.manifest.v1",
+  "change": "readme-rewrite",
+  "shipped_at": "2026-12-20T09:58:42Z",
+  "verdict": {
+    "verdict": "pass",
+    "checks": {
+      "build": "pass",
+      "specs": "pass",
+      "deps": "pass",
+      "diff-review": "pass",
+      "review": "pass"
+    },
+    "known_failures": []
+  },
+  "artifacts": {
+    "checks.json": "1a2f20e1d63d77e14c3b742dd6a7f71a53a1aa2edb649030801b568b942a4b72",
+    "design.md": "39f5c3e13a6ed03db44c467eced6a69c314494d0efd9c63d0dbad8d2c7c4d4a3",
+    "issue.md": "75c6219c66e3191106e957edfba720dd6440c754e4931cd023a8381db1aa1777",
+    "plan.md": "cbc0088eb07b20d07133fcba15cbcb770d0dd72d5c0985658d6da318f897cab8",
+    "review.md": "fc4acdb4bf2cc4c7de6f3312cb3f45ab704aa65097ffa2cab370e0eec093bd65",
+    "verdict.json": "ac89f2926d4eef7c66f5fc17b6f0697429f61910bfdc1e498faa91ca3bb547e2"
+  },
+  "repro": [
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m compileall -q scripts",
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python scripts/verify.py specs",
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -c import json,pathlib,sys;bad=[];\nfor p in pathlib.Path('.').rglob('*.json'):\n    if 'node_modules' in p.parts or '.venv' in p.parts or p.stat().st_size == 0:\n        continue\n    try:\n        json.loads(p.read_text(encoding='utf-8'))\n    except Exception as exc:\n        bad.append(f'{p}: {exc}')\nprint('\\n'.join(bad))\nsys.exit(1 if bad else 0)",
+    "review_patch(diff)",
+    "\"/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python\" \"/Users/amireux/Documents/project/openspec-workflow/scripts/osw_reviewer_stub.py\""
+  ]
+}
