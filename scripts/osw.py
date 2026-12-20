@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import osw_state as S  # noqa: E402
 import osw_verify as O  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -153,9 +154,14 @@ def main(argv: list[str] | None = None) -> int:
     p_verify = sub.add_parser("verify", help="冷上下文验收（隔离 worktree）")
     p_verify.add_argument("rest", nargs=argparse.REMAINDER)
 
+    p_state = sub.add_parser("state", help="阶段状态机（init/advance/verify/show）")
+    p_state.add_argument("rest", nargs=argparse.REMAINDER)
+
     args = parser.parse_args(argv)
     if args.command == "verify":
         return O.main([a for a in args.rest if a != "--"])
+    if args.command == "state":
+        return S.main([a for a in args.rest if a != "--"])
     return int(args.func(args))
 
 
