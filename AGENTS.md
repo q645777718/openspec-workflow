@@ -65,31 +65,19 @@
 1. **编排者不干活** — `archive/agents-orchestrator` 只路由、只传递产物。
 2. **裁判不修理工** — Phase 2 / Phase 4 只出报告；bug 一律回流 Phase 3 修复，裁判只验证回归。
 3. **边界即法律** — 专家文件末尾「🚧 职责边界」与其人设冲突时，以边界为准。
-4. **单一对外入口** — 用户只与主 Agent 交互。全部专家 `mode: subagent`，由主 Agent 按本文件路由表调度，产物回流主 Agent 汇总；专家不直接面向用户。
+4. **单一对外入口** — 用户只与主 Agent 交互；专家 `mode: subagent`，不直接面向用户。
 
-**铁律的约束力延伸：状态机语义（规则层）**
+**状态机语义延伸（硬约束速查；操作细则见 WORKFLOW.md「阶段进入协议」）**
 
-以下各条是**硬约束**（不是建议）；其操作步骤的唯一权威落点在执行文档：
+- **reconcile-before-dispatch**：派发前比对上游产物哈希与台账基准哈希；不等或无记录行 ⇒ `drift`（该门禁及全部下游作废，退回重过）。
+- **blocked 是一等状态**：缺权限/密钥/关键信息 ⇒ 三段式 brief（缺什么/为何阻塞验收/要人做什么），停在当前阶段；**能带显式假设推进的禁止声明 blocked**。
+- **单一权威状态**：change 运行状态只存在于 workpad 台账；其余文档皆为产物而非状态载体。
+- **基准哈希链不可缺**：fatal 门禁 pass 后未写基准哈希 ⇒ 门禁不成立。
+- **派发串行（WIP=1）**：不承认并行派发；不承认任何产物自声明的"轻量路径"字段；规则变更类 change 一律走完整流水线。
+- **报告不成立** ⇒ 按 `return` 处置（计 attempt）；禁止重派、禁止转 blocked。
+- **归属完整性**：同一产物/动作只能有一个主；无主问题必须登记为已知空白，禁止静默省略。
 
-- **`reconcile-before-dispatch` 有约束力**：阶段派发**前**必须完成上游门禁基准哈希的比对。**不等 ⇒ `drift`** —— 该门禁及其**全部下游门禁**结论**作废**，必须退回产出该被审产物集的阶段、重过门禁后重新派发；**台账中不存在对应的门禁记录行 ⇒ 按 `drift` 处理**（"没有基准可比对"不等于"上游可信"）。
-- **`blocked` 是一等状态**：与 `pass` / `return` 并列且**互斥** —— 缺权限 / 密钥 / 关键信息时走 `blocked`（**必须**产出三段式 brief：缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作），流水线**停在当前阶段**等待人类输入，不自动重试、不跳过。
-- **`blocked` 的禁止条款**：**若某阶段能在显式记录假设的前提下继续推进，则禁止声明 `blocked`** —— `blocked` 只用于"不解决就无法判定验收"的情形，不得用于逃避困难任务。
-- **单一权威状态**：一个 change 的运行状态**只存在于它的 workpad 台账**；规约、契约、报告、诊断单一律不得成为"实际状态"的载体。
-- **基准哈希链不可缺**：每个 `gate fatal` 门禁的**覆盖集 / 算法 / 记录位置 / 写入者 / 时机**由**执行文档单一定义**（唯一权威落点）；本文件只声明其后果 —— `pass` 之后未写入基准哈希 ⇒ **该门禁不成立**，下游必然按 `drift` 处理。
-- **派发是串行的**：阶段内**按 blocking edges 顺序逐张串行推进**；**并行派发在本流水线不被承认** —— 任何产物（含契约）**不得**声明某张 ticket"可并行"。"落点文件集不相交"只用于**排布 blocking edges 以降低耦合**，**不构成**并发派发的授权。引入并发属**状态机语义变更**，须由单独的 change + 决策记录承接。
-- **门禁不存在旁路**：阶段派发**必须且只能**经由阶段进入协议；**不承认**任何由产物自发声明的"偏离元数据字段"（例如自述"不启动门禁"的执行路径标记）作为合法的流程切换依据。规则变更类 change（改动规则层规则的 change）**一律**走完整流水线，含 Phase 2 质检与 DoD 的运行时副本同步条。若未来确需合法的轻量路径，**必须**以 change 形式定义它（适用范围 / 判定条件 / 记录要求），不得由产物自行声明。
-- **"报告不成立"的唯一后续动作**：报告类产物的形状核对不通过（缺必填字段 / 结论取值越域 / 给出 `return` 却缺返工模式 / 被审产物集为空）⇒ 该门禁**不得判 `pass`**，其后续动作**唯一**为「按 `return` 等价处置：退回产出该被审产物集的阶段，并计入 `attempt`」。**禁止**以"重派"处置（重派不计 `attempt`，会为无限重派留口），**禁止**转 `blocked`（补齐字段即可继续推进，不满足"不解决就无法判定验收"）。
-- **归属完整性**：同一产物类 / 同一动作**只能有一个主**。两处文本对同一产物给出不同归属 ⇒ 违反"同事实唯一权威落点"，必须消解为单主（适用显式归属句式：**点明归属 + 理由 + 义务承担方**）。凡规则**强制**要求"指明应走的通道"的场合，通道枚举**只能**含已定义的角色或流程；**禁止**指向未定义通道 —— 指向不存在的通道等同掩盖缺口。某类问题若**无任何归属角色**，**必须**在规约集内显式登记为**已知空白**（含「问题类别枚举」与「触发条件」），并作为**遗留风险**移交归档阶段；**禁止**静默省略。
-
-**台账写入权分工（规则层）**
-
-| 台账位置 | 写入者 |
-|---------|-------|
-| **门禁记录行**（`gate-id` / 被审产物集 / `baseline-hash` / 结论 / `mode` / `attempt` / `verified`） | **主 Agent 独占**；裁判专家只在报告中给出"被审产物集清单 + 结论 + `verified` 判定"，**不写台账**（`verified` 由**裁判判定**、由**主 Agent 写入**；**执行者不可写**） |
-| **进度条目**与 **`Confusions` 段** | 派发中的专家，**限自身被派发 ticket 的区段**（其余区段不可写） |
-
-> 专家定义集侧的对应句子（"仅可写自身被派发 ticket 的区段"）落在 `.opencode/agents/*.md` 的「🚧 职责边界」。
-> 台账的**形状**（环境戳固定一行 / `target` / `change` / 门禁记录表 / 进度条目 / `Confusions` 段）由**台账模板** [`.superpowers/sdd/progress.md`](.superpowers/sdd/progress.md) 固定；台账的**填写纪律**（单一持久 workpad：恰好一份 / 只编辑不新建 / 禁止另发总结文件；开工前先 reconcile 台账；临时性验证改动记录并回滚）的唯一权威落点 = 执行文档 [`WORKFLOW.md`](WORKFLOW.md) 的「阶段进入协议」节。本段只声明**谁写什么**（决策），不复制形状与纪律（操作）。
+**台账写入权**：门禁记录行（含 `verified` 列）= 主 Agent 独占（裁判判定、主 Agent 写入、执行者不可写）；进度条目与 `Confusions` 段 = 被派专家限自身 ticket 区段。
 
 ---
 
@@ -105,54 +93,24 @@
 
 ## 门禁分级（fatal / advisory）：判定规则与适用范围
 
-每个门禁必须声明分级，取值域只有两个。**分级判定属决策，权威落点 = 本节**；具体门禁表、被审产物集与超时预算的字段形状落在**配置清单**，**超时数值**落在**执行文档**（本文件不写超时数值）。
+判定规则：① 失败即阻断（阶段验收 / 下游以其为输入）⇒ **fatal**；② 失败只记录不阻断、必须执行并记录结论 ⇒ **advisory**；③ 不允许未分级门禁与空被审产物集门禁。权威落点 = 本节；门禁表与被审产物集形状在配置清单，超时数值在执行文档。
 
-**判定规则（怎么判）**：
+| 分级 | 覆盖 |
+|---|---|
+| fatal（5 个阶段门禁） | `G0` Phase0 出口 / `G2` 方案质检 / `G3` Phase3 出口 / `G4` 审查 / `G5` 归档 |
+| advisory（13 类；默认 ADVISORY，`--strict` 升 FAIL） | GA 架构体检、GB Confusions 质量、GC 术语入表、intake、trace、architecture-fitness、test-evidence、quality-metrics、ambiguity-scan、implement-trace、selection-order、fault-derivation、acceptance-closure |
 
-1. **gate fatal** —— 失败即**阻断**：必须退回或停下，不得放行。"它是某阶段交付的验收"或"下游门禁的成立以它为输入"时，必须判 fatal。
-2. **gate advisory** —— 失败**只记录不阻断**：必须被执行并**记录结论**（记录在台账进度条目或门禁记录行），但**不判不通过**、不改写流程走向。
-3. **不允许"未分级门禁"**：清单之外的门禁必须显式归入 fatal 或 advisory 之一。
-4. **不允许"空被审产物集"的门禁条目**：门禁必须同时给出被审产物集（供基准哈希使用）。某阶段的验收若由其下游门禁承担，就**不得**再单设一个空产物集门禁；某阶段的时长约束若只是**阶段预算**，就**不得**写成门禁条目。
+要点（完整条款见 docs/legacy-README.md 同名节）：
 
-**适用范围（本流水线的分级结论）**：
-
-| 分级 | 覆盖（gate-id） |
-|------|----------------|
-| **fatal —— 5 个阶段门禁** | `G0` Phase 0 出口、`G2` Phase 2 方案质检、`G3` Phase 3 出口、`G4` Phase 4 审查、`G5` Phase 5 归档 |
-| **advisory —— 13 类** | `GA` 架构体检（独立流程）、`GB` 台账 `Confusions` 段的内容质量、`GC` 新术语是否已入词汇表、`intake` 需求画像/REQ 条目与类型驱动必答维度（`verify.py intake`；默认 ADVISORY，`--strict` 升 FAIL）、`trace` REQ→设计/任务/AS/测试/证据追溯（`verify.py trace`；默认 ADVISORY，`--strict` 升 FAIL）、`architecture-fitness` 高优 QAS fitness / Seam 影响面 / ADR 一致性（`verify.py architecture-fitness`；默认 ADVISORY，`--strict` 升 FAIL）、`test-evidence` 测试执行证据 / coverage passing↔test-results（`verify.py test-evidence`；默认 ADVISORY，`--strict` 升 FAIL）、`quality-metrics` 代码质量度量行（`verify.py quality-metrics`；默认 ADVISORY，`--strict` 升 FAIL）、`ambiguity-scan` 歧义扫描/示例映射/问题召回双统计（`verify.py ambiguity-scan`；默认 ADVISORY，`--strict` 升 FAIL）、`implement-trace` 实现票三动作（改前读路径 / 改中真实入口 / 改后可用可读；`verify.py implement-trace`；默认 ADVISORY，`--strict` 升 FAIL）、`selection-order` 选型顺序四步闸（约束→本地→外查→实验；`verify.py selection-order`；默认 ADVISORY，`--strict` 升 FAIL）、`fault-derivation` 结构性风险故障推导 / 反向验证（`verify.py fault-derivation`；默认 ADVISORY，`--strict` 升 FAIL）、`acceptance-closure` 验收闭包接线（引擎 / 正式验收入口 / opt-in 完成入口；`verify.py acceptance-closure`；默认 ADVISORY，`--strict` 升 FAIL；运行时逐项核证不新增 gate-id） |
-
-- **Phase 1 不单设门禁**：其验收由 `G2` 承担；Phase 1 只有**阶段预算**（不是门禁条目）。
-- **Phase 2 质检清单**中的既有七项机械核对项均为 **fatal**：① `Validation Matrix` 格式合规；② `Definition of Done` 格式合规（**含**：规则变更类 change 的规约集中**至少一份** DoD 含「运行时副本已同步，且其派生标记的 `revision` 已更新」条 —— 见下方「运行时副本是派生副本（防再漂移）」节）；③ **R↔V 覆盖差集为空**；④ 规约集内不得出现文件路径与代码片段；⑤ **双向样本齐备且既有缺口已登记**（依据 `gate-quality` R7：本次**新增或被修改**的验证项须成对给出必过 `G-` / 必失败 `B-` 样本；既有验证项**不追溯**，但须显式登记并附「触发条件 = 其下次被修改」）。⑥ **边界类覆盖差集为空**（依据 `test-quality` R2）；⑦ **可证伪证据存在**（依据 `test-quality` R3）。**完备度增列 fatal**（依据 `acceptance-coverage-completeness` / `gate-quality` R5 增列）：⑧ **等价类清单与样本映射完备**；⑨ **验收对抗攻击清单存在且角色分离**；⑩ **对抗项均已分级且关闭合法**；⑪ **漏测探针活库勾选纪律**。**人读层增列 fatal**（依据 `human-readable-layer`）：⑫ **人读摘要形状**（活动 change 含 `human-brief.md` 且必填节非空；模板扫读节存在；`verify.py human-brief`）。**构成深度增列 fatal**（依据 `implementation-depth` / `gate-quality` R10）：⑬ **构成深度表存在或合法整表 N/A**；⑭ **构成深度种子层与取值纪律**；⑮ **构成深度 deep 映射完备**。**业务落地主路径增列 fatal**（依据 `business-landing-depth` / `gate-quality` R11；与构成深度表**正交**，**禁止**用构成深度表冒充本主路径）：⑯ **业务落地映射表存在或合法主路径 N/A**；⑰ **业务结果与验收映射完备**；⑱ **选型候选两方案或合法 N/A**（条件架构探深见执行文档）。同清单中的「术语入表复核」「样本密度对照」「对抗严重度分级质量」「人读文笔复核」为 **advisory**（必须记录结论；**不**把文笔好坏设为 fatal）。
-- **Phase 3 出口**的 `fatal` 项由 **3** 项扩为 **5** 项（新增「边界类覆盖差集为空」与「可证伪证据存在」；依据 `test-quality` R2/R3）；并再增列 **构成深度 deep 证据形状**（依据 `implementation-depth` R4/R6；`verify.py constituent-depth`）；再增列第 **6** 项 **故障推导表存在（信号触发或高风险时）且反向验证 ≥1 行结论为「抓住」**（或合法整表 N/A+理由；依据 `topology-fault-derivation`；机械核 = `verify.py fault-derivation`，形状核对 fatal，子命令本身仍为 advisory）。
-- **业务落地主路径（与构成深度正交）**：缺「业务结果↔机制↔验收」映射或未做选型/条件架构探深 ⇒ **不得**进实现；机械核 = `verify.py business-landing`。操作步骤权威落点 = [`WORKFLOW.md`](WORKFLOW.md)。
-- **工具取证卫生（跨阶段硬约束）**：准备开 Shell / 跑约定脚本前必须遵守；经 core 规则包常驻注入；**不**新增 gate-id。决策见本节上方「工具取证卫生（硬约束）」；操作见 [`WORKFLOW.md`](WORKFLOW.md)「工具取证卫生（Shell / 脚本触发前）」。
-- **Phase 3 会话规程（SDD 执行 harness）**：WIP=1、开场基线、**自愈门禁环**、Pass-state gating、Maker ≠ Checker、**角色锁（改 spec 先作废 G2）**、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算；操作细则见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3「会话规程」节（来源 `harness-delivery-hardening` + `sdd-spec-acceleration`）。
-- **Phase 3 业务闭环检测（跨 seam · G3 fatal 形状）**：`testing-integration` 主责加载 `business-closed-loop-check`，对 IX/AS 声明 hop 用 CodeGraph 逐跳取证，产出 WIRED/BROKEN/N/A 表；主路径未处理 `BROKEN` ⇒ **不得**过闭环门闩 / G3。实现者可草拟 hop，**不得**自判 WIRED 充 `verified`。机械形状由 `verify.py closed-loop` 核对；操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
-- **TDD 循环可读性（有意覆盖上游 `tdd`）**：本流水线 Phase 3 **必须**走完整 Red→Green→**Refactor**。上游内嵌 `tdd` 技能正文中「Refactoring is not part of the loop」类表述被**本条有意覆盖**（**不改**该技能文件任何字节；`verify.py skills` 基线仍须绿）。每个已完成实现 ticket 须在台账「Refactor 收口」节留 `done(<自述>)` 或 `N/A(<理由>)` —— **G3 fatal 形状**；机械核 = `verify.py refactor-log`。构造参数 ≥8 / 测试 arrange ≥3 同域裸构造 → **advisory** 记录（不单独挡 G3）。实现开场**必须**加载本仓自建 companion `tdd-readability`（非 pinned）；操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
-- **实现票三动作齐备（advisory）**：每张实现票须齐备「改前读路径 / 改中走真实入口 / 改后验可用验可读」；机械核 = `verify.py implement-trace`；**真实性属语义审查**（不单独挡 G3）。**禁止**改上游 `implement` 技能。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 3。
-- **固定斜杠技能（gstack 式）**：从本仓库拉到 Agent 工具时，**必须**经 [`scripts/install-agent-runtime.sh`](scripts/install-agent-runtime.sh) 挂载 `/sdd`、`/workflow-conductor`、`/cross-capability-probe`、`/business-closed-loop-check`（清单 = [`runtime-skills/PINNED.md`](runtime-skills/PINNED.md) / `invariants.json` `pinned_slash_skills`）；禁止只拷规则集而漏挂。机械核对 = `verify.py pinned-skills`。**不**把 `tdd-readability` 列入 pinned。
-- **Phase 0 需求对抗 / HITL 载荷 / Scratch→Promote**：见 [`WORKFLOW.md`](WORKFLOW.md) Phase 0；`ACCEPT_WITH_RISKS` 须写入 workpad 已知风险；禁止超次静默放行。
-- **Phase 0 跨能力业务交互（fatal 形状）**：`product-manager` 主责；需求拆解 **必须**含「跨能力业务交互」表（WHEN→THEN）**或**合法「无跨能力联动」声明（含理由）；多能力却两者皆无 ⇒ **不得**宣称 G0 对齐结束、不得进 Phase 1。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0；机械形状由 `verify.py delivery-chain` 核对。
-- **Phase 0 出口加一句（适用时）**：歧义扫描与示例映射（适用时）—— 未知度 medium/high 或风险 high/critical 时 `clarify` §2′/§2″ 须齐；机械核 = `verify.py ambiguity-scan`（advisory）。操作步骤唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0。
-- **Phase 1 分步**：设计会话遵守 `templates/design.md` §0 S1–S5；AS 与 design 同轮出口。
-- **端到端宽度（参考蜂群交付链，不换底座）**：契约左移、联调回修上限、可选发布校验票见 [`WORKFLOW.md`](WORKFLOW.md) Phase 3；**不得**削弱 G2/可证伪/Maker≠Checker；**不**引入 ACP/Codex 蜂群 runtime。
-- **Phase 4 审查意见表态**：未表态的意见视为**未处理** ⇒ 复审不得判 `pass`（回流 Phase 3）。
-- 门禁结论的三出口（`pass` / `return`（必须附返工模式）/ `blocked`）及其后果见上节「铁律的约束力延伸」与执行文档。
+- Phase 1 不单设门禁（由 G2 承担）。Phase 2 质检清单 fatal 项：Validation Matrix、DoD（规则变更类 change 须含「运行时副本已同步，且其派生标记的 `revision` 已更新」条）、R↔V 覆盖差集、双向样本齐备、边界覆盖差集、可证伪证据、完备度增列、human-brief、构成深度、业务落地主路径。
+- Phase 3 出口 fatal 6 项：Validation Matrix / DoD / R↔V 覆盖 / 边界覆盖差集 / 可证伪证据 / 故障推导表（反向验证"抓住"≥1 或合法 N/A）。
+- Phase 3 会话规程：WIP=1、开场基线、自愈门禁环、Maker≠Checker、角色锁（改 spec 先作废 G2）、三层终止 DoD、闭环门闩、G3 台账可复算。
+- Phase 0 跨能力业务交互（fatal 形状）：WHEN→THEN 表或合法"无跨能力联动"声明。Phase 4：未表态意见视为未处理 ⇒ 复审不得 pass。
+- TDD 循环可读性（**有意覆盖**上游 tdd 的「Refactoring is not part of the loop」表述，不改技能文件字节）：实现开场加载本仓 companion `tdd-readability`；每个实现 ticket 在台账「Refactor 收口」节留 `done(<自述>)` 或 `N/A(<理由>)` —— G3 fatal（`verify.py refactor-log`）。
 
 ### 完成判定（五门合取）
 
-门禁结论为 `pass` **必须同时**满足**五门**（**证据 / 独立 / 自洽 / 完整 / 对齐**；定义见 `completion-verification` 规约，本文件**不复制**其定义）；**任一不过 ⇒ 结论不得为 `pass`**。
-
-- **验收覆盖闭包（公共完成路径）**：宣布完成前须按用户已确认验收标准逐项核证据（分母不得漏列；状态复用 `pass`/`fail`/`not_evaluated`/`na`）；正式验收入口 = `flow_gate accept-coverage`（有标准即强制）；`flow_gate done` 在 opt-in（`acceptance_closure: true` 或显式标准台账）时阻断全过宣称。只派缺口返工票。操作落点 = [`WORKFLOW.md`](WORKFLOW.md)；机械接线 = `verify.py acceptance-closure`（advisory）。**不新增 gate-id**。
-
-- **独立验证位**：台账「门禁记录行」新增必填列 `verified`（取值域只有 `{true, false}`）；由**裁判判定**、由**主 Agent 写入**；**执行者不可写**。**`结论 = pass` 且 `verified != true` ⇒ 该门禁不成立**；**缺列 ⇒ 该行无效**。
-- **完整性对账**：被审产物集成员的**删除 / 改名须申报**，未申报 ⇒ 判 `drift`（复用既有 drift 五步路由，**不新增机制**）。
-- **`pass` 的含义** = 「五门在本门禁覆盖范围内同时成立」，**不得**表述为「没有问题」。
-- 五门的定义与分级 = `completion-verification` 规约（唯一权威落点）。
-- **对账的机械判据**：由校验器 `completion` 子命令判定（活动 change 的必需产物集 ↔ 申报段；缺失且未申报 ⇒ `FAIL`）；申报段 = 台账的 `### 申报（删除 / 改名）`。
-- **分组三态（汇总出口）**：校验器汇总出口按分组给出 `pass` / `fail` / `NOT EVALUATED`（术语定义见 [`docs/glossary.md`](docs/glossary.md)，本文件不复制）；**空组或全跳过 ⇒ `NOT EVALUATED`，不得计入通过**。无活动 change 时业务组即此态，`all` 退出码为 **2**；**CI 不得把 2 当 pass**。判定与机器摘要字段见 `verify-honesty` / `verify-json-summary` 规约；运行方式见 [`WORKFLOW.md`](WORKFLOW.md)「可复跑校验器」。单检查子命令只聚合实际产生检查行的那一段（其检查 PASS ⇒ 退出 0）。
-
----
+`pass` = 证据/独立/自洽/完整/对齐 五门同时成立（定义见 `completion-verification` 规约）。台账门禁记录行 `verified` 列必填：`pass 且 verified != true` ⇒ 门禁不成立；缺列 ⇒ 该行无效。被审产物集删除/改名未申报 ⇒ `drift`。汇总三态：空组/全跳过 ⇒ NOT EVALUATED（`all` 退出码 2；CI 不得当 pass）。
 
 ## 证据形态（可复跑优先）
 

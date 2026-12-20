@@ -1404,6 +1404,7 @@ def change_dirs(root):
         return []
     dirs = [os.path.join(base, n) for n in sorted(os.listdir(base))
             if os.path.isdir(os.path.join(base, n)) and n != "archive"
+            and n != "acc-closure-fixture"  # harness 验收 fixture（自检种子源），非受审 change
             and not n.startswith(".")]
     if _change_filter is not None:
         dirs = [d for d in dirs if os.path.basename(d) == _change_filter]
@@ -3397,6 +3398,18 @@ def build_fixture(src_root: str, dst_root: str, cfg: dict):
                  "## Revisit Triggers\n\n- selftest\n")
     with open(os.path.join(adr_dir, "INDEX.md"), "w", encoding="utf-8") as fh:
         fh.write("# ADR Index\n\n| ID | Title | Status |\n|---|---|---|\n| 0001 | selftest | accepted |\n")
+    # B1 指针化后模板不再随包注入：fixture 样本 clarify 需完整模板内容（含 §0″ 意图理解卡）
+    _tpl_clarify = os.path.join(src_root, "templates", "clarify.md")
+    _sample_clarify = os.path.join(dst_root, "openspec", "changes", SELFTEST_CHANGE, "clarify.md")
+    os.makedirs(os.path.dirname(_sample_clarify), exist_ok=True)
+    if os.path.isfile(_tpl_clarify):
+        shutil.copy2(_tpl_clarify, _sample_clarify)
+    else:  # 理论不可达；防御性生成最小卡
+        needles = getattr(sys.modules[__name__], "INTENT_CARD_REQUIRED", [])
+        rows = "\n".join(f"| {n[0]} | N/A（selftest 样本；已核对：fixture） |" for n in needles)
+        with open(_sample_clarify, "w", encoding="utf-8") as fh:
+            fh.write("# Clarify: selftest-sample\n\n## 0″. 意图理解卡（Intent Preflight）\n\n"
+                     "| 项 | 内容 |\n|---|---|\n" + rows + "\n")
     seed_sample_change(dst_root, cfg, src_root)
 
 

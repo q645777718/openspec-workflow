@@ -43,10 +43,6 @@
       },
       {
         "file": "WORKFLOW.md",
-        "heading": "工具取证卫生（Shell / 脚本触发前）"
-      },
-      {
-        "file": "WORKFLOW.md",
         "heading": "门禁质量（preflight 校验、门禁清单与超时预算）"
       },
       {
@@ -89,20 +85,14 @@
           "heading": "Phase 0: 对齐 (Alignment)"
         }
       ],
-      "files": [
-        "templates/requirements-decomposition.md",
-        "templates/clarify.md",
-        "templates/assumptions.md",
-        "templates/open-questions.md",
-        "docs/ext/risk-profiles.md",
-        "templates/risk-profile.md"
-      ],
+      "files": [],
       "skills": [
         "grill-with-docs",
         "domain-modeling",
         "prototype",
         "cross-capability-probe"
-      ]
+      ],
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     },
     "1": {
       "label": "Phase 1 设计 & 规约",
@@ -130,26 +120,15 @@
           "heading": "构成深度裁决（implementation-depth）"
         }
       ],
-      "files": [
-        "templates/design.md",
-        "templates/acceptance-samples.md",
-        "templates/equivalence-inventory.md",
-        "templates/acceptance-attack-list.md",
-        "templates/human-brief.md",
-        "templates/constituent-depth.md",
-        "templates/execution-contract.md",
-        "templates/requirement-trace.md",
-        "templates/selection-matrix.md",
-        "templates/architecture-fitness.md",
-        "templates/test-strategy.md"
-      ],
+      "files": [],
       "skills": [
         "research",
         "codebase-design",
         "to-spec",
         "to-tickets",
         "codegraph-impact"
-      ]
+      ],
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     },
     "2": {
       "label": "Phase 2 方案质检",
@@ -165,11 +144,10 @@
           "heading": "完成判定"
         }
       ],
-      "files": [
-        "templates/qc-report.md"
-      ],
+      "files": [],
       "skills": [],
-      "skills_na_reason": "Phase 2 无外部技能依赖；QC 检查清单内嵌于专家职责边界（配置清单 qc: []）。"
+      "skills_na_reason": "Phase 2 无外部技能依赖；QC 检查清单内嵌于专家职责边界（配置清单 qc: []）。",
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     },
     "3": {
       "label": "Phase 3 实现",
@@ -193,21 +171,14 @@
           "heading": "测试质量"
         }
       ],
-      "files": [
-        "templates/execution-contract.md",
-        "templates/coverage-matrix.md",
-        "templates/task-graph.json",
-        "templates/task-review.md",
-        "templates/handoff.md",
-        "docs/ext/multi-agent-tasks.md",
-        "docs/ext/mechanical-constraints.md"
-      ],
+      "files": [],
       "skills": [
         "tdd",
         "implement",
         "tdd-readability",
         "business-closed-loop-check"
-      ]
+      ],
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     },
     "4": {
       "label": "Phase 4 审查",
@@ -227,18 +198,13 @@
           "heading": "可观测性与协作纪律"
         }
       ],
-      "files": [
-        "templates/review-report.md",
-        "templates/task-review.md",
-        "standards/java.md",
-        "review-checklist-java.md",
-        "docs/ext/mechanical-constraints.md"
-      ],
+      "files": [],
       "skills": [
         "code-review",
         "diagnosing-bugs",
         "pr"
-      ]
+      ],
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     },
     "5": {
       "label": "Phase 5 归档 & 同步",
@@ -259,7 +225,8 @@
         "openspec-archive-change",
         "openspec-sync-specs",
         "retro"
-      ]
+      ],
+      "files_na_reason": "B1 指针化：模板不随包注入，agent 填模板时按需读文件（见 WORKFLOW 各 Phase 节指针行）"
     }
   },
   "profiles": {
@@ -283,10 +250,6 @@
           {
             "file": "WORKFLOW.md",
             "heading": "阶段进入协议（唯一派发入口）"
-          },
-          {
-            "file": "WORKFLOW.md",
-            "heading": "工具取证卫生（Shell / 脚本触发前）"
           },
           {
             "file": "docs/glossary.md",

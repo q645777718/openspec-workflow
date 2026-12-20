@@ -12,182 +12,23 @@
 
 ## 阶段进入协议（唯一派发入口）
 
-### 首次启动 bootstrap（`/sdd` Step 0）
+任何阶段派发**必须且只能**经由本协议，顺序固定 **preflight → reconcile → 派发**；不承认任何"自声明轻量路径"（无定义的流程切换元数据字段一律无效；合法轻量路径必须以 change 形式定义，不得由产物自行声明）。规则变更类 change 一律走完整流水线。
 
-每个项目首次进入 `/sdd`（或宿主变化/profile 失效）先执行：
+**首次启动 bootstrap**（每项目一次；宿主变化/profile 失效重跑）：
 
 ```bash
 python3 <WORKFLOW_ROOT>/eval/intent/runner/intent_gate.py bootstrap --target . --action request --runner '<runner>'
+# PENDING+host-popup ⇒ 宿主结构化提问获人类批准后 confirm --smoke-ok；
+# PENDING+fallback ⇒ 人类确认后 confirm（无 smoke）；BLOCKED ⇒ 停止。
 ```
 
-- 输出 `PENDING` + `host-popup`：Agent **必须**用宿主结构化提问工具让人类选择
-  “批准/拒绝审批通道”并确认 reviewer；批准后执行
-  `bootstrap --target . --action confirm --reviewer '<human>' --decision approve --smoke-ok --runner '<runner>'`。
-  未实际完成弹窗 smoke 不得写 `READY`。
-- `PENDING` + `fallback`：不弹窗；展示 `.flow/approval-profile.json`，人类确认后执行
-  `bootstrap --target . --action confirm --reviewer '<human>' --decision approve --runner '<runner>'`
-  （不要 `--smoke-ok`），按 gate-request + CLI 处理。
-- `BLOCKED`（CI/无人类）：停止，不得继续派发。
-- 宿主变化：`bootstrap --force` 重建；不得沿用旧 profile。
-- 身份：默认 `--identity-verifier none` ⇒ `identity_verified=false`；强身份用
-  `hmac|command|oidc|github` + `--identity-token`，并要求 `--require-verified-identity`。
-- 后续 gate 读取 `.flow/approval-profile.json`；profile 不是 workpad 状态源。
+身份默认 `none` ⇒ `identity_verified=false`；强身份用 `hmac|command|oidc|github`。profile 落 `.flow/approval-profile.json`（非状态源）。
 
+**reconcile 三分支**：本次读到的上游产物哈希 vs 台账基准哈希 —— 相等 ⇒ 派发；不等 ⇒ `drift`；无记录行 ⇒ 按 drift 处理（"没有基准"≠"上游可信"）。drift ⇒ 该门禁与全部下游作废，退回重过后重新派发。
 
-任何阶段派发**必须且只能**经由本协议；动作序列固定为 **preflight → reconcile → 派发**，顺序不可交换、不可省略。
+> **个人 harness 日常路径**：阶段推进由 `osw state advance` 机械执行（缺产物/跳步/回退直接拒绝）；reconcile 语义对 `osw verify --baseline-ref` 同样成立。
+> 完整协议细则（drift 五步路由 / 台账填写纪律 / 旧派发表历史）见 docs/legacy-README.md。
 
-**不存在旁路派发**：既不经过 preflight 也不经过 reconcile 的派发视为**无效**，其产出不得进入下游门禁。
-
-**不承认自发声明的偏离**：任何由产物自行声明的"偏离元数据字段"（例如自述"轻量路径：不启动门禁"的执行路径标记）**不构成**合法的流程切换依据 —— 该字段在规则文档 / 本文件 / 配置清单 / 词汇表中**无定义**即视为无效。**规则变更类 change 一律走完整流水线**（含 Phase 2 质检与 DoD 的运行时副本同步条），不得以该字段跳过任何门禁。
-
-- **未定义字段的检查义务**：凡出现**流程切换性质**的元数据字段，须检索其在上述四处是否有定义；无定义 ⇒ 判为无效并登记（见本 change 的规约集登记项）。
-- **若未来确需合法的轻量路径**：**必须**以 change 形式定义它（适用范围 / 判定条件 / 记录要求），**不得**由产物自行声明。
-
-本协议的**骨架只在本节定义一次**；`preflight` 的校验内容与门禁分级 / 超时预算见下方「门禁质量」一节（此处**只引用，不复制**）。
-
-### reconcile：比对语义（三分支，全部由规则给定）
-
-每次阶段派发**前**，必须比对：**本次读到的上游产物集内容哈希** 与 **上游门禁通过时记录在台账中的基准哈希**。
-
-1. 哈希**相等** → 允许派发；
-2. 哈希**不等** → 判定 **drift**（见下）；
-3. 台账中**不存在对应的门禁记录行** → **按 drift 处理**（"没有基准可比对"不等于"上游可信"）。
-
-比对的对象是**哈希字符串**：不做内容比对、不做时间戳比对、不引入人工判断。
-
-### reconcile 基准哈希（`baseline-hash`）：覆盖集 / 算法 / 记录 / 责任 / 时机
-
-| 项 | 规定 |
-|----|------|
-| **覆盖集** | 每个 `gate fatal` 门禁的「被审产物集」；基准哈希是该集合的**单一聚合内容哈希**。集合成员一律以**文件内容**为单位 |
-| **算法** | 见下方「算法（可按文复算）」 |
-| **记录位置** | 台账（workpad）的「门禁记录」行 `baseline-hash` 列 |
-| **写入者** | **主 Agent 独占**（裁判专家只在报告中给出"被审产物集清单 + 结论"，**不写台账**） |
-| **时机** | 收到该 `gate fatal` 门禁 `pass` 结论之后、勾选该阶段 exit criteria 之前 |
-| **缺失后果** | 未写入基准哈希 ⇒ 该门禁**不成立**；「写入基准哈希」必须出现在对应阶段的 exit criteria 中。**同理**：`结论 = pass` 时未写入 `verified = true` ⇒ 该门禁**不成立**（独立验证位缺失 ⇒ 该行无效） |
-
-**禁用的取哈希方式**：任何依赖版本控制命令的取法（**不得依赖 `git`**）；不得做模糊匹配；不得以时间戳作回退基准。
-
-**算法（可按文复算；规则层内的唯一定义点 = 本节，溯源见本 change 的设计说明 §4.2）**
-
-规范化 `norm(f)`（仅用于可严格 UTF-8 解码的**文本**成员）：
-
-1. 去除 UTF-8 BOM；
-2. 行尾 `CRLF` / `CR` 统一为 `LF`；
-3. 删除每行行尾的空白字符（空格与 Tab）；
-4. 文件末尾多余空行压缩为单个 `LF`；
-5. 空文件视为空串。
-
-**二进制 / 非 UTF-8 成员**（含路径以 `.bundle` 结尾的文件，以及正文不可严格 UTF-8 解码的成员）：**不做** `norm`；`h(f) = sha256(raw_bytes(f))`（原始字节；跨检出一致；改动任意一字节即变）。**禁止**以删文件、排除覆盖集、`errors=ignore` 或关闭门禁来回避。
-
-哈希与聚合：
-
-- 单文件：文本 → `h(f) = sha256(norm(f))`；`.bundle` / 非 UTF-8 → `h(f) = sha256(raw_bytes(f))`。取十六进制小写**全 64 位**（仅用于聚合，**不写入台账**）；
-- 聚合：`baseline = sha256(join_{f ∈ sort_by_path(集合)}( path(f) + "\n" + h(f) + "\n" ))`，取十六进制小写**前 12 位**写入台账；
-- 比较 = 写入台账的 **12 位**字符串相等。
-
-**集合不完整**：被审产物集**为空**、或任一成员缺失 ⇒ 该门禁**不得通过**（由 preflight 拦截）。
-
-### drift 的后果与路由（固定五步，无判断空间）
-
-1. **不派发**本阶段；
-2. 该门禁及其**全部下游门禁**结论级联标记为**作废**；
-3. **判定返工模式**（`微调回流` / `推倒重来`；判定权四级见 [`AGENTS.md`](AGENTS.md) 的 Routing Rules 段）；
-4. **退回**产出该被审产物集的阶段，经本协议重新进入；
-5. 重过门禁 → 写入**新的**基准哈希 → 才允许重新向下游派发。
-
-台账之外的任何产物（规约、契约、报告、诊断单）都不得成为"实际状态"的载体：**状态只存在于台账**（单一权威状态）。
-
-### blocked 出口（一等状态，与 pass / return 互斥）
-
-- `blocked` **不是**失败重试、**不是**返工、**不是**降级放行；
-- 进入 blocked 的专家必须产出**三段式 brief**：① **缺什么**（具体到密钥名 / 权限 / 决策项）② **为什么它阻塞验收**（指出哪条 exit criteria 因此无法判定）③ **需要人做什么具体动作**（形状见 `.superpowers/sdd/task-brief-template.md`）；
-- 流水线**停在当前阶段**等待人类输入：不自动重试、不自动延长超时、不跳过；
-- **禁止条款**：若某阶段能在**显式记录假设**的前提下继续推进，则**禁止**声明 `blocked` —— `blocked` 只用于"不解决就无法判定验收"的情形；
-- `blocked` 状态**不计入** phase timeout。
-- **人机步骤挂载（`wizard`）**：当 ③ 需要人类在第三方控制台 / 密钥 / CI secrets / 一次性迁移中逐步操作时，主 Agent **应**调用 `wizard` 生成可执行 bash 向导（基于技能内 `template.sh`），把「需要人做什么」从散文变成可跑脚本；向导默认落临时或 `scripts/` 路径，**仅当用户要求可重复安装路径时才入库**。Agent 自己能做的步骤**禁止**塞进 wizard。
-
-### 派发（③）与 attempt 注入
-
-**派发载荷清单（唯一定义点 = 本节；其余位置一律以链接引用，不得复述）**。派发 subagent 时必须携带：
-
-1. **专家定义集** —— 被派发专家的定义（含其边界段）；
-2. **简报模板** —— 派发简报的实例（**其形状与必含字段的权威落点 = 台账模板 / 简报模板的既有定义，本节不复述**）。**直接输入的"任务"由本项承载，不单列为条目**；
-3. **技能库** —— 本阶段引用的技能目录名（以目录名表达，存在性由 preflight 核对）；
-4. **契约** —— 含被派发的 ticket（含该 ticket 的 `执行者` 与 `attempt`）；
-5. **上游产物** —— 取值为**本阶段上游产物集的成员**（以资产角色名为单位）。
-   > **为什么必须有这一条**：每个阶段的 subagent 都必须读上游产物才能产出（Phase 1 协同者读规约集草稿、Phase 2 读规约集与契约、Phase 3 读契约与验收样本集、Phase 4 读实现产物集、Phase 5 读已通过的变更）。**preflight 只校验上游产物「存在」，而本清单此前未规定「交付」** ⇒ 该缺口使 subagent 拿不到输入而清单看起来完整。
-
-> **条目形态纪律**：清单的每个条目必须可解析为**资产角色名**或**契约实体**；既非资产角色名、也非契约实体的条目 ⇒ **幽灵引用**，不得出现在清单中（"被强制携带却在任何位置都无定义"即为该类缺陷）。
-
-- `attempt = 1` = **首次 kickoff**；
-- `attempt > 1` 且返工模式为 **`微调回流`** ⇒ **续做**：prompt 必须显式写"**从当前状态续做，不要重做已完成的调查**"；
-- 返工模式为 **`推倒重来`** ⇒ `attempt` 归 **1**，**重新 kickoff**（废弃旧产物，已完成的调查不复用）。
-
-**attempt 计数语义**：`微调回流` 递增（n → n+1）；`推倒重来` 归 1。注入 prompt 必须与 attempt 对应的模式语义一致。
-
-### 阶段出口（⑤）：门禁裁决与写入基准哈希
-
-阶段出口按固定顺序执行：
-
-1. **门禁裁决**：裁判专家给出结论（`pass` / `return`（必须附**返工模式**）/ `blocked`）；
-2. **写入基准哈希**：收到 `pass` 后由**主 Agent** 写入台账「门禁记录」行（`baseline-hash` + `mode` + `attempt`）；**同时写入独立验证位列 `verified`**（**裁判判定**；`pass` 时须为 `true`）；
-3. **勾选 exit criteria** → 经本协议进入下一阶段。
-
-**缺基准哈希 ⇒ 该门禁不成立**（下游 reconcile 会按 drift 处理）。
-
-### 台账纪律（进入阶段时执行）
-
-**① 单一持久 workpad（三条例律，无例外）**
-
-1. 一个 change **恰好一份** workpad（台账），且只**编辑**不**新建**；
-2. **禁止另发总结文件**（"总结 / 汇报 / 进展"类文件一律不得新建）—— 任何阶段性总结都写回同一份 workpad。理由：一旦分叉，reconcile 就没有稳定载体可比（"哪个文件说了门禁结论"重新变成不可判定问题）；
-3. change 的运行状态**只存在于该 workpad**（单一权威状态）—— 规约、契约、报告、诊断单一律不得成为"实际状态"的载体；它们都是**产物**。
-
-**② 开工前先 reconcile 台账（三步固定）**
-
-与"上游产物 drift 检测"是**两件不同的事**，不可互相替代：
-
-1. **勾掉已完成**条目；
-2. **修正计划**（含"哪些 ticket 的验收标准已不成立"）；
-3. **确认验收标准仍然成立**。
-
-**②bis 时序判据不依赖文件时间戳（显式声明）**
-
-台账的时序判据取**墙钟单调不减**（新增行的时间戳不得小于前行），**不以文件系统时间戳（`mtime`）为判据**。
-
-> **本条是对一处既存张力的显式化**：规约中曾把"台账落盘时间"操作化为"末次修改时间"；而已有实证表明 **`mtime` 不可靠**（某次变更中 `design.md` 的 `mtime` 早于其修复轮的写入）。既有实现已采用墙钟单调性 —— **其效果等价于解决该张力，但从未被声明、也从未被验证**。本条使其可见。**旧括注须被改写或标注为已被本结论取代**（见规约集），不得与新声明无关联地并存 ⇒ 否则两处对同一判据给出不等价要求。
-
-**③bis 删除 / 改名必须申报**
-
-被审产物集成员的**删除 / 改名**必须记入台账的 `### 申报（删除 / 改名）` 段（成员 + 动作 + 理由 + 时间戳）；**未申报 ⇒ 校验器 `completion` 子命令判 `FAIL`**（等价 `drift`，依 `completion-verification` R3/R5）。
-
-**③ 临时性验证改动必须记录并回滚**
-
-为验证而做的临时改动（临时日志、临时开关、临时文件）**必须随做随记**在台账："做了什么 / 何时 / 是否已回滚"；**回滚必须发生在阶段退出之前** —— 未回滚的临时改动视为遗留污染，不得进入该阶段的出口门禁。
-
-> **台账的形状**（环境戳固定一行 / `target` / `change` / 门禁记录表 / 进度条目 / `Confusions` 段）由**台账模板** `.superpowers/sdd/progress.md` 固定；写入权分工（门禁记录行仅主 Agent；进度与 `Confusions` 由派发中的专家，限自身 ticket 区段）见 [`AGENTS.md`](AGENTS.md)。
-
----
-
-## 工具取证卫生（Shell / 脚本触发前）
-
-> **决策**（硬约束 / 不新增门禁）见 [`AGENTS.md`](AGENTS.md)「工具取证卫生（硬约束）」；本节只写**操作**。跨阶段常驻（非仅 Phase 3）；经 core 规则包每阶段注入。
-
-**触发**：准备调用 Shell，或执行仓库/约定脚本（含 `verify.py`、`sdd-verify.sh`、`flow_gate`、安装/同步脚本等）**之前**，必须先过下列检查。
-
-1. **够用即停** — 若 `Read` / `Grep` / `Glob`（或等价只读工具）**已经**能回答当前问题，**禁止**再为「溯源确认」「再看一眼」开 `ls`、`git remote`、目录遍历类 Shell。直接基于已有证据答复或继续下一决策。
-2. **溯源按需** — 仅当用户或契约**明确**要求仓库来源、remote、安装路径、版本命令时，才允许 git/shell 溯源。
-3. **文件事实优先非 Shell** — 查 skill、规则、配置、源文件内容时，默认 `Read` / `Glob` / `Grep`；**不要**把 Shell 当默认文件系统工具。
-4. **Aborted 规避** — Shell 若报 `failed to spawn` / `Aborted`：
-   - **禁止**空等、禁止连环重试同一长命令；
-   - 改走非 Shell 路径（只读工具），或**至多**用短命令重试 **一次**；
-   - 仍失败 → 向用户/台账标明「Cursor 工具启动失败」，并基于**已有证据**继续；**禁止**假装命令已成功或把空转写成证据。
-5. **与 Pass-state 的关系** — 本条**不削弱**「`done` / AC 前须有命令+输出」；只禁止**无信息增益**的多余 Shell。契约/门禁要求的 verify 仍必须跑，且输出须入台账。
-
-**自检（开 Shell 前问一句）**：这次调用会不会带来当前问题尚未掌握的、可行动的新事实？若否 → 不开。
-
----
 
 ## 门禁质量（preflight 校验、门禁清单与超时预算）
 
@@ -320,6 +161,8 @@ python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile
 
 ## Phase 0: 对齐 (Alignment)
 
+> 产物模板不随规则包注入：填写时按需读对应 `templates/*.md`。
+
 **触发**: 新变更需求到达
 
 **Agent**: `product-manager`（路由由 `agents-orchestrator` 完成）
@@ -451,6 +294,8 @@ python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile
 
 ## Phase 1: 设计 & 规约 (Design & Spec)
 
+> 产物模板不随规则包注入：填写时按需读对应 `templates/*.md`。
+
 **触发**: Phase 0 完成（需求已对齐）
 
 **Agent**: `engineering-software-architect`（**主责**）+ `testing-acceptance-author`（**协同**：等价类/组合清单 + 验收样本集）+ `testing-acceptance-adversary`（**协同**：缺口攻击清单；Maker≠Checker）
@@ -538,6 +383,8 @@ python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile
 ---
 
 ## Phase 2: 方案质检 (Plan QC)
+
+> 产物模板不随规则包注入：填写时按需读对应 `templates/*.md`。
 
 **触发**: Spec + Contract 就绪
 
@@ -673,281 +520,35 @@ python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile
 
 ## Phase 3: 实现 (Implementation)
 
-**触发**: QC 通过
+**主责**：`engineering-backend-architect`（提交主责）；L2/L3 = `testing-integration`。TDD 必须 Red→Green→**Refactor**（有意覆盖上游 tdd 的"Refactoring 不属于循环"表述，不改技能文件字节）：每个实现 ticket 在台账「Refactor 收口」节留 `done(<自述>)` 或 `N/A(<理由>)` —— G3 fatal（`verify.py refactor-log`）。
 
-**Agent**: `engineering-frontend-developer`（前端切片）/ `engineering-backend-architect`（后端切片）
-**支援**: `engineering-git-workflow-master`（提交规范，按需）+ `resolving-merge-conflicts`（冲突解决，按需）
+**会话规程**：WIP=1、开场基线 reconcile、自愈门禁环、Pass-state gating、Maker≠Checker、角色锁（改 spec 先作废 G2）、双输入 AS refs、干净交接（含 resume）、三层终止 DoD、闭环门闩、G3 台账可复算。
 
-**Skills**: `tdd` + `implement`
+**实现票三动作**（advisory）：改前读路径 / 改中真实入口 / 改后验可用验可读（`verify.py implement-trace`）。
 
-### 阶段进入协议（派发前必做）
+**业务闭环（G3 fatal 形状）**：`testing-integration` 加载 `business-closed-loop-check`，对 IX/AS hop 逐跳取证 WIRED/BROKEN/N-A；主路径未处理 BROKEN ⇒ 不得过 G3；实现者可草拟 hop，**不得**自判 WIRED 充 `verified`（机械形状 `verify.py closed-loop`）。
 
-派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
+**端到端宽度**：契约左移、联调回修上限、可选发布校验票——不得削弱 G2/可证伪/Maker≠Checker，不引入蜂群 runtime。
 
-- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
-- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
-- **门禁与超时预算**：本阶段门禁 = `G3`（逐 ticket 推进：**phase timeout 180 min + per-ticket timeout 30 min**，可按 ticket 覆盖，见本文「门禁质量」节）
-- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
-- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
-- **逐 ticket 的 reconcile**：每张 ticket 开工前都要对**其阻塞集内全部** ticket 的产出去 reconcile（防「改完 A 再改 B 时 A 被动过」）。**串行语义下的等价表述** = 对上一张的产出去 reconcile —— 本阶段**按 blocking edges 顺序逐张串行推进**（见下方「切片性质与派发判据」的串行条款）。
+**G3 出口 fatal 6 项**：Validation Matrix / DoD / R↔V 覆盖 / 边界覆盖差集 / 可证伪证据 / 故障推导表；并含**构成深度 deep 证据形状**（`verify.py constituent-depth`；deep 占位拒绝）。台账门禁行 `verified` 由裁判判定、主 Agent 写入。
 
-### 切片性质与派发判据（本阶段的内部路由）
+**产物模板不随包注入**：填 `templates/execution-contract.md`、`templates/multi-agent-tasks.md` 等时按需读文件；机械约束见 `docs/ext/mechanical-constraints.md`。
 
-本阶段涉及**两个**实现专家（前端切片 / 后端切片），故"派给谁"必须由判据决定，**不得**由派发时的自由裁量决定。
-
-**判定锚 = 该 ticket 的落点文件集**（不是技术栈）：
-
-- 判据 = 从契约的 `What it delivers` 中读出的**落点文件集**，逐张机械核对；
-- 锚选"落点文件集"而非"技术栈"的理由：本流水线构建的变更中存在**纯规则 / 纯文档 / 纯脚本型** ticket（其落点不含任何前端或后端代码），技术栈锚在这类 ticket 上**直接退化**为不可判定；而"文件集"是既有实践**已经在用**的判据（契约的 blocking edges 即按文件不相交排布）。
-
-**派发规则**：
-
-1. 每张 ticket 的 `执行者` 字段取值 = 实现专家标识（前端 / 后端）**或** `—`；
-2. `执行者 = —` 表示该 ticket **不落前端或后端代码** ⇒ 由**主 Agent 自身**执行，**不派发**给实现专家；
-3. **双栈必拆票**：单张 ticket 的落点文件集同时含前端与后端代码路径 ⇒ **必须拆票**；**禁止**双派发、**禁止**为一张 ticket 指定两个执行者（"一次一个垂直切片"与"一次一个执行者"必须同时成立）；
-4. `执行者` 字段未填或与落点文件集不符 ⇒ **该契约不完整**，不得据此派发（preflight 拦截）。
-
-**串行条款（本阶段的派发形态）**：
-
-- 本阶段**按 blocking edges 顺序逐张串行推进**；**并行派发在本流水线不被承认**；
-- **任何产物（含契约）不得声明**某张 ticket"可并行"或"可与另一张并行"；
-- **"落点文件集不相交"的用途收窄**：契约**应当**按文件集不相交来**排布 blocking edges 以降低耦合**，但该排布**不构成**并发派发的授权；
-- 引入并发（含台账并发写纪律、"reconcile 对象"由"上一张"改为"阻塞集"）属**状态机语义变更**，须以单独的 change + 决策记录承接，**不得**由本阶段的实现自行放宽。
-
-### 会话规程（SDD 执行 harness · 交付绑定）
-
-> 来源：目标仓 change `harness-delivery-hardening`（2026-10-19）；增量 `sdd-spec-acceleration`。与产品运行时「Agent harness 护栏」无关。
-
-- **WIP=1**：任意时刻至多一张 ticket `in-progress`；基线红禁止开新票。
-- **开场基线**：派发前跑约定 verify；红则先修基线。
-- **TDD RGR（有意覆盖上游 `tdd`）**：循环为 Red→Green→**Refactor**。上游技能「Refactoring is not part of the loop」被规则层覆盖（**不改**该文件字节）。实现开场**必须** Read `tdd` **与** companion `tdd-readability`（preflight 查后者存在）。构造参 ≥8 或测试 arrange ≥3 同域裸构造 → 台账 **advisory** 记录（不单独挡 G3）。
-- **自愈门禁环**（每张 ticket，禁止跳步宣称 done）：
-  1. 开场基线 verify
-  2. 先写/改测试 → 预期红（测试名宜可追溯 `AS-<id>`）
-  3. 写最小实现 → 预期绿
-  4. **Refactor**：在测试保持绿时收口结构（合并参数、命名工厂、加深模块等）；禁止跳过本步宣称 done
-  5. 跑契约 verify；失败则读输出（宜含 ERROR/WHY/FIX）→ 自修 → 再跑，直至绿；连续失败达预算 → `blocked` 升级人工（**禁止**静默放弃门禁）
-  6. 「命令+输出」入 workpad，**并**在 `### Refactor 收口` 写入本票 `done(<自述>)` 或 `N/A(<理由>)` 后才可将票标 `done`
-- **契约左移（端到端宽度 · 保留门禁深度）**：跨 FE·BE、HTTP/MQ/事件契约的 change，契约草案（design 契约节或等价）与 AS **同轮 human-ok** 之前，不得开实现票；测试压力（AS）可先于实现生成。单模块无跨端契约可 N/A + 理由。**条件强制**：跨端须接口契约；触及持久化须 DDL/迁移草案。
-- **测试一体化**：实现票之后派发 `testing-integration`——生成并执行 L2/L3（适用时 UI）、报告与缺陷清单、识别联调阻塞点；**不得**自填 `verified`。L1 主路径仍归实现者 TDD。
-- **联调回修环**：L2/L3 verify 失败时，派发 `integration-diagnosis`（与 `testing-reality-checker` 分流）；workpad 须写诊断摘要（疑似端：契约 / 后端 / 前端 / 环境）与**迭代计数**；回流对应票修复；**默认最大迭代 3**（可在契约声明覆盖）；达上限 → `blocked` 或人工 `ACCEPT_WITH_RISKS`（风险入台账），**禁止**无限空转或静默标绿。
-- **可选发布校验票**：仅当 change 声明需要上线/发版时，契约末增加「发布/冒烟校验」票并由 `release-verification` 执行（仍服从闭环门闩与 HITL）；不声明则 N/A，不新增默认 Phase。
-- **Pass-state gating**：`done` / AC 勾选前须有「命令+输出」入台账（或等价 evidence）；无证据不得改完成态。
-- **Maker ≠ Checker**：实现者与测试一体化均不得自填 `verified` / 自称 G3 `pass`。
-- **角色锁**：实现中**禁止**静默改规约；若必须改 spec → 先作废 G2，退回 Phase 1。
-- **双输入开工**：ticket 无 `AS refs` 不得标 `in-progress`。
-- **干净交接**：结束时台账含证据指针、风险、下一步命令；宜含 `resume:` 三行（`phase` / `waiting-for` / `next-cmd`）。
-- **三层终止 DoD**：跨进程/MQ/UI 须声明 L1/L2/L3，禁止仅 L1 宣称完成。
-- **闭环门闩**：跨 seam change 须有主路径全链路验收项；G3 前过线。加载 `business-closed-loop-check`：对 IX/AS hop 用 CodeGraph 逐跳取证，写入 `evidence/closed-loop.md`（或 AS 等价表）；结论 ∈ {WIRED, BROKEN, N/A}；主路径未处理 `BROKEN` ⇒ 不得过线。跑 `python3 scripts/verify.py closed-loop` 作形状核对。
-- **失败信息前瞻**：新/改 verify 宜含 ERROR/WHY/FIX。
-- **Review 晋升**：Phase4 同类问题可晋升为可执行检查（另 change 落地）。
-- **实现票三动作**（改前读路径 → 改中走真实入口 → 改后验可用验可读）：每张实现票（T01…，不含 W0/闭环/测试一体化/联调/发布）三块必填；文档类 change 可整表 `implement-trace N/A`。退出条件：三块非空且形状合规。机械核 = `python3 scripts/verify.py implement-trace`（advisory；真实性属语义审查）。**禁止**改上游 `implement` 技能字节。
-- **G3 自检**：WIP / 基线 / 证据 / 双向·边界类 / 可证伪 / 独立判定 / 交接 / 三动作齐备（advisory）。
-- **模板**：目标仓可复制 `templates/` 下 design（含 §0 S1–S5）、acceptance-samples、execution-contract、**requirements-decomposition**、**qc-report**。
-
-### 执行步骤
-
-```
-⓪ **取测试来源**：加载本 change 的 **验收样本集** —— 它是测试的**来源**（每条样本含具体输入、预期与所对应的判据 ID；宜含 **verify** 命令列）。实现者**据此**写测试代码，**不自行发明断言**；样本未覆盖的判据 ⇒ 走 `blocked` 上报或按契约的 `returned` 回流，**不得**自行补造。
-   ├─ **按边界类覆盖**：对每个**适用**的边界类产出样本与测试（清单与义务见 `test-quality` R1/R2；不适用类须声明理由）
-   └─ **可证伪证据**：每条边界类测试须「种入缺陷 → 变红 → 回滚」并留「命令 + 输出」（见 `test-quality` R3；单侧证据不算满足）
-① 加载 `tdd` **与** `tdd-readability` — seam-first + 可读性纪律：
-   ├─ 确认 seam 位置（与 Phase 1 一致）
-   ├─ 先写失败测试（red）
-   ├─ 写刚好够的代码让它通过（green）
-   ├─ **Refactor**（必做；覆盖上游「loop 内不做 Refactor」）
-   └─ 一次一个垂直切片（非水平切片）
-
-   测试纪律：
-   ├─ 禁止循环断言（expect(add(a,b)).toBe(a+b)）
-   ├─ 禁止水平切片（先写所有测试再实现）
-   ├─ 禁止测试私有方法
-   ├─ 禁止测实现细节
-   ├─ 通过 seam（public interface）测试
-   └─ 测试数据优先 Factory / Builder / Object Mother（见 `tdd-readability`）
-
-② implement — 按 tickets 依赖序集成构建（tracer-bullet 逐张推进）
-③ 定期跑 typecheck，最后跑全量测试
-④ 提交到当前分支（遵循约定式提交，必要时 @engineering-git-workflow-master；遇 merge/rebase 冲突加载 resolving-merge-conflicts）
-⑤ attempt 注入（依 ticket 的 `attempt` 字段与返工模式决定 prompt 语义）：
-   ├─ attempt = 1（或推倒重来后归 1）⇒ 首次 kickoff：按契约从零实现
-   └─ attempt > 1 且模式 = 微调回流 ⇒ 续做：prompt 必须显式写"从当前状态续做，不要重做已完成的调查"
-```
-
-### 产出
-- 实现代码
-- 测试代码
-- 提交记录
-- 台账 `### Refactor 收口` 行
-
-### 边界
-- ✅ 只按 contract 实现；TDD red→green→**refactor** 不可跳步
-- ❌ 不扩大 scope；不测私有方法；不做审查（那是 Phase 4 的事）；**不改**上游 `tdd` 技能字节
-
-### 刻意简化的标记（实现时必做）
-
-- 刻意的临时简化（全局锁、平方级扫描、朴素启发式等）**必须**在同一行注释里**成对**留下两个键：`ceiling:`（这个简化在哪里失效）与 `upgrade:`（什么信号出现时应当升级）；口径见 [`AGENTS.md`](AGENTS.md) 的「刻意简化的可收割标记」节。
-- **只有 `ceiling:` 而无 `upgrade:` 的行视为腐烂**，收割时单独标出，**不得**与合规行混同。
-- **收尾时执行一次收割检索**（跳过依赖目录与构建产物），把「**合规行数 / 缺 `upgrade` 行数**」记入台账进度条目；供 Phase 4 复核。
-- **作用域**：本纪律作用于**目标项目**的实现产物，不影响本规则集自身。
-
-### 审查意见表态（Phase 4 退回后必做）
-
-Phase 4 的**每条**意见（含 inline 意见）必须在此**三选一表态**：`accept` / `clarify` / `justified pushback`。
-
-- **改代码之前先声明**所采取的模式：表态必须在**任何修复动作之前**落盘，禁止"先改一部分再声称已修复"；
-- 表态记录落在**台账进度条目**（字段：`ticket` + `attempt` + 意见编号 + 表态 + 理由），**不另发文件**；
-- **未表态的意见视为未处理** ⇒ Phase 4 复审**不通过**；
-- 本角色**无权改判**返工模式，只能记录异议；异议若源于信息缺失且阻塞验收则走 `blocked`。
-
-### 进入下一阶段条件
-- [ ] 全部测试通过（green）
-- [ ] 测试通过 seam 验证外部行为
-- [ ] 无测试污染（实现耦合、循环断言、水平切片）
-- [ ] **边界类覆盖差集为空**（每个适用边界类均有样本；不适用类已声明理由）
-- [ ] **可证伪证据存在**（每条边界类测试附「命令 + 输出」）
-- [ ] **构成深度 deep 证据形状** —— 分级 **fatal**（依据 `implementation-depth` R4/R6）；`python3 scripts/verify.py constituent-depth` PASS（deep 证据非纯占位）
-- [ ] 已提交
-- [ ] **Pass-state / WIP=1 / 交接**：每张 done 票有命令+输出；无多开 in-progress；台账含下一步
-- [ ] **闭环门闩**（跨 seam）：主路径全链路过线 + hop 证据表无未处理 BROKEN；或显式 N/A + 理由；`verify.py closed-loop` PASS（适用时）
-- [ ] **Refactor 收口行形状** —— 分级 **fatal**（依据 `tdd-loop-readability` / `gate-quality`）：每个已完成实现票有合规 `done(自述)` 或 `N/A(理由)`；`python3 scripts/verify.py refactor-log` PASS
-- [ ] **能力补全 · coverage（fatal）**：活动 change **须**在证据角色目录（或 change 根）产出覆盖矩阵；运行 `python3 scripts/verify.py coverage`，结论须 **PASS**；**FAIL ⇒ 阻断 G3**。in-progress/reviewed 起，`presence` 要求 coverage；不适用须 `> N/A: 理由`。依据 `capability-completeness` R4/R7。覆盖证明走证据角色目录（已在 G3 `evidence/**` 并集内），不另改 G3 静态 paths。passing 行证据不得含「（示例）」占位，且须能追到 `evidence/test-results.md` 测试 ID。
-- [ ] **测试执行证据 · test-evidence（advisory）**：运行 `python3 scripts/verify.py test-evidence`（可选 `--strict`）；核对 test-results 汇总、passing↔明细、G3 下 P0 非全 planned、gap 的 owner+处置。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。依据 `test-effectiveness-and-readability`。
-- [ ] **质量度量 · quality-metrics（advisory）**：运行 `python3 scripts/verify.py quality-metrics`（可选 `--strict`）；核对固定度量行与命令/频率/结果或 N/A。默认 ADVISORY；`--strict` 升 FAIL。审查报告须引用质量度量节。依据 `test-effectiveness-and-readability`。
-- [ ] **实现票三动作 · implement-trace（advisory）**：运行 `python3 scripts/verify.py implement-trace`（可选 `--strict`）；核对实现票改前/改中/改后三块形状。默认缺口只记 `ADVISORY:` 且 PASS；`--strict` 升 FAIL。真实性属语义审查。依据 `implementation-handoff-actions`。
-- [ ] **故障推导表存在（信号触发或高风险时）且反向验证 ≥1** —— 分级 **fatal 形状**（依据 `topology-fault-derivation`）：`test-strategy` §4′ 七信号齐（或合法 N/A）；触发时 §4″ ≥1 且结论为「抓住」。机械核 = `python3 scripts/verify.py fault-derivation`（子命令本身 advisory；`--strict` 升 FAIL）。不重复定义 10 类边界。
-- [ ] **写入基准哈希**（门禁 G3：被审产物集 = 规约集 + 契约 + 实现产物集〔契约落地清单去重〕+ 证据角色目录；**不含**整份台账 workpad；由**主 Agent** 写入台账「门禁记录」行）—— **缺此项（基准哈希，以及 `pass` 时的 `verified = true`）即该门禁不成立**
-
----
-
-### 人工决策门禁（统一决策体系 · 全阶段适用）
-
-**适用范围**：`templates/decision-matrix.json` 中 L2/L3 的决策，以及任务/专家显式声明的 `decision_types`。L1（普通实现细节）不弹窗。
-
-**强制调用链**（不得只在独立模块实现）：
-
-专家发现核心决策 → `DecisionPolicy` 判级 → `DecisionBroker` 持久化请求与 challenge → 宿主适配器写交互信封 → 宿主执行原生交互（ZCode `AskUserQuestion` / Cline `ask_followup_question` / 其他宿主结构化聊天或终端）→ 真实用户答复经 `decision_ctl.py respond` 写回（须回显 challenge；`native-tool`/`host-bridge` 须带 host-session）→ `DecisionGate` 重校验（状态 / 信任来源 / 适配器一致性 / L3 哈希绑定 / 过期 / 输入与门禁漂移）→ 恢复任务。
-
-**命令入口**：
-
-- `python3 scripts/decision_ctl.py init --change-dir <dir> [--applicable 3:budget_increase]`
-- `python3 scripts/decision_ctl.py probe|status|request|respond|verify|resume-check ...`
-- `python3 scripts/workflow_ctl.py decision ...`（主控制器透传，不另建第二套）
-- 机械核：`python3 scripts/verify.py decision`（默认 advisory；`--strict` 升 FAIL）
-
-**统一请求协议**：至少含 `decision_id / run_id / change_id / phase / task_id / expert_role / decision_type / decision_level / title / question / options / recommended_option / recommendation_reason / tradeoffs / risks / evidence_refs / affected_tasks / blocks_phases / input_hash / gate_hash / status`。`blocks_phases` 为可选列表（CLI：`--blocks-phase`，可重复）：声明该未决澄清会阻断哪些后续阶段入口（例：Phase 0 业务题影响选型时 `--blocks-phase 1`）；未声明则**不**因任意 Phase 0 未答题冻结 Phase 1。任务级隔离仍用 `affected_tasks`。推荐方案**不得**自动成为审批结果。
-
-**宿主能力等级**：`H3` 原生结构化弹窗、`H2` 原生交互提问、`H1` 结构化聊天或终端确认、`H0` 无可靠人工通道。优先用最高等级；H2/H3 不可用时允许**显式降级**到真实人工通道；H0 必须阻塞；**禁止**把 CLI 输出、Markdown 文本或审批 JSON 冒充原生弹窗，**禁止**虚构工具名。
-
-**接线点（必须真实生效）**：`workflow_run.execute`（模型调用前强制检查；worker 返回 `DECISION_REQUIRED` 时持久化并阻塞）、`workflow_ctl run/resume`、`flow_gate phase/dispatch/task-done/done`、`runtime/cline/worker.mjs` 的 `request_decision` 工具。宿主交互本身由宿主模型执行；Python 子进程不假装能打开宿主 UI。
-
-**禁止**：Agent 代填/代批、无响应视为同意、跨任务复用审批、哈希漂移后沿用旧审批、宿主切换导致提权、CLI/DAG/恢复入口绕过。
+**运行时副本同步**：规则变更类 change 的 DoD 须含「运行时副本已同步，且其派生标记的 `revision` 已更新」。
 
 ## Phase 4: 审查 (Code Review)
 
-**触发**: Phase 3 提交完成
+**主责**：`engineering-code-reviewer`（只审不修；**不**改为测试执行）。裁判产出报告：被审产物集清单 + 结论（pass/return/blocked）+ 返工模式（return 必填）+ `verified` 判定；**不写台账**（主 Agent 写入）。报告形状核对不过 ⇒ 门禁不得 pass，按 `return` 处置计 attempt。
 
-**Agent**: `engineering-code-reviewer`（**裁判，只审不修**）
-**支援**: `testing-api-tester` / `testing-performance-benchmarker`（出证据，按需，不评判）
+**未表态的审查意见视为未处理** ⇒ 复审不得判 pass（回流 Phase 3）。
 
-**Skills**: `code-review`
+**机械核对**：`verify.py reports`（报告形状）/ `verify.py quality-metrics`（advisory）/ `verify.py guard`；Java 变更对照 `standards/java.md` 与 `review-checklist-java.md`。
 
-**隔离**：默认新 context / 新 subagent。审核者确认无法自行开新会话时，主 Agent 必须发起 L3 `independent_review_delegation` 弹窗；批准后只能启动无记忆子代理（仅 task brief + 共享文档清单，不继承上下文），报告须写 `review_mode=delegated-no-memory-subagent` / `delegation_decision` / `context_inheritance=none` / `shared_inputs`。
-
-### 阶段进入协议（派发前必做）
-
-派发本阶段**必须**走「阶段进入协议」：**preflight → reconcile → 派发**（顺序不可交换、不可省略；骨架见本文「阶段进入协议」节）。
-
-- **preflight 三项**（任一不过 ⇒ **拦截并停在当前阶段**，不崩溃、不跳过、不硬着头皮上）：① 配置清单为**本阶段**引用的技能在技能库中存在；② 本阶段路由到的专家在专家定义集中存在；③ 本阶段的上游产物集**存在且非空**
-- **reconcile**：比对上游门禁的基准哈希；三分支（相等 / 不等 / 无记录行）与 drift 五步路由见本文「阶段进入协议」节
-- **门禁与超时预算**：本阶段门禁 = `G4`（**分级判定**见 [`AGENTS.md`](AGENTS.md)；**超时预算**见本文「门禁质量」节）
-- **blocked 出口**：缺权限 / 密钥 / 关键信息时走 `blocked` 并产出三段式 brief（缺什么 / 为什么它阻塞验收 / 需要人做什么具体动作）；能在**显式记录假设**的前提下继续推进时**禁止**声明 `blocked`
-- **台账纪律（开工前必做）**：先在台账**勾掉已完成**条目 / **修正计划** / **确认验收标准仍然成立**；本阶段的**临时性验证改动随做随记**并在**阶段退出前**回滚；台账**只编辑不新建**、**禁止另发总结文件**（见本文「阶段进入协议」的「台账纪律」节）
-
-### 执行步骤
-
-```
-① 加载 code-review skill — 双轴并行审查：
-
-   Standards 轴（sub-agent A）     Spec 轴（sub-agent B）
-   ┌──────────────────────────┐   ┌──────────────────────────┐
-   │ • 编码规范检查            │   │ • 规约符合度检查          │
-   │ • 12 种坏味道检测：       │   │ • 遗漏功能检测            │
-   │   - Mysterious Name      │   │ • Scope creep 检测        │
-   │   - Feature Envy         │   │ • 实现错误检测            │
-   │   - Data Clumps          │   │ └── "规约要求 X，          │
-   │   - Primitive Obsession  │   │    但实现了 Y"             │
-   │   - Shotgun Surgery      │   │                          │
-   │   - Duplicated Code      │   │                          │
-   │   - … (共 12 项)         │   │                          │
-   └──────────┬───────────────┘   └──────────┬───────────────┘
-              │                              │
-              ▼                              ▼
-     ┌──────────────────────────────────────────┐
-     │          汇总报告（不合并）                │
-     │  两个轴独立呈现，不取交集                  │
-     └──────────────────────────────────────────┘
-
-   Spec 轴额外必查：`evidence/requirement-trace.md` 的
-   `INT → REQ → 设计/ADR/选型 → 任务 → AS/测试 → 证据` 链；
-   缺失/冲突逐条写入审查报告（不得以「实现看起来对」替代追溯）。
-
-② 需要证据时（API 行为 / 性能对比）→ @testing-api-tester / @testing-performance-benchmarker 出证据
-③ 发现 bug → @testing-reality-checker 产出诊断单：
-   Phase 1: 构建反馈循环（pass/fail 信号）
-   Phase 2: 复现 + 最小化
-   Phase 3: 3-5 个可证伪假设
-   Phase 4: 验证
-   → 诊断单回流 Phase 3 修复，修复后由 code-reviewer 验证回归测试
-④ 用户要开/更新 PR 时 → 加载 `pr` 写 PR body：
-   Summary（最小可视化）/ Evidence（before-after）/ Merge Danger（one-way|two-way + blast radius）
-   └─ 使用 CONTEXT.md 领域词；不替代 triage；不构成门禁 fatal
-```
-
-### 产出
-- `openspec/changes/{name}/review-report.md` — 审查报告（双轴），结论只能是 `pass` / `return-to-phase-3`
-- `return` 类结论**必须**声明**返工模式**（`微调回流` / `推倒重来`）—— **缺模式字段的报告不成立**
-- 如有 bug：诊断单（不是修复代码）
-- **每轴必须含「本轴未覆盖」段**（逐条列出不由本轴判定的问题类别 + 其应走的通道），且**结论段必须声明**"本结论只对该覆盖范围成立" —— 见 [`AGENTS.md`](AGENTS.md) 的「审查范围的排他声明」节
-
-### 边界
-- ✅ 只出报告和诊断单
-- ❌ 不直接修改实现代码 —— 修复是 Phase 3 实现专家的职责
-
-### 审查范围的排他声明（报告必含）
-
-- **每轴必须含一段「本轴未覆盖」**：逐条列出**不由本轴判定**的问题类别，并指明其应走的通道（另一轴 / 普通审查 / 独立测试 / 架构体检）。
-- **类别按该轴的实际职责列举，不得照抄模板** —— 照抄即退化为无信息量的套话。
-- **「测试质量」维度必须显式处置**：双轴**均不审**测试代码 ⇒ 报告必须把「测试质量」（边界类覆盖与可证伪证据）明确**落入某一轴**或**显式列为「本轴未覆盖」**并指明通道（依据 `test-quality` R4；**不得**以 `pass` 静默掩盖该盲区）。
-- **报告必含 `limitations` 段**：逐条登记「本结论覆盖不到的情形」与**未解决的未知**；**不得**把 `pass` 表述为「绝对完成」（依据 `completion-verification` R4）。
-- **结论段必须声明**：本结论**只对该覆盖范围成立**；**不得**把 `pass` 表述为"代码没问题"。
-- **单轴执行时必须声明**：若某轴本次未实际执行，须写明"本次仅覆盖 X 维度，Y 维度未审"，使下游**不得**据该结论推断未审维度。
-- 口径（为什么与要求全文）见 [`AGENTS.md`](AGENTS.md) 的「审查范围的排他声明（Phase 4 必填）」节。
-
-### 表态完整性核对（复审前必做）
-
-- 逐条核对 Phase 3 是否已对**每条**意见（含 inline）在台账表态（`accept` / `clarify` / `justified pushback`）；
-- 表态记录字段完整性：`ticket` + `attempt` + 意见编号 + 表态 + 理由；
-- **未表态的意见视为未处理** ⇒ 复审结论**不得**为 `pass`，只能是 `return-to-phase-3`。
-
-### 能力补全 · standards（fatal）
-
-- 运行 `python3 scripts/verify.py standards`：双文件存在时结论须 **PASS**；**FAIL ⇒ 阻断 G4**。依据 `capability-completeness` R5。
-- **标准文件不存在仍 SKIP**（不伪造 FAIL）；一旦仓库纳入语言标准与审查清单，本项即按 fatal 执行。
-
-### 路由
-- **通过** → Phase 5
-- **需修复** → 退回 Phase 3（附诊断单）
-
-### 门禁记录与阶段出口（G4）
-
-- 结论为 `pass` ⇒ **写入基准哈希**（门禁 G4）：由**主 Agent** 写入台账「门禁记录」行（`baseline-hash` = 被审产物集〔实现产物集 + 规约集〕的聚合内容哈希 + `mode` + `attempt`）；**并写入 `verified`（`pass` 时须为 `true`；裁判判定）**；
-- **缺基准哈希 ⇒ 该门禁不成立**；
-- 返工模式判定权四级（裁判声明必填 / 主 Agent 最终 / 接收方无权 / 用户可推翻）见 [`AGENTS.md`](AGENTS.md) 的 Routing Rules 段。
-
----
+**产物模板不随包注入**：写报告时读 `templates/review-report.md`；机械约束见 `docs/ext/mechanical-constraints.md`。
 
 ## Phase 5: 归档 & 同步 (Archive & Sync)
+
+> 产物模板不随规则包注入：填写时按需读对应 `templates/*.md`。
 
 **触发**: 审查通过
 
