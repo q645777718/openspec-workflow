@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""osw ship —— 发布收口（Phase 2）
+
+S5 verdict 为 pass 后的一次性动作（不可重复推进，终态 S6）：
+
+1. 生成 ``MANIFEST.json``（产物 sha256 + verdict 摘要 + 复跑命令）
+2. 状态机推进 S6（advance 自带终态/重复防护）
+3. ``osw state freeze`` 冻结 change（此后任何改动可检出）
+4. ``osw learn`` 把本次经验沉淀进 ``.osw/memory.md``
+
+前置：``verdict.json`` 存在且 ``verdict == "pass"``（known_failure 不算过）。
+
+用法::
+
+    python3 scripts/osw_ship.py --change openspec/changes/<name> [--json]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import osw_learn as L  # noqa: E402
+import osw_state as S  # noqa: E402
+
+
+def ship(change: Path) -> dict:
+    change = change.resolve()
+    state = S.load(change)
+    if state["current"] != "S5":
+        raise S.StateError(f"ship 需要 S5（verdict 已过），当前 {state['current']}")
+
+    verdict = json.loads((change / "verdict.json").read_text(encoding="utf-8"))
+    if verdict.get("verdict") != "pass":
+        raise S.StateError(f"verdict={verdict.get('verdict')!r} ≠ pass；不得发布")
+
+    manifest = {
+        "schema": "osw.manifest.v1",
+        "change": state["change"],
+        "shipped_at": S._now(),
+        "verdict": {
+            "verdict": verdict["verdict"],
+            "checks": {c["id"]: c["status"] for c in verdict.get("checks", [])},
+            "known_failures": verdict.get("known_failures", []),
+        },
+        "artifacts": S._iter_artifacts(change),
+        "repro": verdict.get("repro", []),
+    }
+    (change / "MANIFEST.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    S.advance(change, "S6", by="osw-ship")
+    S.freeze(change, reason="osw ship：已发布归档，只读")
+    L.append(
+        "lesson" if not verdict.get("known_failures") else "decision",
+        f"发布成功（checks={len(manifest['verdict']['checks'])}，"
+        f"known_failures={verdict.get('known_failures') or '无'}）",
+        state["change"],
+        root=change.parents[2],
+    )
+    return manifest
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="osw ship", description="发布收口")
+    parser.add_argument("--change", required=True)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    try:
+        manifest = ship(Path(args.change))
+    except (S.StateError, FileNotFoundError, json.JSONDecodeError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps({"shipped": True, "artifacts": len(manifest["artifacts"])}, indent=2))
+    else:
+        print(f"🚀 已发布 {manifest['change']}")
+        print(f"   MANIFEST = {len(manifest['artifacts'])} 份产物哈希")
+        print("   S6 已推进，change 已冻结（只读）")
+        print("   经验已沉淀 .osw/memory.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

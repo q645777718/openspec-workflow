@@ -155,6 +155,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("state", help="阶段状态机（init/advance/verify/show/freeze）")
     sub.add_parser("review", help="冷评审协议（packet/check）")
     sub.add_parser("new", help="轻量 change 脚手架（3 文件）")
+    sub.add_parser("next", help="阶段上下文供给（agent 只看当前阶段）")
+    sub.add_parser("run", help="执行循环（brief/collect/auto）")
+    sub.add_parser("ship", help="发布收口（MANIFEST + S6 + 冻结 + 记忆）")
+    sub.add_parser("learn", help="记忆循环（跨 change 经验）")
 
     # 子命令的内部参数由各自模块解析（argparse 的 REMAINDER 与父级选项冲突）
     args, rest = parser.parse_known_args(argv)
@@ -170,6 +174,22 @@ def main(argv: list[str] | None = None) -> int:
         import osw_new as NW
 
         return NW.main([a for a in rest if a != "--"])
+    if args.command == "next":
+        import osw_next as NX
+
+        return NX.main([a for a in rest if a != "--"])
+    if args.command == "run":
+        import osw_run as RN
+
+        return RN.main([a for a in rest if a != "--"])
+    if args.command == "ship":
+        import osw_ship as SP
+
+        return SP.main([a for a in rest if a != "--"])
+    if args.command == "learn":
+        import osw_learn as LN
+
+        return LN.main([a for a in rest if a != "--"])
     return int(args.func(args))
 
 
