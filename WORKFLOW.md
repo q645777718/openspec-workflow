@@ -530,7 +530,7 @@ python3 scripts/flow_gate.py done --change-dir openspec/changes/<name> --profile
 
 **端到端宽度**：契约左移、联调回修上限、可选发布校验票——不得削弱 G2/可证伪/Maker≠Checker，不引入蜂群 runtime。
 
-**G3 出口 fatal 6 项**：Validation Matrix / DoD / R↔V 覆盖 / 边界覆盖差集 / 可证伪证据 / 故障推导表；并含**构成深度 deep 证据形状**（`verify.py constituent-depth`；deep 占位拒绝）。台账门禁行 `verified` 由裁判判定、主 Agent 写入。
+**G3 出口 fatal 6 项**：Validation Matrix / DoD / R↔V 覆盖 / 边界类覆盖差集为空 / 可证伪证据存在 / 故障推导表；并含**构成深度 deep 证据形状**（`verify.py constituent-depth`；deep 占位拒绝）。台账门禁行 `verified` 由裁判判定、主 Agent 写入。
 
 **产物模板不随包注入**：填 `templates/execution-contract.md`、`templates/multi-agent-tasks.md` 等时按需读文件；机械约束见 `docs/ext/mechanical-constraints.md`。
 

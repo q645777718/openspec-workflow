@@ -102,8 +102,8 @@
 
 要点（完整条款见 docs/legacy-README.md 同名节）：
 
-- Phase 1 不单设门禁（由 G2 承担）。Phase 2 质检清单 fatal 项：Validation Matrix、DoD（规则变更类 change 须含「运行时副本已同步，且其派生标记的 `revision` 已更新」条）、R↔V 覆盖差集、双向样本齐备、边界覆盖差集、可证伪证据、完备度增列、human-brief、构成深度、业务落地主路径。
-- Phase 3 出口 fatal 6 项：Validation Matrix / DoD / R↔V 覆盖 / 边界覆盖差集 / 可证伪证据 / 故障推导表（反向验证"抓住"≥1 或合法 N/A）。
+- Phase 1 不单设门禁（由 G2 承担）。Phase 2 质检清单 fatal 项：Validation Matrix、DoD（规则变更类 change 须含「运行时副本已同步，且其派生标记的 `revision` 已更新」条）、R↔V 覆盖差集、双向样本齐备、边界类覆盖差集为空、可证伪证据存在、完备度增列、human-brief、构成深度、业务落地主路径。
+- Phase 3 出口 fatal 6 项：Validation Matrix / DoD / R↔V 覆盖 / 边界类覆盖差集为空 / 可证伪证据存在 / 故障推导表（反向验证"抓住"≥1 或合法 N/A）。
 - Phase 3 会话规程：WIP=1、开场基线、自愈门禁环、Maker≠Checker、角色锁（改 spec 先作废 G2）、三层终止 DoD、闭环门闩、G3 台账可复算。
 - Phase 0 跨能力业务交互（fatal 形状）：WHEN→THEN 表或合法"无跨能力联动"声明。Phase 4：未表态意见视为未处理 ⇒ 复审不得 pass。
 - TDD 循环可读性（**有意覆盖**上游 tdd 的「Refactoring is not part of the loop」表述，不改技能文件字节）：实现开场加载本仓 companion `tdd-readability`；每个实现 ticket 在台账「Refactor 收口」节留 `done(<自述>)` 或 `N/A(<理由>)` —— G3 fatal（`verify.py refactor-log`）。
