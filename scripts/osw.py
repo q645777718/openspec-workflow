@@ -151,17 +151,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_check.set_defaults(func=cmd_check)
 
-    p_verify = sub.add_parser("verify", help="冷上下文验收（隔离 worktree）")
-    p_verify.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("verify", help="冷上下文验收（隔离 worktree）")
+    sub.add_parser("state", help="阶段状态机（init/advance/verify/show）")
+    sub.add_parser("review", help="冷评审协议（packet/check）")
 
-    p_state = sub.add_parser("state", help="阶段状态机（init/advance/verify/show）")
-    p_state.add_argument("rest", nargs=argparse.REMAINDER)
-
-    args = parser.parse_args(argv)
+    # 子命令的内部参数由各自模块解析（argparse 的 REMAINDER 与父级选项冲突）
+    args, rest = parser.parse_known_args(argv)
     if args.command == "verify":
-        return O.main([a for a in args.rest if a != "--"])
+        return O.main([a for a in rest if a != "--"])
     if args.command == "state":
-        return S.main([a for a in args.rest if a != "--"])
+        return S.main([a for a in rest if a != "--"])
+    if args.command == "review":
+        import osw_review as RV
+
+        return RV.main([a for a in rest if a != "--"])
     return int(args.func(args))
 
 

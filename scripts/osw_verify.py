@@ -467,6 +467,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--python", default=sys.executable, help="沙箱内使用的解释器")
     parser.add_argument("--timeout", type=int, default=900, help="单条检查超时（秒）")
+    parser.add_argument(
+        "--reviewer-cmd",
+        default="",
+        help="冷评审命令（读 stdin 评审包、写 stdout 结论）；未提供则记 NOT_EVALUATED",
+    )
+    parser.add_argument("--reviewer-timeout", type=int, default=600)
     parser.add_argument("--keep", action="store_true", help="保留沙箱目录")
     parser.add_argument("--audit-inputs", action="store_true", help="打印输入/环境审计")
     parser.add_argument("--json", action="store_true", help="只输出 verdict JSON")
@@ -543,6 +549,47 @@ def main(argv: list[str] | None = None) -> int:
                     ["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(base_sandbox)],
                     capture_output=True,
                 )
+
+    if args.reviewer_cmd:
+        import osw_review as R
+
+        try:
+            checks.append(
+                R.review(
+                    change,
+                    cmd=args.reviewer_cmd,
+                    sandbox=sandbox,
+                    env=env,
+                    diff_text=patch.read_text(encoding="utf-8"),
+                    timeout=args.reviewer_timeout,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            checks.append(
+                {
+                    "id": "review",
+                    "name": "冷评审",
+                    "status": "fail",
+                    "cmd": args.reviewer_cmd,
+                    "rc": None,
+                    "out_sha256": "",
+                    "duration_ms": 0,
+                    "detail": [f"评审执行失败：{type(exc).__name__}: {exc}"],
+                }
+            )
+    else:
+        checks.append(
+            {
+                "id": "review",
+                "name": "冷评审",
+                "status": "not_evaluated",
+                "cmd": "",
+                "rc": None,
+                "out_sha256": "",
+                "duration_ms": 0,
+                "detail": ["未提供 --reviewer-cmd（无评审方）"],
+            }
+        )
 
     diff_after = _git(sandbox, "status", "--porcelain").stdout
     mutation = ""
