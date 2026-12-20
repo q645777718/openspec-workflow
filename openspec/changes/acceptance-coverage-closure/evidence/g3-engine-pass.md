@@ -2,4 +2,6 @@
 
 verified: true
 
-S1-S7 harness exit 0; unit tests 10/10 OK; provenance-bound fixture CLI runs under evidence/runs/.
+baseline-hash: `d7955c4f2919`
+
+Four-step fixture done + formal matrix bound from this RUN_ID outer archive under evidence/final-round/.

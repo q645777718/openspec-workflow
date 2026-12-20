@@ -8,23 +8,24 @@
   },
   "G2": {
     "verdict": "pass",
-    "baseline_hash": "feb2b9bcb28d",
+    "baseline_hash": "f205543cf503",
     "verified_by": "project-manager-senior",
     "evidence": "qc-report.md",
-    "evidence_sha256": "09f823034733901a0d852ea4c2db5e6bf6fd150c7a79627c7eea68f0dac00e59"
+    "evidence_sha256": "e2e3843ec7b6f51eea8e0e4791b9c5ca01e8fdc16781bb45c9f760c9711b1356"
   },
   "G3": {
     "verdict": "pass",
-    "baseline_hash": "78f9dad46a7f",
+    "baseline_hash": "15d8b72f1bd2",
     "verified_by": "testing-integration",
     "evidence": "evidence/g3-engine-pass.md",
-    "evidence_sha256": "fbebc6dbfac53df28749e274fd63b422fa8001f4a26f892956f624e51c50add7"
+    "evidence_sha256": "8668e175d2c787da8830b691e3f9c78687ca6ffbb922b5aabf9f81823117b691"
   },
   "G4": {
     "verdict": "pass",
     "baseline_hash": "f915ad2ef9d0",
     "verified_by": "engineering-code-reviewer",
     "evidence": "review-report.md",
-    "na": "语义审查（契约落地文件集不可解析；以独立审查报告为证据）"
+    "na": "语义审查（契约落地文件集不可解析；以独立审查报告为证据）",
+    "evidence_sha256": "8bcbecfe87d5c5711815d0cea60f4fb58b044afd012317505581867f265c22ee"
   }
 }
