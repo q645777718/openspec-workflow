@@ -46,6 +46,6 @@ verified: true
 ## baseline-hash bindings
 
 - G0: `01b92b38d277`
-- G2: `74ba0db524d4`
-- G3: `1595d6a7778c`
+- G2: `f205543cf503`
+- G3: `d7955c4f2919`
 

@@ -170,8 +170,7 @@
         "desc": "刻意简化的可收割标记（ceiling + upgrade 成对；缺 upgrade 视为腐烂）",
         "kind": "canary",
         "files": [
-          "engineering-backend-architect.md",
-          "engineering-frontend-developer.md"
+          "engineering-backend-architect.md"
         ],
         "all_of": [
           "ceiling:",

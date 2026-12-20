@@ -274,7 +274,7 @@ python3 -m pytest -q tests/ --tb=short
 │   └── wf/                   # DAG / context / session / audit / recovery 等
 ├── templates/                # 规约、契约、验收与交接模板
 ├── .opencode/                # OpenCode 专家、命令、内嵌技能
-├── agents/                   # Cursor 布局专家副本
+├── .opencode/agents/         # 专家定义（8 常驻 + 9 按需 archive/）
 ├── openspec/
 │   ├── config.yaml           # 配置及门禁声明
 │   ├── specs/                # 共享规约

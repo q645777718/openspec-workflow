@@ -61,7 +61,7 @@ def spec(**over):
         "decision_type": "budget_increase",
         "phase": "3",
         "task_id": "T01",
-        "expert_role": "agents-orchestrator",
+        "expert_role": "product-manager",
         "title": "预算提升",
         "question": "是否把模型调用预算提高到 2 倍？",
         "options": [

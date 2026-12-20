@@ -28,3 +28,9 @@ examples/java-order-service/target/
 # Runtime project knowledge (derived)
 .openspec/
 openspec/changes/acc-closure-fixture/
+
+# 本地开发虚拟环境
+.venv/
+
+# harness 本地状态（机器读写）
+.harness/

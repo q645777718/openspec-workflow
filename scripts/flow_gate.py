@@ -320,7 +320,7 @@ def _codegraph_lifecycle(change_dir, res):
 _PHASE_CONTEXT = {
     "0": {"owner": "product-manager", "task_id": "P0-context",
           "query": "project background, existing capabilities and constraints"},
-    "1": {"owner": "engineering-software-architect", "task_id": "P1-context",
+    "1": {"owner": "engineering-backend-architect", "task_id": "P1-context",
           "query": "project architecture, patterns and module boundaries"},
     "2": {"owner": "project-manager-senior", "task_id": "P2-review",
           "query": "project architecture review"},
@@ -328,7 +328,7 @@ _PHASE_CONTEXT = {
           "query": "project architecture and reusable implementation candidates"},
     "4": {"owner": "engineering-code-reviewer", "task_id": "P4-review",
           "query": "project architecture review"},
-    "5": {"owner": "engineering-technical-writer", "task_id": "P5-context",
+    "5": {"owner": "project-manager-senior", "task_id": "P5-context",
           "query": "project architecture and archived change context"},
 }
 

@@ -101,8 +101,8 @@ def codegraph_impact(target: Path, query: str, root: Path, timeout: int = 90) ->
 def _role_text(root: Path, owner: str) -> str:
     if not re.fullmatch(r"[a-z0-9-]+", owner or ""):
         raise Rejected("invalid role owner")
-    for base in (root, root / ".opencode"):
-        path = base / "agents" / f"{owner}.md"
+    for base in (root, root / ".opencode", root / ".opencode" / "agents" / "archive"):
+        path = base / "agents" / f"{owner}.md" if base.name != "archive" else base / f"{owner}.md"
         if path.is_file():
             raw = path.read_bytes()
             if len(raw) > MAX_FILE:

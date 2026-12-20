@@ -84,7 +84,7 @@ def approve_terminal(broker, store, *, decision_type, phase, title, question,
         "question": question,
         "input_hash": input_hash,
         "gate_hash": gate_hash,
-        "expert_role": "engineering-software-architect"
+        "expert_role": "engineering-backend-architect"
         if decision_type == "technology_route" else "product-manager",
     }
     if option_id:

@@ -75,11 +75,11 @@ class PhaseProjectContextTest(unittest.TestCase):
     def test_all_phases_write_context_with_expected_owner(self):
         expected = {
             "0": "product-manager",
-            "1": "engineering-software-architect",
+            "1": "engineering-backend-architect",
             "2": "project-manager-senior",
             "3": "engineering-backend-architect",
             "4": "engineering-code-reviewer",
-            "5": "engineering-technical-writer",
+            "5": "project-manager-senior",
         }
         for phase, owner in expected.items():
             with self.subTest(phase=phase):
@@ -234,7 +234,7 @@ class PhaseProjectContextTest(unittest.TestCase):
             self.assertEqual(FG.cmd_phase(args), 0)
         payload = json.loads(
             (flow / "project-context-phase-1.json").read_text(encoding="utf-8"))
-        self.assertEqual(payload["owner"], "engineering-software-architect")
+        self.assertEqual(payload["owner"], "engineering-backend-architect")
         self.assertEqual(payload["status"], "OK")
 
     def test_cmd_phase_blocks_phase_one_without_phase_zero_ok(self):
@@ -296,7 +296,7 @@ class PhaseProjectContextTest(unittest.TestCase):
             self.assertEqual(FG.cmd_archived(args), 0)
         payload = json.loads(
             (flow / "project-context-phase-5.json").read_text(encoding="utf-8"))
-        self.assertEqual(payload["owner"], "engineering-technical-writer")
+        self.assertEqual(payload["owner"], "project-manager-senior")
         self.assertEqual(payload["status"], "OK")
 
 

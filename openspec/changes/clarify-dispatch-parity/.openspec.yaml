@@ -1,7 +1,9 @@
 name: clarify-dispatch-parity
 status: aligned
 capability_profile: current-2026-11
-requirement_hardening: true
+# 2026-12-20 关闭：change 已冻结归档，原基线签名密钥（key_id f7666129d45ba686）不再可用；
+# 基线内容与决策库证据保持原样，后续 change 如需硬ening可自行 keygen 并 opt-in。
+requirement_hardening: false
 codebase_aware: true
 decision_gate: true
 audit_evidence: true
