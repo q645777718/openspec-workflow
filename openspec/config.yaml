@@ -258,16 +258,5 @@ skills:
     - triage
     - wizard             # blocked 人机步骤；亦供独立调用
 
-# 派发表（机器可读行）。语义权威 = AGENTS.md「Command 式动态派发」；操作 = WORKFLOW.md。
-# 形状：每行 flow mapping，字段 id/event/expert/priority/kind/trigger 齐全；id 全局唯一。
-# kind ∈ {support, cross_phase_return}；priority 越小越高（先派）。
-dispatch_table:
-  - {id: DT-G2-RETURN, event: gate_g2_return, expert: engineering-software-architect, priority: 10, kind: cross_phase_return, trigger: "G2 结论 return → 退回 Phase 1 主责重做被审产物"}
-  - {id: DT-G4-RETURN, event: gate_g4_return, expert: engineering-frontend-developer, priority: 10, kind: cross_phase_return, trigger: "G4 return-to-phase-3 → 实现主责回流（落点文件集再判 FE/BE）"}
-  - {id: DT-INT-FAIL, event: l2_l3_integration_failure, expert: integration-diagnosis, priority: 20, kind: support, trigger: "L2/L3 联调失败（契约错配/参数/环境）；计入联调迭代"}
-  - {id: DT-BUG-DIAG, event: implemented_behavior_bug, expert: testing-reality-checker, priority: 20, kind: support, trigger: "Phase4 或生产报告的已实现行为缺陷；诊断后回流 Phase3 修复"}
-  - {id: DT-TEST-INTEG, event: impl_tickets_done_need_l2l3, expert: testing-integration, priority: 30, kind: support, trigger: "实现票完成后且契约含测试一体化票 → L2/L3"}
-  - {id: DT-RELEASE, event: release_declared, expert: release-verification, priority: 30, kind: support, trigger: "change/拆解/契约显式声明需要上线或发版；否则 N/A"}
-  - {id: DT-API-EVID, event: phase4_needs_api_evidence, expert: testing-api-tester, priority: 40, kind: support, trigger: "Phase4 Spec 轴需要对外接口可观察行为证据"}
-  - {id: DT-PERF-EVID, event: phase4_needs_perf_evidence, expert: testing-performance-benchmarker, priority: 40, kind: support, trigger: "变更触及规约或契约声明的性能验证项"}
-  - {id: DT-GIT, event: git_workflow_exception, expert: engineering-git-workflow-master, priority: 50, kind: support, trigger: "非约定式提交例外 / 分支策略分歧 / 提交历史重整"}
+# 派发表已移除（2026-12-20）：全历史 0 次触发，属死代码；
+# 个人 harness 改为按需在会话中拉起专家（见 .opencode/agents/，常驻 4 + 按需 archive/）。
