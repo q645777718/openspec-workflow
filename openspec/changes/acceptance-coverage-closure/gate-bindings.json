@@ -15,7 +15,7 @@
   },
   "G3": {
     "verdict": "pass",
-    "baseline_hash": "cdcf0701fa42",
+    "baseline_hash": "78f9dad46a7f",
     "verified_by": "testing-integration",
     "evidence": "evidence/g3-engine-pass.md",
     "evidence_sha256": "fbebc6dbfac53df28749e274fd63b422fa8001f4a26f892956f624e51c50add7"
