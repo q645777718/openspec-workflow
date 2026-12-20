@@ -149,5 +149,30 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual({"pass": 0, "fail": 1}.get("pass"), 0)
 
 
+class BaselineDiffTests(unittest.TestCase):
+    """基线差分：历史红不得阻断，本次新增红必须阻断。"""
+
+    @staticmethod
+    def _check(status):
+        return {"id": "test", "name": "测试", "status": status, "cmd": "pytest",
+                "rc": 1, "out_sha256": "e" * 64, "duration_ms": 1, "detail": []}
+
+    def test_known_failure_downgraded(self):
+        out, known = O.classify_checks([self._check("fail")], [self._check("fail")])
+        self.assertEqual(out[0]["status"], "known_failure")
+        self.assertEqual(known, ["test"])
+
+    def test_new_failure_still_fails(self):
+        out, known = O.classify_checks([self._check("fail")], [self._check("pass")])
+        self.assertEqual(out[0]["status"], "fail")
+        self.assertEqual(known, [])
+
+    def test_verdict_pass_with_known_failure(self):
+        v = _verdict(known_failures=["test"], baseline={"ref": "HEAD"})
+        self.assertEqual(v["verdict"], "pass")
+        self.assertEqual(v["blocking"], [])
+        self.assertEqual(v["known_failures"], ["test"])
+
+
 if __name__ == "__main__":
     unittest.main()

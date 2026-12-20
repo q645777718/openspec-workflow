@@ -356,6 +356,20 @@ def _tail(text: str, limit: int = 12) -> list[str]:
     return lines[-limit:]
 
 
+def classify_checks(current: list[dict], baseline: list[dict]) -> tuple[list[dict], list[str]]:
+    """基线差分：基线也红的检查降级为 ``known_failure``，不阻断本次验收。
+
+    只对「本次改动引入的红」负责——否则历史红会永久阻塞，验收器不可用。
+    """
+    base_failed = {c["id"] for c in baseline if c["status"] == "fail"}
+    known: list[str] = []
+    for check in current:
+        if check["status"] == "fail" and check["id"] in base_failed:
+            check["status"] = "known_failure"
+            known.append(check["id"])
+    return current, known
+
+
 # ---------------------------------------------------------------- 主流程
 def build_verdict(
     *,
@@ -372,6 +386,8 @@ def build_verdict(
     apply_ok: bool,
     apply_detail: str,
     sandbox_manifest: list[str],
+    known_failures: list[str] | None = None,
+    baseline: dict | None = None,
 ) -> dict:
     if not apply_ok:
         checks = [
@@ -427,6 +443,8 @@ def build_verdict(
         "sandbox_manifest": sandbox_manifest,
         "checks": checks,
         "blocking": blocking,
+        "known_failures": known_failures or [],
+        "baseline": baseline or {},
         "repro": [c["cmd"] for c in checks if c["cmd"]],
     }
 
@@ -442,6 +460,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--inputs", default="plan.md", help="白名单输入（逗号分隔）")
     parser.add_argument("--base", default="HEAD", help="沙箱基线 ref")
+    parser.add_argument(
+        "--baseline-ref",
+        default="",
+        help="基线 ref（可选）；提供时先在不打补丁的基线上跑同一组检查，用于差分历史红",
+    )
     parser.add_argument("--python", default=sys.executable, help="沙箱内使用的解释器")
     parser.add_argument("--timeout", type=int, default=900, help="单条检查超时（秒）")
     parser.add_argument("--keep", action="store_true", help="保留沙箱目录")
@@ -492,7 +515,39 @@ def main(argv: list[str] | None = None) -> int:
         patch.read_text(encoding="utf-8"),
         args.timeout,
     )
+
+    # 只读校验：只比较「跑检查前后」的差异——补丁本身带来的改动不算
+    status_after_apply = _git(sandbox, "status", "--porcelain").stdout
+
+    baseline_info: dict = {}
+    known: list[str] = []
+    if args.baseline_ref:
+        base_sandbox = Path(root) / "baseline"
+        try:
+            base_sha = make_sandbox(REPO_ROOT, base_sandbox, args.baseline_ref)
+            baseline_checks = run_checks(
+                base_sandbox, env, args.python, selected, "", args.timeout
+            )
+            checks, known = classify_checks(checks, baseline_checks)
+            baseline_info = {
+                "ref": args.baseline_ref,
+                "head_sha": base_sha,
+                "failing": [c["id"] for c in baseline_checks if c["status"] == "fail"],
+                "not_evaluated": [c["id"] for c in baseline_checks if c["status"] == "not_evaluated"],
+            }
+        except (VerificationError, subprocess.SubprocessError) as exc:
+            baseline_info = {"ref": args.baseline_ref, "error": str(exc)}
+        finally:
+            if base_sandbox.exists():
+                subprocess.run(
+                    ["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(base_sandbox)],
+                    capture_output=True,
+                )
+
     diff_after = _git(sandbox, "status", "--porcelain").stdout
+    mutation = ""
+    if diff_after != status_after_apply:
+        mutation = f"before:\n{status_after_apply}\nafter:\n{diff_after}"
     manifest = sorted(
         str(p.relative_to(sandbox))
         for p in sandbox.rglob("*")
@@ -509,10 +564,12 @@ def main(argv: list[str] | None = None) -> int:
         missing=missing,
         untracked=untracked,
         checks=checks,
-        diff_after=diff_after,
+        diff_after=mutation,
         apply_ok=apply_ok,
         apply_detail=apply_detail,
         sandbox_manifest=manifest[:200],
+        known_failures=known,
+        baseline=baseline_info,
     )
 
     text = json.dumps(verdict, ensure_ascii=False, indent=2)
@@ -539,12 +596,23 @@ def _print_summary(verdict: dict, out: str, audit: bool) -> None:
     icon = {"pass": "✅", "fail": "❌", "not_evaluated": "⏭️"}[verdict["verdict"]]
     print(f"{icon} verdict = {verdict['verdict']}  (change={Path(verdict['change']).name})")
     print(f"   isolation = {verdict['isolation']['mode']}  base = {verdict['isolation']['head_sha'][:12]}")
+    if verdict.get("baseline"):
+        base = verdict["baseline"]
+        if base.get("error"):
+            print(f"   baseline = {base['ref']} (不可用: {base['error'][:60]})")
+        else:
+            print(
+                f"   baseline = {base['ref']}@{base['head_sha'][:12]}"
+                f"  基线红 = {', '.join(base.get('failing') or ['(none)'])}"
+            )
+    if verdict.get("known_failures"):
+        print(f"   历史红（不阻断）= {', '.join(verdict['known_failures'])}")
     if verdict["inputs"].get("missing"):
         print(f"   缺失输入 = {', '.join(verdict['inputs']['missing'])}")
     if verdict["inputs"].get("untracked"):
         print(f"   未跟踪文件（已纳入补丁）= {len(verdict['inputs']['untracked'])} 个")
     for check in verdict["checks"]:
-        mark = {"pass": "✓", "fail": "✗", "not_evaluated": "·"}[check["status"]]
+        mark = {"pass": "✓", "fail": "✗", "not_evaluated": "·", "known_failure": "⚠"}[check["status"]]
         dur = f"{check['duration_ms']}ms" if check["duration_ms"] else ""
         print(f"   {mark} {check['id']:<12} {check['name']:<12} rc={check['rc']} {dur}")
         for line in (check["detail"] or [])[:3]:
