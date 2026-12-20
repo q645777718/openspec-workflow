@@ -39,11 +39,11 @@
 | 阶段 | 主责专家（slug） | 路由性质 |
 |------|----------------|---------|
 | Phase 0 对齐 | `product-manager` | 人机对话：**意图预检**、需求访谈、**需求拆解**与术语定义 |
-| Phase 1 设计 & 规约 | `engineering-software-architect` | 设计与规约（不写实现） |
+| Phase 1 设计 & 规约 | `archive/engineering-software-architect` | 设计与规约（不写实现） |
 | Phase 2 方案质检 | `project-manager-senior` | **review-only**：只出质检报告 |
-| Phase 3 实现 | `engineering-frontend-developer` / `engineering-backend-architect`（提交主责）+ `testing-integration`（L2/L3）+ 条件 `integration-diagnosis` / `release-verification` | 按契约实现（TDD）与测试一体化 |
+| Phase 3 实现 | `engineering-backend-architect`（提交主责；前端切片按需取用 archive/engineering-frontend-developer）+ `testing-integration`（L2/L3）+ 条件 `integration-diagnosis` / `release-verification` | 按契约实现（TDD）与测试一体化 |
 | Phase 4 审查 | `engineering-code-reviewer` | **review-only**：只出三轴报告（Standards / Spec / Architecture & Risk） |
-| Phase 5 归档 & 同步 | `engineering-technical-writer` | 归档与规约同步 |
+| Phase 5 归档 & 同步 | `archive/engineering-technical-writer` | 归档与规约同步 |
 
 > 上表中的阶段名为**引用**（用于表达路由决策）；**阶段数与阶段名的唯一权威落点 = 执行文档 [`WORKFLOW.md`](WORKFLOW.md)**，本文件不定义阶段细节。
 
@@ -62,7 +62,7 @@
 
 ## 四条铁律
 
-1. **编排者不干活** — `agents-orchestrator` 只路由、只传递产物。
+1. **编排者不干活** — `archive/agents-orchestrator` 只路由、只传递产物。
 2. **裁判不修理工** — Phase 2 / Phase 4 只出报告；bug 一律回流 Phase 3 修复，裁判只验证回归。
 3. **边界即法律** — 专家文件末尾「🚧 职责边界」与其人设冲突时，以边界为准。
 4. **单一对外入口** — 用户只与主 Agent 交互。全部专家 `mode: subagent`，由主 Agent 按本文件路由表调度，产物回流主 Agent 汇总；专家不直接面向用户。
@@ -254,7 +254,7 @@
 
 **为什么**：工作流精于校验「已声明的东西是否合规」，但需求入口常把「用户真正要的业务结果」「未说出口的约束」「高风险未知」漏在聊天里。结果是下游按字面方案实现，验收时才发现做错对象。本节只定**谁、何时、什么形态、什么分级**；操作步骤的唯一权威落点 = [`WORKFLOW.md`](WORKFLOW.md) Phase 0。
 
-**谁**：Phase 0 `product-manager` 主责产出；Phase 1 `engineering-software-architect` 消费并核对；Phase 2 / Phase 4 的裁判在报告中核对追踪链；主 Agent 负责把结论写入台账（专家不写门禁记录行）。
+**谁**：Phase 0 `product-manager` 主责产出；Phase 1 `archive/engineering-software-architect` 消费并核对；Phase 2 / Phase 4 的裁判在报告中核对追踪链；主 Agent 负责把结论写入台账（专家不写门禁记录行）。
 
 **何时**：**每个**新需求（含轻量变更）以及恢复中的 change，在 grilling / 设计之前。轻量变更用**精简卡**，不得以「轻量」为由跳过未知与风险。
 
@@ -357,11 +357,11 @@
 
 ### Orchestrator（全流程）
 
-**Agent:** `agents-orchestrator` — 只做路由与阶段推进、产物传递。禁止设计/写码/下审查结论。
+**Agent:** `archive/agents-orchestrator` — 只做路由与阶段推进、产物传递。禁止设计/写码/下审查结论。
 
 ### Bug 诊断（按需，不绑定阶段）
 
-**Agent:** `testing-reality-checker` — 只诊断（复现、最小化、3-5 个可证伪假设、验证），修复回流 Phase 3，本角色负责回归验证。
+**Agent:** `archive/testing-reality-checker` — 只诊断（复现、最小化、3-5 个可证伪假设、验证），修复回流 Phase 3，本角色负责回归验证。
 
 ### Architecture Health Check（定期 · 独立流程重点）
 
@@ -378,7 +378,7 @@
 
 > 术语定义见 [`docs/glossary.md`](docs/glossary.md)。本段只定**决策**：谁、何时、什么形态、什么分级。
 
-- **谁**：`engineering-software-architect`（Phase 1 主责；架构体检加深 brief 同）。
+- **谁**：`archive/engineering-software-architect`（Phase 1 主责；架构体检加深 brief 同）。
 - **何时强制（三触发）**：① Seam / 模块边界 / 对外公共接口；② 跨 seam / 新基础设施 / 跨进程；③ 架构体检加深 brief。否则 **N/A + 理由**。
 - **证据形态**：可复跑命令 + 实际输出摘要，写入 design 固定节；proposal 可引用模块级结论；**图谱不是 workpad 状态源**；**路径/源码不得进 specs**。
 - **迁移契约**：钉死 semver + 仓内 ensure + 项目级 MCP 模板 + 目标仓 init；**不以全局安装为唯一故事**；**不 vendor 引擎源码**。索引：`init` 全量一次，日常增量 sync；**禁止**将全量 `index` 作为 Phase 1 默认步骤。
@@ -401,17 +401,17 @@
 | Situation | Route to |
 |-----------|----------|
 | New idea / change request | Phase 0 → `product-manager` |
-| Aligned requirements | Phase 1 → `engineering-software-architect`（主责）+ `testing-acceptance-author`（协同：清单+样本）+ `testing-acceptance-adversary`（协同：缺口攻击；Maker≠Checker） |
+| Aligned requirements | Phase 1 → `archive/engineering-software-architect`（主责）+ `archive/testing-acceptance-author`（协同：清单+样本）+ `testing-acceptance-adversary`（协同：缺口攻击；Maker≠Checker） |
 | Spec + contract ready | Phase 2 → `project-manager-senior` |
 | QC approved | Phase 3 → FE/BE 提交主责 → `testing-integration` →（失败）`integration-diagnosis` →（声明发版）`release-verification` |
 | Code committed | Phase 4 → `engineering-code-reviewer` |
-| Review passed | Phase 5 → `engineering-technical-writer` |
-| Bug during dev | `testing-reality-checker`（诊断）→ Phase 3（修复） |
+| Review passed | Phase 5 → `archive/engineering-technical-writer` |
+| Bug during dev | `archive/testing-reality-checker`（诊断）→ Phase 3（修复） |
 | Architecture debt | `improve-codebase-architecture` → Phase 0（含 DEEPENING / design-it-twice 纪律） |
 | Foggy multi-session effort | `wayfinder` → 路清后 Phase 0/1（禁止直跳 Phase 3） |
 | External issues/PRs backlog | `triage` → ready-for-agent 后再入主流程 |
 | Spec out of sync | `opsx-sync` directly |
-| Phase routing / handoff | `agents-orchestrator`（只路由）；便携交接用 skill `handoff`，流水线内续跑用 workpad |
+| Phase routing / handoff | `archive/agents-orchestrator`（只路由）；便携交接用 skill `handoff`，流水线内续跑用 workpad |
 | Human-only provisioning while blocked | `wizard`（挂在 blocked 三段式 brief 的「需要人做什么」） |
 | User asks for PR body | `pr` |
 | Session/env retrospective | `retro`（advisory；改环境不改业务） |
@@ -452,35 +452,31 @@
 
 > **数量口径与成员清单只在本节定义**。`WORKFLOW.md`、`README.md`、运行时协议等其余位置一律以**链接**引用本节，**不得复述数量**（避免"三份文档各自拥有一点点真相"的漂移）。
 
-### 专家清单（17 个）
+### 专家清单（8 个）
 
-专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选 + 本仓库自建），全部 `mode: subagent`：
+> 常驻专家 8 个；另有 9 个从未签署门禁的按需角色在 `.opencode/agents/archive/`，不计入本清单与文件数核对。
+
+专家定义在 `.opencode/agents/`（来自 agency-agents-zh 精选 + 本仓库自建），全部 `mode: subagent`。
+**个人 harness 口径（2026-12-20 瘦身）**：常驻专家随会话加载；从未签署门禁且代码仅作 owner 标签的 9 个移入 `.opencode/agents/archive/`，需要时按需取用。
 
 | Slug | 人设 | 流水线角色 |
 |------|------|-----------|
-| `agents-orchestrator` | 智能体编排者 | 全流程路由（不干活） |
 | `product-manager` | 产品经理 | Phase 0 对齐 + **需求拆解** |
-| `engineering-software-architect` | 软件架构师 | Phase 1 设计 & 规约（条件强制契约/DDL） |
-| `testing-acceptance-author` | 验收样本作者 | Phase 1 设计 & 规约 —— **协同产出者**（等价类清单 + 验收样本集）⚠️ **本仓库自建** |
-| `testing-acceptance-adversary` | 验收对抗者 | Phase 1 设计 & 规约 —— **协同产出者**（缺口攻击清单；与样本作者 Maker≠Checker）⚠️ **本仓库自建** |
-| `project-manager-senior` | 高级项目经理 | Phase 2 方案质检（只审） |
-| `engineering-frontend-developer` | 前端开发者 | Phase 3 实现（前端切片）—— **提交主责** |
-| `engineering-backend-architect` | 后端架构师 | Phase 3 实现（后端切片）—— **提交主责** |
+| `project-manager-senior` | 高级项目经理 | Phase 2 方案质检（只审）/ Phase 5 归档核对 |
+| `engineering-backend-architect` | 后端架构师 | Phase 1/3 设计与实现 —— **提交主责** |
 | `testing-integration` | 测试一体化 | Phase 3 —— L2/L3 生成·执行·报告·缺陷（不写 `verified`）⚠️ **本仓库自建** |
-| `integration-diagnosis` | 联调诊断 | Phase 3 —— L2/L3 失败回流（与 reality-checker 分流）⚠️ **本仓库自建** |
+| `integration-diagnosis` | 联调诊断 | Phase 3 —— L2/L3 失败回流 ⚠️ **本仓库自建** |
 | `release-verification` | 发布校验 | Phase 3 —— **声明触发**的发版检查/冒烟 ⚠️ **本仓库自建** |
-| `engineering-git-workflow-master` | Git 工作流大师 | Phase 3 支援（按需）—— 提交规范的**支援**角色（主责 = 该 ticket 的实现专家） |
 | `engineering-code-reviewer` | 代码审查员 | Phase 4 审查（只审；**不**改为测试执行） |
-| `testing-api-tester` | API 测试员 | Phase 4 证据支援（按需） |
-| `testing-performance-benchmarker` | 性能基准师 | Phase 4 证据支援（按需） |
-| `testing-reality-checker` | 现实检验者 | Bug 诊断（只诊断；**已实现行为缺陷**诊断单的唯一归属角色） |
-| `engineering-technical-writer` | 技术文档工程师 | Phase 5 归档 & 同步 |
+| `testing-acceptance-adversary` | 验收对抗者 | 反向用例 / 缺口攻击（Maker≠Checker）⚠️ **本仓库自建** |
+
+**按需归档（`.opencode/agents/archive/`）**：`agents-orchestrator`、`engineering-software-architect`、`testing-acceptance-author`、`engineering-frontend-developer`、`engineering-git-workflow-master`、`testing-api-tester`、`testing-performance-benchmarker`、`testing-reality-checker`、`engineering-technical-writer`。
 
 > ⚠️ 只安装本清单列出的专家。**不要全量安装上游专家库** —— 会稀释 Agent 匹配命中率。
 
 ### 支援角色（原 Command 式动态派发，已简化）
 
-> **派发表已移除（2026-12-20）**：全历史 1,595 份归档中「下一跳 Command」零次触发，属死代码（ADR-0005 随之废弃）。个人 harness 改为**主 Agent 按需在会话中拉起专家**：常驻 4 个（见下方清单），其余在 `.opencode/agents/archive/` 按需取用。
+> **派发表已移除（2026-12-20）**：全历史 1,595 份归档中「下一跳 Command」零次触发，属死代码（ADR-0005 随之废弃）。个人 harness 改为**主 Agent 按需在会话中拉起专家**：常驻 8 个（见下方清单），其余 9 个在 `.opencode/agents/archive/` 按需取用。
 
 阶段内需要支援角色或门禁回流时：直接在会话中加载对应专家的职责边界（`.opencode/agents/<slug>.md`），无需经派发表中转；台账如需记录，写普通进度行即可。
 
@@ -495,15 +491,15 @@
 |-------|------|---------|
 | `grill-with-docs` | User-invoked | `product-manager`（Phase 0） |
 | `domain-modeling` | Model-invoked | `product-manager`（Phase 0） |
-| `research` | Model-invoked | `engineering-software-architect`（Phase 1） |
-| `codebase-design` | Model-invoked | `engineering-software-architect`（Phase 1；含 DEEPENING / DESIGN-IT-TWICE） |
-| `to-spec` | User-invoked | `engineering-software-architect`（Phase 1） |
-| `to-tickets` | User-invoked | `engineering-software-architect`（Phase 1→3 契约） |
+| `research` | Model-invoked | `archive/engineering-software-architect`（Phase 1） |
+| `codebase-design` | Model-invoked | `archive/engineering-software-architect`（Phase 1；含 DEEPENING / DESIGN-IT-TWICE） |
+| `to-spec` | User-invoked | `archive/engineering-software-architect`（Phase 1） |
+| `to-tickets` | User-invoked | `archive/engineering-software-architect`（Phase 1→3 契约） |
 | `tdd` | Model-invoked | 实现专家（Phase 3） |
 | `implement` | User-invoked | 实现专家（Phase 3 **默认**） |
 | `implement-spec` | User-invoked | Phase 3 **非默认**并行编排（见下方约束） |
 | `code-review` | User-invoked | `engineering-code-reviewer`（Phase 4） |
-| `diagnosing-bugs` | Model-invoked | `testing-reality-checker`（Bug 诊断） |
+| `diagnosing-bugs` | Model-invoked | `archive/testing-reality-checker`（Bug 诊断） |
 | `improve-codebase-architecture` | User-invoked | 架构体检（独立流程 · 重点） |
 | `pr` | User-invoked | Phase 4 后写 PR body（用户要开 PR 时） |
 | `retro` | User-invoked | Phase 5/失败后 advisory（改环境） |
@@ -534,7 +530,7 @@
 
 | 技能 | 使用方 | 说明 |
 |------|--------|------|
-| `codegraph-impact` | `engineering-software-architect`（Phase 1 / 架构体检） | 结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码） |
+| `codegraph-impact` | `archive/engineering-software-architect`（Phase 1 / 架构体检） | 结构影响面（桥接钉死版本 CodeGraph CLI/MCP；**不** vendor 引擎源码） |
 | `cross-capability-probe` | `product-manager`（Phase 0） | **User-invoked** `/cross-capability-probe`；跨能力业务交互探针（WHEN→THEN / Policy；**不**替换 grill-with-docs） |
 | `business-closed-loop-check` | `testing-integration`（Phase 3 闭环门闩） | **User-invoked** `/business-closed-loop-check`；业务闭环 hop 取证（WIRED/BROKEN；CodeGraph；Existence≠Integration） |
 | `tdd-readability` | 实现专家（Phase 3，与 `tdd` 并联必读） | RGR 重申 + 构造/Fixture 软预算与正反例；挂钩 `codebase-design`；**非** pinned |

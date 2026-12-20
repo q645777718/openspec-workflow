@@ -259,4 +259,4 @@ skills:
     - wizard             # blocked 人机步骤；亦供独立调用
 
 # 派发表已移除（2026-12-20）：全历史 0 次触发，属死代码；
-# 个人 harness 改为按需在会话中拉起专家（见 .opencode/agents/，常驻 4 + 按需 archive/）。
+# 个人 harness 改为按需在会话中拉起专家（见 .opencode/agents/，常驻 8 + 按需 archive/）。

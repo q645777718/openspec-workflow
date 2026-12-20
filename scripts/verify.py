@@ -6256,7 +6256,7 @@ def selftest(src_root: str, cfg: dict) -> bool:
              lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-backend-architect.md"),
                                 "upgrade:", "（缺）")),
             ("删掉作用域内专家的简化标记整句 → experts 必须失败", "experts",
-             lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-frontend-developer.md"),
+             lambda d, c: _edit(os.path.join(d, ".opencode/agents/engineering-backend-architect.md"),
                                 "ceiling:", "（无标记）")),
             # --- 台账（workpad）与报告：夹具一律指向夹具自带的合成 change ---
             ("改动被审产物集成员一个字符 → workpad 必须失败（drift）", "workpad",

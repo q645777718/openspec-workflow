@@ -1,15 +1,32 @@
 ---
 name: sdd
 description: >-
-  Main interactive agent for Spec-Driven Development (OpenSpec expert-paired pipeline v2.1.0).
-  Talks with the user, classifies intent, detects current phase from repo artifacts,
-  confirms the plan, then starts the correct workflow skill. Use when the user runs /sdd,
-  wants a main agent to drive SDD, says 启动工作流 / 开始变更 / 主 agent, or wants
-  one entry point instead of picking phases manually.
+  Personal harness main agent (个人开发 harness 主入口，OpenSpec pipeline v2.1.0).
+  Talks with the user, aligns requirements, then drives the six-phase loop with the
+  osw toolchain: `osw new`（3 文件脚手架）→ `osw state advance`（不可跳步）→
+  `osw check`（fast/core/full 分级门禁）→ `osw verify --fresh`（冷上下文验收）。
+  Experts are loaded on demand: 8 resident roles in `.opencode/agents/`, 9 more in
+  `archive/`. Use when the user runs /sdd, wants the main agent to drive development,
+  says 启动工作流 / 开始变更 / 主 agent, or wants one entry point instead of picking
+  phases manually.
 disable-model-invocation: true
 icon: rocket
 color: blue
 ---
+
+## 个人 harness 快速路径（2026-12-20 起）
+
+```bash
+.venv/bin/python scripts/osw.py new --target <repo> --name <change> --title "…"  # issue/plan/design 三文件
+.venv/bin/python scripts/osw.py state advance --change <dir> --phase S0          # 不可跳步
+.venv/bin/python scripts/osw.py check --profile core                              # 提交前自检
+.venv/bin/python scripts/osw.py verify --change <dir> --baseline-ref HEAD \
+    --reviewer-cmd "<cold-reviewer>" --out verdict.json                           # 冷上下文验收
+.venv/bin/python scripts/osw.py state freeze --change <dir>                       # 归档只读冻结
+```
+
+人工介入点只有 2 个：`plan.md` 的 DoD 签字（S1）、验收抽查复跑（S5）。支援角色按需加载
+`.opencode/agents/<slug>.md`；无常驻派发表（ADR-0005 已废弃）。
 
 **2026-12-10 增量（acceptance-coverage-closure）**：完成前标准×证据闭包；`flow_gate accept-coverage` 强制 / `done` opt-in；`verify.py acceptance-closure`；派生 revision=`43c5bf8d0b97`。
 
@@ -53,7 +70,7 @@ color: blue
 
 > **2026-11-24 增量（verify-summary-not-evaluated）**：汇总出口改为分组三态；空组/全 SKIP ⇒ `NOT EVALUATED` 且退出 2；CI 不得把 2 当 pass。
 
-> **派生副本（derived）**：派生自 `revision` = `5156af108e16`；权威源 = `openspec-workflow` 规则集（单向同步）。
+> **派生副本（derived）**：派生自 `revision` = `acb62a881e52`；权威源 = `openspec-workflow` 规则集（单向同步）。
 
 
 # SDD（主 Agent · v2.1.0 · 2026-10-10）

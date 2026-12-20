@@ -171,7 +171,7 @@ def analyze(requirement: str, target: Path | str, root: Path | str,
         fp = CG.fingerprint(target, root)["sha256"][:16]
     except Exception:  # noqa: BLE001 - fingerprint is best effort but must be stable
         fp = ""
-    owner = "engineering-software-architect"
+    owner = "engineering-backend-architect"
     if terms:
         # Strategy 1: asset metadata
         meta_hits = []

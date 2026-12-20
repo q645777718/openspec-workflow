@@ -106,7 +106,7 @@
     },
     "1": {
       "label": "Phase 1 设计 & 规约",
-      "expert": "engineering-software-architect",
+      "expert": "engineering-backend-architect",
       "gate": "G2",
       "anchors": [
         {
@@ -242,7 +242,7 @@
     },
     "5": {
       "label": "Phase 5 归档 & 同步",
-      "expert": "engineering-technical-writer",
+      "expert": "project-manager-senior",
       "gate": "G5",
       "anchors": [
         {
@@ -360,10 +360,18 @@
           ],
           "actions": {
             "implement": {
-              "inject": ["ticket", "entry", "acceptance"]
+              "inject": [
+                "ticket",
+                "entry",
+                "acceptance"
+              ]
             },
             "diagnose": {
-              "inject": ["failed_assertion", "actual_output", "related_changes"]
+              "inject": [
+                "failed_assertion",
+                "actual_output",
+                "related_changes"
+              ]
             }
           }
         },
