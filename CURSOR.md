@@ -12,7 +12,7 @@
 
 **2026-11-12 增量（test-quality-depth-ladder）**：`test-quality` 边界类 7→10（增补清洁上下文 / 耦合链路 / 量级阶梯）；词汇表与验收样本模板同步；堵住窗口污染假绿、单侧 mock 假绿、小 N 冒充容量。权威源仓库拉自 Gitee 后改规约，再 rsync 至 Cursor/ZCode。
 
-**2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据 + CodeGraph 钉版本 bootstrap（`ensure-codegraph` / pin 1.6.2 / MCP 模板）+ 薄技能 `codegraph-impact`；技能口径 30=24+5+1；`~/.cursor/openspec-workflow` 与 `~/.zcode/openspec-workflow` 已全量 rsync；`~/.cursor/skills/codegraph-impact` 已挂载；派生 skill revision=`90cacb7e24be`。
+**2026-11-05 增量（codegraph-architect-impact）**：结构影响面证据 + CodeGraph 钉版本 bootstrap（`ensure-codegraph` / 当时 pin 1.6.2；现行版本见 `scripts/codegraph.pin` / MCP 模板）+ 薄技能 `codegraph-impact`；技能口径 30=24+5+1；`~/.cursor/openspec-workflow` 与 `~/.zcode/openspec-workflow` 已全量 rsync；`~/.cursor/skills/codegraph-impact` 已挂载；派生 skill revision=`90cacb7e24be`。
 
 **2026-11-05 增量（command-style-dynamic-dispatch）**：规则层 Command 式动态派发（`dispatch_table` / 下一跳 Command / `verify.py dispatch` / ADR-0005）；先前已 rsync；派生 skill revision 现已前进至 `90cacb7e24be`（见上条）。
 

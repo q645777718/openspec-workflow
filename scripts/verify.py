@@ -7541,7 +7541,9 @@ def cmd_bootstrap(root):
         probe = CG.probe(root)
         if not probe.get("exe"):
             results.append(("codegraph", "SKIP",
-                            "codegraph 不在 PATH；先 bash scripts/ensure-codegraph.sh"))
+                            "codegraph 不在 PATH；先 bash scripts/ensure-codegraph.sh"
+                            "（不自动装：安装器有全局 npm 写入副作用；"
+                            "装好后 index-freshness 才可判，未装则如实 SKIP 不假通过）"))
         else:
             r = CG.ensure(root, root, granted_by="verify.py bootstrap")
             results.append(("codegraph", r.get("status") or "UNKNOWN",
