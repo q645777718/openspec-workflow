@@ -88,14 +88,17 @@ def collect(change: Path, repo: Path, *, checks: str, python: str,
         print("❌ collect：代码面无改动——'什么都没做'不是 pass", file=sys.stderr)
         return 2, None
 
+    # 结构上不适用的项（如普通仓没有 spec 规则集）不计入；其余必须全 pass。
+    selected = O.filter_profile(repo, selected)
     results = O.run_checks(repo, dict(__import__("os").environ), python, selected, diff, timeout)
-    failed = [c for c in results if c["status"] == "fail"]
+    failed = [c for c in results if c["status"] != "pass"]
     record = {
         "schema": "osw.checks.v1",
         "change": change.name,
         "profile": profile_name,
         "checks": results,
         "all_pass": not failed,
+        "not_green": [f"{c['id']}={c['status']}" for c in failed],
         "recorded_at": S._now(),
     }
     if failed:
@@ -124,8 +127,16 @@ def collect(change: Path, repo: Path, *, checks: str, python: str,
     return 0, record
 
 
+def _resolve(args: argparse.Namespace) -> Path:
+    """change 支持裸名 / 相对仓路径 / 绝对路径；仓库由 --repo / OSW_REPO / cwd 解析。"""
+    import osw_repo
+
+    repo = osw_repo.resolve_repo(getattr(args, "repo", ""))
+    return osw_repo.resolve_change(repo, args.change)
+
+
 def cmd_brief(args: argparse.Namespace) -> int:
-    change = Path(args.change).resolve()
+    change = _resolve(args)
     state = S.load(change)
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}（run 需要 S3 → S4）", file=sys.stderr)
@@ -141,7 +152,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
 
 
 def cmd_collect(args: argparse.Namespace) -> int:
-    change = Path(args.change).resolve()
+    change = _resolve(args)
     state = S.load(change)
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}（collect 需要 S3）", file=sys.stderr)
@@ -164,7 +175,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
 def cmd_auto(args: argparse.Namespace) -> int:
     import shlex
 
-    change = Path(args.change).resolve()
+    change = _resolve(args)
     state = S.load(change)
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}", file=sys.stderr)
@@ -198,7 +209,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     def common(p):
-        p.add_argument("--change", required=True)
+        p.add_argument("--change", required=True,
+                       help="change 名 / 相对仓路径 / 绝对路径")
+        p.add_argument("--repo", default="",
+                       help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
         p.add_argument("--checks", default=DEFAULT_CHECKS)
         p.add_argument("--python", default=sys.executable)
         p.add_argument("--timeout", type=int, default=900)
@@ -217,7 +231,6 @@ def main(argv: list[str] | None = None) -> int:
     p_auto.add_argument("--executor-timeout", type=int, default=3600)
 
     args = parser.parse_args(argv)
-    change = Path(args.change).resolve()
     if args.cmd == "brief":
         return cmd_brief(args)
     if args.cmd == "collect":

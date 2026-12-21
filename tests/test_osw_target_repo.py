@@ -129,6 +129,117 @@ class TargetRepoScopeTests(unittest.TestCase):
             encoding="utf-8").count("目标仓经验"))
 
 
+class BareNameAndRunTests(unittest.TestCase):
+    """裸名与 osw run 的接线：旧实现只认绝对/相对路径，裸名会静默指向错误目录。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-run-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _git(self, repo: Path, *args: str) -> None:
+        subprocess.run(["git", "-C", str(repo), *args], check=True,
+                       capture_output=True, text=True)
+
+    def test_state_advance_accepts_bare_name(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo")
+        proc = run_osw("state", "advance", "--repo", str(repo), "--change", "demo",
+                       "--phase", "S0")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(S.load(repo / "openspec" / "changes" / "demo")["current"], "S0")
+
+    def test_next_accepts_bare_name(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo")
+        proc = run_osw("next", "--repo", str(repo), "--change", "demo", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn('"phase"', proc.stdout)
+
+    def test_run_collect_green_advances_to_s4(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        self._git(repo, "init", "-q")
+        self._git(repo, "config", "user.email", "e@e")
+        self._git(repo, "config", "user.name", "e")
+        self._git(repo, "add", "-A")
+        self._git(repo, "commit", "-qm", "init")
+
+        for phase in ("S0", "S1", "S2"):
+            S.advance(change, phase)
+        (change / "review.md").write_text("# Review\n\n## 结论\n\n`pass`\n", encoding="utf-8")
+        S.advance(change, "S3")
+
+        # 代码面必须有改动，否则 collect 按「什么都没做」拒绝
+        with open(repo / "calc.py", "a", encoding="utf-8") as fh:
+            fh.write("\n\ndef sub(a, b):\n    return a - b\n")
+
+        proc = run_osw("run", "collect", "--repo", str(repo), "--change", "demo",
+                       "--checks", "build,test")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(S.load(change)["current"], "S4")
+        self.assertTrue((change / "checks.json").is_file())
+
+    def test_run_collect_writes_defect_on_red(self):
+        repo = make_repo(self.tmp / "repo", passing=False)
+        change = make_change(repo, "demo")
+        self._git(repo, "init", "-q")
+        self._git(repo, "config", "user.email", "e@e")
+        self._git(repo, "config", "user.name", "e")
+        self._git(repo, "add", "-A")
+        self._git(repo, "commit", "-qm", "init")
+        for phase in ("S0", "S1", "S2"):
+            S.advance(change, phase)
+        (change / "review.md").write_text("# Review\n", encoding="utf-8")
+        S.advance(change, "S3")
+        with open(repo / "calc.py", "a", encoding="utf-8") as fh:
+            fh.write("\n# change\n")
+
+        proc = run_osw("run", "collect", "--repo", str(repo), "--change", "demo",
+                       "--checks", "test")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertTrue((change / "defect.md").is_file())
+        self.assertEqual(S.load(change)["current"], "S3")
+
+
+class NotApplicableStatusTests(unittest.TestCase):
+    """能力未启用 ⇒ N/A（设计性不适用），不再混进 SKIP（未生成）。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-na-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _repo(self) -> Path:
+        repo = self.tmp / "repo"
+        change = repo / "openspec" / "changes" / "demo"
+        change.mkdir(parents=True)
+        (change / ".openspec.yaml").write_text("name: demo\nstatus: aligned\n", encoding="utf-8")
+        (change / "issue.md").write_text("# Issue\n", encoding="utf-8")
+        (repo / "openspec" / "config.yaml").write_text("name: demo\n", encoding="utf-8")
+        return repo
+
+    def _status_of(self, fn) -> str:
+        import verify as V
+
+        report = V.Report()
+        fn(str(self._repo()), V.load_cfg(str(ROOT)), report)
+        return {name: status for name, status, _ in report.rows}[fn.__name__.replace(
+            "check_", "").replace("_", "-")]
+
+    def test_scope_is_na_without_capability(self):
+        import verify as V
+
+        self.assertEqual(self._status_of(V.check_scope), V.NA)
+
+    def test_requirement_ledger_is_na_without_opt_in(self):
+        import verify as V
+
+        self.assertEqual(self._status_of(V.check_requirement_ledger), V.NA)
+
+
 class TargetRepoFlowTests(unittest.TestCase):
     """脚手架 / 评审落盘 / S5 与发布的判定一致性。"""
 

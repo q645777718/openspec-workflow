@@ -390,32 +390,45 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw state", description="阶段状态机")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="初始化 state.json（--recover 从被跟踪文件重建）")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--repo", default="",
+                        help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
+
+    p_init = sub.add_parser("init", parents=[common],
+                            help="初始化 state.json（--recover 从被跟踪文件重建）")
     p_init.add_argument("--change", required=True)
     p_init.add_argument("--force", action="store_true")
     p_init.add_argument("--recover", action="store_true",
                         help="从 .openspec.yaml 与产物存在性重建（不新建空状态）")
 
-    p_adv = sub.add_parser("advance", help="推进到下一阶段")
+    p_adv = sub.add_parser("advance", parents=[common], help="推进到下一阶段")
     p_adv.add_argument("--change", required=True)
     p_adv.add_argument("--phase", required=True, choices=PHASES)
     p_adv.add_argument("--by", default="")
     p_adv.add_argument("--force", action="store_true")
 
-    p_ver = sub.add_parser("verify", help="复算产物哈希（漂移检测）")
+    p_ver = sub.add_parser("verify", parents=[common], help="复算产物哈希（漂移检测）")
     p_ver.add_argument("--change", required=True)
     p_ver.add_argument("--json", action="store_true")
 
-    p_show = sub.add_parser("show", help="打印阶段表")
+    p_show = sub.add_parser("show", parents=[common], help="打印阶段表")
     p_show.add_argument("--change", required=True)
     p_show.add_argument("--json", action="store_true")
 
-    p_freeze = sub.add_parser("freeze", help="旧 change 只读冻结（记录产物哈希）")
+    p_freeze = sub.add_parser("freeze", parents=[common], help="旧 change 只读冻结（记录产物哈希）")
     p_freeze.add_argument("--change", required=True)
     p_freeze.add_argument("--reason", default="")
 
     args = parser.parse_args(argv)
-    change = Path(args.change)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
+
+    try:
+        repo = osw_repo.resolve_repo(getattr(args, "repo", ""))
+        change = osw_repo.resolve_change(repo, args.change, required=False)
+    except osw_repo.RepoError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
 
     try:
         if args.cmd == "init":

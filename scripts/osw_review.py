@@ -193,6 +193,62 @@ def review(
         "diff_truncated": packet["diff_truncated"],
         "dod_present": packet["dod_present"],
         "dod_has_items": packet["dod_has_items"],
+        "mechanism": "external",
+    }
+
+
+def _mechanism_label(mechanism: str | None) -> str:
+    return {
+        "builtin-mechanical": "内置机械评审（可机判项；语义质量未覆盖）",
+        "external": "外部冷评审（独立进程，输入仅 DoD + diff）",
+        "skipped": "未评审（--no-review）",
+    }.get(mechanism or "", "冷评审（独立进程，输入仅 DoD + diff）")
+
+
+def builtin_review(change: Path, diff_text: str) -> dict:
+    """默认评审方：内置机械评审（只判可机判项，不等同模型/人工语义评审）。"""
+    import osw_review_mech as M
+
+    packet = build_packet(change, diff_text)
+    out = M.review_packet(packet)
+    blocking = [f"{b['id']}: {b['why']} @ {b['evidence']}" for b in out.get("blocking", [])]
+    status = "pass" if out.get("verdict") == "pass" else "fail"
+    return {
+        "id": "review",
+        "name": "冷评审（内置机械）",
+        "status": status,
+        "cmd": "builtin:osw_review_mech",
+        "rc": 0 if status == "pass" else 1,
+        "out_sha256": sha256_text(json.dumps(out, ensure_ascii=False, sort_keys=True)),
+        "duration_ms": 0,
+        "detail": blocking or out.get("notes", []),
+        "notes": out.get("notes", []),
+        "mechanism": "builtin-mechanical",
+        "packet_sha256": sha256_text(json.dumps(packet, ensure_ascii=False, sort_keys=True)),
+        "diff_truncated": packet["diff_truncated"],
+        "dod_present": packet["dod_present"],
+        "dod_has_items": packet["dod_has_items"],
+    }
+
+
+def _no_review_result(change: Path, diff_text: str) -> dict:
+    """显式跳过评审：如实记 not_evaluated，不伪装成 pass。"""
+    packet = build_packet(change, diff_text)
+    return {
+        "id": "review",
+        "name": "冷评审",
+        "status": "not_evaluated",
+        "cmd": "",
+        "rc": None,
+        "out_sha256": "",
+        "duration_ms": 0,
+        "detail": ["--no-review：未执行冷评审（ship 需要 --allow-unreviewed）"],
+        "notes": [],
+        "mechanism": "skipped",
+        "packet_sha256": sha256_text(json.dumps(packet, ensure_ascii=False, sort_keys=True)),
+        "diff_truncated": packet["diff_truncated"],
+        "dod_present": packet["dod_present"],
+        "dod_has_items": packet["dod_has_items"],
     }
 
 
@@ -210,8 +266,8 @@ def render_review_md(result: dict, change: Path) -> str:
         "## 结论",
         "",
         f"**结论**：`{'pass' if verdict == 'pass' else 'return'}`",
-        f"**评审方式**：冷评审（独立进程，输入仅 DoD + diff）",
-        f"**命令**：`{result.get('cmd', '')}`",
+        f"**评审方式**：{_mechanism_label(result.get('mechanism'))}",
+        f"**命令**：`{result.get('cmd', '') or '(内置)'}`",
         f"**rc**：`{result.get('rc')}`",
         "",
         "## 被审产物",
@@ -228,6 +284,9 @@ def render_review_md(result: dict, change: Path) -> str:
         lines += [f"- {item}" for item in blocking]
     else:
         lines.append("- （无）")
+    notes = result.get("notes") or []
+    if notes:
+        lines += ["", "## 评审器声明", ""] + [f"- {n}" for n in notes]
     lines += [
         "",
         "## 复跑",
@@ -253,7 +312,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p_check = sub.add_parser("check", help="执行一次冷评审")
     p_check.add_argument("--change", required=True)
-    p_check.add_argument("--reviewer-cmd", required=True)
+    p_check.add_argument("--reviewer-cmd", default="",
+                         help="评审命令（stdin 收评审包 / stdout 回结论）；省略则用内置机械评审")
+    p_check.add_argument("--no-review", action="store_true",
+                         help="不做评审：review 记 not_evaluated（ship 需 --allow-unreviewed）")
     p_check.add_argument("--diff", default="")
     p_check.add_argument("--repo", default="",
                          help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
@@ -304,11 +366,18 @@ def main(argv: list[str] | None = None) -> int:
 
     import osw_verify as O
 
-    with tempfile.TemporaryDirectory(prefix="osw-review-home-") as home:
-        env, stripped = O.clean_env(Path(home))
-        result = review(
-            change, cmd=args.reviewer_cmd, sandbox=repo, env=env, diff_text=diff_text
-        )
+    stripped = 0
+    if args.no_review:
+        result = _no_review_result(change, diff_text)
+    elif args.reviewer_cmd.strip():
+        with tempfile.TemporaryDirectory(prefix="osw-review-home-") as home:
+            env, stripped = O.clean_env(Path(home))
+            result = review(
+                change, cmd=args.reviewer_cmd, sandbox=repo, env=env, diff_text=diff_text
+            )
+    else:
+        # 默认评审方：内置机械评审。真实存在、可判红，但不是语义评审（见 verdict.mechanism）
+        result = builtin_review(change, diff_text)
     result["stripped_env"] = stripped
 
     # 落盘成 change 的必需产物：旧实现只打印结论，S3 推进时必报「缺 review.md」，

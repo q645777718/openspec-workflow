@@ -560,6 +560,8 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help="冷评审命令（读 stdin 评审包、写 stdout 结论）；未提供则记 NOT_EVALUATED",
     )
+    parser.add_argument("--no-review", action="store_true",
+                        help="跳过冷评审（review 记 not_evaluated；ship 需 --allow-unreviewed）")
     parser.add_argument("--reviewer-timeout", type=int, default=600)
     parser.add_argument("--keep", action="store_true", help="保留沙箱目录")
     parser.add_argument("--audit-inputs", action="store_true", help="打印输入/环境审计")
@@ -645,7 +647,12 @@ def main(argv: list[str] | None = None) -> int:
                     capture_output=True,
                 )
 
-    if args.reviewer_cmd:
+    if not args.no_review and not args.reviewer_cmd.strip():
+        # 默认评审方：内置机械评审（可判红；语义质量仍需模型/人工，见 mechanism）
+        import osw_review as R
+
+        checks.append(R.builtin_review(change, patch.read_text(encoding="utf-8")))
+    elif args.reviewer_cmd.strip():
         import osw_review as R
 
         try:
@@ -673,18 +680,9 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
     else:
-        checks.append(
-            {
-                "id": "review",
-                "name": "冷评审",
-                "status": "not_evaluated",
-                "cmd": "",
-                "rc": None,
-                "out_sha256": "",
-                "duration_ms": 0,
-                "detail": ["未提供 --reviewer-cmd（无评审方）"],
-            }
-        )
+        import osw_review as R
+
+        checks.append(R._no_review_result(change, patch.read_text(encoding="utf-8")))
 
     diff_after = _git(sandbox, "status", "--porcelain").stdout
     mutation = ""

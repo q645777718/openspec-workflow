@@ -72,6 +72,28 @@ osw learn    # 记忆循环（跨 change 经验）
 - **基线差分**：历史红降级 `known_failure` 不阻断，只对"本次引入的红"负责
 - ** Maker ≠ Checker**：`osw review` 冷评审协议，结论必须引用改动集内 `path:line`
 
+## 评审默认值：内置机械评审
+
+`osw verify` / `osw review check` 不给 `--reviewer-cmd` 时，默认用**内置机械评审**
+（`scripts/osw_review_mech.py`）：只判**可机判**项 —— 合并冲突标记、调试断点残留、
+密钥/私钥、测试净删除、二进制补丁。命中即 `return`，证据定位到 `path:line`。
+
+它**不是语义评审**：设计合理性、覆盖充分性、命名可读性仍需模型评审或人工抽查。
+`verdict.json` 与 `review.md` 都会写明 `mechanism=builtin-mechanical` 及未覆盖范围。
+
+- 换更强的评审：`--reviewer-cmd '<读 stdin 评审包、写 stdout 结论的命令>'`
+- 完全不评审：`--no-review` ⇒ `review=not_evaluated`，`osw ship` 需 `--allow-unreviewed`，
+  且 MANIFEST 记 `reviewed=false`（留痕，不伪装成已审）
+
+## SKIP 与 N/A 的区别
+
+`verify.py all` 汇总行形如 `PASS=44 FAIL=0 SKIP=0 N/A=3`：
+
+| 标记 | 含义 | 该怎么处理 |
+|---|---|---|
+| `SKIP` | **未生成**（如 `.openspec` 画像、`.codegraph` 时间戳） | 跑 `verify.py bootstrap`；未消除时退出码为 2 |
+| `N/A` | **设计性不适用**（该 capability 未启用，如 scope / requirement-ledger / reuse-first） | 无需处理；不计入通过，也不判失败 |
+
 ## 给 agent 的入口
 
 宿主里说 **`/sdd`** 或「启动工作流」；agent 按 `osw next` 的 brief 干活，用 `osw check` 自证，用 `osw verify` 接受冷验收。支援专家 8 个常驻（`.opencode/agents/`），9 个按需（`archive/`）。

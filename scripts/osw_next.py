@@ -161,13 +161,19 @@ def render_md(brief: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw next", description="阶段上下文供给")
     parser.add_argument("--change", required=True)
+    parser.add_argument("--repo", default="",
+                        help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--out", default="", help="brief 输出路径")
     args = parser.parse_args(argv)
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
+
     try:
-        brief = next_brief(Path(args.change))
-    except S.StateError as exc:
+        repo = osw_repo.resolve_repo(args.repo)
+        brief = next_brief(osw_repo.resolve_change(repo, args.change))
+    except (S.StateError, osw_repo.RepoError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
 

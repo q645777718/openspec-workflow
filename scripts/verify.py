@@ -117,7 +117,7 @@ def aggregate(rel_paths, root: str) -> str:
 # 报告
 # ---------------------------------------------------------------------------
 
-PASS, FAIL, SKIP = "PASS", "FAIL", "SKIP"
+PASS, FAIL, SKIP, NA = "PASS", "FAIL", "SKIP", "N/A"
 
 # 分组级三态（只用于汇总出口；per-check 仍是 PASS/FAIL/SKIP）。
 # 空组或全 SKIP ⇒ NOT EVALUATED —— 不得表述为「业务门禁通过」。
@@ -219,17 +219,20 @@ class Report:
         return [r for r in self.rows if r[1] == FAIL]
 
     def counts(self):
+        """四分计：PASS / FAIL / SKIP（未生成，可行动）/ N/A（设计性不适用）。"""
         n_pass = sum(1 for _, s, _ in self.rows if s == PASS)
         n_fail = sum(1 for _, s, _ in self.rows if s == FAIL)
         n_skip = sum(1 for _, s, _ in self.rows if s == SKIP)
-        return n_pass, n_fail, n_skip
+        n_na = sum(1 for _, s, _ in self.rows if s == NA)
+        return n_pass, n_fail, n_skip, n_na
 
     def _segment(self, names):
         """分组三态汇总。FAIL 优先；无适用检查（空组 / 全 SKIP）⇒ NOT EVALUATED。"""
         segs = [(c, s) for c, s, _ in self.rows if c in names]
         failed = [c for c, s in segs if s == FAIL]
         skipped = [c for c, s in segs if s == SKIP]
-        evaluated = [c for c, s in segs if s != SKIP]
+        na = [c for c, s in segs if s == NA]
+        evaluated = [c for c, s in segs if s not in (SKIP, NA)]
         if failed:
             status = GROUP_FAIL
         elif not evaluated:
@@ -241,6 +244,7 @@ class Report:
             "pass": sum(1 for _, s in segs if s == PASS),
             "fail": len(failed),
             "skip": len(skipped),
+            "not_applicable": len(na),
             "evaluated": len(evaluated),
             "failed_checks": failed,
             "skipped_checks": skipped,
@@ -280,7 +284,7 @@ class Report:
 
     def json_payload(self, change_filter=None, scoped=False):
         """机器可读摘要：整体三态 + 分组三态 + 计数 + 每行检查结果。"""
-        n_pass, n_fail, n_skip = self.counts()
+        n_pass, n_fail, n_skip, n_na = self.counts()
         return {
             "change_filter": change_filter,
             "overall": self.overall_status(scoped=scoped),
@@ -288,6 +292,7 @@ class Report:
             "pass": n_pass,
             "fail": n_fail,
             "skip": n_skip,
+            "not_applicable": n_na,
             "rows": [
                 {"check": c, "status": s, "lines": list(lines)}
                 for c, s, lines in self.rows
@@ -296,7 +301,7 @@ class Report:
 
     def print(self, verbose=True):
         for check, status, lines in self.rows:
-            mark = {"PASS": "  ✅", "FAIL": "  ❌", "SKIP": "  ⏭️ "}[status]
+            mark = {"PASS": "  ✅", "FAIL": "  ❌", "SKIP": "  ⏭️ ", "N/A": "  · "}[status]
             print(f"{mark} {check}: {status}")
             if verbose and (status == FAIL or lines):
                 for ln in lines:
@@ -304,8 +309,9 @@ class Report:
 
     def print_summary(self, scoped=False):
         """三分计 + 双结论（分组三态）。SKIP 不计通过；0=全过 / 1=有失败 / 2=未评估。"""
-        n_pass, n_fail, n_skip = self.counts()
-        print(f"\nPASS={n_pass} FAIL={n_fail} SKIP={n_skip}")
+        n_pass, n_fail, n_skip, n_na = self.counts()
+        tail = f" N/A={n_na}" if n_na else ""
+        print(f"\nPASS={n_pass} FAIL={n_fail} SKIP={n_skip}{tail}")
 
         def _label(seg):
             if seg["status"] == GROUP_FAIL:
@@ -313,7 +319,13 @@ class Report:
                           if seg["failed_checks"] else "")
                 return "fail" + suffix
             if seg["status"] == GROUP_NOT_EVALUATED:
-                return f"NOT EVALUATED（0 项适用检查；{seg['skip']} 项 SKIP）"
+                bits = []
+                if seg.get("skip"):
+                    bits.append(f"{seg['skip']} 项 SKIP")
+                if seg.get("not_applicable"):
+                    bits.append(f"{seg['not_applicable']} 项 N/A")
+                detail = "；".join(bits) or "0 项适用检查"
+                return f"NOT EVALUATED（{detail}）"
             return "pass"
 
         segs = self.segments()
@@ -1911,7 +1923,7 @@ def check_scope(root, cfg, report):
             problems.append(f"{rel}：出现**把原理上限伪装为已覆盖**的表述 {fake} ⇒ 把未知的未知伪装成已覆盖（R1e）")
 
     if audited == 0 and not problems:
-        report.add("scope", SKIP, ["无声明外部范围权威的活动变更 ⇒ 本条不适用"])
+        report.add("scope", NA, ["无声明外部范围权威的活动变更 ⇒ 本条设计性不适用"])
         return
     lines = [f"核对 {audited} 份提案的闭包（跨 {len(all_props)} 份提案统计推迟次数）"] + notes + problems
     report.add("scope", FAIL if problems else PASS, lines)
@@ -2559,12 +2571,14 @@ def check_decision_consistency(root, cfg, report):
     if not dirs:
         report.add("decision-consistency", SKIP, ["无活动 change"])
         return
+    evaluated = 0
     for change in dirs:
         name = os.path.basename(change)
         config = load_config(change)
         if config is None:
-            lines.append(f"{name}: decision gate unconfigured ⇒ SKIP 本 change")
+            lines.append(f"{name}: decision gate unconfigured ⇒ N/A 本 change（未启用）")
             continue
+        evaluated += 1
         store = open_store(change, config)
         records = list(store.find(change_id=name))
         result = check_change_consistency(_Path(change), records,
@@ -2581,6 +2595,10 @@ def check_decision_consistency(root, cfg, report):
         # advisory PASS must keep ADVISORY: lines; --strict FAIL keeps raw conflict text
         prefixed = _advisory_prefix(problems) if status == PASS else problems
         lines = prefixed + lines
+    if not problems and evaluated == 0:
+        report.add("decision-consistency", NA,
+                   lines + ["所有活动 change 均未启用 decision gate ⇒ 设计性不适用"])
+        return
     report.add("decision-consistency", status, lines)
 
 
@@ -5930,7 +5948,7 @@ def check_reuse_first(root, cfg, report):
                     lines.append(f"✗ {os.path.relpath(path, root)} NEW 查询证据不可信: "
                                  + "; ".join(check["problems"][:3]))
     if checked == 0:
-        report.add("reuse-first", SKIP, ["无 evidence/reuse-analysis.json（未执行复用分析）"])
+        report.add("reuse-first", NA, ["无任何 change 提供 evidence/reuse-analysis.json ⇒ 该能力未启用"])
         return
     report.add("reuse-first", FAIL if failed else PASS,
                [f"核对 {checked} 份复用分析"] + lines)
@@ -6021,7 +6039,7 @@ def check_requirement_ledger(root, cfg, report):
         except Exception as exc:  # noqa: BLE001
             problems.append(f"{name}: 决策库不可读（{type(exc).__name__}）")
     if checked == 0:
-        report.add("requirement-ledger", SKIP, ["无 requirement_hardening 活动 change"])
+        report.add("requirement-ledger", NA, ["无 requirement_hardening 活动 change ⇒ 该能力未启用"])
         return
     report.add("requirement-ledger", FAIL if problems else PASS,
                lines + [f"opt-in {checked}"] + problems)
@@ -6442,7 +6460,7 @@ def selftest(src_root: str, cfg: dict) -> bool:
         mix.add("b", FAIL, ["x"])
         mix.add("c", SKIP, ["y"])
         mix.add("d", PASS)
-        n_pass, n_fail, n_skip = mix.counts()
+        n_pass, n_fail, n_skip, _n_na = mix.counts()
         # 「通过」侧不得含 SKIP
         through = n_pass  # 诚实通过计数
         if n_pass == 2 and n_fail == 1 and n_skip == 1 and through == 2:
@@ -7585,7 +7603,8 @@ def cmd_bootstrap(root):
         return 2
     print(f"bootstrap: {len(results)}/{len(results)} 生成 ⇒ exit 0")
     print("下一步：python3 scripts/verify.py all（派生指纹已可复算）")
-    print("注：scope / requirement-ledger / reuse-first 的 SKIP 是该 change 未启用对应能力，非缺失")
+    print("注：scope / requirement-ledger / reuse-first / decision-consistency 记为 N/A = 该能力未启用；"
+          "SKIP 只表示「未生成」（跑 bootstrap 可消除）")
     return 0
 
 
