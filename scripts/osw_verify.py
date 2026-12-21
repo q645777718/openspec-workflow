@@ -241,19 +241,62 @@ def copy_inputs(change_dir: Path, sandbox: Path, names: list[str]) -> tuple[dict
 
 
 # ---------------------------------------------------------------- 检查项
-def _check_build(python: str) -> list[str]:
-    return [python, "-m", "compileall", "-q", "scripts"]
+# 约定：构造器返回 ``None`` 表示「本仓不具备执行条件」⇒ 如实记 not_evaluated 并给原因。
+# 旧实现把 lint/types/perf 写死为 None，而默认 checks 又包含它们 ⇒ 任何仓都恒
+# not_evaluated ⇒ ship 永不可达。现在改为按可用性自适应（见 available_checks）。
+TOOL_VERIFY = Path(__file__).with_name("verify.py")
 
 
-def _check_test(python: str) -> list[str]:
-    return [python, "-m", "pytest", "-q", "tests", "--tb=no", "-p", "no:cacheprovider"]
+def _check_build(python: str, base: Path = Path(".")) -> list[str]:
+    """编译存在的 Python 源码目录；没有约定目录就编当前目录（排除 venv/依赖）。"""
+    argv = [python, "-m", "compileall", "-q"]
+    for cand in ("scripts", "src", "app", "lib"):
+        if (base / cand).is_dir():
+            return argv + [cand]
+    return argv + [".", "-x", r"(^|/)(\.venv|venv|node_modules|\.git)/"]
 
 
-def _check_specs(python: str) -> list[str]:
-    return [python, "scripts/verify.py", "specs"]
+def _check_test(python: str, base: Path = Path(".")) -> list[str] | None:
+    for cand in ("tests", "test"):
+        if (base / cand).is_dir():
+            return [python, "-m", "pytest", "-q", cand, "--tb=no", "-p", "no:cacheprovider"]
+    return None
 
 
-def _check_deps(python: str) -> list[str]:
+def _check_specs(python: str, base: Path = Path(".")) -> list[str] | None:
+    """规约漂移：用**工具仓**的 verify.py 核对沙箱（目标仓）的 openspec 产物。
+
+    需目标仓自带 ``scripts/invariants.json``（接入规则集的仓才有「规约」可漂移）；
+    verify.py 的 load_cfg 从 ``<root>/scripts/invariants.json`` 取规则，缺了必然抛异常。
+    普通业务仓不纳入本项 ⇒ 不因「没接入规则集」把验收判红。
+    """
+    if not (base / "scripts" / "invariants.json").is_file():
+        return None
+    if not (base / "openspec" / "config.yaml").is_file():
+        return None
+    return [python, str(TOOL_VERIFY), "specs", "--root", "."]
+
+
+def _check_lint(python: str, base: Path = Path(".")) -> list[str] | None:
+    exe = shutil.which("ruff")
+    return [exe, "check", "."] if exe else None
+
+
+def _check_types(python: str, base: Path = Path(".")) -> list[str] | None:
+    if shutil.which("mypy"):
+        return [python, "-m", "mypy", "."]
+    exe = shutil.which("pyright")
+    return [exe, "."] if exe else None
+
+
+def _check_perf(python: str, base: Path = Path(".")) -> list[str] | None:
+    for cand in ("benchmarks", "perf"):
+        if (base / cand).is_dir():
+            return [python, "-m", "pytest", "-q", cand, "--tb=no", "-p", "no:cacheprovider"]
+    return None
+
+
+def _check_deps(python: str, base: Path = Path(".")) -> list[str]:
     snippet = (
         "import json,pathlib,sys;"
         "bad=[];\n"
@@ -272,14 +315,51 @@ def _check_deps(python: str) -> list[str]:
 
 # id -> (构造命令 | None=未评估, 中文名, 未评估原因)
 CHECK_SPECS: dict[str, tuple] = {
-    "build": (_check_build, "字节码编译", ""),
-    "test": (_check_test, "单元/集成测试", ""),
-    "specs": (_check_specs, "规约漂移", ""),
+    "build": (_check_build, "字节码编译", "无法编译"),
+    "test": (_check_test, "单元/集成测试", "未找到 tests/ 目录"),
+    "specs": (_check_specs, "规约漂移", "目标仓未接入 verify.py 规则集（缺 scripts/invariants.json）"),
     "deps": (_check_deps, "依赖清单可解析", ""),
-    "lint": (None, "静态检查", "未安装 ruff"),
-    "types": (None, "类型检查", "未安装 mypy/pyright"),
-    "perf": (None, "性能基准", "未配置基准用例"),
+    "lint": (_check_lint, "静态检查", "未安装 ruff（安装后自动纳入默认检查）"),
+    "types": (_check_types, "类型检查", "未安装 mypy/pyright（安装后自动纳入默认检查）"),
+    "perf": (_check_perf, "性能基准", "未找到 benchmarks/ 或 perf/ 目录"),
 }
+
+# 默认档的候选顺序；实际纳入看 available_checks（避免默认恒 not_evaluated）
+DEFAULT_ORDER = ("build", "test", "specs", "deps", "diff-review", "lint", "types", "perf")
+
+
+# 「结构上不适用」的检查：仓里没有对应物件，不是环境缺工具 ⇒ 默认不纳入，也不判 not_evaluated
+STRUCTURAL = ("test", "specs", "perf")
+
+
+def applicable(repo: Path, check_id: str) -> bool:
+    if check_id == "diff-review":
+        return True
+    builder = CHECK_SPECS[check_id][0]
+    return builder is not None and builder(sys.executable, repo) is not None
+
+
+def filter_profile(repo: Path, selected: list[str]) -> list[str]:
+    """按 profile 取检查时，剔除**结构上不适用**的项（如普通仓没有 spec 规则集）。
+
+    与 ``available_checks`` 的区别：这里只剔除「仓里根本没有该物件」的项；
+    环境缺工具（ruff/mypy）仍保留在 profile 里，如实报 not_evaluated，
+    因为「装了就能判」和「本仓没有这项」是两回事，不该混为一谈。
+    """
+    return [c for c in selected if c not in STRUCTURAL or applicable(repo, c)]
+
+
+def available_checks(repo: Path) -> list[str]:
+    """目标仓「本机确实能判」的检查子集；只看仓内容与 PATH，不联网。"""
+    selected: list[str] = []
+    for check_id in DEFAULT_ORDER:
+        if check_id == "diff-review":
+            selected.append(check_id)
+            continue
+        builder, _name, _reason = CHECK_SPECS[check_id]
+        if builder is not None and builder(sys.executable, repo) is not None:
+            selected.append(check_id)
+    return selected
 
 
 def run_checks(
@@ -308,7 +388,11 @@ def run_checks(
             )
             continue
         builder, name, reason = CHECK_SPECS.get(check_id, (None, check_id, "未知检查"))
-        if builder is None:
+        argv = builder(python) if builder is not None else None
+        if argv is None:
+            if reason == "":
+                reason = "本仓不具备执行条件"
+
             results.append(
                 {
                     "id": check_id,
@@ -322,7 +406,6 @@ def run_checks(
                 }
             )
             continue
-        argv = builder(python)
         t0 = time.time()
         try:
             proc = subprocess.run(
@@ -451,12 +534,17 @@ def build_verdict(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="osw verify --fresh：冷上下文验收执行器")
-    parser.add_argument("--change", required=True, help="change 目录（相对仓库根或绝对路径）")
+    parser.add_argument("--change", required=True,
+                        help="change 目录：裸名 / 相对仓库根 / 绝对路径")
+    parser.add_argument("--repo", default="",
+                        help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
+    parser.add_argument("--fresh", action="store_true",
+                        help="兼容别名：本命令本来就是冷上下文验收，加不加等价")
     parser.add_argument("--out", default="", help="verdict.json 输出路径")
     parser.add_argument(
         "--checks",
-        default="build,test,specs,deps,diff-review,lint,types,perf",
-        help="要跑的检查（逗号分隔）",
+        default="auto",
+        help="要跑的检查（逗号分隔）；auto = 按目标仓实况自适应（默认）",
     )
     parser.add_argument("--inputs", default="plan.md", help="白名单输入（逗号分隔）")
     parser.add_argument("--base", default="HEAD", help="沙箱基线 ref")
@@ -478,11 +566,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="只输出 verdict JSON")
     args = parser.parse_args(argv)
 
-    change = Path(args.change)
-    if not change.is_absolute():
-        change = (REPO_ROOT / change).resolve()
-    if not change.is_dir():
-        print(f"error: change 目录不存在：{change}", file=sys.stderr)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
+
+    try:
+        repo = osw_repo.resolve_repo(args.repo)
+        osw_repo.require_git_repo(repo)
+        change = osw_repo.resolve_change(repo, args.change)
+    except osw_repo.RepoError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
 
     try:
@@ -491,7 +583,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    selected = [c.strip() for c in args.checks.split(",") if c.strip()]
+    if args.checks.strip().lower() == "auto":
+        selected = available_checks(repo)
+    else:
+        selected = [c.strip() for c in args.checks.split(",") if c.strip()]
     unknown = [c for c in selected if c not in CHECK_SPECS and c != "diff-review"]
     if unknown:
         print(f"error: 未知检查：{', '.join(unknown)}", file=sys.stderr)
@@ -504,12 +599,12 @@ def main(argv: list[str] | None = None) -> int:
     env, stripped = clean_env(home)
 
     try:
-        head_sha = make_sandbox(REPO_ROOT, sandbox, args.base)
+        head_sha = make_sandbox(repo, sandbox, args.base)
     except (VerificationError, subprocess.SubprocessError) as exc:
         print(f"error: 无法创建沙箱：{exc}", file=sys.stderr)
         return 1
 
-    patch, untracked = build_patch(REPO_ROOT, Path(root) / "diff.patch")
+    patch, untracked = build_patch(repo, Path(root) / "diff.patch")
     apply_ok, apply_detail = apply_patch(sandbox, patch)
     input_hashes, missing = copy_inputs(change, sandbox, inputs)
 
@@ -530,7 +625,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.baseline_ref:
         base_sandbox = Path(root) / "baseline"
         try:
-            base_sha = make_sandbox(REPO_ROOT, base_sandbox, args.baseline_ref)
+            base_sha = make_sandbox(repo, base_sandbox, args.baseline_ref)
             baseline_checks = run_checks(
                 base_sandbox, env, args.python, selected, "", args.timeout
             )
@@ -546,7 +641,7 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             if base_sandbox.exists():
                 subprocess.run(
-                    ["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(base_sandbox)],
+                    ["git", "-C", str(repo), "worktree", "remove", "--force", str(base_sandbox)],
                     capture_output=True,
                 )
 
@@ -631,7 +726,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.keep:
         subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(sandbox)],
+            ["git", "-C", str(repo), "worktree", "remove", "--force", str(sandbox)],
             capture_output=True,
         )
         shutil.rmtree(root, ignore_errors=True)

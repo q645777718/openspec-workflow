@@ -66,7 +66,8 @@ class NextTests(Phase2Base):
 
     def test_next_s6_is_terminal_recap(self):
         for phase, name in (("S4", "checks.json"), ("S5", "verdict.json"), ("S6", "MANIFEST.json")):
-            (self.change / name).write_text("{}", encoding="utf-8")
+            payload = '{"verdict": "pass", "checks": []}' if name == "verdict.json" else "{}"
+            (self.change / name).write_text(payload, encoding="utf-8")
             S.advance(self.change, phase)
         brief = NX.next_brief(self.change)
         self.assertEqual(brief["phase"], "S6")
@@ -206,10 +207,26 @@ class ShipTests(Phase2Base):
         # 记忆沉淀
         self.assertTrue(any("发布成功" in x for x in L.read_tail(3, root=self.repo)))
 
-    def test_ship_rejects_fail_verdict(self):
+    def test_fail_verdict_blocked_at_both_gates(self):
+        """失败验收不能在 S5 被记成完成，也不能被 ship 放过（口径一致）。"""
         import osw_ship as SP
 
-        self._reach_s5(verdict="fail")
+        self.make_mutation()
+        (self.change / "checks.json").write_text("{}", encoding="utf-8")
+        S.advance(self.change, "S4")
+
+        # 门槛 1：S5 不接受 fail
+        (self.change / "verdict.json").write_text(
+            json.dumps({"verdict": "fail", "checks": []}), encoding="utf-8")
+        with self.assertRaises(S.StateError):
+            S.advance(self.change, "S5")
+
+        # 门槛 2：合法进 S5 后把 verdict 改成 fail，ship 仍须拒绝
+        (self.change / "verdict.json").write_text(
+            json.dumps({"verdict": "pass", "checks": []}), encoding="utf-8")
+        S.advance(self.change, "S5")
+        (self.change / "verdict.json").write_text(
+            json.dumps({"verdict": "fail", "checks": []}), encoding="utf-8")
         with self.assertRaises(S.StateError):
             SP.ship(self.change)
 

@@ -1539,6 +1539,17 @@ def _expand_landing_paths(root, name, landing):
     return sorted(out)
 
 
+_BUILD_NOISE = ("__pycache__/", ".pytest_cache/", ".mypy_cache/", ".ruff_cache/")
+
+
+def _is_build_artifact(rel):
+    """路径是否属于构建/缓存产物（不参与被审产物集与哈希）。"""
+    norm = rel.replace(os.sep, "/")
+    if any(part in norm for part in _BUILD_NOISE):
+        return True
+    return norm.endswith((".pyc", ".pyo", ".DS_Store", ".swp"))
+
+
 def gate_files(gate_paths, gate_id, name, root):
     """按该门禁声明的 glob 展开被审产物集。
 
@@ -1566,6 +1577,9 @@ def gate_files(gate_paths, gate_id, name, root):
         resolved = pat.replace("openspec/changes/{name}", base).replace("{name}", name)
         hits.extend(glob.glob(os.path.join(root, resolved), recursive=True))
     rels = sorted(os.path.relpath(h, root) for h in hits if os.path.isfile(h))
+    # 构建产物不是「被审产物」：一份 __pycache__/*.pyc 就能让归档哈希对不上，
+    # 而这种噪声由 .gitignore 掩盖，git status 看不出来（真实踩过，见 2026-12-21 归档回归）。
+    rels = [r for r in rels if not _is_build_artifact(r)]
 
     if gate_id == "G3":
         union = set(rels)

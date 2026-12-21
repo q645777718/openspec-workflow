@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""目标仓作用域回归 —— 锁死「osw 检查你的项目，而不是工具仓」这一契约。
+
+背景（2026-12-20 独立验收 #2 抓到的假绿）：
+``osw check`` 曾把 ``REPO_ROOT``（工具仓）传给 ``run_checks``。于是接入方仓库里
+放一个**必失败**的测试，``osw check`` 仍报 ``test rc=0`` —— 门禁形同虚设。
+这些用例保证该缺陷不可回归：目标仓红必须判红，且各类产物落在目标仓内。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import osw_state as S  # noqa: E402
+import osw_verify as O  # noqa: E402
+
+
+def run_osw(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "osw.py"), *args],
+        cwd=str(cwd or ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+def make_repo(base: Path, *, passing: bool) -> Path:
+    """最小目标仓：calc.py + tests/test_calc.py（可按需红/绿）。"""
+    (base / "tests").mkdir(parents=True, exist_ok=True)
+    (base / "calc.py").write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+    body = "    assert add(1, 2) == 3\n" if passing else "    assert add(1, 2) == 99\n"
+    (base / "tests" / "test_calc.py").write_text(
+        "from calc import add\n\n\ndef test_add():\n" + body, encoding="utf-8"
+    )
+    return base
+
+
+def make_change(repo: Path, name: str, *, dod: bool = True) -> Path:
+    change = repo / "openspec" / "changes" / name
+    change.mkdir(parents=True, exist_ok=True)
+    (change / ".openspec.yaml").write_text(
+        f"name: {name}\nstatus: aligned\n", encoding="utf-8"
+    )
+    (change / "issue.md").write_text("# Issue\n\n## 现状\n\n- x\n", encoding="utf-8")
+    plan = "# Plan\n\n## Definition of Done（每条必须可判定）\n\n| id | Given | When | Then | 验证命令 |\n" \
+           "|----|-------|------|------|----------|\n"
+    plan += "| D1 | 调 add | 传 1,2 | 返回 3 | `pytest -q` |\n" if dod else ""
+    (change / "plan.md").write_text(plan, encoding="utf-8")
+    (change / "design.md").write_text("# Design\n", encoding="utf-8")
+    S.init(change, force=True)
+    return change
+
+
+class TargetRepoScopeTests(unittest.TestCase):
+    """osw check/verify/learn 必须作用于 --repo / cwd 指向的仓。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-target-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_check_fails_on_target_repo_failing_test(self):
+        """核心回归：目标仓有必失败测试 ⇒ check 必须 FAIL（旧实现假绿 rc=0）。"""
+        repo = make_repo(self.tmp / "repo", passing=False)
+        proc = run_osw("check", "--repo", str(repo), "--profile", "core")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("test", proc.stdout)
+        self.assertIn("FAIL = test", proc.stdout)
+
+    def test_check_passes_on_target_repo_green_tests(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        proc = run_osw("check", "--repo", str(repo), "--profile", "core")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(f"repo={repo.resolve()}", proc.stdout)
+
+    def test_check_runs_from_target_cwd_without_repo_flag(self):
+        """缺省不是工具仓：cwd 在目标仓里就作用于目标仓。"""
+        repo = make_repo(self.tmp / "repo", passing=False)
+        make_change(repo, "demo")
+        proc = run_osw("check", "--profile", "core", cwd=repo)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn(f"repo={repo.resolve()}", proc.stdout)
+
+    def test_outside_any_repo_refuses_instead_of_checking_tool_repo(self):
+        """不在任何 openspec 仓内时**报错**，不静默改检查工具仓（假绿 + 自我递归）。"""
+        outside = self.tmp / "nowhere"
+        outside.mkdir()
+        proc = run_osw("check", "--profile", "core", cwd=outside)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("不在 openspec 仓内", proc.stderr)
+
+    def test_specs_not_applicable_for_plain_repo(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        self.assertNotIn("specs", O.available_checks(repo))
+        self.assertNotIn("specs", O.filter_profile(repo, ["build", "specs", "deps"]))
+
+    def test_specs_kept_for_instrumented_repo(self):
+        """接了 verify.py 规则集的仓仍保留 specs（不能为了绿灯一律剔除）。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "invariants.json").write_text("{}", encoding="utf-8")
+        (repo / "openspec").mkdir(exist_ok=True)
+        (repo / "openspec" / "config.yaml").write_text("name: x\n", encoding="utf-8")
+        self.assertIn("specs", O.available_checks(repo))
+
+    def test_learn_writes_target_memory(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        proc = run_osw("learn", "--repo", str(repo), "--note", "目标仓经验")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        memory = repo / ".osw" / "memory.md"
+        self.assertTrue(memory.is_file())
+        self.assertIn("目标仓经验", memory.read_text(encoding="utf-8"))
+        self.assertFalse((ROOT / ".osw" / "memory.md").read_text(
+            encoding="utf-8").count("目标仓经验"))
+
+
+class TargetRepoFlowTests(unittest.TestCase):
+    """脚手架 / 评审落盘 / S5 与发布的判定一致性。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-flow-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_new_scaffolds_plain_repo(self):
+        """普通目录（无 openspec/）也能起步：自动补最小骨架。"""
+        repo = self.tmp / "plain"
+        repo.mkdir()
+        proc = run_osw("new", "--target", str(repo), "--name", "demo", "--title", "演示")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        change = repo / "openspec" / "changes" / "demo"
+        for name in ("issue.md", "plan.md", "design.md"):
+            self.assertTrue((change / name).is_file(), name)
+        self.assertTrue((repo / "openspec" / "config.yaml").is_file())
+        self.assertIn("已补骨架", proc.stdout)
+
+    def test_review_writes_review_md(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        diff = self.tmp / "d.patch"
+        diff.write_text("--- a/calc.py\n+++ b/calc.py\n@@ -1 +1 @@\n-x\n+y\n", encoding="utf-8")
+        proc = run_osw("review", "check", "--repo", str(repo), "--change", "demo",
+                       "--diff", str(diff),
+                       "--reviewer-cmd", f"{sys.executable} {SCRIPTS / 'osw_reviewer_stub.py'}")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        review_md = change / "review.md"
+        self.assertTrue(review_md.is_file(), "review check 必须落 review.md（S3 必需产物）")
+        text = review_md.read_text(encoding="utf-8")
+        self.assertIn("## 结论", text)
+        self.assertIn("评审包 sha256", text)
+
+    def test_packet_rejects_missing_dod(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo", dod=False)
+        proc = run_osw("review", "packet", "--repo", str(repo), "--change", "demo")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("无 DoD 条目", proc.stderr)
+
+    def test_bare_change_name_resolves_under_changes(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "my-change")
+        proc = run_osw("review", "packet", "--repo", str(repo), "--change", "my-change")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        packet = json.loads(proc.stdout)
+        self.assertTrue(packet["dod_present"])
+        self.assertTrue(change.is_dir())
+
+    def test_advance_s5_rejects_failed_verdict(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        for phase in ("S0", "S1", "S2", "S3", "S4"):
+            if phase == "S3":
+                (change / "review.md").write_text("# Review\n\n## 结论\n\npass\n", encoding="utf-8")
+            if phase == "S4":
+                (change / "checks.json").write_text("{}\n", encoding="utf-8")
+            S.advance(change, phase)
+        (change / "verdict.json").write_text(
+            json.dumps({"schema": "osw.verdict.v1", "verdict": "fail", "checks": []}),
+            encoding="utf-8")
+        with self.assertRaises(S.StateError):
+            S.advance(change, "S5")
+
+    def test_ship_requires_explicit_allow_unreviewed(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        (change / "review.md").write_text("# Review\n\n## 结论\n\npass\n", encoding="utf-8")
+        (change / "checks.json").write_text("{}\n", encoding="utf-8")
+        for phase in ("S0", "S1", "S2", "S3", "S4"):
+            S.advance(change, phase)
+        (change / "verdict.json").write_text(json.dumps({
+            "schema": "osw.verdict.v1",
+            "verdict": "not_evaluated",
+            "checks": [{"id": "test", "status": "pass"},
+                       {"id": "review", "status": "not_evaluated"}],
+        }), encoding="utf-8")
+        S.advance(change, "S5")
+
+        proc = run_osw("ship", "--repo", str(repo), "--change", "demo")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("not_evaluated", proc.stdout + proc.stderr)
+
+        proc = run_osw("ship", "--repo", str(repo), "--change", "demo", "--allow-unreviewed")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        manifest = json.loads((change / "MANIFEST.json").read_text(encoding="utf-8"))
+        self.assertIs(manifest["verdict"]["reviewed"], False)
+
+    def test_ship_rejects_unreviewed_when_other_items_pending(self):
+        """--allow-unreviewed 只覆盖冷评审缺失，不能顺手放过别的未评估项。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        (change / "review.md").write_text("# Review\n", encoding="utf-8")
+        (change / "checks.json").write_text("{}\n", encoding="utf-8")
+        for phase in ("S0", "S1", "S2", "S3", "S4"):
+            S.advance(change, phase)
+        (change / "verdict.json").write_text(json.dumps({
+            "schema": "osw.verdict.v1",
+            "verdict": "not_evaluated",
+            "checks": [{"id": "test", "status": "not_evaluated"},
+                       {"id": "review", "status": "not_evaluated"}],
+        }), encoding="utf-8")
+        S.advance(change, "S5")
+        proc = run_osw("ship", "--repo", str(repo), "--change", "demo", "--allow-unreviewed")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("不止 review", proc.stdout + proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

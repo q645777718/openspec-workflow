@@ -57,6 +57,32 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def dod_has_items(dod: str) -> bool:
+    """DoD 是否**真的有条目**（不是仅标题 + 空表头）。
+
+    为什么需要：``dod_present`` 只看文本非空，于是「## DoD + 表头」也算「有」，
+    评审包照样空着发出去，评审方无从判定 —— 空包比报错更坏。
+    """
+    in_dod = False
+    for raw in dod.splitlines():
+        line = raw.strip()
+        if line.startswith("#"):
+            in_dod = "Definition of Done" in line or "DoD" in line
+            continue
+        if not in_dod or not line:
+            continue
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if all(set(c) <= set("-: ") for c in cells):
+                continue  # 分隔行
+            if cells and cells[0].lower() in ("id", "#"):
+                continue  # 表头
+            return True
+        if line.startswith(("- ", "* ")) or (line[:2].rstrip(".").isdigit() and ". " in line[:4]):
+            return True
+    return False
+
+
 def build_packet(change: Path, diff_text: str, *, max_diff: int = MAX_DIFF) -> dict:
     """只允许 DoD + diff 进入评审包（防污染的核心）。"""
     plan_path = change / "plan.md"
@@ -68,6 +94,7 @@ def build_packet(change: Path, diff_text: str, *, max_diff: int = MAX_DIFF) -> d
         "diff": diff_text[:max_diff],
         "diff_truncated": truncated,
         "dod_present": bool(dod.strip()),
+        "dod_has_items": dod_has_items(dod),
     }
 
 
@@ -165,7 +192,53 @@ def review(
         "packet_sha256": sha256_text(json.dumps(packet, ensure_ascii=False, sort_keys=True)),
         "diff_truncated": packet["diff_truncated"],
         "dod_present": packet["dod_present"],
+        "dod_has_items": packet["dod_has_items"],
     }
+
+
+def render_review_md(result: dict, change: Path) -> str:
+    """把评审结论渲染成 ``review.md``（S3 的必需产物）。
+
+    为什么由工具落盘：结论只在 stdout 里，S3 推进必报「缺 review.md」，逼人手工抄；
+    抄写还会与 ``packet_sha256`` 脱钩，无法核对「审的是不是这一版」。
+    """
+    verdict = result.get("status", "")
+    blocking = result.get("detail") or []
+    lines = [
+        f"# Review: {change.name}",
+        "",
+        "## 结论",
+        "",
+        f"**结论**：`{'pass' if verdict == 'pass' else 'return'}`",
+        f"**评审方式**：冷评审（独立进程，输入仅 DoD + diff）",
+        f"**命令**：`{result.get('cmd', '')}`",
+        f"**rc**：`{result.get('rc')}`",
+        "",
+        "## 被审产物",
+        "",
+        f"- `plan.md`（DoD）: dod_present=`{str(result.get('dod_present')).lower()}`",
+        f"- diff 截断: `{str(result.get('diff_truncated')).lower()}`",
+        f"- 评审包 sha256: `{result.get('packet_sha256', '')}`",
+        f"- 评审输出 sha256: `{result.get('out_sha256', '')}`",
+        "",
+        "## 阻断项",
+        "",
+    ]
+    if blocking:
+        lines += [f"- {item}" for item in blocking]
+    else:
+        lines.append("- （无）")
+    lines += [
+        "",
+        "## 复跑",
+        "",
+        "```bash",
+        f"python3 scripts/osw.py review check --change {change} "
+        f"--reviewer-cmd '<评审命令>'",
+        "```",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -182,12 +255,23 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--change", required=True)
     p_check.add_argument("--reviewer-cmd", required=True)
     p_check.add_argument("--diff", default="")
-    p_check.add_argument("--repo", default="")
+    p_check.add_argument("--repo", default="",
+                         help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
+    p_check.add_argument("--no-write", action="store_true",
+                         help="不写 <change>/review.md（默认写，S3 需要该产物）")
     p_check.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
-    change = Path(args.change).resolve()
-    repo = Path(args.repo).resolve() if args.repo else Path(__file__).resolve().parents[1]
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
+
+    try:
+        repo = osw_repo.resolve_repo(args.repo)
+        change = osw_repo.resolve_change(repo, args.change)
+    except osw_repo.RepoError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.diff:
         diff_text = Path(args.diff).read_text(encoding="utf-8")
@@ -201,6 +285,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "packet":
         packet = build_packet(change, diff_text)
+        if not packet["dod_has_items"]:
+            # 旧实现静默产出空包；缺 DoD 条目的评审包对评审方毫无信息量
+            print(f"error: {change / 'plan.md'} 无 DoD 条目（仅标题/表头不算）"
+                  "⇒ 评审包无判据，拒绝生成", file=sys.stderr)
+            return 2
         text = json.dumps(packet, ensure_ascii=False, indent=2)
         if args.out:
             Path(args.out).write_text(text + "\n", encoding="utf-8")
@@ -222,6 +311,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     result["stripped_env"] = stripped
 
+    # 落盘成 change 的必需产物：旧实现只打印结论，S3 推进时必报「缺 review.md」，
+    # 逼得人手工抄写。现在默认写出（--no-write 可关）。
+    written = ""
+    if not args.no_write:
+        written = str(change / "review.md")
+        (change / "review.md").write_text(render_review_md(result, change), encoding="utf-8")
+        result["review_md"] = written
+
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -230,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
         for line in result["detail"]:
             print(f"   {line[:160]}")
         print(f"   packet_sha256 = {result['packet_sha256'][:16]}")
+        if written:
+            print(f"   → {written}")
     return 0 if result["status"] == "pass" else 1
 
 

@@ -1,10 +1,10 @@
 {
   "profile": "slim",
   "full": {
-    "lines": 1888,
-    "chars": 88391,
-    "cjk_chars": 31621,
-    "tokens": 45814,
+    "lines": 1889,
+    "chars": 88654,
+    "cjk_chars": 31674,
+    "tokens": 45919,
     "method": "approx:cjk+ascii/4",
     "files": [
       "AGENTS.md",
@@ -27,7 +27,7 @@
       "cjk_chars": 7821,
       "tokens": 12693,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 72.3
+      "reduction_pct": 72.4
     },
     "2": {
       "lines": 489,
@@ -43,7 +43,7 @@
       "cjk_chars": 4405,
       "tokens": 7638,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 83.3
+      "reduction_pct": 83.4
     },
     "4": {
       "lines": 265,

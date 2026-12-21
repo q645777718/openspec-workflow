@@ -72,10 +72,13 @@ class NewChangeTests(unittest.TestCase):
         )
         self.assertIn("v2", issue)
 
-    def test_cli_requires_openspec_repo(self):
+    def test_cli_scaffolds_plain_repo(self):
+        """普通目录不再被拒：自动补最小骨架（README 首屏命令要能直接跑）。"""
         bare = Path(self._tmp.name) / "bare"
         bare.mkdir()
-        self.assertEqual(N.main(["--target", str(bare), "--name", "x"]), 1)
+        self.assertEqual(N.main(["--target", str(bare), "--name", "x"]), 0)
+        self.assertTrue((bare / "openspec" / "changes" / "x" / "issue.md").is_file())
+        self.assertTrue((bare / "openspec" / "config.yaml").is_file())
 
 
 class LegacyFreezeTests(unittest.TestCase):

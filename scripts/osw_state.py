@@ -275,6 +275,25 @@ def missing_artifacts(change: Path, phase: str) -> list[str]:
     return [name for name in REQUIRED[phase] if not (change / name).is_file()]
 
 
+def require_verdict_ok(change: Path) -> dict:
+    """S5 的门槛与 ship 对齐：**失败的验收不得被记成已完成**。
+
+    旧实现只查 verdict.json 存在（内容随意）⇒ 状态机可以把 verdict=fail 记成 S5 通过，
+    再由 ship 报同一件事，两处口径不一。
+    """
+    path = change / "verdict.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise StateError(f"S5 需要可解析的 verdict.json：{exc}")
+    verdict = data.get("verdict")
+    if verdict == "fail":
+        raise StateError("S5 不得记录失败的验收（verdict=fail）：先修阻断项再 osw verify")
+    if verdict not in ("pass", "not_evaluated"):
+        raise StateError(f"verdict 非法：{verdict!r}（允许 pass / not_evaluated / fail）")
+    return data
+
+
 def advance(change: Path, phase: str, *, by: str = "", force: bool = False) -> dict:
     change = change.resolve()
     if phase not in PHASES:
@@ -293,6 +312,8 @@ def advance(change: Path, phase: str, *, by: str = "", force: bool = False) -> d
     missing = missing_artifacts(change, phase)
     if missing:
         raise StateError(f"{phase} 缺必需产物：{', '.join(missing)}")
+    if phase == "S5":
+        require_verdict_ok(change)
 
     artifacts = {name: {"sha256": sha256_file(change / name)} for name in REQUIRED[phase]}
     state["phases"][phase] = {

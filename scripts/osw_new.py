@@ -139,11 +139,38 @@ TEMPLATES: dict[str, str] = {
 }
 
 
+def scaffold_openspec(target: Path) -> list[str]:
+    """把普通仓库补成 openspec 仓（``openspec/changes/`` + 最小 ``config.yaml``）。
+
+    为什么需要：README 首屏第一条命令是 ``osw new --target /path/to/repo``，
+    但旧实现要求 ``<target>/openspec`` 已存在 ⇒ 新用户照抄必失败。
+    这里只补**必要骨架**，不生成规则集副本（规则集由本工具仓提供）。
+    """
+    made: list[str] = []
+    changes = target / "openspec" / "changes"
+    if not changes.is_dir():
+        changes.mkdir(parents=True, exist_ok=True)
+        made.append("openspec/changes/")
+    cfg = target / "openspec" / "config.yaml"
+    if not cfg.is_file():
+        cfg.write_text(
+            "# openspec-workflow 最小配置（osw new 自动生成）\n"
+            f"name: {target.name}\n"
+            "revision_set:\n"
+            "  - AGENTS.md\n"
+            "gates: {}\n",
+            encoding="utf-8",
+        )
+        made.append("openspec/config.yaml")
+    return made
+
+
 def create(target: Path, name: str, title: str, *, force: bool = False) -> dict:
     change = (target / "openspec" / "changes" / name).resolve()
     if change.exists() and not force:
         raise S.StateError(f"已存在：{change}（需要覆盖请加 --force）")
 
+    made = scaffold_openspec(target)
     change.mkdir(parents=True, exist_ok=True)
     written: list[str] = []
     for filename, template in TEMPLATES.items():
@@ -154,24 +181,27 @@ def create(target: Path, name: str, title: str, *, force: bool = False) -> dict:
         written.append(filename)
 
     state = S.init(change, force=True)
-    return {"change": str(change), "written": written, "current": state["current"]}
+    return {"change": str(change), "written": written, "current": state["current"],
+            "scaffolded": made}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw new", description="轻量 change 脚手架（3 文件）")
-    parser.add_argument("--target", required=True, help="目标仓根目录")
+    parser.add_argument("--target", default="",
+                        help="目标仓根目录（缺省：$OSW_REPO 或当前目录）")
     parser.add_argument("--name", required=True, help="change 名（kebab-case）")
     parser.add_argument("--title", default="", help="一句话标题")
     parser.add_argument("--force", action="store_true", help="覆盖已存在的文件")
     args = parser.parse_args(argv)
 
-    target = Path(args.target).expanduser().resolve()
+    # 目标仓**不要求**已有 openspec/（下面会自动补骨架），故不能用 resolve_repo
+    target = Path(args.target).expanduser().resolve() if args.target else Path.cwd().resolve()
     if not target.is_dir():
         print(f"❌ 目标目录不存在：{target}", file=sys.stderr)
         return 1
     if not (target / "openspec").is_dir():
-        print(f"❌ 目标不是 openspec 仓库（缺 {target / 'openspec'}）", file=sys.stderr)
-        return 1
+        # 不再拒绝：普通仓库也能起步（自动补最小骨架，并在输出里说明补了什么）
+        print(f"· 目标尚无 openspec/ ⇒ 自动初始化最小骨架：{target / 'openspec'}")
 
     try:
         result = create(target, args.name, args.title, force=args.force)
@@ -180,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"✅ {result['change']}")
+    if result.get("scaffolded"):
+        print(f"   已补骨架 = {', '.join(result['scaffolded'])}")
     print(f"   人写产物 = {', '.join(result['written']) or '(已存在，跳过)'}")
     print("   状态机   = .harness/state.json")
     print("   下一步   = 填 plan.md 的 DoD，再 `osw state advance --phase S0`")

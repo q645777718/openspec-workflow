@@ -28,12 +28,23 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python scripts/verify.py bootstrap   # 新 clone 首次：生成画像/架构画像/索引时间戳
 (cd runtime/cline && npm ci --ignore-scripts)  # 仅 `osw run auto`（Cline 驱动）需要；其余命令可跳过
 
-.venv/bin/python scripts/osw.py new  --target /path/to/repo --name my-change --title "一句话需求"
-.venv/bin/python scripts/osw.py next --change /path/to/repo/openspec/changes/my-change
+# osw 是「对着你的项目跑」的命令：在目标仓里执行，或显式 --repo 指定
+export OSW=".venv/bin/python $PWD/scripts/osw.py"   # 工具仓路径（不是目标仓）
+cd /path/to/repo
+
+$OSW new  --name my-change --title "一句话需求"      # 无 openspec/ 会自动补最小骨架
+$OSW next --change my-change                        # 裸名即可，自动解析到 openspec/changes/
 # …按 brief 干活…
-.venv/bin/python scripts/osw.py run  collect --change openspec/changes/my-change
-.venv/bin/python scripts/osw.py ship --change openspec/changes/my-change
+$OSW check  --profile core --out openspec/changes/my-change/checks.json
+$OSW verify --change my-change --out openspec/changes/my-change/verdict.json \
+            --reviewer-cmd '<独立评审命令>'           # 不给评审方 ⇒ 如实 not_evaluated
+$OSW review check --change my-change --reviewer-cmd '<独立评审命令>'  # 落 review.md
+$OSW ship  --change my-change                       # verdict≠pass 时拒绝
 ```
+
+**作用域**：`check` / `verify` / `learn` / `review` / `ship` 一律作用于**目标仓**
+（优先级：`--repo` > `$OSW_REPO` > 当前目录向上找到的 `openspec/` 仓）。
+不在任何 openspec 仓内会直接报错，**不会**悄悄改去检查工具仓。
 
 **自检（可选但推荐）**：
 
@@ -70,6 +81,8 @@ osw learn    # 记忆循环（跨 change 经验）
 - 旧版完整文档：[docs/legacy-README.md](docs/legacy-README.md)
 - 执行细则：[WORKFLOW.md](WORKFLOW.md) · 角色边界：[AGENTS.md](AGENTS.md) · 术语：[docs/glossary.md](docs/glossary.md)
 - 各命令参数：`python3 scripts/osw.py <cmd> --help`
+- 目标仓语义与例外开关：`--repo` / `OSW_REPO` / `--fresh`（verify 兼容别名）/
+  `--allow-unreviewed`（仅当**唯一**未评估项是冷评审时允许发布，MANIFEST 记 `reviewed=false`）
 
 ## License
 

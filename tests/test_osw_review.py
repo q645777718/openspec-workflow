@@ -44,7 +44,8 @@ class PacketTests(unittest.TestCase):
         (self.change / "plan.md").write_text("# DoD\n- 分页边界\n", encoding="utf-8")
         packet = R.build_packet(self.change, DIFF)
         self.assertEqual(
-            set(packet), {"schema", "dod", "diff", "diff_truncated", "dod_present"}
+            set(packet),
+            {"schema", "dod", "diff", "diff_truncated", "dod_present", "dod_has_items"},
         )
         self.assertTrue(packet["dod_present"])
         self.assertIn("分页边界", packet["dod"])

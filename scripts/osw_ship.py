@@ -29,15 +29,33 @@ import osw_learn as L  # noqa: E402
 import osw_state as S  # noqa: E402
 
 
-def ship(change: Path) -> dict:
+def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
     change = change.resolve()
     state = S.load(change)
     if state["current"] != "S5":
         raise S.StateError(f"ship 需要 S5（verdict 已过），当前 {state['current']}")
 
     verdict = json.loads((change / "verdict.json").read_text(encoding="utf-8"))
-    if verdict.get("verdict") != "pass":
-        raise S.StateError(f"verdict={verdict.get('verdict')!r} ≠ pass；不得发布")
+    status = verdict.get("verdict")
+    unreviewed = False
+    if status == "not_evaluated":
+        # 唯一允许的「未评估」来源 = 没接评审方（review 项）；其余未评估仍属缺陷。
+        pending = [c["id"] for c in verdict.get("checks", [])
+                   if c.get("status") == "not_evaluated"]
+        if not allow_unreviewed:
+            raise S.StateError(
+                f"verdict=not_evaluated（未评估项：{', '.join(pending) or '?'}）；"
+                "不得发布。接评审方后重跑 osw verify，或显式 osw ship --allow-unreviewed"
+            )
+        if set(pending) - {"review"}:
+            raise S.StateError(
+                f"未评估项不止 review（{', '.join(pending)}）；--allow-unreviewed 只覆盖冷评审缺失"
+            )
+        if verdict.get("blocking"):
+            raise S.StateError("verdict 仍有阻断项；不得发布")
+        unreviewed = True
+    elif status != "pass":
+        raise S.StateError(f"verdict={status!r} ≠ pass；不得发布")
 
     manifest = {
         "schema": "osw.manifest.v1",
@@ -45,6 +63,7 @@ def ship(change: Path) -> dict:
         "shipped_at": S._now(),
         "verdict": {
             "verdict": verdict["verdict"],
+            "reviewed": not unreviewed,
             "checks": {c["id"]: c["status"] for c in verdict.get("checks", [])},
             "known_failures": verdict.get("known_failures", []),
         },
@@ -69,11 +88,20 @@ def ship(change: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw ship", description="发布收口")
     parser.add_argument("--change", required=True)
+    parser.add_argument("--repo", default="",
+                        help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
+    parser.add_argument("--allow-unreviewed", action="store_true",
+                        help="verdict=not_evaluated 且仅缺冷评审时仍发布；MANIFEST 记 reviewed=false")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     try:
-        manifest = ship(Path(args.change))
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import osw_repo
+
+        repo = osw_repo.resolve_repo(args.repo)
+        manifest = ship(osw_repo.resolve_change(repo, args.change),
+                        allow_unreviewed=args.allow_unreviewed)
     except (S.StateError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
@@ -82,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"shipped": True, "artifacts": len(manifest["artifacts"])}, indent=2))
     else:
         print(f"🚀 已发布 {manifest['change']}")
+        if manifest["verdict"].get("reviewed") is False:
+            print("   ⚠ 未执行冷评审（--allow-unreviewed）；MANIFEST 已记 reviewed=false")
         print(f"   MANIFEST = {len(manifest['artifacts'])} 份产物哈希")
         print("   S6 已推进，change 已冻结（只读）")
         print("   经验已沉淀 .osw/memory.md")

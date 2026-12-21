@@ -85,11 +85,19 @@ def apply_allowlist(results: list[dict], allowed: set[str]) -> list[str]:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    selected = PROFILES[args.profile]
+    """在**目标仓**跑检查（旧实现锚定 REPO_ROOT ⇒ 目标仓的必失败测试仍判绿）。"""
+    import osw_repo
+
+    try:
+        repo = osw_repo.resolve_repo(args.repo)
+    except osw_repo.RepoError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
+    selected = O.filter_profile(repo, PROFILES[args.profile])
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     results = O.run_checks(
-        REPO_ROOT,
+        repo,
         env,
         args.python,
         selected,
@@ -100,6 +108,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     known = apply_allowlist(results, allowed)
     verdict = {
         "schema": "osw.check.v1",
+        "repo": str(repo),
         "profile": args.profile,
         "checks": results,
         "failed": [r["id"] for r in results if r["status"] == "fail"],
@@ -117,7 +126,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     else:
         total = sum(r["duration_ms"] for r in results)
         mark = {0: "✅", 1: "❌", 2: "⏭️"}[verdict["exit_code"]]
-        print(f"{mark} osw check --profile {args.profile}  ({total}ms)")
+        print(f"{mark} osw check --profile {args.profile}  ({total}ms)  repo={repo}")
         for r in results:
             print(
                 f"   {ICONS[r['status']]} {r['id']:<12} {r['name']:<10} "
@@ -138,8 +147,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw", description="个人 harness 命令面")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_check = sub.add_parser("check", help="在当前工作树跑 core 检查（快）")
+    p_check = sub.add_parser("check", help="在目标仓跑 core 检查（快）")
     p_check.add_argument("--profile", choices=sorted(PROFILES), default="core")
+    p_check.add_argument("--repo", default="",
+                         help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
     p_check.add_argument("--python", default=sys.executable)
     p_check.add_argument("--timeout", type=int, default=900)
     p_check.add_argument("--json", action="store_true")

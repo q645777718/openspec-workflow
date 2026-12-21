@@ -99,7 +99,11 @@ class AdvanceTests(StateTestBase):
         artifacts = ["issue.md", "plan.md", "design.md", "review.md",
                      "checks.json", "verdict.json", "MANIFEST.json"]
         for phase, name in zip(S.PHASES, artifacts):
-            self.write(name, f"{phase} content")
+            if name == "verdict.json":
+                # S5 门槛：verdict 必须可解析且不是 fail（与 ship 口径一致）
+                self.write(name, '{"verdict": "pass", "checks": []}')
+            else:
+                self.write(name, f"{phase} content")
             S.advance(self.change, phase)
         state = S.load(self.change)
         self.assertEqual(state["current"], "S6")
@@ -110,7 +114,11 @@ class AdvanceTests(StateTestBase):
         artifacts = ["issue.md", "plan.md", "design.md", "review.md",
                      "checks.json", "verdict.json", "MANIFEST.json"]
         for phase, name in zip(S.PHASES, artifacts):
-            self.write(name, f"{phase} content")
+            if name == "verdict.json":
+                # S5 门槛：verdict 必须可解析且不是 fail（与 ship 口径一致）
+                self.write(name, '{"verdict": "pass", "checks": []}')
+            else:
+                self.write(name, f"{phase} content")
             S.advance(self.change, phase)
         with self.assertRaises(S.StateError):
             S.advance(self.change, "S6", force=True)

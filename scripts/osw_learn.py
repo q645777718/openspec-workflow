@@ -25,6 +25,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MEMORY = REPO_ROOT / ".osw" / "memory.md"
+
+
+def _root(explicit: str = "") -> Path:
+    """经验落点 = **目标仓**（旧实现写死在工具仓 ⇒ 你的项目的经验回流到工具仓）。"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
+
+    return osw_repo.resolve_repo(explicit)
 KINDS = ("defect", "lesson", "decision")
 
 
@@ -93,24 +101,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--note", default="")
     parser.add_argument("--kind", choices=KINDS, default="lesson")
     parser.add_argument("--change", default="")
+    parser.add_argument("--repo", default="",
+                        help="目标仓根（缺省：OSW_REPO 或 cwd 向上找到的 openspec 仓）")
     parser.add_argument("--from-verdict", default="",
                         help="从该 change 目录（或其 verdict.json）提取经验")
     args = parser.parse_args(argv)
 
     try:
+        import osw_repo as _R
+
+        root = _root(args.repo)
         if args.from_verdict:
-            written = from_verdict(Path(args.from_verdict))
-            print(f"✅ 从 verdict 提取 {len(written)} 条经验 → {MEMORY}")
+            change = _R.resolve_change(root, args.from_verdict)
+            written = from_verdict(change, root=root)
+            print(f"✅ 从 verdict 提取 {len(written)} 条经验 → {root / '.osw' / 'memory.md'}")
             for w in written:
                 print(f"   - {w}")
             return 0
         if not args.note.strip():
             parser.error("--note 不能为空（或改用 --from-verdict）")
-        append(args.kind, args.note, args.change)
-        print(f"✅ 已记入 {MEMORY}\n   - [{args.kind}] {args.note.strip()}")
+        append(args.kind, args.note, args.change, root=root)
+        print(f"✅ 已记入 {root / '.osw' / 'memory.md'}\n   - [{args.kind}] {args.note.strip()}")
         return 0
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:  # noqa: BLE001  (osw_repo.RepoError 等，统一可读报错)
+        print(f"❌ {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
 
 
