@@ -1272,6 +1272,12 @@ def check_skill_count(root, cfg, report):
 
 MATRIX_HEAD = re.compile(r"^## Validation Matrix$", re.M)
 DOD_HEAD = re.compile(r"^## Definition of Done$", re.M)
+# delta-parity：上游对齐的操作头增量（路线 b）——严格大小写；错拼头给出显式诊断（N1 不静默）
+OP_HEAD = re.compile(r"^## (ADDED|MODIFIED|REMOVED) Requirements\s*$", re.M)
+BAD_OP_HEAD = re.compile(r"^## (Added|Modified|Removed) Requirements\s*$", re.M)
+DELTA_REQ = re.compile(r"^### Requirement:\s*(.+?)\s*$", re.M)
+DELTA_SCENARIO = re.compile(r"^#### Scenario:\s*(.+?)\s*$", re.M)
+DELTA_TABLE_ROW = re.compile(r"^\s*\|.+\|\s*$")
 R_HEAD = re.compile(r"^### R(\d+)", re.M)
 ROW_RE = re.compile(r"^(\|\s*V\S+.*\|)\s*$", re.M)
 
@@ -1296,17 +1302,82 @@ def spec_files(root):
     return sorted(out)
 
 
+def _skip_specs_declared(root, rel):
+    """change 的 `.openspec.yaml` 声明 `skip_specs: true` ⇒ 该 change 的增量免检（D3）。
+
+    纯重构/工具/文档类变更零 delta；声明是作者的责任，校验器只认声明。
+    """
+    parts = rel.replace(os.sep, "/").split("/")
+    if "changes" not in parts:
+        return False
+    i = parts.index("changes")
+    if i + 1 >= len(parts) or parts[i + 1] == "archive":
+        return False
+    decl = os.path.join(root, "openspec", "changes", parts[i + 1], ".openspec.yaml")
+    try:
+        with open(decl, encoding="utf-8") as fh:
+            for raw in fh:
+                code = raw.split("#", 1)[0].strip()
+                if code.startswith("skip_specs:"):
+                    return code.split(":", 1)[1].strip().lower() in ("true", "yes", "1")
+    except OSError:
+        pass
+    return False
+
+
+def _check_delta_ops(text, rel, problems):
+    """操作头增量语法（D1/D2）：每个 Requirement 须 ≥1 Scenario 或 ≥1 V-ID 矩阵行。"""
+    heads = list(OP_HEAD.finditer(text))
+    for i, h in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+        chunk = text[h.end():end]
+        reqs = list(DELTA_REQ.finditer(chunk))
+        if not reqs:
+            problems.append(
+                f"{rel}: ## {h.group(1)} Requirements 下没有 ### Requirement: 条目")
+            continue
+        for j, r in enumerate(reqs):
+            r_end = reqs[j + 1].start() if j + 1 < len(reqs) else len(chunk)
+            body = chunk[r.end():r_end]
+            if h.group(1) == "REMOVED":
+                continue  # 删除条目正文可省略（模板约定），不做 D2 检查
+            has_scen = bool(DELTA_SCENARIO.search(body))
+            has_vid = any("-R" in ln for ln in body.splitlines()
+                          if DELTA_TABLE_ROW.match(ln))
+            if not has_scen and not has_vid:
+                problems.append(
+                    f"{rel}: Requirement「{r.group(1)}」无 Scenario 且无 V-ID 行"
+                    "（需 ≥1 个 #### Scenario: 或 1 行含 `-R{}-`/`-R<n>-` 的矩阵行）")
+
+
 def check_specs(root, cfg, report):
     files = spec_files(root)
     if not files:
         report.add("specs", SKIP, ["未找到任何 spec（openspec/specs/ 与 openspec/changes/*/specs/）"])
         return
     problems, checked = [], 0
+    delta_count, exempted = 0, []
     for path in files:
         rel = os.path.relpath(path, root)
         checked += 1
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
+
+        # ⓪ 上游对齐分支（delta-parity）：change 内操作头增量走增量语法，不走主规约锚定
+        rel_posix = rel.replace(os.sep, "/")
+        if "/changes/" in rel_posix and "/archive/" not in rel_posix:
+            if _skip_specs_declared(root, rel):
+                exempted.append(rel)
+                continue
+            if BAD_OP_HEAD.search(text):
+                # 错拼头即使与合法头混排也必须点名——否则该节内容会被静默漏检（N1）
+                problems.append(
+                    f"{rel}: 增量头大小写非法（须为 ## ADDED/MODIFIED/REMOVED "
+                    "Requirements），已按全篇重写规约诊断——不静默合并")
+            if OP_HEAD.search(text):
+                _check_delta_ops(text, rel, problems)
+                delta_count += 1
+                continue
 
         # ① 章节存在性：行首锚定，各恰好 1 次
         for label, pat in (("Validation Matrix", MATRIX_HEAD), ("Definition of Done", DOD_HEAD)):
@@ -1352,6 +1423,10 @@ def check_specs(root, cfg, report):
             problems.append(f"{rel}: 验证行引用了不存在的 Requirement {only_v}")
 
     lines = [f"检查 {checked} 份规约（共享 + 各 change delta，不含归档）"]
+    if delta_count:
+        lines.append(f"· {delta_count} 份为操作头增量（上游对齐语法：每 Requirement ≥1 Scenario 或 V-ID 行）")
+    if exempted:
+        lines.append(f"· skip_specs 豁免：{', '.join(exempted)}")
     lines += [f"✗ {p}" for p in problems]
     report.add("specs", FAIL if problems else PASS, lines)
 

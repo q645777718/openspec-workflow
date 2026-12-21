@@ -21,6 +21,21 @@
 
 <交付什么；按能力/切片列出；明确主路径。>
 
+## 2′. Capabilities（增量路由，上游对齐）
+
+> 上游 OpenSpec 语义：此节是 `specs/<capability>/spec.md` 增量落点的机器依据。
+> 无任何能力增量的纯重构/文档变更：勾选 skip_specs 并在 `.openspec.yaml` 写 `skip_specs: true`。
+
+### New Capabilities
+
+<!-- 本变更引入的能力（每个名将是 specs/ 下新目录）；无则留空 -->
+
+### Modified Capabilities
+
+<!-- 本变更修改的既有能力（增量将合并回 openspec/specs/<cap>/spec.md） -->
+
+- [ ] skip_specs：本变更无规格增量（纯重构/工具/文档）
+
 ## 3. Alternative Approaches Considered
 
 > 每个候选至少写清：驱动因素、优点、代价、可逆性、否决理由、改选触发条件。Phase 0 已由用户决策排除的方案，引用决策编号。

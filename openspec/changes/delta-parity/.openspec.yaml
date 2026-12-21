@@ -1,0 +1,5 @@
+name: delta-parity
+# 状态推进时同步本行（ship 后为 S6/archived）。
+status: archived
+current: S6
+skip_specs: false

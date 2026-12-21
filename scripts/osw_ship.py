@@ -29,6 +29,18 @@ import osw_learn as L  # noqa: E402
 import osw_state as S  # noqa: E402
 
 
+def _declared_skip_specs(change: Path) -> bool:
+    """`.openspec.yaml` 声明 skip_specs: true ⇒ 纯重构/文档变更，豁免增量合并。"""
+    path = change / ".openspec.yaml"
+    if not path.is_file():
+        return False
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        code = raw.split("#", 1)[0].strip()
+        if code.startswith("skip_specs:"):
+            return code.split(":", 1)[1].strip().lower() in ("true", "yes", "1")
+    return False
+
+
 def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
     change = change.resolve()
     # HITL 硬门禁：必须在**任何写入之前**判定——否则被拒时已留下 MANIFEST.json。
@@ -70,6 +82,18 @@ def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
         unreviewed = True
     elif status != "pass":
         raise S.StateError(f"verdict={status!r} ≠ pass；不得发布")
+
+    # 规格增量合并（路线 b）：必须在 MANIFEST 之前；失败即拒绝发布（不落半成品）。
+    # skip_specs 声明豁免；无操作头的能力不自动合并（全篇重写型走人工路径）。
+    merge_report: dict = {}
+    if not _declared_skip_specs(change):
+        from wf.spec_merge import merge_change_specs, register_index
+        specs_root = change.parents[1] / "specs"
+        merge_report = merge_change_specs(change, specs_root)
+        applied = {c: r for c, r in merge_report.items()
+                   if not r.get("skipped_full_rewrite")}
+        if applied:
+            register_index(specs_root, state["change"], applied)
 
     # 发布声明先落盘：MANIFEST / freeze 的产物哈希必须包含最终状态（current: S6）。
     S.mark_shipped(change)

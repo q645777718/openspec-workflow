@@ -181,6 +181,14 @@ def create(target: Path, name: str, title: str, *, force: bool = False) -> dict:
         written.append(filename)
 
     state = S.init(change, force=True)
+    # delta-parity：增量路由声明写进被跟踪配置（默认有增量；纯重构由作者改为 true）
+    decl = change / ".openspec.yaml"
+    if decl.is_file():
+        text = decl.read_text(encoding="utf-8")
+        if "skip_specs:" not in text:
+            decl.write_text(text.rstrip("\n") + "\nskip_specs: false\n", encoding="utf-8")
+    else:
+        decl.write_text(f"name: {name}\nskip_specs: false\n", encoding="utf-8")
     return {"change": str(change), "written": written, "current": state["current"],
             "scaffolded": made}
 

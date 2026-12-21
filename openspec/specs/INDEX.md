@@ -215,3 +215,4 @@
 - 能力：`workflow-final-hardening-and-acceptance`（见 `openspec/specs/workflow-final-hardening-and-acceptance/spec.md`）
 - 范围：审计证据五态 / 默认强制能力 / 需求门禁防绕过 / Token+金额双预算 / 复用与查询证据 / 审批绑定 / 强制隔离 / 回归与独立验收。
 - 已知空白：A01—A12 原文不在仓库（N/A 不臆造）；FH09/FH10/FH11 缺真实用户/CodeGraph/多宿主环境 ⇒ NOT_EVALUATED；同机同权限审批伪造为已登记剩余风险。
+| `delta-parity` | `openspec/changes/delta-parity/` | 2026-12-21 | **7** | 0 |  |  | 自动合并（路线 b） |
