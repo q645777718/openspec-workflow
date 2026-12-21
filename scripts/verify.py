@@ -2609,7 +2609,7 @@ def check_archive(root, cfg, report, name):
     report.add("archive", FAIL if problems else PASS, problems + lines)
 
 
-SUBCOMMANDS = ["all", "revision", "copies", "skills", "experts", "delivery-chain",
+SUBCOMMANDS = ["all", "bootstrap", "revision", "copies", "skills", "experts", "delivery-chain",
                "skill-count", "closed-loop", "refactor-log", "human-brief", "constituent-depth",
                "business-landing", "pinned-skills",
                "specs", "workpad", "reports", "scope", "architecture", "guard",
@@ -5819,7 +5819,7 @@ def check_project_discovery(root, cfg, report):
     """Project profile exists, is parseable, evidence-backed and fresh."""
     path = os.path.join(root, ".openspec", "project-profile.json")
     if not os.path.isfile(path):
-        report.add("project-discovery", SKIP, ["无 .openspec/project-profile.json（未执行 targetctl profile）"])
+        report.add("project-discovery", SKIP, ["无 .openspec/project-profile.json（未生成）⇒ 先跑 python3 scripts/verify.py bootstrap"])
         return
     problems = []
     try:
@@ -5850,7 +5850,7 @@ def check_index_freshness(root, cfg, report):
     """CodeGraph lifecycle state must match the current workspace fingerprint."""
     state_path = os.path.join(root, ".codegraph", "lifecycle.json")
     if not os.path.isfile(state_path):
-        report.add("index-freshness", SKIP, ["无 .codegraph/lifecycle.json（未执行生命周期检查）"])
+        report.add("index-freshness", SKIP, ["无 .codegraph/lifecycle.json（未生成）⇒ 先跑 python3 scripts/verify.py bootstrap"])
         return
     problems = []
     try:
@@ -5926,7 +5926,7 @@ def check_architecture_consistency(root, cfg, report):
     """Architecture profile must exist and report no dependency-direction violations."""
     path = os.path.join(root, ".openspec", "architecture-profile.json")
     if not os.path.isfile(path):
-        report.add("architecture-consistency", SKIP, ["无 .openspec/architecture-profile.json（未执行架构画像）"])
+        report.add("architecture-consistency", SKIP, ["无 .openspec/architecture-profile.json（未生成）⇒ 先跑 python3 scripts/verify.py bootstrap"])
         return
     problems = []
     try:
@@ -7508,6 +7508,61 @@ def emit_json(report, change_filter, scoped=False):
     return report.exit_code(scoped=scoped)
 
 
+def cmd_bootstrap(root):
+    """为新 clone 生成**派生画像**（不伪造内容：全部由本仓源码现算）。
+
+    为什么需要它：`.openspec/*.json` 与 `.codegraph/lifecycle.json` 含绝对路径/大库，
+    被 .gitignore 排除 ⇒ clone 后不存在 ⇒ project-discovery / architecture-consistency /
+    index-freshness 只能 SKIP。本命令把三个 SKIP 变成可执行的一步，且生成物可被
+    同一套检查复算。
+    不装外部工具：codegraph CLI 不在 PATH 时如实报「未生成」并给出安装命令，不静默造时间戳。
+    """
+    sys.path.insert(0, os.path.join(root, "scripts"))
+    results = []
+    try:
+        from wf import architecture_profiler as AP
+        from wf import project_discovery as PD
+
+        try:
+            PD.write_profile(root, root)
+            results.append(("project-profile", "OK", ".openspec/project-profile.json"))
+        except Exception as exc:  # noqa: BLE001
+            results.append(("project-profile", "FAIL", f"{type(exc).__name__}: {exc}"))
+        try:
+            AP.write_profile(root, root)
+            results.append(("architecture-profile", "OK", ".openspec/architecture-profile.json"))
+        except Exception as exc:  # noqa: BLE001
+            results.append(("architecture-profile", "FAIL", f"{type(exc).__name__}: {exc}"))
+    except ImportError as exc:
+        results.append(("wf", "FAIL", f"无法导入 scripts/wf：{exc}"))
+    try:
+        from wf import codegraph_lifecycle as CG
+
+        probe = CG.probe(root)
+        if not probe.get("exe"):
+            results.append(("codegraph", "SKIP",
+                            "codegraph 不在 PATH；先 bash scripts/ensure-codegraph.sh"))
+        else:
+            r = CG.ensure(root, root, granted_by="verify.py bootstrap")
+            results.append(("codegraph", r.get("status") or "UNKNOWN",
+                            r.get("reason") or ".codegraph/lifecycle.json"))
+    except Exception as exc:  # noqa: BLE001
+        results.append(("codegraph", "FAIL", f"{type(exc).__name__}: {exc}"))
+
+    bad = 0
+    for name, status, detail in results:
+        icon = {"OK": "✅", "PASS": "✅"}.get(status, "⏭" if status == "SKIP" else "❌")
+        print(f"{icon} {name}: {status} — {detail}")
+        if status == "FAIL":
+            bad += 1
+    if bad:
+        print("bootstrap 未完成：修上面 FAIL 后重跑；不要把未生成当作通过", file=sys.stderr)
+        return 1
+    print("下一步：python3 scripts/verify.py all（派生指纹已可复算）")
+    print("注：scope / requirement-ledger / reuse-first 的 SKIP 是该 change 未启用对应能力，非缺失")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="openspec-workflow 可复跑校验器")
     ap.add_argument("check", choices=SUBCOMMANDS)
@@ -7528,6 +7583,9 @@ def main(argv=None):
         if args.check == "record-skills":
             record_skills(root, cfg)
             return 0
+
+        if args.check == "bootstrap":
+            return cmd_bootstrap(root)
 
         if args.check == "selftest":
             print(f"量具自证（root={root}）")

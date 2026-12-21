@@ -23,14 +23,24 @@
 
 ```bash
 git clone <本仓库> && cd openspec-workflow
-python3 -m venv .venv && .venv/bin/pip install pytest
-(cd runtime/cline && npm ci --ignore-scripts)
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python scripts/verify.py bootstrap   # 新 clone 首次：生成画像/架构画像/索引时间戳
+(cd runtime/cline && npm ci --ignore-scripts)  # 仅 `osw run auto`（Cline 驱动）需要；其余命令可跳过
 
 .venv/bin/python scripts/osw.py new  --target /path/to/repo --name my-change --title "一句话需求"
 .venv/bin/python scripts/osw.py next --change /path/to/repo/openspec/changes/my-change
 # …按 brief 干活…
 .venv/bin/python scripts/osw.py run  collect --change openspec/changes/my-change
 .venv/bin/python scripts/osw.py ship --change openspec/changes/my-change
+```
+
+**自检（可选但推荐）**：
+
+```bash
+python3 scripts/verify.py bootstrap    # 新 clone 首次：生成 .openspec 画像/架构画像/索引时间戳
+python3 scripts/verify.py all          # 全量可复跑校验
+python3 scripts/verify.py selftest     # 量具自证（夹具全过才算可算）
+.venv/bin/python -m pytest -q tests/   # 733 passed / 5 skipped
 ```
 
 ## 完整命令面（9 个）

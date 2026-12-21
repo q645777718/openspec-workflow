@@ -82,6 +82,7 @@ preflight 只做**存在性核对**，不做语义判断（"技能质量好不�
 |------|-----------|
 | `python3 scripts/verify.py all` | 下列全部；汇总分列 `PASS=`/`FAIL=`/`SKIP=`（SKIP 不计通过）；同次打印「OpenSpec 产物齐全」与「业务门禁通过」，按分组三态给标签（`pass` / `fail` / `NOT EVALUATED`）；退出码 **0 = 两组 pass / 1 = 任一 FAIL / 2 = 无 FAIL 但至少一组未评估**；可选 `--change NAME` 只扫该活动 change |
 | `python3 scripts/verify.py archive` | 显式校验归档 change（需 `--change NAME`）：G0/G2/G3/G4/G5 台账行与归档产物复算、G4 合法 N/A；**不进入 `all` 默认扫描** |
+| `python3 scripts/verify.py bootstrap` | 新 clone 首次：按本仓源码现算 `.openspec/project-profile.json`、`.openspec/architecture-profile.json` 与 `.codegraph/lifecycle.json` 时间戳（codegraph 不在 PATH 时如实 SKIP 并给安装命令）；把三条「未生成」SKIP 变成一步可达，不伪造内容 |
 | `python3 scripts/verify.py revision` | `revision` 复算 + 两份运行时副本的派生标记比对（**缺基准哈希即门禁不成立**的证据） |
 | `python3 scripts/verify.py copies` | 两份运行时副本**逐字节一致** |
 | `python3 scripts/verify.py skills` | 技能库 vs `scripts/baselines/skills.sha256` 基线（**技能库字节级未改动**的跨 change 证据） |
