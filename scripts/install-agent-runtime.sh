@@ -4,7 +4,8 @@
 #   ./scripts/install-agent-runtime.sh
 #   ./scripts/install-agent-runtime.sh --host cursor
 #   ./scripts/install-agent-runtime.sh --host zcode
-#   ./scripts/install-agent-runtime.sh --host all   # 默认
+#   ./scripts/install-agent-runtime.sh --host sclaw  # SCNet 客户端（计算服务）
+#   ./scripts/install-agent-runtime.sh --host all   # 默认（cursor + zcode）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,6 +52,12 @@ install_one_root() {
     fi
     mkdir -p "$skill_root/$slug"
     rsync -a --delete "$src/" "$skill_root/$slug/"
+    if [[ "${SCLAW_COMPAT:-0}" == "1" ]]; then
+      # SCNet 客户端把 disable-model-invocation: true 理解为「对模型彻底隐藏」，
+      # 与 Cursor/ZCode 的「斜杠可见」语义不同；安装副本去掉该标记，仓库源保持不动。
+      sed -i.bak '/^disable-model-invocation:[[:space:]]*true[[:space:]]*$/d' "$skill_root/$slug/SKILL.md"
+      rm -f "$skill_root/$slug/SKILL.md.bak"
+    fi
     echo "  mounted $slug → $skill_root/$slug"
   done
 }
@@ -108,9 +115,16 @@ do_zcode() {
   echo "  alias openspec-sdd ← sdd（路径已改写为 ~/.zcode）"
 }
 
+do_sclaw() {
+  echo "== SCNet 客户端（计算服务）=="
+  SCLAW_COMPAT=1 install_one_root "${HOME}/.sclaw/agent/skills"
+  # 副本中的 WORKFLOW_ROOT 惯例由技能运行时按环境解析；无 ~/.cursor/~/.zcode 路径需改写
+}
+
 case "$HOST" in
   cursor) do_cursor ;;
   zcode) do_zcode ;;
+  sclaw) do_sclaw ;;
   all)
     do_cursor
     do_zcode
