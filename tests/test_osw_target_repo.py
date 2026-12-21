@@ -203,6 +203,64 @@ class BareNameAndRunTests(unittest.TestCase):
         self.assertEqual(S.load(change)["current"], "S3")
 
 
+class ExternalCwdScopeTests(unittest.TestCase):
+    """第 5 轮【高】N1：check 的 test 项必须锚定 --repo，不锚定进程 cwd。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-extcwd-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_failing_test_red_from_external_cwd(self):
+        repo = make_repo(self.tmp / "repo", passing=False)
+        outside = self.tmp / "elsewhere"
+        outside.mkdir()
+        proc = run_osw("check", "--repo", str(repo), "--profile", "core", cwd=outside)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("FAIL = test", proc.stdout)
+
+    def test_green_test_pass_from_external_cwd(self):
+        """绿仓从外部 cwd 跑也必须绿（不能因 cwd 无 tests/ 而记 not_evaluated）。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        outside = self.tmp / "elsewhere"
+        outside.mkdir()
+        proc = run_osw("check", "--repo", str(repo), "--profile", "core", cwd=outside)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertNotIn("未评估 = test", proc.stdout)
+
+    def test_learn_from_verdict_file_path(self):
+        """第 5 轮【中】N2：verdict.json 文件写法不能被 resolve_change 拦死。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo")
+        vpath = repo / "openspec" / "changes" / "demo" / "verdict.json"
+        vpath.write_text(json.dumps({
+            "schema": "osw.verdict.v1", "verdict": "fail",
+            "checks": [{"id": "test", "status": "fail", "rc": 1, "cmd": "x",
+                        "out_sha256": "", "duration_ms": 0,
+                        "detail": ["缺分页边界用例"]}],
+        }), encoding="utf-8")
+        outside = self.tmp / "elsewhere"
+        outside.mkdir()
+        proc = run_osw("learn", "--repo", str(repo),
+                       "--from-verdict", str(vpath), cwd=outside)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        memory = (repo / ".osw" / "memory.md").read_text(encoding="utf-8")
+        self.assertIn("缺分页边界用例", memory)
+
+    def test_learn_from_verdict_dir_still_works(self):
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo")
+        (repo / "openspec" / "changes" / "demo" / "verdict.json").write_text(
+            json.dumps({"schema": "osw.verdict.v1", "verdict": "fail",
+                        "checks": [{"id": "test", "status": "fail", "rc": 1, "cmd": "x",
+                                    "out_sha256": "", "duration_ms": 0,
+                                    "detail": ["缺分页边界用例"]}]}),
+            encoding="utf-8")
+        proc = run_osw("learn", "--repo", str(repo), "--from-verdict", "demo")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+
 class VerdictIntegrityTests(unittest.TestCase):
     """第 4 轮验收【高】项：手改 verdict.json 不得绕过 S5/ship。"""
 

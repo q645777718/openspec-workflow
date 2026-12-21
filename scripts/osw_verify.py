@@ -389,6 +389,11 @@ def run_checks(
     patch_text: str,
     timeout: int,
 ) -> list[dict]:
+    # test 项的「有没有 tests/」「装没装 pytest」必须锚定 **sandbox（目标仓）**，
+    # 而不是进程 cwd。第 5 轮验收 N1：`cd /tmp && osw check --repo <目标仓>` 时，
+    # cwd 解析出「无 tests」→ test 被记 not_evaluated，必失败测试的红被漏报。
+    tests_here = _tests_dir(sandbox)
+    pytest_here = _pytest_available(python)
     results: list[dict] = []
     for check_id in selected:
         if check_id == "diff-review":
@@ -407,7 +412,7 @@ def run_checks(
             )
             continue
         builder, name, reason = CHECK_SPECS.get(check_id, (None, check_id, "未知检查"))
-        if check_id == "test" and _tests_dir() is not None and not _pytest_available(python):
+        if check_id == "test" and tests_here is not None and not pytest_here:
             # 环境缺口 ≠ 代码红：缺运行器记 not_evaluated（exit 2），给可行动 FIX
             results.append(
                 {
@@ -419,11 +424,15 @@ def run_checks(
                     "out_sha256": "",
                     "duration_ms": 0,
                     "detail": [f"该解释器未安装 pytest：{python}；"
-                               "装 `pip install -r requirements-dev.txt` 或 --python 指向已装解释器"],
+                               "装 `pip install -r requirements-dev.txt` 或 --python 指向已装解释器"
+                               f"（目标仓 tests/ = {tests_here}）"],
                 }
             )
             continue
-        argv = builder(python) if builder is not None else None
+        # builder 一律锚定 sandbox（目标仓/worktree），不用进程 cwd——
+        # 否则 `cd /tmp && osw check --repo <仓>` 会把「目标仓没有 tests/」误判成
+        # not_evaluated（漏报红），build/deps 也会扫到 cwd 的无关文件。
+        argv = builder(python, sandbox) if builder is not None else None
         if argv is None:
             if reason == "":
                 reason = "本仓不具备执行条件"
@@ -593,7 +602,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reviewer-cmd",
         default="",
-        help="冷评审命令（读 stdin 评审包、写 stdout 结论）；未提供则记 NOT_EVALUATED",
+        help="冷评审命令（读 stdin 评审包、写 stdout 结论）；省略则用内置机械评审"
+             "（可机判项，mechanism=builtin-mechanical）；--no-review 才记 NOT_EVALUATED",
     )
     parser.add_argument("--no-review", action="store_true",
                         help="跳过冷评审（review 记 not_evaluated；ship 需 --allow-unreviewed）")

@@ -112,7 +112,13 @@ def main(argv: list[str] | None = None) -> int:
 
         root = _root(args.repo)
         if args.from_verdict:
-            change = _R.resolve_change(root, args.from_verdict)
+            raw = Path(args.from_verdict).expanduser()
+            if raw.is_file():
+                # verdict.json 文件写法：直接定位所在 change（第 5 轮 N2：
+                # 先 resolve_change(required=True) 会把文件路径当 change 名拒绝）
+                change = raw.parent
+            else:
+                change = _R.resolve_change(root, args.from_verdict)
             written = from_verdict(change, root=root)
             print(f"✅ 从 verdict 提取 {len(written)} 条经验 → {root / '.osw' / 'memory.md'}")
             for w in written:
