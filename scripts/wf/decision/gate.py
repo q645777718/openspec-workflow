@@ -340,9 +340,12 @@ class DecisionGate:
             verdict.ok = False
 
         if mode == "unconfigured":
+            # 注意：evaluate 是**纯查询**，unconfigured 时 required 可能为空（ok=True）。
+            # fail-closed 由执法点负责（osw_state.require_decisions_ok /
+            # verify.py check_decisions）——它们把 unconfigured 当缺失处理。
             verdict.notes.append(
-                "decision gate is unconfigured for this change; only existing "
-                "pending decisions block. Run decision_ctl init to enforce phase requirements.")
+                "decision gate is unconfigured for this change; enforcement points "
+                "treat phase requirements as missing. Run decision_ctl init.")
         if verdict.pending:
             verdict.notes.append(f"{len(verdict.pending)} decision(s) awaiting a real human response")
         if verdict.missing:

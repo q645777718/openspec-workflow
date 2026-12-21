@@ -124,6 +124,7 @@ def collect(change: Path, repo: Path, *, checks: str, python: str,
         json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (change / "defect.md").unlink(missing_ok=True)
+    S.require_decisions_ok(change, "S4")
     S.advance(change, "S4", by="osw-run")
     return 0, record
 
@@ -173,6 +174,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
         if not args.force:
             print("❌ collect 全绿但状态未推进（见上方错误）", file=sys.stderr)
             return 1
+        S.require_decisions_ok(change, "S4")
         S.advance(change, "S4", by="osw-run", force=True)
     print(f"✅ S4 已推进（checks {sum(1 for c in record['checks'] if c['status']=='pass')}"
           f"/{len(record['checks'])} 全绿）")

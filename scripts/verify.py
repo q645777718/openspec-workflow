@@ -138,7 +138,6 @@ ADVISORY_CHECKS = frozenset({
     "implement-trace",
     "selection-order",
     "fault-derivation",
-    "decision",
     "decision-consistency",
     "acceptance-closure",
 })
@@ -2445,7 +2444,10 @@ def check_metrics(root, cfg, report):
 
 
 def check_decisions(root, cfg, report):
-    """决策门禁接线：矩阵 / 宿主能力 / 活动 change 决策证据（advisory）。
+    """决策门禁接线：矩阵 / 宿主能力 / 活动 change 决策证据（**FAIL**，不再 advisory）。
+
+    fail-closed：活动 change 未初始化决策门禁、或决策存储校验失败 ⇒ FAIL。
+    归档 change（status: archived）豁免。
 
     语义务必如实：本检查只核**形状与仓库接线**，不评估真实弹窗是否发生。
     真实宿主 UI 证据必须另附；缺证据的宿主记为 NOT_EVALUATED，不得用本检查冒充。
@@ -2475,9 +2477,18 @@ def check_decisions(root, cfg, report):
             if not os.path.isdir(change):
                 continue
             name = os.path.basename(change)
+            # 归档 change 豁免：冻结历史由基线哈希守护，不追溯现行门禁。
+            if _cv_status(change) == "archived":
+                lines.append(f"{name}: 已归档 ⇒ 决策门禁不追溯")
+                continue
             config = load_config(change)
             if config is None:
-                lines.append(f"{name}: decision gate unconfigured（未启用，显式记录）")
+                # fail closed：未初始化 = 缺该阶段全部必需类型（不再 advisory 放行）。
+                problems.append(
+                    f"{name}: 决策门禁未初始化（unconfigured）⇒ 该 change 无任何"
+                    f"人工决策记录；补：python3 scripts/decision_ctl.py init "
+                    f"--change-dir {change} --host <host> --all-phase"
+                )
                 continue
             store = open_store(change, config)
             ok, store_problems = store.verify()
@@ -3396,6 +3407,17 @@ def seed_sample_change(fixture: str, cfg: dict, src_root: str = None):
     # 能力补全产物先落盘，再算 G3 哈希（coverage 进入 evidence/**）
     if src_root:
         _seed_cc_change(fixture, src_root, change=SELFTEST_CHANGE)
+    # 决策门禁（HITL 硬门禁）：合成 change 也必须已配置且存储可验证，
+    # 否则 verify all 的 decision 项会 FAIL（fail closed 对新样本同样生效）。
+    try:
+        from wf.decision import write_config as _write_gate
+        from wf.decision import open_store as _open_store
+
+        gate_cfg = _write_gate(root, enabled=True, phase_requirements_mode="all",
+                               host="terminal")
+        _open_store(root, gate_cfg)
+    except Exception:  # noqa: BLE001 - 夹具缺能力时不阻断既有夹具流程
+        pass
     # 门禁行：G0 + G3；哈希在产物落盘后按 gate_files 复算（G3 不含 workpad）
     gate_paths = load_gate_paths(fixture)
     g0_files = gate_files(gate_paths, "G0", SELFTEST_CHANGE, fixture)

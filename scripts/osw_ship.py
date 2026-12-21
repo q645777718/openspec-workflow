@@ -31,6 +31,8 @@ import osw_state as S  # noqa: E402
 
 def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
     change = change.resolve()
+    # HITL 硬门禁：必须在**任何写入之前**判定——否则被拒时已留下 MANIFEST.json。
+    S.require_decisions_ok(change, "S5")
     state = S.load(change)
     if state["current"] != "S5":
         raise S.StateError(f"ship 需要 S5（verdict 已过），当前 {state['current']}")

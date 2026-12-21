@@ -17,8 +17,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import osw_state as S  # noqa: E402
+from gate_fixture import approve_phase  # noqa: E402
 
 
 class StateTestBase(unittest.TestCase):
@@ -174,6 +176,8 @@ class CliTests(StateTestBase):
         base = str(self.change)
         self.assertEqual(S.main(["init", "--change", base]), 0)
         self.write("issue.md", "需求")
+        # HITL 硬门禁夹具：本用例验的是哈希漂移，不是决策（真实裁决见 test_hitl_hard_gate）。
+        approve_phase(self.change, "0")
         self.assertEqual(S.main(["advance", "--change", base, "--phase", "S0"]), 0)
         self.assertEqual(S.main(["verify", "--change", base]), 0)
         self.write("issue.md", "被篡改")

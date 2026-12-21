@@ -18,11 +18,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import osw_learn as L  # noqa: E402
 import osw_next as NX  # noqa: E402
 import osw_run as RN  # noqa: E402
 import osw_state as S  # noqa: E402
+from gate_fixture import approve_phase  # noqa: E402
 
 
 class Phase2Base(unittest.TestCase):
@@ -197,6 +199,7 @@ class ShipTests(Phase2Base):
         import osw_ship as SP
 
         self._reach_s5()
+        approve_phase(self.change, "5")  # HITL 夹具：本用例验发布流程，不验决策
         manifest = SP.ship(self.change)
         self.assertEqual(manifest["schema"], "osw.manifest.v1")
         self.assertIn("plan.md", manifest["artifacts"])

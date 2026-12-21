@@ -1,0 +1,12 @@
+name: hitl-hard-gate
+# 设计完成（design.md 已落盘）⇒ designed。
+# 注：状态机当前 current=None——本 change 自己也被新硬门禁挡住，
+# 需用户对 Phase 0 的三类 L3 决策给出真实批准后才能推进 S0。
+status: designed
+capability_profile: current-2026-11
+requirement_hardening: false
+codebase_aware: true
+decision_gate: true
+audit_evidence: true
+gate_binding: required
+acceptance_closure: true

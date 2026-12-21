@@ -324,6 +324,71 @@ def require_verdict_ok(change: Path) -> dict:
     return data
 
 
+def require_decisions_ok(change: Path, phase: str) -> None:
+    """HITL 硬门禁：该阶段必需的人工决策必须已获批（fail closed）。
+
+    **未初始化决策门禁（无 `.flow/decision-gate.json`）不再放行** —— 该阶段全部
+    必需类型都算缺失。这是本 change 的核心语义：HITL 不是建议，是前置条件。
+
+    只在**命令入口**调用（`osw state advance` / `osw run` / `osw ship`）；
+    `advance()` 作为低层原语不内置门禁，以免测试夹具与批量迁移被误伤。
+    绕过命令入口直接调库仍会在下一道门禁（`verify.py decision`）被抓住。
+    """
+    try:
+        from wf.decision import DecisionGate
+        from wf.decision.store import StoreCorrupt
+    except ImportError as exc:  # 决策子系统不可用 ⇒ 不得静默放行
+        raise StateError(
+            f"{phase} 人工决策门禁不可用（无法导入 wf.decision：{exc}）\n"
+            "  拒绝推进：静默放行会让 HITL 变成软门禁"
+        ) from exc
+
+    # 阶段键归一化：决策矩阵用 "0".."6"，osw 用 "S0".."S6"。
+    # 不归一化会让 phase_requirements_for() 永远返回空 ⇒ 门禁静默失效。
+    phase_key = str(phase)
+    if phase_key[:1].upper() == "S":
+        phase_key = phase_key[1:]
+
+    try:
+        verdict = DecisionGate(change).evaluate(phase=phase_key)
+    except StoreCorrupt as exc:
+        raise StateError(
+            f"{phase} 人工决策记录已损坏或被篡改：{exc}\n"
+            f"  拒绝推进：无法证明决策曾经真实获批\n"
+            f"  补救：检查 {change / '.decisions'}，必要时重新裁决"
+        ) from exc
+    if verdict.mode == "unconfigured":
+        # fail closed：未初始化不再放行。但只对该阶段**真有**必需类型才阻断——
+        # S4 的 phase_requirements 为空，不应因无决策可做而被卡住。
+        required = DecisionGate(change).policy.phase_requirements_for(phase_key)
+        if not required:
+            return
+        raise StateError(
+            f"{phase} 人工决策门禁未初始化（mode=unconfigured）\n"
+            f"  未初始化不再放行：缺 {', '.join(required)}\n"
+            f"  补救：python3 scripts/decision_ctl.py init --change-dir {change} "
+            f"--host <host> --all-phase"
+        )
+    if verdict.ok:
+        return
+
+    problems = []
+    if verdict.missing:
+        problems.append("缺必需决策：" + ", ".join(verdict.missing))
+    if verdict.pending:
+        problems.append("待人工回答：" + ", ".join(
+            str(p.get("decision_type")) for p in verdict.pending))
+    if verdict.invalid:
+        problems.append("失效决策：" + ", ".join(
+            str(i.get("decision_type")) for i in verdict.invalid))
+    raise StateError(
+        f"{phase} 人工决策门禁未通过（mode={verdict.mode}）\n"
+        f"  {'; '.join(problems) or '未知原因'}\n"
+        f"  补救：python3 scripts/decision_ctl.py init --change-dir {change} "
+        f"--host <host> --all-phase"
+    )
+
+
 def advance(change: Path, phase: str, *, by: str = "", force: bool = False) -> dict:
     change = change.resolve()
     if phase not in PHASES:
@@ -476,6 +541,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.cmd == "advance":
+            # HITL 硬门禁：--force 也不能跳过决策（否则等于没有门禁）。
+            require_decisions_ok(change, args.phase)
             state = advance(change, args.phase, by=args.by, force=args.force)
             entry = state["phases"][args.phase]
             print(

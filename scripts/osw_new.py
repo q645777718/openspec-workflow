@@ -214,6 +214,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"   已补骨架 = {', '.join(result['scaffolded'])}")
     print(f"   人写产物 = {', '.join(result['written']) or '(已存在，跳过)'}")
     print("   状态机   = .harness/state.json")
+    # HITL 硬门禁：新 change 一开始就是已配置状态，避免「未初始化即放行」。
+    try:
+        from wf.decision import write_config as _write_gate_config
+
+        payload = _write_gate_config(result["change"], enabled=True,
+                                     phase_requirements_mode="all")
+        print(f"   决策门禁 = .flow/decision-gate.json"
+              f"（enabled={payload['enabled']}，"
+              f"phase_requirements_mode={payload['phase_requirements_mode']}）")
+    except Exception as exc:  # noqa: BLE001 - 失败必须可见，不得静默降级
+        print(f"   ❌ 决策门禁初始化失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
     print("   下一步   = 填 plan.md 的 DoD，再 `osw state advance --phase S0`")
     return 0
 

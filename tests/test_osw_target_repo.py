@@ -22,9 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import osw_state as S  # noqa: E402
 import osw_verify as O  # noqa: E402
+from gate_fixture import approve_phase  # noqa: E402
 
 
 def run_osw(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
@@ -144,7 +146,8 @@ class BareNameAndRunTests(unittest.TestCase):
 
     def test_state_advance_accepts_bare_name(self):
         repo = make_repo(self.tmp / "repo", passing=True)
-        make_change(repo, "demo")
+        change = make_change(repo, "demo")
+        approve_phase(change, "0")  # HITL 夹具：本用例验裸名解析，不验决策
         proc = run_osw("state", "advance", "--repo", str(repo), "--change", "demo",
                        "--phase", "S0")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -321,6 +324,7 @@ class VerdictIntegrityTests(unittest.TestCase):
 
         import osw_ship as SP
 
+        approve_phase(change, "5")  # 先过决策门禁，才能测到哈希对账这一道
         with self.assertRaises(S.StateError) as ctx:
             SP.ship(change)
         self.assertIn("哈希不符", str(ctx.exception))
@@ -335,6 +339,7 @@ class VerdictIntegrityTests(unittest.TestCase):
         S.advance(change, "S5")
         import osw_ship as SP
 
+        approve_phase(change, "5")
         manifest = SP.ship(change, allow_unreviewed=True)
         self.assertIs(manifest["verdict"]["reviewed"], False)
 
@@ -517,6 +522,7 @@ class TargetRepoFlowTests(unittest.TestCase):
         }), encoding="utf-8")
         S.advance(change, "S5")
 
+        approve_phase(change, "5")
         proc = run_osw("ship", "--repo", str(repo), "--change", "demo")
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("not_evaluated", proc.stdout + proc.stderr)
@@ -541,6 +547,7 @@ class TargetRepoFlowTests(unittest.TestCase):
                        {"id": "review", "status": "not_evaluated"}],
         }), encoding="utf-8")
         S.advance(change, "S5")
+        approve_phase(change, "5")
         proc = run_osw("ship", "--repo", str(repo), "--change", "demo", "--allow-unreviewed")
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("不止 review", proc.stdout + proc.stderr)

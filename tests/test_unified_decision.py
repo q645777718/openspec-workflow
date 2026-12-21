@@ -435,6 +435,7 @@ class BrokerTests(unittest.TestCase):
 
 class GateTests(unittest.TestCase):
     def test_unconfigured_mode_does_not_require_types(self):
+        """evaluate 是纯查询：unconfigured 时不在查询层造出缺失（fail-closed 在执法点）。"""
         with tempfile.TemporaryDirectory() as tmp:
             change = make_change(tmp)
             gate = DecisionGate(change)  # no config
@@ -442,6 +443,15 @@ class GateTests(unittest.TestCase):
             self.assertEqual(verdict.mode, "unconfigured")
             self.assertTrue(verdict.ok)
             self.assertTrue(any("unconfigured" in n for n in verdict.notes))
+
+    def test_unconfigured_blocks_at_enforcement_point(self):
+        """执法点必须 fail closed：未初始化 = 拒绝推进。"""
+        import osw_state as S
+        with tempfile.TemporaryDirectory() as tmp:
+            change = make_change(tmp)
+            with self.assertRaises(S.StateError) as ctx:
+                S.require_decisions_ok(change, "3")
+            self.assertIn("decision_ctl.py init", str(ctx.exception))
 
     def test_declared_applicable_type_missing_blocks(self):
         with tempfile.TemporaryDirectory() as tmp:
