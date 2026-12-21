@@ -23,6 +23,7 @@ profile      检查                                        目标耗时
 
     python3 scripts/osw.py check [--profile fast|core|full] [--json] [--out FILE]
     python3 scripts/osw.py verify --change openspec/changes/<name> --out verdict.json
+    python3 scripts/osw.py plan --change openspec/changes/<name>   # 只读：算下一步
 """
 
 from __future__ import annotations
@@ -171,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         ("review", "冷评审协议（packet/check）"),
         ("new", "轻量 change 脚手架（3 文件）"),
         ("next", "阶段上下文供给（agent 只看当前阶段）"),
+        ("plan", "目标驱动规划器（A* + 每步重规划；只读）"),
         ("run", "执行循环（brief/collect/auto）"),
         ("ship", "发布收口（MANIFEST + S6 + 冻结 + 记忆）"),
         ("learn", "记忆循环（跨 change 经验）"),
@@ -195,6 +197,10 @@ def main(argv: list[str] | None = None) -> int:
         import osw_next as NX
 
         return NX.main([a for a in rest if a != "--"])
+    if args.command == "plan":
+        import osw_plan as PL
+
+        return PL.main([a for a in rest if a != "--"])
     if args.command == "run":
         import osw_run as RN
 

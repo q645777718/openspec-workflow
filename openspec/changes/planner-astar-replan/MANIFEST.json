@@ -1,0 +1,50 @@
+{
+  "schema": "osw.manifest.v1",
+  "change": "planner-astar-replan",
+  "shipped_at": "2026-12-21T05:09:31Z",
+  "verdict": {
+    "verdict": "pass",
+    "reviewed": true,
+    "checks": {
+      "build": "pass",
+      "test": "pass",
+      "specs": "pass",
+      "deps": "pass",
+      "diff-review": "pass",
+      "review": "pass"
+    },
+    "known_failures": []
+  },
+  "artifacts": {
+    ".openspec.yaml": "d9d67db76f563663b2ec9380a590fc437e07d2f14bf410f1d7062c1f0e7bcf19",
+    "adr/0001-planner-readonly.md": "fd85bb3ec31c991381bd56cd62b99661520e9e67ae59c49607c00fa88cd60c0e",
+    "architecture-fitness.md": "2a034466e188e3c47805a249a8a7a7e3e0796c9a7fd56a9e0ce02f302045f507",
+    "architecture.md": "65448aded905766fd930d5f2d8ffa27d620dcdca2c08356f26ce66ed9acf08e9",
+    "assumptions.md": "ba900a651a91e814bcde2d74f9966a02eda74139dacf012e768b827d00c42e37",
+    "checks.json": "480a9cb22ac70d7cc0162830e09ab4d137535c7ad1e42070019f88a8f978faeb",
+    "clarify.md": "4b912fedffcdd78535e74733ce78f729acf47d2daa5a57330b3c66b6f8b43e0d",
+    "constituent-depth.md": "cca7e746f63af718c90925b38250531ac3ee7ab36b430098dd9871784f26e885",
+    "design.md": "33720110e4065d202899526eb9dea61a13cab4013933e9f2478b43e648e87a14",
+    "execution-contract.md": "99177bfacdcb0a2854d60cd3ada55255d1de2f99587bd2dde4e59e0b9addc5d0",
+    "human-brief.md": "ded211cff6881dcee3d2c6d739536e76279c03fce6219c99e7916ee732858f0f",
+    "issue.md": "6c55047f35bc41080cb2cee3bc872b7754d63bb6e9d369ef16be37833ee66e62",
+    "plan.md": "7cc79cad73f27a2e0064745e389611d050fc0e560e79803eddc4646c8bffc290",
+    "proposal.md": "e2ac831c21539480e28eec4465b42172878d224f52163d726394891d96754f4d",
+    "requirements-decomposition.md": "3aacc0900de9dc6ee0829d6aa9449782d68168a0dd14b2a7182ebb16a8a5280a",
+    "review.md": "13241a5e9f9c45f707a40fdb5f5c1c4cc06b3b83e801fc3be637147d96ccd567",
+    "selection-matrix.md": "b127b3d4742b05d96706f751edb096c7d2145a702e88fac8313cda2c93b6cc7c",
+    "specs/planner/spec.md": "bd6f72c663a90f76d9ae96759c94fe016c6c20f3a265ff831b29f4f5d4d71792",
+    "tasks.md": "7b4ea462c7554ae60824401f37a335c6f141fc632f12d24e270686ba6590543a",
+    "test-strategy.md": "27bebbd385f650d5a0abdf0cada10a5b2fb4f27036b86b82118476e18897809c",
+    "verdict.json": "ed9abfda87447b8c22403ca99182dfbe9ccecacd2570e56d7368ba957067f4ac",
+    "workpad.md": "f2942678669563a2241814ba8fb5a41ede614ee5a660a8ec6af2d4c258fb632a"
+  },
+  "repro": [
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m compileall -q scripts",
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m pytest -q tests --tb=no -p no:cacheprovider",
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py specs --root .",
+    "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -c import json,pathlib,sys;bad=[];\nfor p in pathlib.Path('.').rglob('*.json'):\n    if 'node_modules' in p.parts or '.venv' in p.parts or p.stat().st_size == 0:\n        continue\n    try:\n        json.loads(p.read_text(encoding='utf-8'))\n    except Exception as exc:\n        bad.append(f'{p}: {exc}')\nprint('\\n'.join(bad))\nsys.exit(1 if bad else 0)",
+    "review_patch(diff)",
+    "builtin:osw_review_mech"
+  ]
+}
