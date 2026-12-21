@@ -23,7 +23,8 @@
 
 ```bash
 git clone <本仓库> && cd openspec-workflow
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3 -c 'import sys; assert sys.version_info >= (3,10), "need Python >= 3.10"'  # macOS 自带 python3 常为 3.9
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python scripts/verify.py bootstrap   # 新 clone 首次：生成画像/架构画像/索引时间戳
 (cd runtime/cline && npm ci --ignore-scripts)  # 仅 `osw run auto`（Cline 驱动）需要；其余命令可跳过
 

@@ -1,5 +1,8 @@
 # 开发/测试依赖（运行时本体只用标准库）
 #
-# 安装：python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+# 需要 Python >= 3.10（scripts/doctor.py 把 "Python 3.x >= 3.10" 作为必选门禁；
+# macOS 自带的 /usr/bin/python3 往往是 3.9，请用 3.10+ 解释器建 venv）
+#
+# 安装：python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 # 用途：跑 tests/ 与 scripts/verify.py selftest（pytest 只作为 unittest 的收集器）
 pytest==9.2.0
