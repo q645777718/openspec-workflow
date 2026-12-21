@@ -227,7 +227,7 @@ class IntentTraceTest(unittest.TestCase):
             self.assertNotIn("未链接架构决策/选型", lines(report))
 
 
-def test_strategy(with_distributed=False, valid_distributed=False):
+def strategy_text(with_distributed=False, valid_distributed=False):
     lines = [
         "# Test Strategy: cc-sample", "",
         "## 1. 风险分层", "",
@@ -267,13 +267,13 @@ class DistributedScenarioTest(unittest.TestCase):
 
     def test_distributed_signal_requires_section(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self._fixture(tmp, test_strategy(with_distributed=False))
+            self._fixture(tmp, strategy_text(with_distributed=False))
             report = run_check(V.check_fault_derivation, tmp)
             self.assertIn("分布式信号命中但缺 §4‴", lines(report))
 
     def test_distributed_section_rejects_unobservable_assertions(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self._fixture(tmp, test_strategy(with_distributed=True, valid_distributed=False))
+            self._fixture(tmp, strategy_text(with_distributed=True, valid_distributed=False))
             report = run_check(V.check_fault_derivation, tmp)
             text = lines(report)
             self.assertIn("断言不可观察", text)
@@ -281,7 +281,7 @@ class DistributedScenarioTest(unittest.TestCase):
 
     def test_distributed_section_accepts_observable_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self._fixture(tmp, test_strategy(with_distributed=True, valid_distributed=True))
+            self._fixture(tmp, strategy_text(with_distributed=True, valid_distributed=True))
             report = run_check(V.check_fault_derivation, tmp)
             self.assertNotIn("§4‴", lines(report), lines(report))
 

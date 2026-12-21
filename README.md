@@ -52,7 +52,7 @@ $OSW ship  --change my-change                       # verdict≠pass 时拒绝
 python3 scripts/verify.py bootstrap    # 新 clone 首次：生成 .openspec 画像/架构画像/索引时间戳
 python3 scripts/verify.py all          # 全量可复跑校验
 python3 scripts/verify.py selftest     # 量具自证（夹具全过才算可算）
-.venv/bin/python -m pytest -q tests/   # 733 passed / 5 skipped
+.venv/bin/python -m pytest -q tests/   # 应全通过（0 failed）；不要依赖具体条数
 ```
 
 ## 完整命令面（9 个）
@@ -94,6 +94,14 @@ osw learn    # 记忆循环（跨 change 经验）
 | `SKIP` | **未生成**（如 `.openspec` 画像、`.codegraph` 时间戳） | 跑 `verify.py bootstrap`；未消除时退出码为 2 |
 | `N/A` | **设计性不适用**（该 capability 未启用，如 scope / requirement-ledger / reuse-first） | 无需处理；不计入通过，也不判失败 |
 
+退出码口径（别混用两个命令的语义）：
+
+- `verify.py all`：**只由 FAIL 决定** —— `0` = 无 FAIL（SKIP/N/A 如实打印，不改变退出码），
+  `1` = 有 FAIL，`2` = 某组一项都没被评估（如宿主副本缺失 ⇒ `revision` SKIP）。
+  因此看到 `SKIP=1` 而 `exit 0` 不是矛盾：它明说了「有一项没生成」，但没有任何红项。
+- `verify.py bootstrap`：它是**生成器**，未生成项 ⇒ `exit 2`，表示「这一步没做完」。
+  两者不能互相替代：bootstrap 绿 ≠ 全门禁绿，all 绿 ≠ 派生画像已生成。
+
 ## 给 agent 的入口
 
 宿主里说 **`/sdd`** 或「启动工作流」；agent 按 `osw next` 的 brief 干活，用 `osw check` 自证，用 `osw verify` 接受冷验收。支援专家 8 个常驻（`.opencode/agents/`），9 个按需（`archive/`）。
@@ -103,6 +111,8 @@ osw learn    # 记忆循环（跨 change 经验）
 - 旧版完整文档：[docs/legacy-README.md](docs/legacy-README.md)
 - 执行细则：[WORKFLOW.md](WORKFLOW.md) · 角色边界：[AGENTS.md](AGENTS.md) · 术语：[docs/glossary.md](docs/glossary.md)
 - 各命令参数：`python3 scripts/osw.py <cmd> --help`
+- 目标仓解释器缺 pytest 时：`test` 记 **not_evaluated**（exit 2、附安装命令），
+  不会被记成「你的测试没过」；`--python <解释器>` 可指定已装依赖的那个
 - 目标仓语义与例外开关：`--repo` / `OSW_REPO` / `--fresh`（verify 兼容别名）/
   `--allow-unreviewed`（仅当**唯一**未评估项是冷评审时允许发布，MANIFEST 记 `reviewed=false`）
 

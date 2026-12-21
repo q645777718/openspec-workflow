@@ -256,11 +256,27 @@ def _check_build(python: str, base: Path = Path(".")) -> list[str]:
     return argv + [".", "-x", r"(^|/)(\.venv|venv|node_modules|\.git)/"]
 
 
-def _check_test(python: str, base: Path = Path(".")) -> list[str] | None:
+def _pytest_available(python: str) -> bool:
+    try:
+        return subprocess.run([python, "-c", "import pytest"], capture_output=True,
+                              timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _tests_dir(base: Path = Path(".")) -> Path | None:
     for cand in ("tests", "test"):
         if (base / cand).is_dir():
-            return [python, "-m", "pytest", "-q", cand, "--tb=no", "-p", "no:cacheprovider"]
+            return base / cand
     return None
+
+
+def _check_test(python: str, base: Path = Path(".")) -> list[str] | None:
+    """有 tests/ 就算适用（解释器缺 pytest 由 run_checks 记 not_evaluated，不判红）。"""
+    d = _tests_dir(base)
+    if d is None:
+        return None
+    return [python, "-m", "pytest", "-q", str(d.name), "--tb=no", "-p", "no:cacheprovider"]
 
 
 def _check_specs(python: str, base: Path = Path(".")) -> list[str] | None:
@@ -316,7 +332,8 @@ def _check_deps(python: str, base: Path = Path(".")) -> list[str]:
 # id -> (构造命令 | None=未评估, 中文名, 未评估原因)
 CHECK_SPECS: dict[str, tuple] = {
     "build": (_check_build, "字节码编译", "无法编译"),
-    "test": (_check_test, "单元/集成测试", "未找到 tests/ 目录"),
+    "test": (_check_test, "单元/集成测试",
+             "未找到 tests/ 目录，或该解释器未安装 pytest（pip install -r requirements-dev.txt）"),
     "specs": (_check_specs, "规约漂移", "目标仓未接入 verify.py 规则集（缺 scripts/invariants.json）"),
     "deps": (_check_deps, "依赖清单可解析", ""),
     "lint": (_check_lint, "静态检查", "未安装 ruff（安装后自动纳入默认检查）"),
@@ -335,6 +352,8 @@ STRUCTURAL = ("test", "specs", "perf")
 def applicable(repo: Path, check_id: str) -> bool:
     if check_id == "diff-review":
         return True
+    if check_id == "test":
+        return _tests_dir(repo) is not None
     builder = CHECK_SPECS[check_id][0]
     return builder is not None and builder(sys.executable, repo) is not None
 
@@ -388,6 +407,22 @@ def run_checks(
             )
             continue
         builder, name, reason = CHECK_SPECS.get(check_id, (None, check_id, "未知检查"))
+        if check_id == "test" and _tests_dir() is not None and not _pytest_available(python):
+            # 环境缺口 ≠ 代码红：缺运行器记 not_evaluated（exit 2），给可行动 FIX
+            results.append(
+                {
+                    "id": "test",
+                    "name": name,
+                    "status": "not_evaluated",
+                    "cmd": "",
+                    "rc": None,
+                    "out_sha256": "",
+                    "duration_ms": 0,
+                    "detail": [f"该解释器未安装 pytest：{python}；"
+                               "装 `pip install -r requirements-dev.txt` 或 --python 指向已装解释器"],
+                }
+            )
+            continue
         argv = builder(python) if builder is not None else None
         if argv is None:
             if reason == "":
