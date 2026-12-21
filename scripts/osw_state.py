@@ -275,6 +275,35 @@ def missing_artifacts(change: Path, phase: str) -> list[str]:
     return [name for name in REQUIRED[phase] if not (change / name).is_file()]
 
 
+def check_verdict_shape(data: dict) -> None:
+    """verdict.json 顶层必须与 checks 明细自洽（防手改顶层绕过门禁）。
+
+    verify.py 的生成规则（build_verdict）：verdict=pass ⇒ 每个检查都 pass；
+    not_evaluated ⇒ 无 fail 但至少一项未评估；fail ⇒ 至少一项 fail。
+    手改顶层（如 not_evaluated→pass 而明细仍是 not_evaluated）必然违反其中一条
+    —— 在状态机入口就拒绝，而不是等 ship 事后对账。
+    """
+    verdict = data.get("verdict")
+    rows = data.get("checks") or []
+    failed = [c.get("id") for c in rows if c.get("status") == "fail"]
+    pending = [c.get("id") for c in rows if c.get("status") == "not_evaluated"]
+    if verdict == "pass":
+        if failed:
+            raise StateError(
+                f"verdict=pass 但明细含 fail（{', '.join(failed)}）⇒ 顶层与明细不一致（疑似手改）")
+        if pending:
+            raise StateError(
+                f"verdict=pass 但明细含 not_evaluated（{', '.join(pending)}）"
+                "⇒ 顶层与明细不一致（疑似手改）；重新 osw verify 取得可信 verdict")
+    elif verdict == "not_evaluated":
+        if failed:
+            raise StateError(
+                f"verdict=not_evaluated 但明细含 fail（{', '.join(failed)}）⇒ 顶层与明细不一致")
+    elif verdict == "fail":
+        if not failed:
+            raise StateError("verdict=fail 但明细无 fail ⇒ 顶层与明细不一致（疑似手改）")
+
+
 def require_verdict_ok(change: Path) -> dict:
     """S5 的门槛与 ship 对齐：**失败的验收不得被记成已完成**。
 
@@ -291,6 +320,7 @@ def require_verdict_ok(change: Path) -> dict:
         raise StateError("S5 不得记录失败的验收（verdict=fail）：先修阻断项再 osw verify")
     if verdict not in ("pass", "not_evaluated"):
         raise StateError(f"verdict 非法：{verdict!r}（允许 pass / not_evaluated / fail）")
+    check_verdict_shape(data)
     return data
 
 

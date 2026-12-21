@@ -35,7 +35,19 @@ def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
     if state["current"] != "S5":
         raise S.StateError(f"ship 需要 S5（verdict 已过），当前 {state['current']}")
 
+    # S5 记录后 verdict.json 不得再被改动：手改顶层（如 not_evaluated→pass）
+    # 正是绕过 --allow-unreviewed 约束的路径；哈希对不上即拒绝。
+    recorded = (state["phases"].get("S5") or {}).get("artifacts", {}).get("verdict.json", {})
+    want = recorded.get("sha256")
+    got = S.sha256_file(change / "verdict.json")
+    if want and got != want:
+        raise S.StateError(
+            "verdict.json 在 S5 记录后被改动（哈希不符）⇒ 拒绝发布。"
+            "如为合法重跑：osw verify --out … && osw state advance --phase S5 --force && osw ship"
+        )
+
     verdict = json.loads((change / "verdict.json").read_text(encoding="utf-8"))
+    S.check_verdict_shape(verdict)
     status = verdict.get("verdict")
     unreviewed = False
     if status == "not_evaluated":
@@ -63,7 +75,9 @@ def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
         "shipped_at": S._now(),
         "verdict": {
             "verdict": verdict["verdict"],
-            "reviewed": not unreviewed,
+            # reviewed 由明细推导，不信任任何手写顶层
+            "reviewed": {c.get("id"): c.get("status") for c in verdict.get("checks", [])}.get(
+                "review") == "pass",
             "checks": {c["id"]: c["status"] for c in verdict.get("checks", [])},
             "known_failures": verdict.get("known_failures", []),
         },
@@ -95,14 +109,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import osw_repo
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import osw_repo
 
+    try:
         repo = osw_repo.resolve_repo(args.repo)
         manifest = ship(osw_repo.resolve_change(repo, args.change),
                         allow_unreviewed=args.allow_unreviewed)
-    except (S.StateError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (S.StateError, osw_repo.RepoError, FileNotFoundError,
+            json.JSONDecodeError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
 

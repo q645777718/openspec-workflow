@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import osw_learn as L  # noqa: E402
+import osw_repo  # noqa: E402
 import osw_state as S  # noqa: E402
 import osw_verify as O  # noqa: E402
 
@@ -129,15 +130,17 @@ def collect(change: Path, repo: Path, *, checks: str, python: str,
 
 def _resolve(args: argparse.Namespace) -> Path:
     """change 支持裸名 / 相对仓路径 / 绝对路径；仓库由 --repo / OSW_REPO / cwd 解析。"""
-    import osw_repo
-
     repo = osw_repo.resolve_repo(getattr(args, "repo", ""))
     return osw_repo.resolve_change(repo, args.change)
 
 
 def cmd_brief(args: argparse.Namespace) -> int:
-    change = _resolve(args)
-    state = S.load(change)
+    try:
+        change = _resolve(args)
+        state = S.load(change)
+    except (S.StateError, osw_repo.RepoError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}（run 需要 S3 → S4）", file=sys.stderr)
         return 2
@@ -152,8 +155,12 @@ def cmd_brief(args: argparse.Namespace) -> int:
 
 
 def cmd_collect(args: argparse.Namespace) -> int:
-    change = _resolve(args)
-    state = S.load(change)
+    try:
+        change = _resolve(args)
+        state = S.load(change)
+    except (S.StateError, osw_repo.RepoError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}（collect 需要 S3）", file=sys.stderr)
         return 2
@@ -175,8 +182,12 @@ def cmd_collect(args: argparse.Namespace) -> int:
 def cmd_auto(args: argparse.Namespace) -> int:
     import shlex
 
-    change = _resolve(args)
-    state = S.load(change)
+    try:
+        change = _resolve(args)
+        state = S.load(change)
+    except (S.StateError, osw_repo.RepoError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
     if state["current"] != "S3":
         print(f"❌ 前置不满足：current={state['current']}", file=sys.stderr)
         return 2

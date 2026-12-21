@@ -206,10 +206,32 @@ def _mechanism_label(mechanism: str | None) -> str:
 
 
 def builtin_review(change: Path, diff_text: str) -> dict:
-    """默认评审方：内置机械评审（只判可机判项，不等同模型/人工语义评审）。"""
+    """默认评审方：内置机械评审（只判可机判项，不等同模型/人工语义评审）。
+
+    plan.md 无 DoD 条目时**判 fail 而非放行**：评审包无判据与 review packet 的拒绝口径一致；
+    「没东西可审」绝不是「审过了」。
+    """
     import osw_review_mech as M
 
     packet = build_packet(change, diff_text)
+    if not packet["dod_has_items"]:
+        return {
+            "id": "review",
+            "name": "冷评审（内置机械）",
+            "status": "fail",
+            "cmd": "builtin:osw_review_mech",
+            "rc": 1,
+            "out_sha256": "",
+            "duration_ms": 0,
+            "detail": [f"{change / 'plan.md'} 无 DoD 条目（仅标题/表头不算）⇒ 评审无判据；"
+                       "先补 plan.md 的 Definition of Done 再评审"],
+            "notes": [],
+            "mechanism": "builtin-mechanical",
+            "packet_sha256": sha256_text(json.dumps(packet, ensure_ascii=False, sort_keys=True)),
+            "diff_truncated": packet["diff_truncated"],
+            "dod_present": packet["dod_present"],
+            "dod_has_items": False,
+        }
     out = M.review_packet(packet)
     blocking = [f"{b['id']}: {b['why']} @ {b['evidence']}" for b in out.get("blocking", [])]
     status = "pass" if out.get("verdict") == "pass" else "fail"
@@ -272,7 +294,8 @@ def render_review_md(result: dict, change: Path) -> str:
         "",
         "## 被审产物",
         "",
-        f"- `plan.md`（DoD）: dod_present=`{str(result.get('dod_present')).lower()}`",
+        f"- `plan.md`（DoD）: dod_present=`{str(result.get('dod_present')).lower()}`, "
+        f"dod_has_items=`{str(result.get('dod_has_items')).lower()}`",
         f"- diff 截断: `{str(result.get('diff_truncated')).lower()}`",
         f"- 评审包 sha256: `{result.get('packet_sha256', '')}`",
         f"- 评审输出 sha256: `{result.get('out_sha256', '')}`",

@@ -203,6 +203,143 @@ class BareNameAndRunTests(unittest.TestCase):
         self.assertEqual(S.load(change)["current"], "S3")
 
 
+class VerdictIntegrityTests(unittest.TestCase):
+    """第 4 轮验收【高】项：手改 verdict.json 不得绕过 S5/ship。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-tamper-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _reach_s4(self, repo: Path, change: Path) -> None:
+        self._git = None
+        for args in (["init", "-q"], ["config", "user.email", "e@e"],
+                     ["config", "user.name", "e"], ["add", "-A"], ["commit", "-qm", "i"]):
+            subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+        for phase in ("S0", "S1", "S2"):
+            S.advance(change, phase)
+        (change / "review.md").write_text("# Review\n\n## 结论\n\n`pass`\n", encoding="utf-8")
+        S.advance(change, "S3")
+        (change / "checks.json").write_text("{}", encoding="utf-8")
+        S.advance(change, "S4")
+
+    def _verdict(self, top: str, review_status: str) -> dict:
+        return {
+            "schema": "osw.verdict.v1",
+            "verdict": top,
+            "checks": [
+                {"id": "build", "status": "pass", "rc": 0, "cmd": "x",
+                 "out_sha256": "a" * 64, "duration_ms": 1, "detail": []},
+                {"id": "review", "status": review_status, "rc": None if review_status != "pass"
+                 else 0, "cmd": "", "out_sha256": "", "duration_ms": 0, "detail": []},
+            ],
+            "blocking": [],
+        }
+
+    def test_s5_rejects_tampered_top_level_pass(self):
+        """顶层手改成 pass 而明细仍是 not_evaluated ⇒ S5 拒绝（--force 也不行）。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        self._reach_s4(repo, change)
+        (change / "verdict.json").write_text(
+            json.dumps(self._verdict("pass", "not_evaluated")), encoding="utf-8")
+        for force in (False, True):
+            with self.assertRaises(S.StateError):
+                S.advance(change, "S5", force=force)
+
+    def test_ship_rejects_verdict_drift_after_s5(self):
+        """S5 记录后再改 verdict.json ⇒ ship 拒绝（哈希对账），合法重跑才放行。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        self._reach_s4(repo, change)
+        (change / "verdict.json").write_text(
+            json.dumps(self._verdict("pass", "pass")), encoding="utf-8")
+        S.advance(change, "S5")
+
+        data = json.loads((change / "verdict.json").read_text(encoding="utf-8"))
+        data["note"] = "tampered"
+        (change / "verdict.json").write_text(json.dumps(data), encoding="utf-8")
+
+        import osw_ship as SP
+
+        with self.assertRaises(S.StateError) as ctx:
+            SP.ship(change)
+        self.assertIn("哈希不符", str(ctx.exception))
+
+    def test_ship_derives_reviewed_from_checks(self):
+        """MANIFEST 的 reviewed 由明细推导；--allow-unreviewed 记 false。"""
+        repo = make_repo(self.tmp / "repo", passing=True)
+        change = make_change(repo, "demo")
+        self._reach_s4(repo, change)
+        (change / "verdict.json").write_text(
+            json.dumps(self._verdict("not_evaluated", "not_evaluated")), encoding="utf-8")
+        S.advance(change, "S5")
+        import osw_ship as SP
+
+        manifest = SP.ship(change, allow_unreviewed=True)
+        self.assertIs(manifest["verdict"]["reviewed"], False)
+
+
+class BuiltinReviewEmptyDodTests(unittest.TestCase):
+    """第 4 轮【低】项：空 DoD 在 review check 也必须判红（与 packet 口径一致）。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name) / "repo"
+        change = self.repo / "openspec" / "changes" / "demo"
+        change.mkdir(parents=True)
+        (change / "plan.md").write_text(
+            "# Plan\n\n## Definition of Done（每条必须可判定）\n\n"
+            "| id | Given | When | Then | 验证命令 |\n|----|-------|------|------|----------|\n",
+            encoding="utf-8")
+        self.change = change
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _run(self) -> subprocess.CompletedProcess:
+        diff = Path(self.tmp.name) / "d.patch"
+        diff.write_text("--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-a\n+b\n", encoding="utf-8")
+        return run_osw("review", "check", "--repo", str(self.repo), "--change", "demo",
+                       "--diff", str(diff))
+
+    def test_empty_dod_blocks_builtin_review(self):
+        proc = self._run()
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("无 DoD 条目", proc.stdout)
+        review_md = self.change / "review.md"
+        self.assertTrue(review_md.is_file())
+        self.assertIn("dod_has_items=`false`", review_md.read_text(encoding="utf-8"))
+
+
+class CleanErrorTests(unittest.TestCase):
+    """第 4 轮【低】项：裸名不存在 ⇒ 干净单行错误，不抛 traceback。"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="osw-err-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _repo(self) -> Path:
+        repo = make_repo(self.tmp / "repo", passing=True)
+        make_change(repo, "demo")
+        return repo
+
+    def test_run_brief_unknown_name_is_clean(self):
+        proc = run_osw("run", "brief", "--repo", str(self._repo()), "--change", "nope")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("change 目录不存在", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_ship_unknown_name_is_clean(self):
+        proc = run_osw("ship", "--repo", str(self._repo()), "--change", "nope")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("change 目录不存在", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+
 class NotApplicableStatusTests(unittest.TestCase):
     """能力未启用 ⇒ N/A（设计性不适用），不再混进 SKIP（未生成）。"""
 
