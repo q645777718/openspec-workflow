@@ -151,14 +151,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_check.set_defaults(func=cmd_check)
 
-    sub.add_parser("verify", help="冷上下文验收（隔离 worktree）")
-    sub.add_parser("state", help="阶段状态机（init/advance/verify/show/freeze）")
-    sub.add_parser("review", help="冷评审协议（packet/check）")
-    sub.add_parser("new", help="轻量 change 脚手架（3 文件）")
-    sub.add_parser("next", help="阶段上下文供给（agent 只看当前阶段）")
-    sub.add_parser("run", help="执行循环（brief/collect/auto）")
-    sub.add_parser("ship", help="发布收口（MANIFEST + S6 + 冻结 + 记忆）")
-    sub.add_parser("learn", help="记忆循环（跨 change 经验）")
+    # 透传型子命令一律 add_help=False：否则父级子解析器会先吃掉 `--help`，
+    # 只回显 `usage: osw new [-h]`，与 README「各命令参数：osw.py <cmd> --help」不符。
+    # 关掉后 `--help` 落入 rest，由各模块自己 argparse 输出真实参数。
+    for name, help_text in (
+        ("verify", "冷上下文验收（隔离 worktree）"),
+        ("state", "阶段状态机（init/advance/verify/show/freeze）"),
+        ("review", "冷评审协议（packet/check）"),
+        ("new", "轻量 change 脚手架（3 文件）"),
+        ("next", "阶段上下文供给（agent 只看当前阶段）"),
+        ("run", "执行循环（brief/collect/auto）"),
+        ("ship", "发布收口（MANIFEST + S6 + 冻结 + 记忆）"),
+        ("learn", "记忆循环（跨 change 经验）"),
+    ):
+        sub.add_parser(name, help=help_text, add_help=False)
 
     # 子命令的内部参数由各自模块解析（argparse 的 REMAINDER 与父级选项冲突）
     args, rest = parser.parse_known_args(argv)

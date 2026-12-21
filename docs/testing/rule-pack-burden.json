@@ -1,9 +1,10 @@
 {
+  "profile": "full",
   "full": {
-    "lines": 2276,
-    "chars": 108860,
-    "cjk_chars": 39909,
-    "tokens": 57147,
+    "lines": 1888,
+    "chars": 88391,
+    "cjk_chars": 31621,
+    "tokens": 45814,
     "method": "approx:cjk+ascii/4",
     "files": [
       "AGENTS.md",
@@ -13,52 +14,52 @@
   },
   "phases": {
     "0": {
-      "lines": 1419,
-      "chars": 62454,
-      "cjk_chars": 20306,
-      "tokens": 30843,
+      "lines": 755,
+      "chars": 35415,
+      "cjk_chars": 11301,
+      "tokens": 17330,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 46.0
+      "reduction_pct": 62.2
     },
     "1": {
-      "lines": 1761,
-      "chars": 70900,
-      "cjk_chars": 22825,
-      "tokens": 34844,
+      "lines": 734,
+      "chars": 33011,
+      "cjk_chars": 10987,
+      "tokens": 16493,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 39.0
+      "reduction_pct": 64.0
     },
     "2": {
-      "lines": 1016,
-      "chars": 46829,
-      "cjk_chars": 16333,
-      "tokens": 23957,
+      "lines": 691,
+      "chars": 32255,
+      "cjk_chars": 10656,
+      "tokens": 16056,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 58.1
+      "reduction_pct": 65.0
     },
     "3": {
-      "lines": 1602,
-      "chars": 67290,
-      "cjk_chars": 22735,
-      "tokens": 33874,
+      "lines": 755,
+      "chars": 31266,
+      "cjk_chars": 10672,
+      "tokens": 15821,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 40.7
+      "reduction_pct": 65.5
     },
     "4": {
-      "lines": 1164,
-      "chars": 49095,
-      "cjk_chars": 16631,
-      "tokens": 24747,
+      "lines": 567,
+      "chars": 25279,
+      "cjk_chars": 8126,
+      "tokens": 12415,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 56.7
+      "reduction_pct": 72.9
     },
     "5": {
-      "lines": 812,
-      "chars": 38881,
-      "cjk_chars": 13998,
-      "tokens": 20219,
+      "lines": 592,
+      "chars": 26301,
+      "cjk_chars": 8595,
+      "tokens": 13022,
       "method": "approx:cjk+ascii/4",
-      "reduction_pct": 64.6
+      "reduction_pct": 71.6
     }
   },
   "method": "approx:cjk+ascii/4"

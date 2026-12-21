@@ -56,10 +56,22 @@ def read_tail(limit: int = 5, *, root: Path = REPO_ROOT) -> list[str]:
 
 
 def from_verdict(change: Path, *, root: Path = REPO_ROOT) -> list[str]:
-    """verdict 的阻断项 → defect 经验；返回写入的行。"""
-    vpath = Path(change).resolve() / "verdict.json"
+    """verdict 的阻断项 → defect 经验；返回写入的行。
+
+    参数接受两种写法：change 目录，或该目录下的 `verdict.json` 文件本身。
+    之前只接受目录，传文件就 `NotADirectoryError`（文档也没写清），
+    故这里把歧义吃掉，让两种自然写法都成立。
+    """
+    path = Path(change).resolve()
+    if path.is_file():
+        if path.name != "verdict.json":
+            raise ValueError(f"--from-verdict 需要 change 目录或 verdict.json：{path}")
+        path = path.parent
+    vpath = path / "verdict.json"
+    if not vpath.is_file():
+        raise FileNotFoundError(f"找不到 {vpath}（先跑 osw verify --json）")
     data = json.loads(vpath.read_text(encoding="utf-8"))
-    change_name = data.get("change", change.name)
+    change_name = data.get("change", path.name)
     written: list[str] = []
     if data.get("verdict") == "pass":
         append("lesson", "冷验收一次通过；本次 DoD/反向用例质量可复用", change_name, root=root)
@@ -81,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--note", default="")
     parser.add_argument("--kind", choices=KINDS, default="lesson")
     parser.add_argument("--change", default="")
-    parser.add_argument("--from-verdict", default="", help="从该 change 的 verdict.json 提取经验")
+    parser.add_argument("--from-verdict", default="",
+                        help="从该 change 目录（或其 verdict.json）提取经验")
     args = parser.parse_args(argv)
 
     try:

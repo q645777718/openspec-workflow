@@ -176,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     p_packet.add_argument("--change", required=True)
     p_packet.add_argument("--diff", default="", help="补丁文件；省略则用 git diff HEAD")
     p_packet.add_argument("--out", default="")
+    p_packet.add_argument("--repo", default="", help="仓库根；省略则用本脚本所在仓库")
 
     p_check = sub.add_parser("check", help="执行一次冷评审")
     p_check.add_argument("--change", required=True)

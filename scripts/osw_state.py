@@ -179,6 +179,87 @@ def init(change: Path, *, force: bool = False) -> dict:
     return state
 
 
+# `.openspec.yaml:status` ⇒ 已走到的阶段（仅恢复用；archived = 终态已发布）
+STATUS_TO_PHASE = {
+    "aligned": "S1",
+    "designed": "S3",
+    "approved": "S4",
+    "in-progress": "S5",
+    "reviewed": "S5",
+    "archived": "S6",
+    "shipped": "S6",
+}
+
+
+def _to_phase(value) -> str | None:
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
+    return v.upper() if v.upper() in PHASES else None
+
+
+def _declared(change: Path):
+    """从**被跟踪的** `.openspec.yaml` 读 (current, status)。
+
+    为什么以它为权威：`.harness/state.json` 是运行期派生态（被 `.gitignore` 忽略），
+    新 clone 必然缺失；把唯一可恢复的声明放进运行期目录，等于让状态机不可重建。
+    """
+    path = change / ".openspec.yaml"
+    if not path.is_file():
+        return None, None
+    current = status = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line.startswith("current:"):
+            current = line.split(":", 1)[1].strip() or None
+        elif line.startswith("status:"):
+            status = line.split(":", 1)[1].strip().lower() or None
+    return _to_phase(current), status
+
+
+def recover(change: Path, *, force: bool = False) -> dict:
+    """从仓库里**被跟踪的文件**重建 `state.json`（恢复，不是伪造进度）。
+
+    证据优先级：`.openspec.yaml` 的 `current:` → `status:` 映射 → 产物存在性。
+    只把「必需产物齐备」的连续前缀阶段标记为 recovered，并记录当前哈希；
+    真实质量仍由 `osw check` / `osw verify` 重新审核，本命令不代替它们。
+    """
+    change = change.resolve()
+    if state_path(change).exists() and not force:
+        raise StateError(f"已初始化：{state_path(change)}（恢复重建请加 --force）")
+    declared_current, declared_status = _declared(change)
+    prefix = []
+    for phase in PHASES:
+        if missing_artifacts(change, phase):
+            break
+        prefix.append(phase)
+    from_status = STATUS_TO_PHASE.get(declared_status or "")
+    current = declared_current or from_status or (prefix[-1] if prefix else None)
+    phases = {}
+    for phase in prefix:
+        phases[phase] = {
+            "status": "recovered",
+            "owner": "recover",
+            "at": _now(),
+            "artifacts": {name: {"sha256": sha256_file(change / name)}
+                          for name in REQUIRED[phase]},
+        }
+    state = {
+        "schema": SCHEMA,
+        "change": change.name,
+        "created_at": _now(),
+        "updated_at": _now(),
+        "current": current,
+        "phases": phases,
+        "history": [{"at": _now(), "event": "recover",
+                      "by": "osw state init --recover",
+                      "from": {"current": declared_current,
+                               "status": declared_status}}],
+    }
+    save(change, state)
+    return state
+
+
 def next_phase(current: str | None) -> str:
     if current is None:
         return PHASES[0]
@@ -288,9 +369,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="osw state", description="阶段状态机")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="初始化 state.json")
+    p_init = sub.add_parser("init", help="初始化 state.json（--recover 从被跟踪文件重建）")
     p_init.add_argument("--change", required=True)
     p_init.add_argument("--force", action="store_true")
+    p_init.add_argument("--recover", action="store_true",
+                        help="从 .openspec.yaml 与产物存在性重建（不新建空状态）")
 
     p_adv = sub.add_parser("advance", help="推进到下一阶段")
     p_adv.add_argument("--change", required=True)
@@ -315,6 +398,15 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.cmd == "init":
+            if args.recover:
+                state = recover(change, force=args.force)
+                print(
+                    f"✅ 恢复 {state['change']} → current={state['current']} "
+                    f"phases={','.join(sorted(state['phases'])) or '（无）'} "
+                    f"→ {state_path(change.resolve())}"
+                )
+                print("   ⚠ 恢复只保证「产物齐备」，质量仍须 `osw check` / `osw verify` 重审")
+                return 0
             state = init(change, force=args.force)
             print(f"✅ 初始化 {state['change']} → {state_path(change.resolve())}")
             return 0

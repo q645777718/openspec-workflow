@@ -9,7 +9,7 @@
 | 斜杠 | 技能目录 | 源路径 | 用途 |
 |------|----------|--------|------|
 | `/sdd` | `sdd` | `runtime-skills/sdd/` | 主入口（唯一前台） |
-| `/workflow-conductor` | `workflow-conductor` | `runtime-skills/workflow-conductor/` | 主入口别名（与 `/sdd` 同级） |
+| `/workflow-conductor` | `workflow-conductor` | `runtime-skills/workflow-conductor/` | 主入口别名（**已废弃**：仅转发 `/sdd`） |
 | `/cross-capability-probe` | `cross-capability-probe` | `.opencode/skills/cross-capability-probe/` | Phase 0 跨能力 WHEN→THEN |
 | `/business-closed-loop-check` | `business-closed-loop-check` | `.opencode/skills/business-closed-loop-check/` | Phase 3 闭环 hop 取证 |
 

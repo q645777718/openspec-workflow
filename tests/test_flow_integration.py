@@ -414,17 +414,23 @@ class NewChangeTests(unittest.TestCase):
 
 
 class SddWiringTests(unittest.TestCase):
-    def test_runtime_skills_call_flow_gate(self):
-        for rel in ("runtime-skills/sdd/SKILL.md", "runtime-skills/workflow-conductor/SKILL.md"):
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
-                text = fh.read()
-            self.assertIn("flow_gate.py", text)
-            self.assertIn("start --change-dir", text)
-            self.assertIn("phase --change-dir", text)
-            self.assertIn("dispatch", text)
-            self.assertIn("merge", text)
-            self.assertIn("targetctl.py", text)
-            self.assertIn("new_change.py", text)
+    def test_sdd_skill_calls_flow_gate(self):
+        with open(os.path.join(ROOT, "runtime-skills/sdd/SKILL.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        for needle in ("flow_gate.py", "start --change-dir", "phase --change-dir",
+                       "dispatch", "merge", "targetctl.py", "new_change.py"):
+            self.assertIn(needle, text)
+
+    def test_conductor_is_deprecated_alias_of_sdd(self):
+        """别名只转发，不在 frontmatter 里复述已废弃的常驻派发/专家配对模型（ADR-0005）。"""
+        with open(os.path.join(ROOT, "runtime-skills/workflow-conductor/SKILL.md"),
+                  encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("runtime-skills/sdd/SKILL.md", text)
+        self.assertIn("disable-model-invocation: true", text)
+        frontmatter = text.split("---")[1]
+        self.assertNotIn("expert-paired", frontmatter)
+        self.assertNotIn("常驻派发", frontmatter)
 
 
 if __name__ == "__main__":

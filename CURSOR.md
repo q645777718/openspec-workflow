@@ -41,7 +41,7 @@
 
 ## 单一对外入口
 
-Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/workflow-conductor`** 或 **`/sdd`** 与主 Agent 交付；主 Agent 按 `AGENTS.md` 路由表加载对应 skill，并以 `~/.cursor/openspec-workflow/agents/` 中的专家人设约束行为。
+Cursor 中没有 OpenCode 的 subagent 选择器。用户通过 **`/sdd`**（唯一主入口）与主 Agent 交付；`/workflow-conductor` 为**已废弃别名**，收到后立即转发到 `/sdd`。主 Agent 按 `AGENTS.md` 路由表加载对应 skill，并以 `~/.cursor/openspec-workflow/agents/` 中的专家人设约束行为。
 
 ## Phase 2 说明
 
@@ -62,7 +62,8 @@ python3 scripts/verify.py pinned-skills
 
 | 命令 | 阶段 |
 |------|------|
-| `/workflow-conductor` / `/sdd` | 主入口（推荐 · **固定挂载**） |
+| `/sdd` | 主入口（推荐 · **固定挂载**） |
+| `/workflow-conductor` | 已废弃别名 → 转发 `/sdd` |
 | `/openspec-init` | 初始化项目 |
 | `/setup-matt-pocock-skills` | 配置 issue tracker |
 | `/grill-with-docs` | Phase 0 |

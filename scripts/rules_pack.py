@@ -333,15 +333,15 @@ def cmd_verify(root, as_json):
     return res.exit_code()
 
 
-def cmd_measure(root, as_json, out):
+def cmd_measure(root, as_json, out, profile="full"):
     cfg = load_config(root)
     full, err = full_baseline_measure(root, cfg)
     if err:
         print(f"FAIL: {err}", file=sys.stderr)
         return 1
-    payload = {"full": full, "phases": {}}
+    payload = {"profile": profile, "full": full, "phases": {}}
     for phase in sorted(cfg["phases"]):
-        text, err = compose_pack(root, cfg, phase)
+        text, err = compose_pack(root, cfg, phase, profile=profile)
         if err:
             print(f"FAIL: {err}", file=sys.stderr)
             return 1
@@ -356,7 +356,7 @@ def cmd_measure(root, as_json, out):
     if as_json:
         print(C.dump_json(payload))
     else:
-        print(f"measure method={payload['method']}")
+        print(f"measure method={payload['method']} profile={profile}")
         print(f"full: {full['files']} lines={full['lines']} chars={full['chars']} tokens={full['tokens']}")
         for phase, m in payload["phases"].items():
             print(f"phase {phase}: lines={m['lines']} chars={m['chars']} "
@@ -364,9 +364,9 @@ def cmd_measure(root, as_json, out):
     return 0
 
 
-def cmd_compose(root, phase, out):
+def cmd_compose(root, phase, out, profile="full"):
     cfg = load_config(root)
-    text, err = compose_pack(root, cfg, phase)
+    text, err = compose_pack(root, cfg, phase, profile=profile)
     if err:
         print(f"FAIL: {err}", file=sys.stderr)
         return 1
@@ -391,16 +391,19 @@ def main(argv=None):
     p.add_argument("--root", default=root_default)
     p.add_argument("--json", action="store_true")
     p.add_argument("--out", default="")
+    p.add_argument("--profile", choices=["full", "slim"], default="full",
+                   help="full = 旧基线；slim = /sdd 日常档（实际注入给 agent 的那份）")
     p = sub.add_parser("compose")
     p.add_argument("--phase", required=True, choices=["0", "1", "2", "3", "4", "5"])
     p.add_argument("--root", default=root_default)
     p.add_argument("--out", default="")
+    p.add_argument("--profile", choices=["full", "slim"], default="full")
     args = ap.parse_args(argv)
     if args.cmd == "verify":
         return cmd_verify(args.root, args.json)
     if args.cmd == "measure":
-        return cmd_measure(args.root, args.json, args.out)
-    return cmd_compose(args.root, args.phase, args.out)
+        return cmd_measure(args.root, args.json, args.out, args.profile)
+    return cmd_compose(args.root, args.phase, args.out, args.profile)
 
 
 if __name__ == "__main__":

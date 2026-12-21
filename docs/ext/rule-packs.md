@@ -33,15 +33,34 @@
 
 | 包 | 行数 | 字符 | tokens（approx） | 相对全量 |
 |----|------|------|------------------|----------|
-| 全量基线（AGENTS + WORKFLOW + glossary） | 2276 | 108,860 | 57,147 | — |
-| core + Phase 0 | 1419 | 62,454 | 30,843 | −46.0% |
-| core + Phase 1 | 1761 | 70,900 | 34,844 | −39.0% |
-| core + Phase 2 | 1016 | 46,829 | 23,957 | −58.1% |
-| core + Phase 3 | 1602 | 67,290 | 33,874 | −40.7% |
-| core + Phase 4 | 1164 | 49,095 | 24,747 | −56.7% |
-| core + Phase 5 | 812 | 38,881 | 20,219 | −64.6% |
+| 全量基线（AGENTS + WORKFLOW + glossary） | 1888 | 88,391 | 45,814 | — |
+| core + Phase 0 | 755 | 35,415 | 17,330 | −62.2% |
+| core + Phase 1 | 734 | 33,011 | 16,493 | −64.0% |
+| core + Phase 2 | 691 | 32,255 | 16,056 | −65.0% |
+| core + Phase 3 | 755 | 31,266 | 15,821 | −65.5% |
+| core + Phase 4 | 567 | 25,279 | 12,415 | −72.9% |
+| core + Phase 5 | 592 | 26,301 | 13,022 | −71.6% |
 
-机器可读证据：[`docs/testing/rule-pack-burden.json`](../testing/rule-pack-burden.json)。
+`--profile slim`（`/sdd` 日常档，实际注入给 agent 的那份）：
+
+| 包（slim） | 行数 | 字符 | tokens（approx） | 相对全量 |
+|------------|------|------|------------------|----------|
+| core + Phase 0 | 588 | 23,168 | 10,862 | −76.3% |
+| core + Phase 1 | 787 | 27,307 | 12,693 | −72.3% |
+| core + Phase 2 | 489 | 18,315 | 8,481 | −81.5% |
+| core + Phase 3 | 520 | 17,337 | 7,638 | −83.3% |
+| core + Phase 4 | 265 | 9,387 | 4,342 | −90.5% |
+| core + Phase 5 | 292 | 9,530 | 4,366 | −90.5% |
+
+机器可读证据：[`docs/testing/rule-pack-burden.json`](../testing/rule-pack-burden.json)（full）、
+[`docs/testing/rule-pack-burden-slim.json`](../testing/rule-pack-burden-slim.json)（slim）。
+
+**复现**（数字过期就重跑这两条，不要手改）：
+
+```bash
+python3 scripts/rules_pack.py measure --out docs/testing/rule-pack-burden.json
+python3 scripts/rules_pack.py measure --profile slim --out docs/testing/rule-pack-burden-slim.json
+```
 
 ## 4. 使用
 

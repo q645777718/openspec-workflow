@@ -1414,7 +1414,26 @@ def change_dirs(root):
 
 
 def _shipped(change_dir):
-    """osw 状态机 current==S6 ⇒ 已发布冻结，只读。"""
+    """已发布冻结 ⇒ 只读，不纳入活动核对。
+
+    判据以**被跟踪的声明**（`.openspec.yaml` 的 `current: S6`）为准；
+    `.harness/state.json` 是运行期派生态（`.gitignore` 忽略，不随仓库分发），仅作回退。
+    为什么不能只读 `.harness`：新 clone 里它必然缺失 ⇒ 已发布 change 复活成活动
+    change ⇒ 再因缺 `status` 级联 presence/human-brief/completion 等红项，
+    形成「只有源机器能验过」的不可复现缺陷。
+
+    为什么不用 `status: archived` 判：archived 恰恰是 G5 归档门禁仍需核的对象
+    （见 tests/test_gate_binding.py::test_g5_without_release_decision_fails），
+    把它当「已发布就跳过」会静默放过缺决策的发布。
+    """
+    decl = os.path.join(change_dir, ".openspec.yaml")
+    if os.path.isfile(decl):
+        try:
+            text = open(decl, encoding="utf-8").read()
+        except OSError:
+            text = ""
+        if _SHIPPED_DECL_RE.search(text):
+            return True
     path = os.path.join(change_dir, ".harness", "state.json")
     if not os.path.isfile(path):
         return False
@@ -3154,6 +3173,8 @@ def check_business_landing(root, cfg, report):
 # ---------------------------------------------------------------------------
 
 COMPLETION_DECL_HEAD = "### 申报（删除 / 改名）"
+# 被跟踪的「已发布」声明：`.openspec.yaml` 写 `current: S6`（osw ship 后同步写入）
+_SHIPPED_DECL_RE = re.compile(r"^\s*current:\s*[Ss]6\s*$", re.M)
 _CV_STATUS_RE = re.compile(r"^status:\s*(\S+)\s*$", re.M)
 _CV_BASE = [".openspec.yaml", "proposal.md", "design.md", "tasks.md",
             "execution-contract.md", "workpad.md"]
