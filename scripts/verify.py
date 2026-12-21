@@ -7551,15 +7551,25 @@ def cmd_bootstrap(root):
     except Exception as exc:  # noqa: BLE001
         results.append(("codegraph", "FAIL", f"{type(exc).__name__}: {exc}"))
 
-    bad = 0
+    bad = skipped = 0
     for name, status, detail in results:
         icon = {"OK": "✅", "PASS": "✅"}.get(status, "⏭" if status == "SKIP" else "❌")
         print(f"{icon} {name}: {status} — {detail}")
         if status == "FAIL":
             bad += 1
+        elif status == "SKIP":
+            skipped += 1
+    done = len(results) - bad - skipped
     if bad:
-        print("bootstrap 未完成：修上面 FAIL 后重跑；不要把未生成当作通过", file=sys.stderr)
+        print(f"bootstrap: {done}/{len(results)} 生成，{bad} 项失败 ⇒ exit 1（不要把未生成当作通过）",
+              file=sys.stderr)
         return 1
+    if skipped:
+        # 与 verify 的 0/1/2 语义一致：2 = 无 FAIL 但存在未评估；不静默返回 0 冒充全部完成
+        print(f"bootstrap: {done}/{len(results)} 生成，{skipped} 项未生成 ⇒ exit 2")
+        print("下一步：补齐未生成项后重跑（codegraph 见上一行命令），再 python3 scripts/verify.py all")
+        return 2
+    print(f"bootstrap: {len(results)}/{len(results)} 生成 ⇒ exit 0")
     print("下一步：python3 scripts/verify.py all（派生指纹已可复算）")
     print("注：scope / requirement-ledger / reuse-first 的 SKIP 是该 change 未启用对应能力，非缺失")
     return 0

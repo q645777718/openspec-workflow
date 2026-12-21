@@ -176,7 +176,7 @@ python3 scripts/cline_e2e_real.py --from-zcode deepseek \
 | 测试日志 | `docs/testing/evidence/cline-runtime/tests/T01-1.log` |
 | 审计链 / 证据索引 / 成本账本 | `docs/testing/evidence/cline-runtime/{audit.jsonl,evidence.json,cost-ledger.json}`，均已复算通过 |
 | Docker 隔离 | `OPENSPEC_DOCKER_TESTS=1 python3 -m unittest tests.test_docker_isolation -v` → 5/5（含容器内测试 PASS、无宿主文件可见、只读根拒绝写）；worker 镜像 `openspec-cline-worker:<key>` |
-| CodeGraph 真实查询 | `--codegraph` E2E → `codegraph-summary.json`（`status=OK`，`hits=3`，`init_rc=0`，version 1.6.4 vs pin 1.6.2） |
+| CodeGraph 真实查询 | `--codegraph` E2E → `codegraph-summary.json`（`status=OK`，`hits=3`，`init_rc=0`） |
 | 串行 vs 隔离并行 A/B | `scripts/cline_ab_real.py --sandbox docker` → `ab-summary.json`（两臂均 2/2 review；串行 57.9s/297k， 并行 23.4s/263k；单样本混杂因素已列） |
 | Java 业务 E2E | `scripts/cline_java_e2e_real.py --sandbox docker --test-sandbox off` → `java-summary.json`（`task_status=review`，worker Docker 隔离，Maven 测试在宿主，测试隔离如实 false） |
 | 故障注入/恢复 | `python3 -m unittest tests.test_fault_injection -v` → 6/6（apply 回滚、重复 apply、候选后崩溃 resume、漂移拒绝、陈旧租约、瞬态重试） |
