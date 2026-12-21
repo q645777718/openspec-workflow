@@ -1,0 +1,61 @@
+{
+  "schema": "osw.check.v1",
+  "repo": "/Users/amireux/Documents/project/openspec-workflow",
+  "profile": "core",
+  "checks": [
+    {
+      "id": "build",
+      "name": "字节码编译",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m compileall -q scripts",
+      "rc": 0,
+      "out_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_ms": 22,
+      "detail": []
+    },
+    {
+      "id": "specs",
+      "name": "规约漂移",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python /Users/amireux/Documents/project/openspec-workflow/scripts/verify.py specs --root .",
+      "rc": 0,
+      "out_sha256": "7b96257d480f9492b9aba416f675aac118c1c3f2af381d9a2a6a0f8514d3a1c2",
+      "duration_ms": 56,
+      "detail": []
+    },
+    {
+      "id": "deps",
+      "name": "依赖清单可解析",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -c import json,pathlib,sys;bad=[];\nfor p in pathlib.Path('.').rglob('*.json'):\n    if 'node_modules' in p.parts or '.venv' in p.parts or p.stat().st_size == 0:\n        continue\n    try:\n        json.loads(p.read_text(encoding='utf-8'))\n    except Exception as exc:\n        bad.append(f'{p}: {exc}')\nprint('\\n'.join(bad))\nsys.exit(1 if bad else 0)",
+      "rc": 0,
+      "out_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "duration_ms": 197,
+      "detail": []
+    },
+    {
+      "id": "diff-review",
+      "name": "补丁卫生",
+      "status": "pass",
+      "cmd": "review_patch(diff)",
+      "rc": 0,
+      "out_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "duration_ms": 0,
+      "detail": []
+    },
+    {
+      "id": "test",
+      "name": "单元/集成测试",
+      "status": "pass",
+      "cmd": "/Users/amireux/Documents/project/openspec-workflow/.venv/bin/python -m pytest -q tests --tb=no -p no:cacheprovider",
+      "rc": 0,
+      "out_sha256": "5e2a07071c6be2b093d4a46ba999aa4c994851cf5872032277104fe086597aa0",
+      "duration_ms": 38607,
+      "detail": []
+    }
+  ],
+  "failed": [],
+  "not_evaluated": [],
+  "allowed_known_failures": [],
+  "exit_code": 0
+}
