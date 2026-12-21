@@ -1,7 +1,7 @@
 name: planner-astar-replan
-# S2 完成（design.md 已落盘）⇒ designed。推进阶段时同步更新本行（ship 后为 S6/archived）。
-status: designed
-current: S2
+# 已发布（osw ship）⇒ 只读历史。current: S6 是被跟踪的权威判据（`.harness` 不入库）。
+status: archived
+current: S6
 capability_profile: current-2026-11
 requirement_hardening: false
 codebase_aware: true

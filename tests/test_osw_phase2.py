@@ -209,6 +209,24 @@ class ShipTests(Phase2Base):
         self.assertFalse(S.verify(self.change)["ok"])
         # 记忆沉淀
         self.assertTrue(any("发布成功" in x for x in L.read_tail(3, root=self.repo)))
+        self.assertTrue((self.change / ".openspec.yaml").is_file(),
+                        "ship 必须同步被跟踪声明（新 clone 据此判已发布）")
+        text = (self.change / ".openspec.yaml").read_text(encoding="utf-8")
+        self.assertIn("current: S6", text)
+        self.assertIn("status: archived", text)
+
+    def test_ship_marks_existing_declaration(self):
+        import osw_ship as SP
+
+        self._reach_s5()
+        approve_phase(self.change, "5")
+        (self.change / ".openspec.yaml").write_text(
+            "name: demo\nstatus: designed\ncurrent: S2\n", encoding="utf-8")
+        SP.ship(self.change)
+        text = (self.change / ".openspec.yaml").read_text(encoding="utf-8")
+        self.assertIn("current: S6", text)
+        self.assertIn("status: archived", text)
+        self.assertNotIn("current: S2", text)
 
     def test_fail_verdict_blocked_at_both_gates(self):
         """失败验收不能在 S5 被记成完成，也不能被 ship 放过（口径一致）。"""

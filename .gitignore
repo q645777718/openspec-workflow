@@ -20,7 +20,8 @@ __pycache__/
 examples/java-order-service/target/
 .flow/approval-profile.json
 .flow/identity-nonces.json
-.flow/
+**/.flow/*
+!**/.flow/decision-gate.json
 
 # 决策证据存储（执行面元数据；审计副本放 evidence/）
 .decisions/

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "decision-gate",
+  "enabled": true,
+  "phase_requirements_mode": "declared",
+  "applicable_types": {},
+  "host": "zcode",
+  "capability": "H3",
+  "created_at": "2026-12-01T07:43:13Z"
+}

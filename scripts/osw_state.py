@@ -389,6 +389,35 @@ def require_decisions_ok(change: Path, phase: str) -> None:
     )
 
 
+def mark_shipped(change: Path) -> None:
+    """发布后同步被跟踪声明：`.openspec.yaml` 写 `current: S6` / `status: archived`。
+
+    为什么：`.harness/state.json` 被 .gitignore，新 clone 缺失；`verify.py` 的
+    `_shipped` 以 `.openspec.yaml` 的 `current: S6` 为准。不写会让已发布
+    change 在新 clone 复活为活动 change（gate-binding / decision 级联红）。
+    """
+    path = change / ".openspec.yaml"
+    lines = (path.read_text(encoding="utf-8").splitlines()
+             if path.is_file() else [f"name: {change.name}"])
+    out: list[str] = []
+    saw_status = saw_current = False
+    for raw in lines:
+        code = raw.split("#", 1)[0].strip()
+        if code.startswith("status:"):
+            out.append("status: archived")
+            saw_status = True
+        elif code.startswith("current:"):
+            out.append("current: S6")
+            saw_current = True
+        else:
+            out.append(raw)
+    if not saw_status:
+        out.append("status: archived")
+    if not saw_current:
+        out.append("current: S6")
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
 def advance(change: Path, phase: str, *, by: str = "", force: bool = False) -> dict:
     change = change.resolve()
     if phase not in PHASES:

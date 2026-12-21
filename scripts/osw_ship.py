@@ -71,6 +71,8 @@ def ship(change: Path, *, allow_unreviewed: bool = False) -> dict:
     elif status != "pass":
         raise S.StateError(f"verdict={status!r} ≠ pass；不得发布")
 
+    # 发布声明先落盘：MANIFEST / freeze 的产物哈希必须包含最终状态（current: S6）。
+    S.mark_shipped(change)
     manifest = {
         "schema": "osw.manifest.v1",
         "change": state["change"],
